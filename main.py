@@ -1,7 +1,7 @@
 """PHÁP SƯ CUỐI CÙNG - Trò chơi nhập vai hành động 2D
 
-Python 3.10+ / Pygame. Đồ họa được vẽ bằng mã, không cần bộ tài nguyên riêng.
-Trò chơi hiển thị ở độ phân giải 480x270 và được phóng lên cửa sổ 1920x1080.
+Python 3.10+ / Pygame. Tài nguyên đi kèm trong assets.
+Trò chơi hiển thị ở độ phân giải 480x270 và phóng theo màn hình.
 """
 from __future__ import annotations
 
@@ -45,7 +45,6 @@ except Exception:  # noqa: BLE001 - thiếu file/thư viện thì game vẫn ch�
 # -----------------------------------------------------------------------------
 # Configuration
 # -----------------------------------------------------------------------------
-WINDOW_W, WINDOW_H = 1920, 1080
 BASE_W, BASE_H = 480, 270
 FPS = 60
 SAVE_PATH = Path(__file__).with_name("save.json")
@@ -53,6 +52,16 @@ TITLE = "PHÁP SƯ CUỐI CÙNG"
 
 pygame.init()
 pygame.display.set_caption(TITLE)
+
+
+def window_size(desktop):
+    # Reserve the title bar and taskbar and preserve the 16:9 canvas.
+    w, h = desktop
+    unit = min(120, (w-24)//16, (h-80)//9)
+    return 16*max(30, unit), 9*max(30, unit)
+
+
+WINDOW_W, WINDOW_H = window_size(pygame.display.get_desktop_sizes()[0])
 WINDOW = pygame.display.set_mode((WINDOW_W, WINDOW_H))
 CANVAS = pygame.Surface((BASE_W, BASE_H))
 CLOCK = pygame.time.Clock()
@@ -240,7 +249,7 @@ def flush_ui_text(target: pygame.Surface) -> None:
     scale_x = target.get_width() / BASE_W
     scale_y = target.get_height() / BASE_H
     for text, x, y, color, logical_height, center, shadow in TEXT_QUEUE:
-        px_size = max(14, round(logical_height * scale_y))
+        px_size = max(9, round(logical_height * scale_y))
         key = (px_size, True)
         font_obj = UI_FONT_CACHE.get(key)
         if font_obj is None:
@@ -2337,7 +2346,21 @@ class Game:
             self.fullscreen = not self.fullscreen
             flags = pygame.FULLSCREEN if self.fullscreen else 0
             global WINDOW
-            WINDOW = pygame.display.set_mode((WINDOW_W, WINDOW_H), flags)
+            size = (1920, 1080) if self.fullscreen else (WINDOW_W, WINDOW_H)
+            if self.fullscreen:
+                modes = pygame.display.list_modes()
+                available = [] if modes == -1 else [m for m in modes if m[0]*9 == m[1]*16]
+                if available:
+                    size = min(available, key=lambda m: abs(m[0] - 1920))
+            try:
+                WINDOW = pygame.display.set_mode(size, flags)
+                # Some SDL drivers leave the previous fullscreen dimensions in
+                # place for the first call that only drops the fullscreen flag.
+                if not self.fullscreen and WINDOW.get_size() != size:
+                    WINDOW = pygame.display.set_mode(size)
+            except pygame.error:
+                self.fullscreen = False
+                WINDOW = pygame.display.set_mode((WINDOW_W, WINDOW_H))
             return
         if key == pygame.K_g and self.state in ("menu", "lobby", "play", "pause"):
             self.toggle_gesture()
