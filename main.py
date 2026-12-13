@@ -749,6 +749,7 @@ def make_boss_sprite(style: str) -> pygame.Surface:
 class Game:
     def __init__(self, camera_index: int = 0, auto_gesture: bool = False) -> None:
         self.training = self.trial_page = False
+        self.volume_drag = False
         training.clear_numbers(self)
         self.souls = Souls()
         self.accents = []
@@ -2258,13 +2259,45 @@ class Game:
         if self.training and pygame.K_1 <= key <= pygame.K_9:
             training.number_up(self, key - pygame.K_0)
 
+    def change_volume(self, value, feedback=True):
+        self.presentation.set_volume(round(value, 2))
+        self.world_audio.update(self)
+        if feedback:
+            self.presentation.ui_sound('move')
+
+    def draw_volume(self, surface):
+        volume = self.presentation.volume
+        muted = self.presentation.muted or not volume
+        panel(surface, pygame.Rect(102, 247, 276, 20), (11, 20, 36, 244), (67, 90, 111), 1)
+        draw_text(surface, 'M   '+('TẮT TIẾNG' if muted else 'ÂM LƯỢNG'), 149, 257, WHITE, FONT_TINY, True)
+        draw_text(surface, '−', 193, 256, GOLD, FONT_SMALL, True)
+        draw_text(surface, '+', 327, 256, GOLD, FONT_SMALL, True)
+        draw_text(surface, f'{round(volume*100)}%', 354, 257, WHITE, FONT_TINY, True)
+        width = round(volume * 110)
+        surface.fill((55, 71, 93), (205, 255, 110, 4))
+        surface.fill((100, 110, 122) if muted else CYAN, (205, 255, width, 4))
+        surface.fill(GOLD, (203+width, 252, 5, 10))
+
     def handle_key(self, key: int) -> None:
-        if key == pygame.K_m:
-            self.presentation.muted = not self.presentation.muted
-            if self.presentation.muted and pygame.mixer.get_init():
-                pygame.mixer.stop()
-            self.world_audio.update(self)
+        if key in (pygame.K_MINUS, pygame.K_KP_MINUS, pygame.K_EQUALS, pygame.K_PLUS, pygame.K_KP_PLUS):
+            delta = -.1 if key in (pygame.K_MINUS, pygame.K_KP_MINUS) else .1
+            self.change_volume(self.presentation.volume + delta)
             return
+        if key == pygame.K_m:
+            if not self.presentation.volume:
+                self.change_volume(.8)
+                return
+            self.presentation.muted = not self.presentation.muted
+            self.world_audio.update(self)
+            self.presentation.ui_sound('confirm')
+            return
+        if self.state in ('lobby','shop','menu','pause','victory','gameover') or self.campaign.shop_open:
+            if key in (pygame.K_ESCAPE, pygame.K_BACKSPACE):
+                self.presentation.ui_sound('back')
+            elif key in (pygame.K_RETURN, pygame.K_SPACE, pygame.K_c, pygame.K_p, pygame.K_s) or pygame.K_1 <= key <= pygame.K_4:
+                self.presentation.ui_sound('confirm')
+            elif key in (pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT, pygame.K_w, pygame.K_a, pygame.K_d):
+                self.presentation.ui_sound('move')
         if self.state=='play' and getattr(self,'character_intro',0)>0:
             self.character_intro=0.
             return
@@ -2424,6 +2457,16 @@ class Game:
             self.say("CHƯA CÓ TIẾN TRÌNH ĐỂ TIẾP TỤC", 1.8)
 
     def handle_mouse_click(self, position: tuple[int, int]) -> None:
+        if self.state in ('menu','pause') and pygame.Rect(102,247,276,20).collidepoint(position):
+            x = position[0]
+            if 200 <= x <= 320:
+                self.volume_drag = True
+                self.change_volume((x-205)/110)
+            else:
+                self.handle_key(pygame.K_m if x < 183 else pygame.K_MINUS if x < 200 else pygame.K_PLUS)
+            return
+        if self.state in ('lobby','shop','menu'):
+            self.presentation.ui_sound('confirm')
         if self.state == 'ending':
             self.state = 'victory'
             return
@@ -3290,7 +3333,7 @@ class Game:
         draw_text(surface, "G - ĐIỀU KHIỂN CỬ CHỈ: " + ("ĐANG BẬT" if gesture_on else "ĐANG TẮT"),
                   240, 226, GREEN if gesture_on else CYAN, FONT_SMALL, True)
         draw_text(surface, "F11 - TOÀN MÀN HÌNH     ESC - THOÁT", 240, 240, (174, 170, 205), FONT_TINY, True)
-        draw_text(surface, "ENTER: BẮT ĐẦU   |   S: CỬA HÀNG", 240, 258, WHITE, FONT_TINY, True)
+        self.draw_volume(surface)
 
     def draw_shop(self, surface: pygame.Surface) -> None:
         self.draw_background(surface)
@@ -3457,6 +3500,7 @@ class Game:
                                  'S   Lưu      Q   Lưu và về menu      Enter trong trận   Qua lời thoại',
                                  'Enter / Esc   Tiếp tục')):
             draw_text(surface,line,240,143+i*21,GOLD if i==3 else WHITE,FONT_SMALL,True)
+        self.draw_volume(surface)
         if self.last_save_notice:
             draw_text(surface,'Đã lưu' if self.last_save_notice>0 else 'Không thể lưu',240,225,GREEN if self.last_save_notice>0 else RED,FONT_SMALL,True)
 
@@ -3543,8 +3587,14 @@ class Game:
                     self.handle_key(event.key)
                 elif event.type == pygame.KEYUP:
                     self.handle_key_up(event.key)
-                elif event.type == pygame.WINDOWFOCUSLOST and self.training:
-                    training.clear_numbers(self)
+                elif event.type == pygame.WINDOWFOCUSLOST:
+                    self.volume_drag = False
+                    if self.training:
+                        training.clear_numbers(self)
+                elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
+                    self.volume_drag = False
+                elif event.type == pygame.MOUSEMOTION and self.volume_drag and self.state in ('menu','pause'):
+                    self.change_volume((event.pos[0]*BASE_W/WINDOW.get_width()-205)/110, False)
                 elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                     position = (
                         int(event.pos[0] * BASE_W / WINDOW.get_width()),
