@@ -13,7 +13,8 @@ import pygame as pg
 
 
 def play():
-    with tempfile.TemporaryDirectory() as tmp, patch.object(m, 'SAVE_PATH', Path(tmp)/'save.json'):
+    with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[1]) as tmp, \
+            patch.object(m, 'SAVE_PATH', Path(tmp)/'save.json'):
         _run()
 
 
@@ -27,9 +28,14 @@ def _run():
         g.handle_key(key)
         g.handle_key_up(key)
 
+    assert g.state == 'menu'
+    g.render()
     press(pg.K_RETURN)
+    assert g.state == 'lobby'
+    g.render()
     press(pg.K_RETURN)
     assert g.state == 'play' and g.character_intro > 0
+    g.render()
     visited = set()
     bosses = set()
     night = False
@@ -51,6 +57,42 @@ def _run():
                 assert m.load_json()['finished']
                 g.render()
                 print(f'Victory at {now:.1f}s; kills={g.kills} level={p.level} night={night}')
+                press(pg.K_r)
+                assert g.state == 'ending' and g.ending_time == 0
+                for _ in range(3):
+                    g.render()
+                    for _ in range(round(m.ending.SCENE * 120)):
+                        g.update(1/120)
+                g.update(1/120)
+                assert g.state == 'victory'
+                press(pg.K_RETURN)
+                assert g.state == 'menu'
+                # Open a fresh instance to exercise the real on-disk continue route.
+                g = m.Game()
+                press(pg.K_c)
+                assert g.state == 'lobby' and g.lobby_selection == 1
+                press(pg.K_RETURN)
+                assert g.state == 'victory' and g.player.level == p.level
+                press(pg.K_RETURN)
+                assert g.state == 'menu'
+                press(pg.K_RETURN)
+                assert g.state == 'lobby' and g.lobby_selection == 0
+                press(pg.K_RETURN)
+                assert g.state == 'play' and g.character_intro > 0
+                assert g.area_index == g.bosses_defeated == g.kills == g.quest_kills == 0
+                assert not (g.finished or g.completed_quests or g.boss_relics_collected)
+                assert not (g.campaign.owned or g.campaign.merchant_ready or g.campaign.shop_open)
+                assert not (g.boss or g.portal_x or g.souls.ally or g.souls.charge)
+                assert g.player.level == 1 and g.player.hp == g.player.max_hp
+                assert g.day_time == 0 and not g.map4_balance_applied
+                press(pg.K_SPACE)
+                held[pg.K_d] = True
+                start_x = g.player.x
+                for _ in range(30):
+                    g.update(1/120)
+                assert g.character_intro == 0 and g.player.x > start_x
+                g.render()
+                print('Ending replay, reload completed game, fresh start and movement passed')
                 print(dict(inputs))
                 return
             if g.state == 'gameover':
