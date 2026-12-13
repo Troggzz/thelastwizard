@@ -4,6 +4,25 @@ import training
 import day_cycle
 from spell_specs import SPELL_COSTS
 
+def lab_buttons(g):
+    lab = g.lab
+    sound = not g.presentation.muted and bool(g.presentation.volume)
+    rows = (
+        ((pygame.K_p, 'P  Tiếp' if lab.paused else 'P  Dừng', lab.paused),
+         (pygame.K_PERIOD, '.  Từng khung', False),
+         (pygame.K_k, f'K   {lab.speed:g}×', lab.speed < 1),
+         (pygame.K_l, 'L  Lặp', lab.loop),
+         (pygame.K_i, 'I  Vùng trúng', lab.boxes)),
+        ((pygame.K_o, 'O  1 bia' if lab.single else 'O  4 bia', lab.single),
+         (pygame.K_f, 'F  Di chuyển' if g.sparring else 'F  Đứng yên', g.sparring),
+         (pygame.K_m, 'M  Có tiếng' if sound else 'M  Tắt tiếng', sound),
+         (pygame.K_v, 'V  So sánh 8 hệ', lab.compare)))
+    for r, row in enumerate(rows):
+        width = 300 // len(row)
+        for i, (key, label, active) in enumerate(row):
+            yield pygame.Rect(7+i*width, 6+r*18, width-1, 17), key, label, active
+
+
 def draw(g,s,draw_text,font,tiny):
     p=g.player
     def text(t,x,y,col=(223,230,229),small=False):
@@ -12,36 +31,36 @@ def draw(g,s,draw_text,font,tiny):
         pygame.draw.rect(s,(12,21,29),rect)
         pygame.draw.rect(s,(66,87,98),rect,1)
         pygame.draw.line(s,(153,137,100),(rect[0]+2,rect[1]),(rect[0]+13,rect[1]))
-    card((7,6,157,41))
-    portrait=pygame.transform.scale(g.skin_portraits.get(g.equipped_skin,g.mage_portrait),(33,33))
-    s.blit(portrait,(10,10))
-    text('ELANDOR',48,9,(226,204,155));text('Lv '+str(p.level),130,9)
-    for y,value,total,color,label in [(23,p.hp,p.max_hp,(193,73,81),'HP'),(33,p.mp,p.max_mp,(67,146,183),'MP')]:
-        text(label,48,y-2,small=True)
-        pygame.draw.rect(s,(27,38,47),(63,y,94,6))
-        pygame.draw.rect(s,color,(63,y,round(94*max(0,min(1,value/total))),6))
-        pygame.draw.line(s,tuple(min(255,c+45) for c in color),(63,y),(63+round(94*max(0,min(1,value/total))),y))
-        text(str(int(value))+'/'+str(total),91,y-2,(255,255,255),True)
-    spirit = g.souls
     mint = (110,241,201)
-    card((7,47,157,15))
-    text(f'HỒN {spirit.charge}/3',12,49,mint)
-    for i in range(3):
-        pygame.draw.rect(s,mint if spirit.charge>i else (44,75,80),(53+i*11,52,9,5))
-    text(f'{spirit.percent}%  '+(f'XP {spirit.kills%8}/8' if spirit.percent<100 else 'TỐI ĐA'),91,49,mint)
+    spirit = g.souls
+    if g.training:
+        for rect, key, label, active in lab_buttons(g):
+            card(rect)
+            if active:
+                s.fill((28,64,71), rect.inflate(-2,-2))
+            draw_text(s,label,*rect.center,mint if active else (229,235,240),tiny,True,False)
+        g.lab.draw(g,s,lambda t,x,y,c: text(t,x,y,c,True))
+    else:
+        card((7,6,157,41))
+        portrait=pygame.transform.scale(g.skin_portraits.get(g.equipped_skin,g.mage_portrait),(33,33))
+        s.blit(portrait,(10,10))
+        text('ELANDOR',48,9,(226,204,155));text('Lv '+str(p.level),130,9)
+        for y,value,total,color,label in [(23,p.hp,p.max_hp,(193,73,81),'HP'),(33,p.mp,p.max_mp,(67,146,183),'MP')]:
+            text(label,48,y-2,small=True)
+            pygame.draw.rect(s,(27,38,47),(63,y,94,6))
+            pygame.draw.rect(s,color,(63,y,round(94*max(0,min(1,value/total))),6))
+            pygame.draw.line(s,tuple(min(255,c+45) for c in color),(63,y),(63+round(94*max(0,min(1,value/total))),y))
+            text(str(int(value))+'/'+str(total),91,y-2,(255,255,255),True)
+        card((7,47,157,15))
+        text(f'HỒN {spirit.charge}/3',12,49,mint)
+        for i in range(3):
+            pygame.draw.rect(s,mint if spirit.charge>i else (44,75,80),(53+i*11,52,9,5))
+        text(f'{spirit.percent}%  '+(f'XP {spirit.kills%8}/8' if spirit.percent<100 else 'TỐI ĐA'),91,49,mint)
     card((312,6,161,35))
     if g.training:
         text('PHÒNG TẬP   /   '+training.TITLES[g.trial_page],318,10,(248,210,140))
         text('Tab  Đổi bộ     Backspace  Đặt lại',318,24)
-        page=training.PAGES[g.trial_page]
-        if 'SOUL' in page:
-            soul_slot=page.index('SOUL')
-            soul_key=f'{soul_slot+1}/{training.HOTKEYS[soul_slot]}'
-            text(('' if spirit.charge==3 else 'Hạ 3 quái  ·  ')+soul_key+'  Gọi hồn',10,64,mint)
-        else:
-            tier=(g.trial_page-training.GENERAL_COUNT)%3+1
-            text(f'Bộ {tier}/3   ·   [  ]  Đổi phòng',10,64,mint)
-        text('F   Quái đang tấn công' if g.sparring else 'F   Cho quái tấn công',318,43,(239,221,179))
+        text('Miễn phí phép    ·    Không hồi chiêu',10,46,mint,True)
     else:
         text(g.area['name'],319,10,(226,204,155))
         card((312,41,161,16))

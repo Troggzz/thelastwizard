@@ -27,10 +27,12 @@ import hud_art
 import gate_art
 import actor_art
 import training
+import lab_compare
+from lab_playback import Playback
 import impact_art
 import spell_lighting
 import familiar_contact
-from soul_magic import Souls
+from soul_magic import Souls, COST as SOUL_COST
 from spell_specs import (PLAYER_REACH, BOSS_REACH, GRAVITY_IMPACT, SWORD_HIT_TIMES, METEOR_IMPACT,
                          SPELL_DURATIONS, SPELL_COSTS, SPELL_COOLDOWNS)
 
@@ -749,6 +751,7 @@ def make_boss_sprite(style: str) -> pygame.Surface:
 class Game:
     def __init__(self, camera_index: int = 0, auto_gesture: bool = False) -> None:
         self.training = self.trial_page = False
+        self.lab = Playback()
         self.volume_drag = False
         training.clear_numbers(self)
         self.souls = Souls()
@@ -1261,6 +1264,8 @@ class Game:
             return
         if self.training and enemy.armor_broken > 0:
             damage = round(damage * 1.25)
+        if self.training and allied and self.lab.key == 'SOUL':
+            self.lab.record_hit(self)
         enemy.hp -= damage
         self.presentation.impact(x, y, damage, damage >= 25, generic_sound=not beast)
         if self.training:
@@ -1335,7 +1340,12 @@ class Game:
         p = self.player
         if self.state != 'play' or self.campaign.shop_open:
             return
+        if self.training and key in training.NAMES:
+            self.lab.start(self, key)
         if key == 'SOUL':
+            if self.training:
+                self.souls.charge = SOUL_COST
+                self.souls.imprint = self.souls.imprint or ('goblin', 38, 10, 32, 14, 18)
             self.souls.summon(self, Enemy)
             return
         if self.training and key in training.SPELLS:
@@ -1344,13 +1354,13 @@ class Game:
         costs = {"Q": 10, "E": 27, "R": 42, **SPELL_COSTS}
         cooldowns = {"Q": .65, "E": 1.7, "R": 6.5, **SPELL_COOLDOWNS}
         if key not in costs:return
-        if p.spell_cd.get(key,0) > 0 or p.mp < costs[key]:
+        if not self.training and (p.spell_cd.get(key,0) > 0 or p.mp < costs[key]):
             if p.mp < costs[key]:
                 self.say("KHÔNG ĐỦ NĂNG LƯỢNG!", 1.0)
             return
         if not self.training:
             p.mp -= costs[key]
-        p.spell_cd[key] = min(1.5, cooldowns[key]) if self.training else cooldowns[key]
+            p.spell_cd[key] = cooldowns[key]
         self.campaign.intro_safe = False
         self.presentation.cast(key, p.x+8+p.facing*15, p.y+7, p.facing)
         p.attack_anim=0.
@@ -1861,6 +1871,15 @@ class Game:
         self.boss_hazards = [hazard for hazard in self.boss_hazards if hazard.active_timer > 0]
 
     def update(self, dt: float) -> None:
+        if self.training:
+            if self.lab.paused:
+                if not self.lab.step:
+                    self.presentation.fire_loop(False)
+                    return
+                self.lab.step = False
+                dt = 1 / FPS
+            else:
+                dt *= self.lab.speed
         self.time += dt
         self.world_audio.update(self)
         if self.state != 'play' or self.campaign.shop_open:
@@ -1994,6 +2013,8 @@ class Game:
             p.spell_cd[k] = max(0, p.spell_cd[k] - dt)
         self.camera_x = clamp(p.x - BASE_W * .42, 0, self.world_w - BASE_W)
 
+        if self.training:
+            self.lab.tick(self, dt)
         self.update_spell_sequences(dt)
         if self.state != "play":
             return
@@ -2161,6 +2182,8 @@ class Game:
                                     proj.splash, .3, .3))
                         proj.life = 0
                         if proj.effect=='fire':
+                            if self.training:
+                                self.lab.record_hit(self, proj)
                             self.accent('E',proj.x,proj.y,1 if proj.vx>=0 else -1)
                             self.presentation.legacy('FIRE_HIT',proj.x,proj.y,1 if proj.vx>=0 else -1)
                             self.presentation.sound('fire-impact')
@@ -2376,6 +2399,8 @@ class Game:
         elif self.state == "play":
             if self.training and key == pygame.K_ESCAPE:
                 training.exit_room(self)
+            elif self.training and training.lab_command(self, key, Enemy):
+                return
             elif self.training and key == pygame.K_TAB:
                 training.next_page(self)
             elif self.training and key in (pygame.K_LEFTBRACKET, pygame.K_RIGHTBRACKET):
@@ -2392,9 +2417,6 @@ class Game:
             elif key in map(ord,training.HOTKEYS.lower()):
                 page = training.PAGES[self.trial_page]
                 self.cast_spell(page[training.HOTKEYS.lower().index(chr(key))])
-            elif self.training and key == pygame.K_f:
-                self.sparring = not self.sparring
-                training.reset(self, Enemy)
             elif key == pygame.K_f:
                 self.interact_npc()
             elif key in (pygame.K_SPACE, pygame.K_UP) and self.player.on_ground:
@@ -2489,6 +2511,10 @@ class Game:
                 self.interact_npc()
             return
         if self.training and self.state == 'play':
+            for rect, key, _, _ in hud_art.lab_buttons(self):
+                if rect.collidepoint(position):
+                    self.handle_key(key)
+                    return
             for i in range(len(training.ROOMS)):
                 if training.room_rect(i).collidepoint(position):
                     training.switch_room(self,i,Enemy)
@@ -3307,6 +3333,12 @@ class Game:
             familiar_contact.draw(self, surface, recoiling)
         self.camera_x = original_camera
         self.draw_hud(surface)
+        if self.training and self.lab.compare and self.lab.key in training.room_book.SPELLS:
+            TEXT_QUEUE[:] = [entry for entry in TEXT_QUEUE if not 41 <= entry[2] < 209]
+            self._preview_rect = pygame.Rect(0, 0, 0, 0)
+            lab_compare.draw(surface, int(self.lab.key[-2:]), self.lab.age, self.lab.boxes,
+                             lambda t,x,y,c: draw_text(surface,t,x,y,c,FONT_TINY,shadow=False))
+            return
         if self.campaign.shop_open:
             TEXT_QUEUE[:] = [entry for entry in TEXT_QUEUE if entry[2] < 205]
         self.draw_campaign(surface)

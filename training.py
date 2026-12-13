@@ -4,6 +4,7 @@ import math
 import random
 import pygame
 from soul_magic import Souls
+from lab_playback import Playback
 from spell_specs import PLAYER_REACH
 import lab_myth, lab_arcane, lab_ultimates, lab_elements, lab_nature, lab_celestial
 from elemental_book import BOOK
@@ -72,7 +73,7 @@ GUIDE = {
     'R':'Nổ ngay phía trước, bán kính 70', 'GRAVITY':'Hút trong tầm 145 rồi nổ ở 1,65 giây',
     'SWORDS':'8 đợt xuyên trong bán kính 68 từ 0,55 giây', 'METEOR':'Rơi sau 0,85 giây, bán kính 90',
     'DRAGON':'Lôi long lao tới 125, trúng sau 0,65 giây', 'CHAINS':'Trói 1 giây trong bán kính 65',
-    'SOUL':'Hạ 3 quái rồi gọi hồn của quái cuối',
+    'SOUL':'Gọi hồn ngay để thử. Trong chiến dịch cần hạ ba quái.',
     'KRAKEN':'2 cú đập xúc tu tại 0,60 và 0,96 giây',
     'SCARAB':'Bọ thần bung cánh, đòn xuyên giáp ở 0,76 giây',
     'WOLF':'Linh lang lao vồ hai nhịp tại 0,48 và 0,81 giây',
@@ -167,14 +168,50 @@ def room_rect(i):
 def switch_room(g,index,enemy_type):
     index %= len(ROOMS)
     g.trial_page = GENERAL_COUNT+(index-1)*3 if index else 0
+    if not index:
+        g.lab.compare = False
     reset(g,enemy_type)
 
 
 def next_page(g):
     clear_numbers(g)
+    g.lab.reset()
     room = room_index(g)
     base = GENERAL_COUNT+(room-1)*3 if room else 0
     g.trial_page = base+(g.trial_page-base+1)%(3 if room else GENERAL_COUNT)
+
+
+def lab_command(g, key, enemy_type):
+    if not g.training:
+        return False
+    lab = g.lab
+    if key == pygame.K_p:
+        lab.paused = not lab.paused
+        lab.step = False
+    elif key == pygame.K_PERIOD:
+        lab.paused = lab.step = True
+    elif key == pygame.K_k:
+        lab.speed = {1.: .5, .5: .25, .25: 1.}[lab.speed]
+    elif key == pygame.K_l:
+        lab.loop = not lab.loop
+    elif key == pygame.K_i:
+        lab.boxes = not lab.boxes
+    elif key == pygame.K_o:
+        lab.single = not lab.single
+        reset(g, enemy_type)
+    elif key == pygame.K_f:
+        g.sparring = not g.sparring
+        reset(g, enemy_type)
+    elif key == pygame.K_v:
+        lab.compare = not lab.compare
+        if lab.compare:
+            if not room_index(g):
+                switch_room(g, 1, enemy_type)
+            page = PAGES[g.trial_page]
+            g.cast_spell(lab.key if lab.key in page else page[0])
+    else:
+        return False
+    return True
 
 
 def duration(key):
@@ -258,7 +295,7 @@ def tooltip(g,s,text):
             'Q':'Trúng ngay · hiệu ứng 0,62s', 'E':'Trúng khi đạn chạm · đuôi nổ 0,55s',
             'R':'Trúng ngay · hiệu ứng 1,10s', 'GRAVITY':'Co sập 1,65s · hết 1,95s',
             'SWORDS':'8 nhịp 0,55–1,53s · hết 1,85s', 'METEOR':'Va chạm 0,85s · hết 1,40s',
-            'SOUL':'Hạ 3 quái để gọi · hồn mạnh dần theo XP',
+            'SOUL':'Gọi ngay trong phòng tập · không cần tích hồn',
             'DRAGON':'Đâm trúng 0,65s · hết 1,25s', 'CHAINS':'Trói 0,45s · hết 1,60s',
         }.get(key,GUIDE[key])
     pygame.draw.rect(s,(9,18,33),(96,64,288,73),border_radius=4)
@@ -275,6 +312,7 @@ def enter(g, player_type, enemy_type, campaign_type):
     if g.training:
         return
     g._campaign_state = (g.__dict__.copy(),random.getstate())
+    g.lab = Playback()
     g.training, g.trial_page, g.sparring = True, 0, False
     g.player, g.campaign, g.souls = player_type(), campaign_type(), Souls()
     g.presentation = copy.copy(g.presentation)
@@ -313,15 +351,18 @@ def targets(g, enemy_type):
     p.facing = direction
     g.enemies = []
     for i,(kind,hp,damage) in enumerate([('goblin',38,10),('skeleton',48,12),('ice',58,14),('demon',68,16)]):
-        x = p.x+direction*(50+52*i)
+        x = p.x+direction*(99 if g.lab.single else 50+52*i)
         a = enemy_type(x,182,kind,hp,hp,32 if g.sparring else 0,damage,14,18,-direction)
         a.patrol_origin, a.attack_cooldown = x, .65 if g.sparring else 99999
         g.enemies.append(a)
+        if g.lab.single:
+            break
     g.respawn = 1.
 
 
 def reset(g, enemy_type):
     g.presentation.fire_loop(False)
+    g.lab.reset()
     clear_numbers(g)
     p = g.player
     p.x, p.y, p.vx, p.vy, p.facing, p.on_ground = 204,178,0,0,1,True
@@ -343,9 +384,6 @@ def reset(g, enemy_type):
 
 def cast(g,key):
     p = g.player
-    if p.spell_cd.get(key,0)>0:
-        return
-    p.spell_cd[key] = duration(key)
     p.attack_pending, p.attack_anim = False, 0
     g.cast_pose, g.last_cast_key = SPELLS[key][3][0], key
     cx = max(24,min(g.world_w-24,p.x+130*p.facing))
