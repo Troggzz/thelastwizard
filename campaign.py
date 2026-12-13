@@ -86,6 +86,16 @@ class Campaign:
         self.current = self.queue.popleft() if self.queue else None
         self.remaining = min(2.9, max(2.1, len(self.current['text'])/13)) if self.current else 0
 
+    def skip_line(self):
+        """Dismiss one bubble without replaying its trigger or consuming later lines."""
+        if not self.current:
+            return False
+        self._advance()
+        if not self.current:
+            self.intro_time = 0.
+            self.intro_safe = False
+        return True
+
     def begin(self, area):
         self.area = area
         self.story_step = 0

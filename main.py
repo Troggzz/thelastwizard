@@ -2268,6 +2268,9 @@ class Game:
         if self.state=='play' and getattr(self,'character_intro',0)>0:
             self.character_intro=0.
             return
+        if (self.state == 'play' and not self.training and not self.campaign.shop_open
+                and key in (pygame.K_RETURN, pygame.K_KP_ENTER) and self.campaign.skip_line()):
+            return
         if self.state == 'play' and self.campaign.shop_open:
             if key in (pygame.K_ESCAPE, pygame.K_f, pygame.K_BACKSPACE):
                 self.campaign.shop_open = False
@@ -3451,7 +3454,7 @@ class Game:
         pygame.draw.line(surface,(80,91,108),(90,126),(390,126))
         for i,line in enumerate(('A / D   Di chuyển       Space   Nhảy       Shift   Lướt',
                                  'U   Nâng cấp       F   Mở quầy       G   Cử chỉ       M   Âm thanh',
-                                 'S   Lưu tại đây          Q   Lưu và về menu',
+                                 'S   Lưu      Q   Lưu và về menu      Enter trong trận   Qua lời thoại',
                                  'Enter / Esc   Tiếp tục')):
             draw_text(surface,line,240,143+i*21,GOLD if i==3 else WHITE,FONT_SMALL,True)
         if self.last_save_notice:
