@@ -1,0 +1,26 @@
+GAME AUDIO CREDITS
+
+Kenney Vleugels — Impact Sounds, Sci-Fi Sounds, Interface Sounds, and RPG Audio.
+CC0 1.0 Universal. The original license files are in assets/audio/.
+https://kenney.nl
+
+Existing offline samples used to build the audio bank (OpenGameArt.org)
+TinyWorlds — Forest Ambience, /content/forest-ambience
+syncopika — Cricket Sounds, /content/cricket-sounds
+untamedpixels and contributors — /content/150-combat-sound-effects
+artisticdude — /content/rpg-sound-pack
+qubodup — /content/earth-element-magic-spell
+Augmentality (Brandon Morris) — /content/spell-sounds
+Other sample collections documented in the project reference pages include
+Magic Spell SFX by JaggedStone and Spell Sounds Starter Pack by p0ss.
+The file assets/audio/mix/mixes.json lists the samples in each spell mix.
+
+Original procedural compositions and UI chimes are generated locally by
+tools/build_score.py. The three looping tracks use the game's shared Lantern
+motif. Rebuild offline with Python and NumPy.
+
+Spell mixes and campaign ambience are locally authored combinations and
+synthesis. See tools/build_spell_audio.py and tools/build_world_audio.py.
+Source pack licenses and identification are recorded in assets/audio/ and
+assets/REFERENCE_SOURCES.md. The game does not require network access.
+

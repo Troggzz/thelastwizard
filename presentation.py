@@ -3,6 +3,7 @@ import json
 import math
 import random
 import pygame
+import audio_config
 import actor_art
 import legacy_vfx
 import extra_spell_vfx
@@ -11,9 +12,10 @@ from spell_specs import GRAVITY_IMPACT, SWORD_HIT_TIMES, METEOR_IMPACT, SPELL_DU
 class Presentation:
     def __init__(self, assets):
         self.sounds = {}
-        self.mix_dir = assets / 'audio' / 'mix'
+        self.mix_dir = assets / audio_config.MIX
+        self.levels = audio_config.Levels()
+        self.gains = {}
         self.last_sound = {}
-        self.muted = False
         self.effects = []
         self.numbers = []
         self.freeze = 0.0
@@ -55,19 +57,11 @@ class Presentation:
             self.legacy_materials[key]=(prepared,tuple(round(value*scale) for value in pivot),fps)
         if pygame.mixer.get_init():
             pygame.mixer.set_num_channels(24)
-            pygame.mixer.set_reserved(4)  # Summons, day/night ambience, flying fireball.
-            for path in list((assets/'audio').glob('*.ogg'))+list((assets/'audio').glob('*.wav')):
-                if (self.mix_dir / (path.stem+'.wav')).exists():
-                    continue
-                sound = pygame.mixer.Sound(str(path))
-                sound.set_volume(.67 if path.stem.startswith('beast-') else .22 if path.stem == 'cast' else .35)
-                self.sounds[path.stem] = sound
-            for path in self.mix_dir.glob('*.wav'):
-                sound = pygame.mixer.Sound(str(path))
-                sound.set_volume(.61 if path.stem.startswith('beast-') else
-                                 .17 if path.stem in ('hit','heavy','fire-loop') else
-                                 .31 if path.stem.endswith('-cast') else .44)
-                self.sounds[path.stem] = sound
+            pygame.mixer.set_reserved(6)  # Summon, two ambiences, fireball, music, UI.
+            for name, path in audio_config.files(assets).items():
+                self.sounds[name] = pygame.mixer.Sound(str(path))
+                self.gains[name] = audio_config.gain(name, path.parent == self.mix_dir)
+            self.set_volume(self.volume)
         manifest = assets/'reference'/'frames.json'
         if manifest.exists():
             self.frames = actor_art.enemy_frames(manifest.parent)
@@ -130,6 +124,34 @@ class Presentation:
         for i in range(3):
             pygame.draw.circle(surface,(244,199,100),(x+18+round(math.sin(time+i)*3),foot-15-i*4),1)
 
+    @property
+    def volume(self):
+        return self.levels.volume
+
+    @property
+    def muted(self):
+        return self.levels.muted
+
+    @muted.setter
+    def muted(self, value):
+        self.levels.muted = bool(value)
+        if self.muted and pygame.mixer.get_init():
+            pygame.mixer.stop()
+
+    def set_volume(self, value):
+        self.levels.volume = min(1., max(0., float(value)))
+        if self.volume > 0:
+            self.muted = False
+        if pygame.mixer.get_init():
+            for name, sound in self.sounds.items():
+                sound.set_volume(self.gains[name] * self.volume)
+
+    def ui_sound(self, action):
+        # Menu time is frozen, so bypass the combat sound debounce.
+        sound = self.sounds.get(audio_config.UI[action])
+        if sound and not self.muted and pygame.mixer.get_init():
+            pygame.mixer.Channel(5).play(sound)
+
     def sound(self, name):
         if self.muted or self.elapsed-self.last_sound.get(name,-10) < .065:
             return
@@ -156,8 +178,7 @@ class Presentation:
                  'GRAVITY':(190,110,255),'SWORDS':(90,205,255),
                  'METEOR':(255,125,50),'DRAGON':(130,225,255),'CHAINS':(210,150,95)}[key]
         self.effects.append([x,y,.34,.34,color,key,facing])
-        self.sound({'Q':'storm','E':'flame','R':'void-rupture','GRAVITY':'gravity',
-                    'SWORDS':'sword-summon','METEOR':'meteor-charge','DRAGON':'dragon-cast','CHAINS':'chains-cast'}[key])
+        self.sound(audio_config.CASTS[key])
 
     def spell_sequence(self, key, x, y, facing=1, *, travel=180):
         """Cùng mốc thời gian với sát thương; không chạy khi thế giới tạm dừng."""

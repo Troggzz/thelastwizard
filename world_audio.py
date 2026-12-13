@@ -1,13 +1,10 @@
-"""Campaign soundscape. Channels 1 and 2 are reserved by Presentation."""
+"""Campaign soundscape and music on dedicated mixer channels."""
 from math import sqrt
 
 import pygame
 
 from day_cycle import night_strength
-
-
-# The underground, glacier and citadel have no forest insects at night.
-BEDS = (('day','night'), ('vault','depth'), ('frost','depth'), ('ash','depth'))
+from audio_config import BEDS, SCORE
 
 
 class WorldAudio:
@@ -16,9 +13,12 @@ class WorldAudio:
         self.layers = ()
         self.current_cue = None
         self.scene = None
+        self.track = None
 
     def stop(self):
         if pygame.mixer.get_init():
+            if self.track:
+                pygame.mixer.Channel(4).stop()
             for channel in self.layers:
                 channel.stop()
             if self.current_cue:
@@ -26,6 +26,19 @@ class WorldAudio:
         self.layers = ()
         self.current_cue = None
         self.scene = None
+        self.track = None
+
+    def music(self, track):
+        if track == self.track:
+            return
+        channel = pygame.mixer.Channel(4)
+        sound = self.presentation.sounds.get(SCORE.get(track))
+        if sound:
+            channel.play(sound, loops=-1, fade_ms=360)
+        else:
+            channel.stop()
+        channel.set_volume(.30)
+        self.track = track
 
     def cue(self, name):
         if self.presentation.muted or not pygame.mixer.get_init():
@@ -39,7 +52,7 @@ class WorldAudio:
 
     def update(self, game):
         if self.presentation.muted or game.training or not pygame.mixer.get_init():
-            if self.scene or self.current_cue:
+            if self.scene is not None or self.current_cue:
                 self.stop()
             return
         scene = game.state
@@ -60,6 +73,7 @@ class WorldAudio:
             elif scene in ('memory','ending','gameover'):
                 self.cue('defeat' if scene=='gameover' else scene)
         if self.layers:
+            self.music('battle' if game.boss and not game.boss.dead else 'journey')
             dark = night_strength(game.day_time)
             # Keep the vault echo, glacier wind or volcanic rumble audible
             # under the shared night drone. Only the forest changes beds fully.
@@ -67,3 +81,5 @@ class WorldAudio:
             level = .17 if game.campaign.shop_open or game.boss else .32
             self.layers[0].set_volume(level*sqrt(1-mix))
             self.layers[1].set_volume(level*.8*sqrt(mix))
+        elif scene in ('menu', 'lobby', 'victory'):
+            self.music('home')
