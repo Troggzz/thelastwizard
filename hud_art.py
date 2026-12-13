@@ -1,0 +1,138 @@
+"""Compact pixel HUD with a quiet center playfield."""
+import pygame
+import training
+import day_cycle
+from spell_specs import SPELL_COSTS
+
+def draw(g,s,draw_text,font,tiny):
+    p=g.player
+    def text(t,x,y,col=(223,230,229),small=False):
+        draw_text(s,str(t),x,y,col,tiny if small else font,shadow=False)
+    def card(rect):
+        pygame.draw.rect(s,(12,21,29),rect)
+        pygame.draw.rect(s,(66,87,98),rect,1)
+        pygame.draw.line(s,(153,137,100),(rect[0]+2,rect[1]),(rect[0]+13,rect[1]))
+    card((7,6,157,41))
+    portrait=pygame.transform.scale(g.skin_portraits.get(g.equipped_skin,g.mage_portrait),(33,33))
+    s.blit(portrait,(10,10))
+    text('ELANDOR',48,9,(226,204,155));text('Lv '+str(p.level),130,9)
+    for y,value,total,color,label in [(23,p.hp,p.max_hp,(193,73,81),'HP'),(33,p.mp,p.max_mp,(67,146,183),'MP')]:
+        text(label,48,y-2,small=True)
+        pygame.draw.rect(s,(27,38,47),(63,y,94,6))
+        pygame.draw.rect(s,color,(63,y,round(94*max(0,min(1,value/total))),6))
+        pygame.draw.line(s,tuple(min(255,c+45) for c in color),(63,y),(63+round(94*max(0,min(1,value/total))),y))
+        text(str(int(value))+'/'+str(total),91,y-2,(255,255,255),True)
+    spirit = g.souls
+    mint = (110,241,201)
+    card((7,47,157,15))
+    text(f'HỒN {spirit.charge}/3',12,49,mint)
+    for i in range(3):
+        pygame.draw.rect(s,mint if spirit.charge>i else (44,75,80),(53+i*11,52,9,5))
+    text(f'{spirit.percent}%  '+(f'XP {spirit.kills%8}/8' if spirit.percent<100 else 'TỐI ĐA'),91,49,mint)
+    card((312,6,161,35))
+    if g.training:
+        text('PHÒNG TẬP   /   '+training.TITLES[g.trial_page],318,10,(248,210,140))
+        text('Tab  Đổi bộ     Backspace  Đặt lại',318,24)
+        page=training.PAGES[g.trial_page]
+        if 'SOUL' in page:
+            soul_slot=page.index('SOUL')
+            soul_key=f'{soul_slot+1}/{training.HOTKEYS[soul_slot]}'
+            text(('' if spirit.charge==3 else 'Hạ 3 quái  ·  ')+soul_key+'  Gọi hồn',10,64,mint)
+        else:
+            tier=(g.trial_page-training.GENERAL_COUNT)%3+1
+            text(f'Bộ {tier}/3   ·   [  ]  Đổi phòng',10,64,mint)
+        text('F   Quái đang tấn công' if g.sparring else 'F   Cho quái tấn công',318,43,(239,221,179))
+    else:
+        text(g.area['name'],319,10,(226,204,155))
+        card((312,41,161,16))
+        _, darkness, dusk, dawn = day_cycle.light(g.day_time)
+        if darkness>.5:
+            color=(177,205,255)
+            pygame.draw.circle(s,color,(322,49),5)
+            pygame.draw.circle(s,(12,21,29),(324,47),4)
+        else:
+            color=(255,196,108) if max(dusk,dawn)>.25 else (255,230,136)
+            pygame.draw.circle(s,color,(322,49),3)
+            for dx,dy in ((0,5),(0,-5),(-5,0),(5,0),(4,4),(-4,-4),(-4,4),(4,-4)):
+                s.set_at((322+dx,49+dy),color)
+        text(day_cycle.clock_text(g.day_time),332,43,color)
+        if darkness>.01:
+            text('Quái mạnh hơn',370,43,(253,164,126))
+            for i in range(5):
+                s.fill((247,120,90) if i<round(darkness*5) else (76,54,63),(444+4*i,52-i,3,2+i))
+        else:
+            text('Hoàng hôn' if dusk>.1 else 'Bình minh' if dawn>.1 else 'Ban ngày',370,43,color)
+        text(f'{g.coins} vàng   {g.gems} ngọc    {len(g.boss_relics_collected)}/4 ấn',319,23,small=True)
+        pygame.draw.rect(s,(37,53,62),(320,37,145,2))
+        pygame.draw.rect(s,(198,172,113),(320,37,round(145*min(1,p.x/g.world_w)),2))
+        if g.campaign.shop_open:
+            objective = '1–4  Mua đồ   ·   Esc  Đóng quầy'
+        elif g.campaign.near_npc(p.x):
+            objective = 'F  Mở quầy   ·   Qua cổng →'
+            if g.gesture and g.gesture.enabled:
+                objective = 'F / Giữ 1 ngón   ·   Qua cổng →'
+        elif g.portal_x is not None:
+            objective = 'Gặp người bán trước cổng →' if g.campaign.merchant_ready else 'Qua cổng →'
+        elif g.boss:
+            objective = 'Đã hạ thủ lĩnh' if g.boss.dead else 'Hạ thủ lĩnh để mở cổng'
+        elif g.quest_completed:
+            objective = 'Tìm thủ lĩnh ở cuối đường →'
+        else:
+            goal=g.area['quest_goal']
+            objective=g.area['quest_name']+f'   {min(goal,g.quest_kills)}/{goal}'
+        card((7,62,157,16))
+        text(objective,11,64,(244,228,193))
+    skills=[('Q','SÉT',(112,207,237)),('E','LỬA',(236,148,79)),('R','HƯ KHÔNG',(170,123,209)),('GRAVITY','HÚT',(183,131,224)),('SWORDS','KIẾM',(154,207,221)),('METEOR','THẠCH',(230,159,103)),('SOUL','GỌI HỒN',mint),('DRAGON','LÔI LONG',(125,218,239)),('CHAINS','XIỀNG',(204,174,130))]
+    elements={'Q':'LÔI','E':'HỎA','R':'HƯ VÔ','GRAVITY':'HƯ VÔ','SWORDS':'KIM','METEOR':'HỎA','SOUL':'LINH','DRAGON':'LÔI','CHAINS':'ÁM'}
+    keys=training.HOTKEYS
+    if g.training and g.trial_page:
+        skills=[(k,training.SPELLS[k][0],training.SPELLS[k][2]) if k!='SOUL' else skills[6] for k in training.PAGES[g.trial_page]]
+        elements.update({k:v[1] for k,v in training.SPELLS.items()})
+    top = 209 if g.training else 215
+    pygame.draw.rect(s,(9,16,23),(0,top,480,270-top))
+    pygame.draw.line(s,(79,94,103),(0,top),(480,top))
+    costs={'Q':10,'E':27,'R':42,**SPELL_COSTS}
+    if g.training:
+        for i,name in enumerate(training.ROOMS):
+            rect=training.room_rect(i)
+            active=training.room_index(g)==i
+            ink=training.SPELLS[training.PAGES[training.GENERAL_COUNT+3*(i-1)][0]][2] if i else mint
+            pygame.draw.rect(s,ink if active else (24,37,50),rect,border_radius=2)
+            draw_text(s,name,*rect.center,(10,21,31) if active else ink,tiny,True,False)
+    for i,(key,label,color) in enumerate(skills):
+        if g.training:
+            rect=training.slot_rect(i)
+            x,y=rect.topleft
+            card(rect)
+            cd=p.spell_cd.get(key,0)
+            if cd>0:
+                pygame.draw.rect(s,(36,53,68),(x+1,y+1,39,23))
+            text(f'{i+1}/{keys[i]}',x+3,y+1,color)
+            if cd>0:
+                text(f'{cd:.1f}s',x+23,y+2,(239,221,179),True)
+            short = {'BĂNG THƯƠNG':'B. Thương','THIÊN QUANG':'T. Quang','PHONG ĐAO':'P. Đao',
+                     'NHẬT DIỆM':'N. Diệm','HỒ QUANG':'H. Quang','THÁNH ĐIỆN':'T. Điện',
+                     'THẦN CHÙY':'T. Chùy','SONG LONG':'S. Long','SONG TRẢM':'S. Trảm',
+                     'THẦN MỘC':'T. Mộc','NHẬT THỰC':'N. Thực','THIÊN TRỤ':'T. Trụ'}
+            draw_text(s,short.get(label,label.title()),rect.centerx,y+17,(235,242,244),tiny,True,False)
+            pygame.draw.line(s,color,(x+2,y+25),(x+38,y+25))
+            continue
+        x=8+i*52;card((x,221,48,34))
+        pygame.draw.line(s,color,(x+3,223),(x+44,223),2)
+        text(keys[i],x+4,226,color);text(elements[key],x+15,226,color,True);text(label,x+4,236,color,True)
+        cd=p.spell_cd.get(key,0)
+        status = str(costs.get(key,0))+' MP'
+        if key=='SOUL':
+            status = 'SẴN SÀNG' if spirit.charge==3 else f'{spirit.charge}/3 hồn'
+        text(format(cd,'.1f')+'s' if cd>0 else status,x+4,245,(179,198,205),True)
+    controls = 'J  Trượng    Shift  Lướt    Esc  Rời phòng' if g.training else f'A/D  Đi    J  Trượng    Shift  Lướt    1  Máu ×{p.potions_hp}    2  Mana ×{p.potions_mp}'
+    text(controls,10,258,(193,211,218),True)
+    footer=('1+2  Vân Long     3+4  Đại Phá Lăng Kính' if g.training and training.PAGES[g.trial_page]==training.FUSIONS else
+            '1–9  Phím đơn     [  ]  Đổi phòng     Rê ô xem chiêu' if g.training else
+            f'U  Nâng cấp +{p.skill_points}' if p.skill_points else 'F  Tương tác   Esc  Dừng' if p.dash_cd<=0 else f'Lướt  {p.dash_cd:.1f}s')
+    text(footer,185 if g.training else 262,258,mint,True)
+    if g.message_timer>0 and not g.campaign.shop_open and g.campaign.current is None:
+        text(g.message,12,202,(235,207,146),True)
+    if g.training:
+        training.tooltip(g,s,text)
+    g.draw_gesture_hud(s)

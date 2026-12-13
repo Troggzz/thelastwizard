@@ -1,0 +1,4 @@
+pygame>=2.5.0
+# Cu chi tay bang webcam (tuy chon). MediaPipe >= 0.10.14, dung Tasks API.
+mediapipe>=0.10.14
+opencv-contrib-python>=4.8

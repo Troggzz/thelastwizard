@@ -1,0 +1,3584 @@
+"""PHÁP SƯ CUỐI CÙNG - Trò chơi nhập vai hành động 2D
+
+Python 3.10+ / Pygame. Đồ họa được vẽ bằng mã, không cần bộ tài nguyên riêng.
+Trò chơi hiển thị ở độ phân giải 480x270 và được phóng lên cửa sổ 1920x1080.
+"""
+from __future__ import annotations
+
+import json
+import math
+import os
+import random
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Optional
+
+import pygame
+from campaign import Campaign, STOCK, NPCS
+from presentation import Presentation
+import melee_animation as melee
+import world_art
+import day_cycle
+from world_audio import WorldAudio
+import ending
+import prologue
+import hud_art
+import gate_art
+import actor_art
+import training
+import impact_art
+import spell_lighting
+import familiar_contact
+from soul_magic import Souls
+from spell_specs import (PLAYER_REACH, BOSS_REACH, GRAVITY_IMPACT, SWORD_HIT_TIMES, METEOR_IMPACT,
+                         SPELL_DURATIONS, SPELL_COSTS, SPELL_COOLDOWNS)
+
+try:  # Điều khiển bằng cử chỉ tay là tính năng tùy chọn.
+    from gesture_control import BINDINGS as GESTURE_BINDINGS, GestureController
+except Exception:  # noqa: BLE001 - thiếu file/thư viện thì game vẫn chạy bằng bàn phím
+    GestureController = None  # type: ignore[assignment]
+    GESTURE_BINDINGS = {}
+
+# -----------------------------------------------------------------------------
+# Configuration
+# -----------------------------------------------------------------------------
+WINDOW_W, WINDOW_H = 1920, 1080
+BASE_W, BASE_H = 480, 270
+FPS = 60
+SAVE_PATH = Path(__file__).with_name("save.json")
+TITLE = "PHÁP SƯ CUỐI CÙNG"
+
+pygame.init()
+pygame.display.set_caption(TITLE)
+WINDOW = pygame.display.set_mode((WINDOW_W, WINDOW_H))
+CANVAS = pygame.Surface((BASE_W, BASE_H))
+CLOCK = pygame.time.Clock()
+
+# Segoe UI / Arial include Vietnamese diacritics on Windows.
+def ui_font(size: int, bold: bool = True):
+    return pygame.font.SysFont("segoeui", size, bold=bold) or pygame.font.Font(None, size)
+
+FONT_TINY = ui_font(6)
+FONT_SMALL = ui_font(7)
+FONT = ui_font(8)
+FONT_MED = ui_font(10)
+FONT_BIG = ui_font(15)
+FONT_TITLE = ui_font(22)
+
+WHITE = (245, 240, 255)
+GOLD = (255, 207, 92)
+PURPLE = (174, 105, 255)
+CYAN = (96, 220, 255)
+RED = (242, 82, 96)
+GREEN = (106, 225, 135)
+DARK = (10, 12, 30)
+
+AREAS = [
+    {
+        "name": "RỪNG TINH LINH",
+        "subtitle": "Phong ấn Sinh Mệnh đang bị bóng tối điều khiển",
+        "boss": "CỔ THỤ THỨC TỈNH",
+        "boss_title": "Người bảo vệ khu rừng bị bóng tối điều khiển",
+        "sky": (20, 28, 74), "far": (36, 50, 112), "near": (27, 47, 68),
+        "ground": (48, 73, 68), "accent": (140, 83, 255),
+        "enemy": ["slime", "goblin", "goblin"],
+        "enemy_art": ("slime-lightning", "tree", "mushroom"),
+        "boss_color": (74, 178, 99), "boss_kind": "goblin", "gem": "MẢNH PHONG ẤN SINH MỆNH",
+        "boss_style": "roots",
+        "boss_frame_prefix": "thu_than_co_moc",
+        "quest_name": "Diệt 8 quái rừng",
+        "quest_goal": 8, "quest_reward": (60, 80, 3, 3),
+        "story": "Aetheria từng được Hội Pháp Sư Cổ Đại bảo vệ bằng Trái Tim Nguyên Sơ. Ma Vương Varkhan phá vỡ bốn phong ấn; người thầy của Elandor hy sinh và trao cây trượng cổ cho học trò cuối cùng. Tại đây, phong ấn Sinh Mệnh khiến Cổ Thụ hóa điên cuồng. Hãy giải thoát cho bà và lấy mảnh phong ấn đầu tiên.",
+        "epilogue": "Cổ Thụ: “Ánh sáng đã trở lại. Hãy mang mảnh phong ấn Sinh Mệnh đi. Bóng tối dưới lòng đất đang chờ con.”",
+    },
+    {
+        "name": "HẦM NGỤC VỌNG ÂM",
+        "subtitle": "Lần theo dấu vết phong ấn Độc Tố trong hầm sâu",
+        "boss": "CHÚA TỂ ĐỘC DƯỢC",
+        "boss_title": "Pháp sư nghiên cứu độc dược bị tha hóa",
+        "sky": (24, 16, 47), "far": (49, 31, 75), "near": (40, 31, 54),
+        "ground": (67, 51, 57), "accent": (190, 87, 255),
+        "enemy": ["skeleton", "bat", "skeleton"],
+        "enemy_art": ("skeleton-lightning", "bat", "mage"),
+        "boss_color": (143, 222, 91), "boss_kind": "skeleton", "gem": "MẢNH PHONG ẤN ĐỘC TỐ",
+        "boss_style": "poison",
+        "boss_frame_prefix": "doc_xa_ham_nguc",
+        "quest_name": "Dọn dẹp phòng thí nghiệm",
+        "quest_goal": 10, "quest_reward": (80, 100, 3, 3),
+        "story": "Phong ấn Độc Tố bị phá hủy, khí độc từ phòng thí nghiệm tràn vào Hầm Ngục Vọng Âm. Chúa Tể Độc Dược từng tìm thuốc giải cho năng lượng hắc ám, nhưng chất độc đã chiếm lấy ông. Hãy xuống hầm sâu, tìm nguồn độc và giải thoát cho ông.",
+        "epilogue": "Chúa Tể Độc Dược: “Ta đã thất bại... nhưng con vẫn còn cơ hội. Đừng để chuyện này lặp lại.”",
+    },
+    {
+        "name": "VƯƠNG QUỐC BĂNG GIÁ",
+        "subtitle": "Giải thoát nữ hoàng và phong ấn Băng Tâm",
+        "boss": "NỮ HOÀNG BĂNG SƯƠNG",
+        "boss_title": "Người bảo vệ tự đóng băng để giữ phong ấn",
+        "sky": (18, 44, 84), "far": (54, 101, 148), "near": (38, 81, 116),
+        "ground": (110, 151, 171), "accent": (88, 215, 255),
+        "enemy": ["ice", "bat", "ice"],
+        "enemy_art": ("skeleton-ice", "slime-ice", "knight-ice"),
+        "boss_color": (114, 204, 255), "boss_kind": "ice", "gem": "MẢNH PHONG ẤN BĂNG TÂM",
+        "boss_style": "ice",
+        "boss_frame_prefix": "cu_long_bang_gia",
+        "quest_name": "Giải thoát 12 linh băng",
+        "quest_goal": 12, "quest_reward": (100, 125, 3, 3),
+        "story": "Phong ấn Băng Tâm bị tổn thương đã bao phủ vương quốc trong mùa đông vĩnh cửu. Nữ Hoàng Băng Sương tự đóng băng mình để giữ phong ấn, nhưng bóng tối biến sự hy sinh ấy thành lời nguyền. Hãy vượt bão tuyết và giải thoát cho bà.",
+        "epilogue": "Nữ Hoàng Băng Sương: “Con đã giải thoát vương quốc. Sức mạnh không nằm ở sự kiểm soát, mà ở ý chí bảo vệ.”",
+    },
+    {
+        "name": "PHÁO ĐÀI MA VƯƠNG",
+        "subtitle": "Truy tìm sự thật về Varkhan và Trái Tim Nguyên Sơ",
+        "boss": "HỎA NGỤC MA VƯƠNG VARKHAN",
+        "boss_title": "Cựu pháp sư cổ đại bị tham vọng thiêu đốt",
+        "sky": (54, 12, 37), "far": (93, 26, 62), "near": (62, 25, 43),
+        "ground": (83, 43, 54), "accent": (255, 86, 123),
+        "enemy": ["demon", "skeleton", "demon"],
+        "enemy_art": ("knight", "skeleton-fire", "slime-fire"),
+        "boss_color": (218, 74, 111), "boss_kind": "demon", "gem": "MẢNH PHONG ẤN HỎA NGUYÊN",
+        "boss_style": "fire",
+        "boss_frame_prefix": "ma_vuong_hoa_nguc",
+        "quest_name": "Tiêu diệt 14 quân ma",
+        "quest_goal": 14, "quest_reward": (140, 180, 3, 3),
+        "story": "Sau khi bốn phong ấn suy yếu, Varkhan, cựu pháp sư của Hội, muốn kiểm soát mọi nguồn ma lực để tạo ra một thế giới hoàn hảo. Tham vọng khiến ông hóa thành Ma Vương và phá hủy cân bằng Aetheria. Hãy đánh bại Varkhan, lấy mảnh Hỏa Nguyên và khôi phục Trái Tim.",
+        "epilogue": "Varkhan: “Ta từng tin phép thuật có thể cứu tất cả.”\nElandor: “Người không thiếu sức mạnh; người đã quên lý do mình bắt đầu.”",
+    },
+]
+
+BOSS_PLAYER_ATTACK_FRAMES = {
+    "roots": (4, 5, 6),
+    "ice": (5,),
+    "fire": (4, 5),
+}
+ENEMY_CONSUMABLE_DROP_CHANCE = 0.65
+MAP4_MAX_HP_BONUS = 30
+MAP4_POWER_BONUS = 2
+
+# Legacy combat values preserved at the end of the old progression.
+# Boss relics distribute this stat increase evenly across all four chapters.
+LEGACY_FINAL_STATS = {
+    "max_hp": 204,
+    "max_mp": 256,
+    "power": 5,
+    "defense": 0,
+    "speed": 120,
+}
+
+BOSS_RELICS = [
+    {
+        "name": "BÁU VẬT SINH MỆNH",
+        "bonuses": {"max_hp": 6, "max_mp": 4, "power": 1},
+        "color": (113, 220, 111),
+    },
+    {
+        "name": "BÁU VẬT ĐỘC TỐ",
+        "bonuses": {"max_hp": 6, "max_mp": 4, "power": 1},
+        "color": (154, 226, 73),
+    },
+    {
+        "name": "BÁU VẬT BĂNG TÂM",
+        "bonuses": {"max_hp": 6, "max_mp": 4, "power": 1},
+        "color": (104, 221, 255),
+    },
+    {
+        "name": "BÁU VẬT HỎA NGUYÊN",
+        "bonuses": {"max_hp": 6, "max_mp": 4, "power": 1},
+        "color": (255, 104, 52),
+    },
+]
+
+PLAYER_SKINS = {
+    "classic": {"name": "ÁO CHOÀNG CỔ ĐIỂN", "price": 0, "tint": (255, 255, 255, 255)},
+    "forest": {"name": "LINH HỒN RỪNG", "price": 120, "tint": (190, 255, 180, 255)},
+    "ice": {"name": "BĂNG TÂM", "price": 180, "tint": (165, 220, 255, 255)},
+    "fire": {"name": "HỎA NGUYÊN", "price": 240, "tint": (255, 175, 145, 255)},
+}
+SKIN_IDS = list(PLAYER_SKINS)
+TRAIN_RECT = pygame.Rect(135, 115, 210, 27)
+MAIN_START_RECT = pygame.Rect(135, 151, 210, 30)
+MAIN_SHOP_RECT = pygame.Rect(135, 188, 210, 28)
+SHOP_CARD_RECTS = [
+    pygame.Rect(34, 57, 199, 63), pygame.Rect(247, 57, 199, 63),
+    pygame.Rect(34, 130, 199, 63), pygame.Rect(247, 130, 199, 63),
+]
+SHOP_ACTION_RECT = pygame.Rect(125, 204, 230, 28)
+SHOP_BACK_RECT = pygame.Rect(170, 244, 140, 20)
+
+# -----------------------------------------------------------------------------
+# Helpers
+# -----------------------------------------------------------------------------
+def clamp(v: float, lo: float, hi: float) -> float:
+    return max(lo, min(hi, v))
+
+def tint_sprite(sprite: pygame.Surface, tint: tuple[int, int, int, int]) -> pygame.Surface:
+    tinted = sprite.copy()
+    tinted.fill(tint, special_flags=pygame.BLEND_RGBA_MULT)
+    return tinted
+
+
+def fit_surface(image: pygame.Surface, size: tuple[int, int]) -> pygame.Surface:
+    scale = min(size[0] / image.get_width(), size[1] / image.get_height())
+    fitted_size = (max(1, int(image.get_width() * scale)),
+                   max(1, int(image.get_height() * scale)))
+    return pygame.transform.scale(image, fitted_size)
+
+
+# Text is drawn as a high-resolution overlay after the pixel-art scene is scaled.
+# This keeps the scenery crisp while making Vietnamese UI text smooth and readable.
+TEXT_QUEUE: list[tuple] = []
+UI_FONT_CACHE: dict[tuple[int, bool], pygame.font.Font] = {}
+
+def draw_text(surface: pygame.Surface, text: str, x: int, y: int,
+              color=WHITE, font=FONT, center=False, shadow=True) -> None:
+    # Keep layout coordinates in the 480x270 game canvas; render glyphs at
+    # native 1920x1080 resolution in Game.render().
+    TEXT_QUEUE.append((str(text), int(x), int(y), color, font.get_height(), bool(center), bool(shadow)))
+
+def flush_ui_text(target: pygame.Surface) -> None:
+    scale_x = target.get_width() / BASE_W
+    scale_y = target.get_height() / BASE_H
+    for text, x, y, color, logical_height, center, shadow in TEXT_QUEUE:
+        px_size = max(14, round(logical_height * scale_y))
+        key = (px_size, True)
+        font_obj = UI_FONT_CACHE.get(key)
+        if font_obj is None:
+            font_path = pygame.font.match_font('segoeui') or pygame.font.match_font('arial')
+            font_obj = pygame.font.Font(font_path, px_size) if font_path else pygame.font.Font(None, px_size)
+            font_obj.set_bold(True)
+            UI_FONT_CACHE[key] = font_obj
+        image = font_obj.render(text, True, color)
+        rect = image.get_rect()
+        if center:
+            rect.center = (round(x * scale_x), round(y * scale_y))
+        else:
+            rect.topleft = (round(x * scale_x), round(y * scale_y))
+        if shadow:
+            shadow_img = font_obj.render(text, True, (8, 8, 22))
+            target.blit(shadow_img, rect.move(max(1, round(scale_x)), max(1, round(scale_y))))
+        target.blit(image, rect)
+    TEXT_QUEUE.clear()
+
+
+def panel(surface: pygame.Surface, rect: pygame.Rect, fill=(12, 15, 39, 225),
+          border=(119, 91, 185), width=1) -> None:
+    layer = pygame.Surface(rect.size, pygame.SRCALPHA)
+    layer.fill(fill)
+    surface.blit(layer, rect.topleft)
+    pygame.draw.rect(surface, border, rect, width)
+    pygame.draw.rect(surface, (35, 30, 65), rect.inflate(-4, -4), 1)
+    # pixel corner ornaments
+    for px, py in [(rect.left + 3, rect.top + 3), (rect.right - 5, rect.top + 3),
+                   (rect.left + 3, rect.bottom - 5), (rect.right - 5, rect.bottom - 5)]:
+        surface.fill(GOLD, (px, py, 2, 2))
+
+
+def bar(surface: pygame.Surface, x: int, y: int, w: int, h: int,
+        value: float, maximum: float, color, label: str = "") -> None:
+    pygame.draw.rect(surface, (14, 13, 28), (x, y, w, h))
+    pygame.draw.rect(surface, (117, 117, 150), (x, y, w, h), 1)
+    ratio = 0 if maximum <= 0 else clamp(value / maximum, 0, 1)
+    if ratio > 0:
+        pygame.draw.rect(surface, color, (x + 1, y + 1, int((w - 2) * ratio), h - 2))
+        pygame.draw.line(surface, tuple(min(255, c + 50) for c in color),
+                         (x + 2, y + 1), (x + int((w - 2) * ratio), y + 1))
+    if label:
+        draw_text(surface, label, x + w // 2, y + h // 2, WHITE, FONT_SMALL, True)
+
+
+def save_json(data: dict) -> bool:
+    try:
+        staging = SAVE_PATH.with_suffix('.json.tmp')
+        staging.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        staging.replace(SAVE_PATH)
+        return True
+    except OSError:
+        return False
+
+
+def load_json() -> Optional[dict]:
+    try:
+        if SAVE_PATH.exists():
+            return json.loads(SAVE_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    return None
+
+# -----------------------------------------------------------------------------
+# Game entities
+# -----------------------------------------------------------------------------
+@dataclass
+class Particle:
+    x: float
+    y: float
+    vx: float
+    vy: float
+    life: float
+    color: tuple
+    size: int = 2
+
+    def update(self, dt: float) -> None:
+        self.x += self.vx * dt
+        self.y += self.vy * dt
+        self.vy += 38 * dt
+        self.life -= dt
+
+
+@dataclass
+class Projectile:
+    x: float
+    y: float
+    vx: float
+    damage: int
+    color: tuple
+    radius: int = 3
+    splash: int = 0
+    owner: str = "player"
+    life: float = 2.5
+    vy: float = 0.0
+    effect: str = ""
+    origin_x: Optional[float] = None
+    reach: float = math.inf
+
+
+@dataclass
+class Enemy:
+    x: float
+    y: float
+    kind: str
+    hp: int
+    max_hp: int
+    speed: float
+    damage: int
+    w: int = 12
+    h: int = 15
+    direction: int = -1
+    attack_timer: float = 0.0
+    hurt_timer: float = 0.0
+    dead: bool = False
+    anim_time: float = 0.0
+    attack_anim: float = 0.0
+    attack_cooldown: float = 0.0
+    knockback: float = 0.0
+    knockback_vx: float = 0.0
+    death_timer: float = 0.0
+    patrol_origin: float = 0.0
+    patrol_phase: float = 0.0
+    frozen: float = 0.0
+    moving: bool = False
+    walk_distance: float = 0.
+    ranged_attack: bool = False
+    hp_visible: float = 0.
+    walk_phase: float = 0.
+    stagger: float = 0.
+    armor_broken: float = 0.
+    recoil: Optional[tuple] = None
+    summon_contact: Optional[tuple] = None
+    airborne_ground: Optional[float] = None
+    spawn_id: int = -1
+
+
+@dataclass
+class LootDrop:
+    x: float
+    y: float
+    kind: str
+    relic_index: int = -1
+    life: float = 24.0
+    age: float = 0.0
+    vy: float = -34.0
+    collected: bool = False
+
+
+@dataclass
+class Boss:
+    x: float
+    y: float
+    name: str
+    hp: int
+    max_hp: int
+    color: tuple
+    kind: str = "demon"
+    style: str = "fire"
+    phase: int = 1
+    attack_timer: float = 1.2
+    attack_anim: float = 0.0
+    hurt_timer: float = 0.0
+    dead: bool = False
+    attack_index: int = 0
+    finish_timer: float = 0.0
+    finish_duration: float = 2.6
+
+
+@dataclass
+class BossHazard:
+    x: float
+    y: float
+    radius: int
+    damage: int
+    color: tuple
+    effect: str
+    telegraph: float = 0.72
+    active_timer: float = 1.05
+    damage_timer: float = 0.0
+    telegraph_duration: float = 0.72
+    damage_interval: float = 0.78
+    origin_x: Optional[float] = None
+
+
+@dataclass
+class LightningArc:
+    points: list[tuple[float, float]]
+    life: float = 0.18
+
+
+@dataclass
+class SpellEffect:
+    kind: str
+    x: float
+    y: float
+    color: tuple
+    radius: int
+    duration: float
+    life: float
+
+
+@dataclass
+class Player:
+    x: float = 40
+    y: float = 190
+    vx: float = 0
+    vy: float = 0
+    hp: int = 100
+    max_hp: int = 180
+    mp: float = 240
+    max_mp: int = 240
+    level: int = 1
+    xp: int = 0
+    xp_next: int = 180
+    power: int = 1
+    defense: int = 0
+    speed: float = 120
+    potions_hp: int = 5
+    potions_mp: int = 3
+    skill_points: int = 0
+    facing: int = 1
+    on_ground: bool = False
+    attack_cd: float = 0
+    attack_anim: float = 0
+    attack_facing: int = 1
+    attack_pending: bool = False
+    dash_cd: float = 0.
+    dash_time: float = 0.
+    dash_echo: float = 0.
+    dash_origin: tuple = (0.,0.)
+    dash_facing: int = 1
+    spell_cd: dict = field(default_factory=lambda: {"Q": 0.0, "E": 0.0, "R": 0.0})
+    invuln: float = 0
+    poison_timer: float = 0.0
+    burn_timer: float = 0.0
+    slow_timer: float = 0.0
+    poison_tick_timer: float = 0.0
+    burn_tick_timer: float = 0.0
+
+
+def make_area_background(area_index: int) -> pygame.Surface:
+    """Create a distinct pixel-art backdrop for each story region."""
+    rng = random.Random(7400 + area_index)
+    surf = pygame.Surface((620, 349)).convert()
+    palettes = [
+        ((12, 30, 54), (28, 75, 79), (46, 91, 75)),       # spirit forest
+        ((12, 10, 27), (42, 31, 57), (69, 51, 65)),       # echo dungeon
+        ((18, 48, 83), (65, 117, 158), (151, 195, 218)),  # frozen kingdom
+        ((32, 8, 27), (87, 20, 39), (111, 38, 48)),       # demon fortress
+    ]
+    top, mid, low = palettes[area_index]
+    for y in range(349):
+        t = y / 348
+        col = tuple(int(top[c] * (1-t) + mid[c] * t) for c in range(3))
+        pygame.draw.line(surf, col, (0, y), (619, y))
+    # Distant silhouettes and a low horizon.
+    if area_index == 0:
+        # Ancient trees, luminous crowns and hanging vines.
+        for x in range(-20, 660, 78):
+            trunk_w = rng.randint(13, 23)
+            trunk_h = rng.randint(120, 190)
+            pygame.draw.rect(surf, (25, 48, 49), (x, 250-trunk_h, trunk_w, trunk_h))
+            pygame.draw.rect(surf, (53, 77, 61), (x+4, 250-trunk_h+18, 4, trunk_h-18))
+            for _ in range(5):
+                cx, cy = x+rng.randint(-25, 35), 250-trunk_h+rng.randint(-22, 45)
+                pygame.draw.circle(surf, rng.choice([(25,68,68),(31,91,78),(45,105,83)]), (cx,cy), rng.randint(19,31))
+            if rng.random() < .65:
+                vx = x + rng.randint(2, trunk_w)
+                pygame.draw.line(surf, (38, 105, 85), (vx, 80), (vx+rng.randint(-8,8), 175), 2)
+        for x in range(25, 620, 65):
+            pygame.draw.ellipse(surf, (34, 86, 76), (x, 230, 52, 28))
+            pygame.draw.ellipse(surf, (92, 198, 151), (x+14, 236, 8, 5))
+            pygame.draw.circle(surf, (157, 245, 204), (x+18, 235), 2)
+        for _ in range(38):
+            x, y = rng.randrange(620), rng.randrange(35, 235)
+            pygame.draw.circle(surf, (129, 236, 185), (x,y), 1)
+    elif area_index == 1:
+        # Masonry, ribs, archways and hanging chains.
+        for y in range(22, 252, 28):
+            shift = 0 if (y//28)%2 else 18
+            for x in range(-20+shift, 640, 38):
+                pygame.draw.rect(surf, (49, 42, 67), (x,y,36,25))
+                pygame.draw.rect(surf, (75, 62, 87), (x,y,36,25), 1)
+                pygame.draw.line(surf, (31, 28, 48), (x+4,y+20), (x+30,y+20), 1)
+        for x in (95, 305, 505):
+            pygame.draw.rect(surf, (23, 20, 39), (x,75,70,177))
+            pygame.draw.arc(surf, (93, 76, 105), (x-5,42,80,90), 0, math.pi, 5)
+            pygame.draw.rect(surf, (81, 65, 91), (x-5,83,8,168))
+            pygame.draw.rect(surf, (81, 65, 91), (x+62,83,8,168))
+        for x in (42, 250, 455, 580):
+            pygame.draw.line(surf, (102, 103, 121), (x,0), (x,70), 2)
+            pygame.draw.line(surf, (102, 103, 121), (x-5,68), (x+5,68), 2)
+            pygame.draw.polygon(surf, (255, 139, 65), [(x,72),(x-7,88),(x,98),(x+7,88)])
+            pygame.draw.circle(surf, (255, 193, 92), (x,86), 3)
+    elif area_index == 2:
+        # Snow peaks, frozen palace and crystal formations.
+        for x in range(-40, 700, 105):
+            peak = rng.randint(85, 150)
+            pygame.draw.polygon(surf, (74, 119, 157), [(x,245),(x+55,peak),(x+120,245)])
+            pygame.draw.polygon(surf, (210, 235, 246), [(x+55,peak),(x+35,peak+38),(x+52,peak+30),(x+72,peak+42)])
+        pygame.draw.rect(surf, (43, 86, 126), (210,116,205,137))
+        pygame.draw.polygon(surf, (68, 124, 166), [(190,120),(245,65),(300,120),(355,60),(430,120)])
+        for x, h in [(235,70),(280,108),(355,118),(400,78)]:
+            pygame.draw.rect(surf, (57, 105, 148), (x,150-h,18,h+103))
+            pygame.draw.polygon(surf, (178, 222, 239), [(x-5,150-h),(x+9,130-h),(x+23,150-h)])
+            pygame.draw.rect(surf, (20, 61, 102), (x+6,175-h//2,6,12))
+        for x in range(25,620,53):
+            h=rng.randint(18,42)
+            pygame.draw.polygon(surf, (111, 193, 222), [(x,250),(x+9,250-h),(x+18,250)])
+            pygame.draw.line(surf, (215,245,255), (x+9,250-h),(x+9,245),1)
+        for _ in range(55):
+            x,y=rng.randrange(620),rng.randrange(245)
+            surf.set_at((x,y),(205,235,255))
+    else:
+        # Black fortress, jagged towers, lava river and ember sky.
+        pygame.draw.circle(surf, (133, 35, 55), (480, 78), 43)
+        pygame.draw.circle(surf, (197, 63, 67), (480, 78), 30, 2)
+        for x, w, h in [(-5,70,145),(75,62,105),(165,78,165),(280,68,125),(390,82,184),(520,76,150)]:
+            pygame.draw.rect(surf, (27, 19, 35), (x,245-h,w,h))
+            pygame.draw.polygon(surf, (19, 13, 27), [(x-9,245-h),(x+w//2,205-h),(x+w+9,245-h)])
+            for wx in range(x+12,x+w-5,19):
+                pygame.draw.rect(surf, (230, 78, 67), (wx,245-h+35,5,12))
+        pygame.draw.polygon(surf, (45, 15, 31), [(0,252),(80,238),(150,252),(235,235),(310,252),(400,236),(490,252),(620,238),(620,275),(0,275)])
+        for x in range(15,620,43):
+            pygame.draw.line(surf, (185, 48, 54), (x,260),(x+rng.randint(-12,12),278), rng.randint(2,4))
+        for _ in range(45):
+            x,y=rng.randrange(620),rng.randrange(240)
+            surf.set_at((x,y),rng.choice([(255,111,62),(255,174,82),(190,52,66)]))
+    # Distant silhouettes and foreground depth.
+    pygame.draw.rect(surf, (18, 22, 38), (0, 252, 620, 97))
+    if area_index == 0:
+        for x in range(0,620,42):
+            pygame.draw.ellipse(surf,(31,66,58),(x,244,54,22))
+    elif area_index == 1:
+        for x in range(0,620,40):
+            pygame.draw.rect(surf,(39,34,51),(x,250,38,8))
+    elif area_index == 2:
+        pygame.draw.polygon(surf,(101,151,181),[(0,260),(120,249),(245,261),(370,250),(500,262),(620,251),(620,349),(0,349)])
+        for x in range(12,620,65):
+            pygame.draw.line(surf,(198,228,240),(x,266),(x+22,260),2)
+    else:
+        pygame.draw.polygon(surf,(64,24,40),[(0,265),(95,253),(180,267),(290,252),(390,267),(500,253),(620,265),(620,349),(0,349)])
+        for x in range(30,620,80):
+            pygame.draw.line(surf,(219,65,58),(x,272),(x+22,292),2)
+    return surf
+
+
+def make_fallback_mage(frame: int = 0) -> pygame.Surface:
+    image = pygame.Surface((28, 36), pygame.SRCALPHA)
+    bob = frame % 2
+    # Hood, face, robe, belt, boots and staff.
+    pygame.draw.polygon(image, (91, 45, 151), [(5,13+bob),(13,1),(24,13),(21,22),(7,22)])
+    pygame.draw.rect(image, (236, 190, 145), (10,12+bob,9,9))
+    pygame.draw.rect(image, (34, 24, 63), (8,21,13,11))
+    pygame.draw.polygon(image, (105, 63, 180), [(8,21),(21,21),(26,34),(3,34)])
+    pygame.draw.rect(image, (239, 194, 83), (9,25,12,2))
+    pygame.draw.rect(image, (48, 34, 67), (6,33,7,3))
+    pygame.draw.rect(image, (48, 34, 67), (17,33,7,3))
+    pygame.draw.line(image, (205,174,123), (24,12),(27,34),2)
+    pygame.draw.circle(image, (125,220,255), (24,10), 3)
+    pygame.draw.circle(image, (238,250,255), (24,10), 1)
+    return image
+
+
+def make_fallback_enemy(kind: str, attack: bool = False) -> pygame.Surface:
+    colors = {"goblin": (80,176,91), "skeleton": (190,185,164),
+              "ice": (105,194,226), "demon": (191,62,82)}
+    c = colors.get(kind, (100,190,130))
+    image = pygame.Surface((30, 36), pygame.SRCALPHA)
+    if kind == "skeleton":
+        pygame.draw.circle(image, c, (15,10), 8)
+        pygame.draw.rect(image, (218,210,190), (11,18,8,12))
+        pygame.draw.line(image, (230,220,198), (12,25),(5,33),3)
+        pygame.draw.line(image, (230,220,198), (18,25),(25,33),3)
+        pygame.draw.rect(image, (40,28,40), (11,9,3,3))
+        pygame.draw.rect(image, (40,28,40), (17,9,3,3))
+    elif kind == "ice":
+        pygame.draw.polygon(image,c,[(15,1),(26,12),(22,29),(15,35),(6,27),(4,12)])
+        pygame.draw.polygon(image,(205,245,255),[(15,4),(19,15),(14,25),(10,14)])
+        pygame.draw.circle(image,(27,64,104),(11,15),2)
+        pygame.draw.circle(image,(27,64,104),(20,15),2)
+    elif kind == "demon":
+        pygame.draw.polygon(image,(105,29,53),[(5,13),(1,2),(11,8),(19,8),(29,1),(25,15),(26,29),(15,35),(4,29)])
+        pygame.draw.ellipse(image,c,(5,10,20,22))
+        pygame.draw.circle(image,(255,210,110),(11,15),2)
+        pygame.draw.circle(image,(255,210,110),(20,15),2)
+    else:
+        pygame.draw.polygon(image,(42,105,58),[(3,12),(7,2),(13,8),(20,7),(27,2),(28,15),(24,30),(7,31)])
+        pygame.draw.ellipse(image,c,(5,9,20,23))
+        pygame.draw.circle(image,(255,230,130),(11,16),2)
+        pygame.draw.circle(image,(255,230,130),(20,16),2)
+    if attack:
+        pygame.draw.line(image,(255,225,150),(20,18),(29,24),3)
+    return image
+
+
+def make_boss_sprite(style: str) -> pygame.Surface:
+    image = pygame.Surface((104, 120), pygame.SRCALPHA)
+    if style == "roots":
+        pygame.draw.polygon(image, (52, 39, 31), [(38, 49), (65, 46), (73, 91), (61, 105), (42, 101), (30, 82)])
+        pygame.draw.polygon(image, (104, 71, 41), [(42, 52), (61, 50), (65, 87), (54, 95), (39, 83)])
+        pygame.draw.line(image, (87, 57, 34), (42, 64), (15, 34), 10)
+        pygame.draw.line(image, (87, 57, 34), (62, 63), (89, 31), 10)
+        pygame.draw.line(image, (127, 83, 43), (35, 75), (20, 67), 5)
+        pygame.draw.line(image, (127, 83, 43), (69, 74), (84, 66), 5)
+        pygame.draw.line(image, (127, 83, 43), (45, 98), (26, 115), 6)
+        pygame.draw.line(image, (127, 83, 43), (59, 98), (78, 115), 6)
+        for center, radius, color in [
+                ((52, 24), 23, (30, 94, 51)), ((27, 35), 18, (44, 125, 59)),
+                ((77, 35), 18, (38, 111, 54)), ((51, 45), 18, (62, 143, 65))]:
+            pygame.draw.circle(image, (22, 61, 39), (center[0], center[1] + 3), radius + 2)
+            pygame.draw.circle(image, color, center, radius)
+        pygame.draw.polygon(image, (169, 116, 48), [(43, 13), (47, 2), (54, 13), (63, 5), (61, 22)])
+        pygame.draw.circle(image, (160, 219, 101), (40, 41), 5)
+        pygame.draw.circle(image, (160, 219, 101), (63, 41), 5)
+        pygame.draw.circle(image, (255, 246, 184), (41, 41), 2)
+        pygame.draw.circle(image, (255, 246, 184), (64, 41), 2)
+        pygame.draw.line(image, (57, 42, 30), (47, 64), (56, 64), 2)
+        for x, y in [(21, 28), (78, 28), (32, 54), (70, 53), (52, 16)]:
+            pygame.draw.circle(image, (208, 235, 118), (x, y), 2)
+        pygame.draw.line(image, (151, 105, 55), (48, 69), (52, 91), 3)
+        pygame.draw.line(image, (151, 105, 55), (42, 77), (49, 82), 2)
+        pygame.draw.line(image, (151, 105, 55), (61, 77), (55, 82), 2)
+        pygame.draw.polygon(image, (79, 181, 75), [(19, 52), (7, 45), (15, 58)])
+        pygame.draw.polygon(image, (91, 196, 79), [(84, 50), (98, 43), (90, 58)])
+        pygame.draw.circle(image, (208, 245, 133), (52, 77), 4, 1)
+    elif style == "poison":
+        pygame.draw.polygon(image, (30, 31, 48), [(19, 50), (17, 26), (32, 8), (69, 7), (88, 27), (84, 50), (77, 47), (80, 90), (62, 110), (39, 107), (23, 88)])
+        pygame.draw.polygon(image, (76, 62, 81), [(30, 50), (34, 24), (68, 23), (76, 52), (69, 90), (54, 102), (37, 88)])
+        pygame.draw.polygon(image, (43, 52, 59), [(24, 42), (22, 23), (38, 8), (64, 9), (81, 26), (78, 43), (69, 31), (65, 17), (39, 17), (32, 31)])
+        pygame.draw.line(image, (167, 193, 103), (29, 24), (40, 15), 2)
+        pygame.draw.line(image, (167, 193, 103), (63, 15), (74, 25), 2)
+        pygame.draw.polygon(image, (218, 210, 183), [(35, 34), (43, 23), (63, 24), (71, 37), (66, 54), (52, 62), (38, 53)])
+        pygame.draw.polygon(image, (50, 42, 57), [(37, 35), (45, 31), (48, 37), (43, 41)])
+        pygame.draw.polygon(image, (50, 42, 57), [(57, 37), (62, 31), (69, 35), (63, 42)])
+        pygame.draw.polygon(image, (115, 224, 78), [(42, 47), (62, 47), (52, 57)])
+        for y in (70, 78, 86):
+            pygame.draw.line(image, (218, 210, 183), (39, y), (65, y), 3)
+            pygame.draw.line(image, (218, 210, 183), (52, y - 2), (52, y + 3), 2)
+        pygame.draw.polygon(image, (115, 175, 77), [(31, 20), (26, 13), (39, 17)])
+        pygame.draw.polygon(image, (115, 175, 77), [(65, 17), (79, 13), (72, 22)])
+        pygame.draw.line(image, (90, 132, 71), (33, 99), (27, 116), 6)
+        pygame.draw.line(image, (90, 132, 71), (67, 98), (74, 116), 6)
+        pygame.draw.line(image, (116, 179, 80), (82, 45), (88, 102), 4)
+        pygame.draw.circle(image, (116, 239, 81), (88, 37), 11)
+        pygame.draw.circle(image, (226, 255, 157), (88, 37), 5)
+        pygame.draw.circle(image, (111, 209, 77), (26, 68), 4)
+        pygame.draw.circle(image, (111, 209, 77), (77, 73), 3)
+        pygame.draw.line(image, (119, 87, 67), (38, 91), (66, 91), 4)
+        pygame.draw.rect(image, (95, 220, 95), (39, 83, 6, 11))
+        pygame.draw.rect(image, (194, 255, 138), (41, 85, 2, 5))
+        pygame.draw.rect(image, (95, 220, 95), (59, 83, 6, 11))
+        pygame.draw.rect(image, (194, 255, 138), (61, 85, 2, 5))
+        pygame.draw.line(image, (203, 184, 137), (49, 70), (55, 70), 2)
+    elif style == "ice":
+        pygame.draw.polygon(image, (30, 78, 119), [(18, 53), (4, 36), (20, 39), (27, 21), (37, 46), (67, 44), (80, 19), (85, 40), (101, 34), (88, 57), (83, 91), (52, 112), (22, 91)])
+        pygame.draw.polygon(image, (67, 145, 183), [(30, 47), (52, 35), (75, 48), (73, 86), (52, 103), (32, 87)])
+        pygame.draw.polygon(image, (181, 232, 247), [(52, 38), (39, 53), (43, 83), (52, 94), (63, 81), (65, 53)])
+        pygame.draw.polygon(image, (207, 246, 255), [(51, 38), (41, 20), (48, 24), (52, 2), (57, 24), (64, 18)])
+        pygame.draw.polygon(image, (167, 229, 248), [(29, 48), (14, 24), (27, 30), (32, 18), (42, 47)])
+        pygame.draw.polygon(image, (167, 229, 248), [(75, 48), (91, 24), (77, 30), (72, 18), (62, 47)])
+        pygame.draw.circle(image, (19, 100, 147), (44, 58), 4)
+        pygame.draw.circle(image, (19, 100, 147), (61, 58), 4)
+        pygame.draw.polygon(image, (46, 156, 202), [(52, 65), (45, 75), (52, 81), (59, 75)])
+        pygame.draw.polygon(image, (101, 195, 223), [(30, 69), (16, 78), (34, 94), (42, 86)])
+        pygame.draw.polygon(image, (101, 195, 223), [(74, 69), (89, 78), (69, 94), (62, 86)])
+        pygame.draw.polygon(image, (238, 253, 255), [(52, 45), (56, 61), (52, 74), (48, 60)])
+        pygame.draw.line(image, (218, 249, 255), (40, 92), (30, 117), 5)
+        pygame.draw.line(image, (218, 249, 255), (64, 92), (74, 117), 5)
+        for x, y in [(17, 58), (86, 62), (24, 98), (79, 99)]:
+            pygame.draw.circle(image, (232, 250, 255), (x, y), 2)
+        pygame.draw.line(image, (180, 236, 255), (32, 84), (52, 111), 3)
+        pygame.draw.line(image, (180, 236, 255), (72, 84), (52, 111), 3)
+        pygame.draw.polygon(image, (255, 255, 255), [(52, 5), (56, 15), (52, 23), (48, 15)])
+        pygame.draw.circle(image, (113, 219, 255), (52, 15), 3)
+        pygame.draw.line(image, (231, 252, 255), (44, 75), (60, 75), 2)
+        pygame.draw.line(image, (231, 252, 255), (52, 68), (52, 82), 2)
+    else:
+        pygame.draw.polygon(image, (64, 17, 34), [(12, 49), (3, 25), (22, 34), (24, 11), (43, 42), (61, 41), (82, 10), (82, 34), (101, 24), (91, 51), (94, 83), (72, 108), (51, 117), (27, 106), (10, 81)])
+        pygame.draw.polygon(image, (133, 34, 48), [(25, 50), (38, 39), (64, 39), (79, 53), (75, 87), (52, 104), (29, 88)])
+        pygame.draw.polygon(image, (45, 25, 39), [(39, 49), (51, 43), (65, 50), (63, 66), (52, 72), (40, 64)])
+        pygame.draw.polygon(image, (255, 180, 67), [(39, 54), (48, 51), (45, 57)])
+        pygame.draw.polygon(image, (255, 180, 67), [(57, 51), (66, 54), (59, 58)])
+        pygame.draw.polygon(image, (255, 103, 42), [(52, 67), (43, 84), (52, 80), (60, 89), (63, 73)])
+        pygame.draw.polygon(image, (83, 19, 37), [(28, 54), (2, 45), (14, 74), (35, 86)])
+        pygame.draw.polygon(image, (83, 19, 37), [(77, 54), (102, 43), (90, 74), (69, 87)])
+        pygame.draw.polygon(image, (170, 45, 44), [(32, 82), (51, 76), (71, 83), (68, 102), (51, 110), (34, 101)])
+        pygame.draw.line(image, (255, 116, 47), (51, 82), (51, 103), 3)
+        pygame.draw.line(image, (233, 80, 45), (37, 101), (29, 118), 6)
+        pygame.draw.line(image, (233, 80, 45), (65, 101), (74, 118), 6)
+        pygame.draw.circle(image, (255, 193, 72), (18, 74), 3)
+        pygame.draw.circle(image, (255, 193, 72), (86, 74), 3)
+        pygame.draw.line(image, (78, 42, 49), (83, 58), (96, 116), 4)
+        pygame.draw.circle(image, (255, 117, 41), (83, 54), 9)
+        pygame.draw.circle(image, (255, 221, 100), (83, 54), 4)
+        pygame.draw.polygon(image, (255, 190, 65), [(46, 39), (51, 26), (56, 39)])
+        pygame.draw.circle(image, (255, 217, 115), (51, 52), 3)
+        pygame.draw.line(image, (255, 130, 48), (42, 88), (60, 96), 2)
+        pygame.draw.line(image, (255, 130, 48), (60, 96), (47, 105), 2)
+    return image
+
+
+# -----------------------------------------------------------------------------
+# Main game
+# -----------------------------------------------------------------------------
+class Game:
+    def __init__(self, camera_index: int = 0, auto_gesture: bool = False) -> None:
+        self.training = self.trial_page = False
+        training.clear_numbers(self)
+        self.souls = Souls()
+        self.accents = []
+        self.running = True
+        self.state = "menu"
+        self.lobby_selection = 0
+        self.has_saved_game = False
+        self.game_started = False
+        self.finished = False
+        self.ending_time = 0.
+        self.day_time = 0.
+        # Điều khiển cử chỉ tay (webcam). Tắt mặc định để không tự mở camera.
+        self.gesture = GestureController(camera_index) if GestureController else None
+        self.gesture_legend = True
+        self.gesture_flash = ""
+        self.gesture_flash_timer = 0.0
+        self._preview_rect = pygame.Rect(0, 0, 0, 0)
+        self._preview_cache: tuple = (None, None, None)
+        self.player = Player()
+        self.campaign = Campaign()
+        self.equipped_skin = "classic"
+        self.character_intro = 0.
+        self.unlocked_skins = {"classic"}
+        self.shop_selection = 0
+        self.shop_message = ""
+        self.area_index = 0
+        self.map4_balance_applied = False
+        self.world_w = 2800
+        self.camera_x = 0.0
+        self.enemies: list[Enemy] = []
+        self.loot_drops: list[LootDrop] = []
+        self.projectiles: list[Projectile] = []
+        self.boss_hazards: list[BossHazard] = []
+        self.lightning_arcs: list[LightningArc] = []
+        self.spell_effects: list[SpellEffect] = []
+        self.spell_sequences: list[dict] = []
+        self.cast_pose = 0.0
+        self.last_cast_key = ""
+        self.particles: list[Particle] = []
+        self.boss: Optional[Boss] = None
+        self.boss_spawned = False
+        self.bosses_defeated = 0
+        self.boss_relics_collected: set[int] = set()
+        self.coins = 528
+        self.gems = 25
+        self.kills = 0
+        self.quest_kills = 0
+        self.completed_quests: set[int] = set()
+        self.quest_completed = False
+        self.portal_x: Optional[float] = None
+        self.message = ""
+        self.message_timer = 0.0
+        self.story_page = 0
+        self.story_return = "menu"
+        self.upgrade_message = "Chọn một chỉ số để nâng cấp (1-4)."
+        self.time = 0.0
+        self.shake = 0.0
+        self.fullscreen = False
+        self.paused_from = "play"
+        self.last_save_notice = 0.0
+        self.asset_dir = Path(__file__).with_name("assets")
+        self.presentation = Presentation(self.asset_dir)
+        self.world_audio = WorldAudio(self.presentation)
+        self.boss_showcase = None
+        showcase_path = self.asset_dir / "boss_showcase.webp"
+        if not showcase_path.exists():
+            attached_showcase = Path(
+                r"C:\Users\hieuh\AppData\Roaming\Code\agentSessionData\d0226ca2-2504-4e53-a293-954dc6ab58a7"
+                r"\attachments\00785765-5f91-40c8-8b22-68bed3fa6bdb"
+                r"\244b7ab8-9d47-4520-b9d5-e580ed80b631.webp"
+            )
+            if attached_showcase.exists():
+                try:
+                    showcase_path.write_bytes(attached_showcase.read_bytes())
+                except OSError:
+                    pass
+        try:
+            self.boss_showcase = pygame.image.load(str(showcase_path)).convert()
+            self.boss_showcase = pygame.transform.smoothscale(
+                self.boss_showcase, (BASE_W, BASE_H)
+            )
+        except (pygame.error, FileNotFoundError):
+            self.boss_showcase = None
+        # Region backdrops are generated in code, so each map always matches
+        # its story name and does not depend on missing background files.
+        self.area_backgrounds = [pygame.Surface((BASE_W, BASE_H)) for _ in range(4)]
+        for area, preview in enumerate(self.area_backgrounds):
+            world_art.draw_backdrop(preview, area, 0, 0.)
+        self.lobby_area_previews = [
+            pygame.transform.scale(background, (298, 98))
+            for background in self.area_backgrounds
+        ]
+
+        # Use supplied character/enemy artwork when available; otherwise build
+        # small pixel-art fallback sprites so the project can still launch.
+        try:
+            self.mage_portrait = pygame.image.load(str(self.asset_dir / "mage_portrait.png")).convert_alpha()
+        except (pygame.error, FileNotFoundError):
+            self.mage_portrait = make_fallback_mage(0)
+        self.mage_portrait = pygame.transform.smoothscale(self.mage_portrait, (42, 42))
+        self.mage_frames = []
+        for i in range(8):
+            try:
+                frame = pygame.image.load(str(self.asset_dir / f"mage_frame_{i}.png")).convert_alpha()
+            except (pygame.error, FileNotFoundError):
+                frame = make_fallback_mage(i)
+            self.mage_frames.append(frame)
+        self.enemy_sprites = {}
+        for kind, index in (("goblin", 0), ("skeleton", 1), ("ice", 2), ("demon", 3)):
+            try:
+                idle = pygame.image.load(str(self.asset_dir / f"enemy_{index}_idle.png")).convert_alpha()
+            except (pygame.error, FileNotFoundError):
+                idle = make_fallback_enemy(kind, False)
+            try:
+                attack = pygame.image.load(str(self.asset_dir / f"enemy_{index}_attack.png")).convert_alpha()
+            except (pygame.error, FileNotFoundError):
+                attack = make_fallback_enemy(kind, True)
+            self.enemy_sprites[kind] = {"idle": idle, "attack": attack}
+        # Pre-scale and pre-flip every gameplay sprite once; render loop only blits.
+        self.mage_frames = [actor_art.mage(frame, height=49) for frame in self.mage_frames]
+        self.mage_frames_left = [pygame.transform.flip(frame, True, False) for frame in self.mage_frames]
+        self.skin_frames = {
+            skin_id: [tint_sprite(frame, skin["tint"]) for frame in self.mage_frames]
+            for skin_id, skin in PLAYER_SKINS.items()
+        }
+        self.skin_frames_left = {
+            skin_id: [pygame.transform.flip(frame, True, False) for frame in frames]
+            for skin_id, frames in self.skin_frames.items()
+        }
+        self.skin_portraits = {
+            skin_id: tint_sprite(self.mage_portrait, skin["tint"])
+            for skin_id, skin in PLAYER_SKINS.items()
+        }
+        enemy_sizes = {"goblin": (38, 46), "skeleton": (40, 49), "ice": (48, 49), "demon": (47, 52)}
+        for kind, poses in self.enemy_sprites.items():
+            w, h = enemy_sizes[kind]
+            for pose, image in list(poses.items()):
+                scaled = actor_art.clean_edges(pygame.transform.scale(image, (w, h)))
+                poses[pose] = scaled
+                poses[pose + "_right"] = pygame.transform.flip(scaled, True, False)
+        self.boss_sprites = {}
+        for area in AREAS:
+            frame_paths = sorted(self.asset_dir.glob(
+                f"{area['boss_frame_prefix']}_*.png"))
+            if len(frame_paths) != 6:
+                raise FileNotFoundError(
+                    f"Expected 6 boss frames for {area['boss_frame_prefix']} "
+                    f"in {self.asset_dir}, found {len(frame_paths)}."
+                )
+            self.boss_sprites[area["boss_style"]] = [
+                actor_art.clean_edges(fit_surface(
+                    pygame.image.load(str(frame_path)).convert_alpha(),
+                    (176, 120),
+                ), frame_path.stem)
+                for frame_path in frame_paths
+            ]
+        self.lobby_boss_previews = {
+            style: fit_surface(sprites[0], (58, 68))
+            for style, sprites in self.boss_sprites.items()
+        }
+        self.boss_sprites_left = {
+            style: [pygame.transform.flip(sprite, True, False) for sprite in sprites]
+            for style, sprites in self.boss_sprites.items()
+        }
+        self.boss_player_attack_sprites = {
+            style: {
+                frame_number - 1: fit_surface(sprites[frame_number - 1], (124, 84))
+                for frame_number in BOSS_PLAYER_ATTACK_FRAMES.get(style, ())
+            }
+            for style, sprites in self.boss_sprites.items()
+        }
+        self.boss_player_attack_sprites_left = {
+            style: {
+                frame_index: pygame.transform.flip(sprite, True, False)
+                for frame_index, sprite in sprites.items()
+            }
+            for style, sprites in self.boss_player_attack_sprites.items()
+        }
+        self.checkpoint = None
+        self.load_progress()
+        self.make_area()
+        if self.has_saved_game and not self.finished:
+            if self.bosses_defeated > self.area_index:
+                self.open_rest_area(resumed=True)
+            else:
+                self.campaign.begin(self.area_index)
+                self.restore_checkpoint()
+            self.state = 'menu'
+        if auto_gesture and self.gesture is not None:
+            self.gesture.start()
+
+    @property
+    def area(self) -> dict:
+        return AREAS[self.area_index]
+
+    def load_progress(self) -> None:
+        data = load_json()
+        if not data:
+            return
+        self.has_saved_game = bool(data.get("has_saved_game", True))
+        self.game_started = self.has_saved_game
+        try:
+            self.souls = Souls.load(data.get('souls'))
+            self.area_index = int(clamp(data.get("area", 0), 0, 3))
+            self.map4_balance_applied = bool(data.get("map4_balance_applied", False))
+            p = data.get("player", {})
+            for key in ["hp", "max_hp", "max_mp", "level", "xp", "xp_next", "power",
+                        "defense", "potions_hp", "potions_mp", "skill_points"]:
+                if key in p and hasattr(self.player, key):
+                    setattr(self.player, key, int(p[key]))
+            self.player.hp = int(clamp(self.player.hp, 1, self.player.max_hp))
+            self.player.max_mp = max(240, self.player.max_mp)
+            self.player.mp = self.player.max_mp
+            self.coins = int(data.get("coins", 0))
+            self.campaign.owned = set(data.get('merchant_equipment', [])) & {'armor', 'focus'}
+            self.gems = int(data.get("gems", 0))
+            self.bosses_defeated = int(clamp(data.get("bosses_defeated", 0), 0, 4))
+            # Old four-boss saves were still allowed to shop at the final gate.
+            self.finished = self.bosses_defeated == len(AREAS) and bool(data.get('finished', False))
+            self.day_time = day_cycle.normalize(data.get('day_time', 0.))
+            self.kills = max(0, int(data.get('kills', 0)))
+            self.player.speed = clamp(int(p.get('speed', 120)), 120, 135)
+            self.player.mp = clamp(float(p.get('mp', self.player.max_mp)), 0, self.player.max_mp)
+            self.checkpoint = data.get('checkpoint')
+            saved_relics = data.get("boss_relics_collected", [])
+            if isinstance(saved_relics, list) and 'boss_relics_collected' in data:
+                self.boss_relics_collected = {
+                    relic_index for relic_index in saved_relics
+                    if isinstance(relic_index, int) and 0 <= relic_index < len(BOSS_RELICS)
+                }
+            else:
+                # Existing saves from the old progression get migrated to the
+                # relic model instead of receiving duplicate relic bonuses.
+                self.boss_relics_collected = set(range(self.bosses_defeated))
+                self.player.max_hp = 180 + 6 * self.bosses_defeated
+                self.player.max_mp = 240 + 4 * self.bosses_defeated
+                self.player.power = 1 + self.bosses_defeated
+                self.player.level = 1
+                self.player.xp = 0
+                self.player.xp_next = 180
+                self.player.hp = self.player.max_hp
+                self.player.mp = self.player.max_mp
+            saved_quests = data.get("completed_quests", [])
+            if isinstance(saved_quests, list):
+                self.completed_quests = {
+                    area_id for area_id in saved_quests
+                    if isinstance(area_id, int) and 0 <= area_id < len(AREAS)
+                }
+            saved_skins = data.get("unlocked_skins", ["classic"])
+            if isinstance(saved_skins, list):
+                self.unlocked_skins = {"classic"} | {
+                    skin_id for skin_id in saved_skins
+                    if isinstance(skin_id, str) and skin_id in PLAYER_SKINS
+                }
+            equipped_skin = data.get("equipped_skin", "classic")
+            if isinstance(equipped_skin, str) and equipped_skin in self.unlocked_skins:
+                self.equipped_skin = equipped_skin
+            if self.area_index == 3 and not self.map4_balance_applied:
+                self.apply_map4_balance()
+                self.say(
+                    f"MAP 4: +{MAP4_MAX_HP_BONUS} MÁU TỐI ĐA, "
+                    f"+{MAP4_POWER_BONUS} SỨC MẠNH",
+                    4.0,
+                )
+        except (TypeError, ValueError):
+            pass
+
+    def restore_checkpoint(self):
+        cp = self.checkpoint
+        if not isinstance(cp, dict) or cp.get('area') != self.area_index:
+            return
+        # Spawn IDs recur in the same order for each area. No stale attacks on reload.
+        try:
+            x = clamp(float(cp['x']), 0, self.world_w - 20)
+            living = {int(i): (float(pos), int(hp)) for i, pos, hp in cp['living']}
+            boss_hp = int(cp.get('boss_hp', 0))
+            step = int(cp.get('step', 0))
+            count = int(cp['quest'])
+        except (KeyError, TypeError, ValueError, OverflowError):
+            return
+        self.player.x = x
+        self.camera_x = clamp(x - BASE_W*.42, 0, self.world_w - BASE_W)
+        self.quest_kills = clamp(count, 0, len(self.enemies))
+        self.enemies = [e for e in self.enemies if e.spawn_id in living]
+        for e in self.enemies:
+            pos, hp = living[e.spawn_id]
+            e.x = clamp(pos, 0, self.world_w-e.w)
+            e.hp = clamp(hp, 1, e.max_hp)
+        if step or x > 300 or count:
+            self.campaign.current = None
+            self.campaign.queue.clear()
+            self.campaign.intro_time = 0.
+            self.campaign.intro_safe = False
+            self.campaign.story_step = clamp(step, 0, 2)
+            self.player.invuln = 1.25
+        if boss_hp > 0:
+            self.spawn_boss(restoring=True)
+            self.boss.hp = min(boss_hp, self.boss.max_hp)
+
+    def save_progress(self, mark_saved: bool = True) -> None:
+        if self.training or self.state == 'gameover':
+            return
+        p = self.player
+        checkpoint = None
+        if self.bosses_defeated <= self.area_index and p.hp > 0:
+            checkpoint = dict(area=self.area_index, x=p.x, quest=self.quest_kills,
+                              step=self.campaign.story_step,
+                              living=[(e.spawn_id, e.x, e.hp) for e in self.enemies if not e.dead],
+                              boss_hp=self.boss.hp if self.boss and not self.boss.dead else 0)
+        saved = save_json({
+            "has_saved_game": self.has_saved_game or mark_saved,
+            "checkpoint": checkpoint,
+            "kills": self.kills,
+            "area": self.area_index,
+            "souls": self.souls.save(),
+            "coins": self.coins,
+            "gems": self.gems,
+            "bosses_defeated": self.bosses_defeated,
+            "finished": self.finished,
+            "day_time": self.day_time,
+            "map4_balance_applied": self.map4_balance_applied,
+            "boss_relics_collected": sorted(self.boss_relics_collected),
+            "completed_quests": sorted(self.completed_quests),
+            "unlocked_skins": sorted(self.unlocked_skins),
+            "equipped_skin": self.equipped_skin,
+            'merchant_equipment': sorted(self.campaign.owned),
+            "player": {k: getattr(p, k) for k in ["hp", "max_hp", "mp", "max_mp", "speed", "level", "xp",
+                       "xp_next", "power", "defense", "potions_hp", "potions_mp", "skill_points"]},
+        })
+        if saved:
+            self.has_saved_game = self.has_saved_game or mark_saved
+            self.last_save_notice = 2.0
+        else:
+            self.last_save_notice = -1.
+            self.say('Không thể lưu. Kiểm tra thư mục game.', 3.)
+
+    def make_area(self) -> None:
+        self.player.invuln = self.player.attack_cd = 0.
+        self.player.poison_timer = self.player.burn_timer = self.player.slow_timer = 0.
+        self.player.poison_tick_timer = self.player.burn_tick_timer = 0.
+        self.player.spell_cd.clear()
+        self.player.facing = 1
+        self.player.on_ground = True
+        self.presentation.freeze = self.shake = 0.
+        self.presentation.effects.clear()
+        self.presentation.numbers.clear()
+        self.presentation.magic_active.clear()
+        self.player.attack_pending = False
+        self.player.attack_anim = 0.
+        self.accents.clear()
+        self.player.dash_cd = 0.
+        self.souls.seal = 0.
+        if self.souls.ally:
+            self.souls.ally.x = 175
+        self.player.dash_time = 0.
+        self.player.dash_echo = 0.
+        self.world_w = 2800
+        self.player.x = 204
+        self.player.y = 178
+        self.player.vx = self.player.vy = 0
+        self.camera_x = 0
+        self.enemies.clear()
+        self.loot_drops.clear()
+        self.projectiles.clear()
+        self.boss_hazards.clear()
+        self.lightning_arcs.clear()
+        self.spell_effects.clear()
+        self.spell_sequences.clear()
+        self.cast_pose = 0.0
+        self.presentation.legacy_active.clear()
+        self.presentation.clear_sequences()
+        self.particles.clear()
+        self.boss = None
+        self.boss_spawned = False
+        self.portal_x = None
+        self.campaign.shop_open = False
+        self.campaign.merchant_ready = False
+        self.quest_kills = 0
+        self.quest_completed = self.area_index in self.completed_quests
+        random.seed(3100 + self.area_index)
+        kinds = self.area["enemy"]
+        for i in range(36):
+            # Small encounters with a breathing space between them.
+            x = 319 + (i // 3) * 195 + (0, 52, 100)[i % 3] + random.randint(-6, 6)
+            # Pick the same combat slot as before. Artwork varies independently
+            # of AI, health, attacks and the random sequence for the next wave.
+            opening = (1, 0, 2) if self.area_index == 0 else (0, 1, 2)
+            slot = opening[i] if i < 3 else random.randrange(len(kinds))
+            kind = kinds[slot]
+            specs = {
+                "slime": (24, 27, 26, 7, 11, 10), "goblin": (38, 38, 36, 10, 12, 16),
+                "skeleton": (48, 48, 31, 12, 12, 17), "bat": (22, 22, 48, 8, 11, 10),
+                "ice": (58, 58, 25, 14, 13, 18), "demon": (68, 68, 38, 16, 14, 18),
+            }
+            hp, maxhp, speed, damage, w, h = specs[kind]
+            hp = int(hp * 1.4)
+            maxhp = int(maxhp * 1.4)
+            speed *= 1.18
+            damage += 4
+            hp += self.area_index * 22
+            maxhp += self.area_index * 22
+            enemy_damage = damage + self.area_index * 5
+            if self.area_index == 1:
+                enemy_damage -= 3
+            enemy = Enemy(x, 200 - h, kind, hp, maxhp,
+                          speed + self.area_index * 4, enemy_damage,
+                          w, h, random.choice([-1, 1]))
+            enemy.sprite_prefix = self.area["enemy_art"][slot]
+            enemy.spawn_id = i
+            enemy.patrol_origin = x
+            enemy.patrol_phase = random.random() * math.tau
+            enemy.attack_cooldown = random.uniform(.2, .65)
+            self.enemies.append(enemy)
+
+    def say(self, text: str, duration: float = 2.8) -> None:
+        self.message = text
+        self.message_timer = duration
+
+    def complete_map_quest(self) -> None:
+        if self.quest_completed or self.quest_kills < self.area["quest_goal"]:
+            return
+        coins, xp, hp_potions, mp_potions = self.area["quest_reward"]
+        self.quest_completed = True
+        self.completed_quests.add(self.area_index)
+        self.coins += coins
+        self.player.potions_hp += hp_potions
+        self.player.potions_mp += mp_potions
+        self.add_xp(xp)
+        self.say(
+            f"NHIỆM VỤ XONG: +{hp_potions} BÌNH MÁU, +{mp_potions} BÌNH MANA",
+            3.2,
+        )
+        self.save_progress()
+
+    def start_new_game(self) -> None:
+        self.finished = False
+        self.day_time = self.ending_time = 0.
+        self.character_intro = prologue.DURATION
+        self.souls = Souls()
+        starting_coins = self.coins if not self.has_saved_game else 528
+        self.player = Player()
+        self.player.hp = self.player.max_hp
+        self.area_index = 0
+        self.map4_balance_applied = False
+        self.bosses_defeated = self.kills = 0
+        self.boss_relics_collected.clear()
+        self.completed_quests.clear()
+        self.campaign.owned.clear()
+        self.coins, self.gems = starting_coins, 25
+        self.has_saved_game = False
+        self.game_started = True
+        self.make_area()
+        self.story_page = 0
+        self.story_return = "play"
+        self.campaign.begin(0)
+        self.state = 'play'
+
+    def add_xp(self, amount: int) -> None:
+        p = self.player
+        p.xp += amount
+        while p.xp >= p.xp_next:
+            p.xp -= p.xp_next
+            p.level += 1
+            p.xp_next = int(p.xp_next * 1.32 + 25)
+            p.skill_points += 1
+            self.say(f"LÊN CẤP! ĐẠT CẤP {p.level}. +1 ĐIỂM NÂNG CẤP!", 3.2)
+
+    def apply_boss_relic(self, relic_index: int) -> None:
+        if relic_index in self.boss_relics_collected:
+            return
+        relic = BOSS_RELICS[relic_index]
+        p = self.player
+        bonuses = relic["bonuses"]
+        p.max_hp += int(bonuses["max_hp"])
+        p.hp = min(p.max_hp, p.hp + int(bonuses["max_hp"]))
+        p.max_mp += int(bonuses["max_mp"])
+        p.mp = min(p.max_mp, p.mp + int(bonuses["max_mp"]))
+        p.power += int(bonuses["power"])
+        self.boss_relics_collected.add(relic_index)
+        self.world_audio.cue('relic')
+        self.save_progress()
+        self.say(
+            f"NHẬN {relic['name']}! +{bonuses['max_hp']} Máu tối đa, "
+            f"+{bonuses['max_mp']} Năng lượng tối đa, +{bonuses['power']} Sức mạnh",
+            3.6,
+        )
+
+    def apply_map4_balance(self) -> None:
+        if self.map4_balance_applied:
+            return
+        self.player.max_hp += MAP4_MAX_HP_BONUS
+        self.player.hp = min(
+            self.player.max_hp,
+            self.player.hp + MAP4_MAX_HP_BONUS,
+        )
+        self.player.power += MAP4_POWER_BONUS
+        self.map4_balance_applied = True
+
+    def burst(self, x: float, y: float, color: tuple, count: int = 8) -> None:
+        for _ in range(min(count, max(0, 256-len(self.particles)))):
+            a = random.random() * math.tau
+            speed = random.uniform(15, 65)
+            self.particles.append(Particle(x, y, math.cos(a) * speed,
+                                           math.sin(a) * speed, random.uniform(.25, .65),
+                                           color, random.choice([1, 2, 3])))
+
+    def damage_enemy(self, enemy: Enemy, damage: int, x: float, y: float, allied=False, *, beast=False) -> None:
+        if enemy.dead:
+            return
+        if self.training and enemy.armor_broken > 0:
+            damage = round(damage * 1.25)
+        enemy.hp -= damage
+        self.presentation.impact(x, y, damage, damage >= 25, generic_sound=not beast)
+        if self.training:
+            # The text queue is composited after the spell layer. Fan out quick repeats.
+            previous = sum(abs(px-x)<10 and life>.35 for px,_,_,life in self.presentation.numbers[:-1])
+            self.presentation.numbers[-1][:2] = [x+(0,-8,8)[previous%3],enemy.y-(116 if beast else 16)-6*(previous%3)]
+        self.shake = max(self.shake, .08 if damage >= 25 else .045)
+        enemy.hurt_timer = .18
+        enemy.hp_visible = 1.8
+        enemy.knockback = .16
+        enemy.knockback_vx = (1 if enemy.x + enemy.w / 2 >= self.player.x + 6 else -1) * 62
+        self.burst(x, y, (250, 227, 155), 7)
+        self.burst(x, y, self.area["accent"], 3)
+        if enemy.hp <= 0:
+            enemy.dead = True
+            enemy.death_timer = .85
+            if not allied:
+                self.souls.collect(enemy)
+            if self.training:
+                return
+            self.coins += random.randint(3, 8)
+            self.kills += 1
+            self.quest_kills += 1
+            self.add_xp(18 + self.area_index * 5)
+            if random.random() < ENEMY_CONSUMABLE_DROP_CHANCE:
+                kind = "hp" if random.random() < .58 else "mp"
+                self.loot_drops.append(LootDrop(enemy.x + enemy.w / 2, enemy.y + 5, kind))
+            self.burst(enemy.x + enemy.w / 2, enemy.y + 7, self.area["accent"], 18)
+            self.complete_map_quest()
+
+    def damage_boss(self, damage: int, damage_type: str = "") -> None:
+        if not self.boss or self.boss.dead:
+            return
+        if self.boss.style == "ice" and damage_type == "fire":
+            damage = math.ceil(damage * 1.5)
+        self.boss.hp -= damage
+        self.presentation.impact(self.boss.x+21, self.boss.y+10, damage, True)
+        self.boss.hurt_timer = .14
+        self.burst(self.boss.x + 21, self.boss.y + 10, self.area["accent"], 5)
+        self.shake = .10
+        if self.boss.hp <= 0:
+            self.boss.dead = True
+            self.spell_sequences.clear()
+            self.presentation.clear_sequences()
+            self.boss.finish_timer = self.boss.finish_duration
+            self.bosses_defeated = max(self.bosses_defeated, self.area_index + 1)
+            self.gems += 1
+            self.coins += 100 + self.area_index * 50
+            self.add_xp(180 + self.area_index * 60)
+            if self.area_index not in self.boss_relics_collected:
+                relic = BOSS_RELICS[self.area_index]
+                self.loot_drops.append(LootDrop(
+                    self.boss.x + 15,
+                    self.boss.y + 12,
+                    "relic",
+                    relic_index=self.area_index,
+                ))
+            self.portal_x = None
+            self.state = "boss_finish"
+            self.world_audio.cue('seal')
+            self.say(f"ĐÃ ĐÁNH BẠI! NHẬN {self.area['gem']}!", 4)
+            finish_colors = {
+                "roots": (113, 220, 111), "poison": (154, 226, 73),
+                "ice": (104, 221, 255), "fire": (255, 104, 52),
+            }
+            self.burst(self.boss.x + 15, self.boss.y + 15,
+                       finish_colors[self.boss.style], 42)
+            self.save_progress()
+
+    def cast_spell(self, key: str) -> None:
+        self.character_intro=0.
+        p = self.player
+        if self.state != 'play' or self.campaign.shop_open:
+            return
+        if key == 'SOUL':
+            self.souls.summon(self, Enemy)
+            return
+        if self.training and key in training.SPELLS:
+            training.cast(self,key)
+            return
+        costs = {"Q": 10, "E": 27, "R": 42, **SPELL_COSTS}
+        cooldowns = {"Q": .65, "E": 1.7, "R": 6.5, **SPELL_COOLDOWNS}
+        if key not in costs:return
+        if p.spell_cd.get(key,0) > 0 or p.mp < costs[key]:
+            if p.mp < costs[key]:
+                self.say("KHÔNG ĐỦ NĂNG LƯỢNG!", 1.0)
+            return
+        if not self.training:
+            p.mp -= costs[key]
+        p.spell_cd[key] = min(1.5, cooldowns[key]) if self.training else cooldowns[key]
+        self.campaign.intro_safe = False
+        self.presentation.cast(key, p.x+8+p.facing*15, p.y+7, p.facing)
+        p.attack_anim=0.
+        p.attack_pending=False
+        self.cast_pose = .55 if key in SPELL_COSTS else .25
+        self.last_cast_key = key
+        damage = 8 + p.power * 3
+        origin = p.x + 6
+        boss = self.boss
+        boss_dx = (boss.x + 21 - origin) * p.facing if boss and not boss.dead else math.inf
+        if key == "Q":
+            candidates = [(e.x+e.w/2, e) for e in self.enemies if not e.dead
+                          and 0 <= (e.x+e.w/2-origin)*p.facing <= PLAYER_REACH]
+            if 0 <= boss_dx <= PLAYER_REACH:
+                candidates.append((boss.x+21, boss))
+            tx, target = min(candidates, key=lambda item: abs(item[0]-origin),
+                             default=(clamp(origin+p.facing*150,0,self.world_w), None))
+            self.accent('Q',tx,184,p.facing)
+            self.presentation.animate('lightning-strike',tx,199,.62)
+            self.presentation.legacy('Q',tx,184,p.facing,source=(p.x+8,p.y+8))
+            self.spawn_lightning_arc((p.x+8,p.y+8),(tx,184))
+            if target is not None and target is boss:
+                self.damage_boss(damage,'lightning')
+                self.chain_lightning(tx,184,damage,origin=origin)
+            elif target:
+                self.damage_enemy(target,damage,tx,target.y+7)
+                self.chain_lightning(tx,target.y+7,damage,target,origin=origin)
+                if 0 <= boss_dx <= PLAYER_REACH and abs(boss.x+21-tx) <= 112:
+                    self.spawn_lightning_arc((tx,184),(boss.x+21,172))
+                    self.damage_boss(damage,'lightning')
+            self.shake=max(self.shake,.12)
+        elif key == "E":
+            self.projectiles.append(Projectile(origin, p.y + 9, p.facing * 145,
+                                               damage * 2, (255, 126, 55), 8, 38,
+                                               effect="fire", origin_x=origin, reach=PLAYER_REACH))
+        elif key == "R":
+            cx = origin + p.facing * 48
+            self.burst(cx, p.y + 10, (111, 65, 255), 30)
+            self.area_damage(cx, p.y + 10, 70, damage * 4, origin=origin)
+            self.ring_effect(cx, p.y + 10, (127, 86, 255), 2)
+            self.accent('R',cx,p.y+10,p.facing)
+            self.presentation.legacy('R',cx,p.y+10,p.facing)
+            self.shake=max(self.shake,.22)
+        elif key in SPELL_COSTS:
+            # Leave room for the outer edge of the blast. Close bosses can be hit too.
+            distance = {'GRAVITY':105, 'SWORDS':122, 'METEOR':100, 'DRAGON':125, 'CHAINS':120}[key]
+            if 0 <= boss_dx < distance:
+                distance = boss_dx
+            cx = clamp(origin + p.facing * distance, 0, self.world_w)
+            self.spell_sequences.append({
+                'key': key, 'x': cx, 'y': 200, 'age': 0.0,
+                'next_hit': 0, 'damage': damage, 'facing': p.facing, 'origin': origin,
+            })
+            self.presentation.spell_sequence(key, origin if key=='DRAGON' else cx,
+                188 if key in ('DRAGON','CHAINS') else 200, p.facing, travel=abs(cx-origin))
+
+    def start_dash(self, direction):
+        p = self.player
+        if self.state != 'play' or self.campaign.shop_open or p.dash_cd > 0 or p.dash_time > 0:
+            return
+        self.campaign.intro_safe = False
+        p.dash_time, p.dash_echo, p.dash_cd = .24, .65, .85
+        p.dash_origin = (p.x+6,p.y+22)
+        p.dash_facing = p.facing = 1 if direction > 0 else -1
+        p.attack_pending, p.attack_anim, self.cast_pose = False, 0., 0.
+        p.invuln = max(p.invuln,.30)
+        self.presentation.sound('blink')
+
+    def accent(self, key, x, y, facing):
+        self.accents.append([key,x,y,0.,facing])
+        self.accents = self.accents[-12:]
+
+    def update_dash(self, dt: float) -> None:
+        p=self.player
+        step=min(dt,p.dash_time)
+        if step<=0:return
+        p.x=clamp(p.x+p.dash_facing*(110/.24)*step,0,self.world_w-20)
+        p.dash_time=max(0.,p.dash_time-step)
+        p.facing=p.dash_facing
+        p.vx=p.dash_facing*(110/.24)
+        if step>0:self.burst(p.x+6-p.dash_facing*9,p.y+20,(126,167,184),2)
+
+    def update_spell_sequences(self, dt: float) -> None:
+        """Cùng một đồng hồ cho triệu hồi, hút địch và mốc gây sát thương."""
+        self.presentation.tick_sequences(dt)
+        for spell in list(self.spell_sequences):
+            before = spell['age']
+            spell['age'] += dt
+            age, key = spell['age'], spell['key']
+            origin = spell.get('origin')
+            cx, cy, damage = spell['x'], spell['y'] - 12, spell['damage']
+            if key in training.SPELLS:
+                training.tick_spell(self,spell)
+            elif key == 'GRAVITY':
+                pull_dt = max(0.0, min(age, GRAVITY_IMPACT) - min(before, GRAVITY_IMPACT))
+                for enemy in self.enemies:
+                    if enemy.dead or not self.within_cast(enemy.x + enemy.w/2, origin):
+                        continue
+                    dx = cx - (enemy.x + enemy.w / 2)
+                    if abs(dx) < 145 and abs(enemy.y + enemy.h / 2 - cy) < 55 and pull_dt:
+                        # Giảm bước sát tâm để không vượt qua tâm hút.
+                        enemy.x += math.copysign(min(abs(dx), (45 + abs(dx) * 2) * pull_dt), dx)
+                        enemy.knockback = 0.0
+                        enemy.attack_anim = 0.0
+                        enemy.attack_cooldown = max(enemy.attack_cooldown, .2)
+                if spell['next_hit'] == 0 and age >= GRAVITY_IMPACT:
+                    spell['next_hit'] = 1
+                    self.accent(key,cx,cy,spell['facing'])
+                    self.area_damage(cx, cy, 80, damage * 3, origin=origin)
+                    self.shake = max(self.shake, .18)
+            elif key == 'SWORDS':
+                # Tám đợt kiếm đúng các mốc xuyên xuống của hoạt ảnh.
+                while spell['next_hit'] < len(SWORD_HIT_TIMES) and age >= SWORD_HIT_TIMES[spell['next_hit']]:
+                    spell['next_hit'] += 1
+                    self.accent(key,cx,cy,spell['facing'])
+                    self.area_damage(cx, cy, 68, math.ceil(damage * .55), origin=origin)
+                    self.shake = max(self.shake, .055)
+                    if self.state != 'play':
+                        break
+            elif key == 'METEOR' and spell['next_hit'] == 0 and age >= METEOR_IMPACT:
+                spell['next_hit'] = 1
+                self.accent(key,cx,cy,spell['facing'])
+                self.area_damage(cx, cy, 90, damage * 4, 'fire', origin=origin)
+                self.shake = max(self.shake, .24)
+            elif key in ('DRAGON','CHAINS') and spell['next_hit']==0 and age >= (.65 if key=='DRAGON' else .45):
+                spell['next_hit']=1
+                self.accent(key,cx,cy,spell['facing'])
+                self.area_damage(cx,cy,65,damage*(3 if key=='DRAGON' else 2),origin=origin)
+                if key=='CHAINS':
+                    for enemy in self.enemies:
+                        if (not enemy.dead and self.within_cast(enemy.x+enemy.w/2, origin)
+                                and math.hypot(enemy.x+enemy.w/2-cx,enemy.y+7-cy)<65):
+                            enemy.frozen=max(enemy.frozen,1.)
+                self.shake=max(self.shake,.12)
+            if self.state != 'play':
+                self.spell_sequences.clear()
+                self.presentation.clear_sequences()
+                return
+        self.spell_sequences = [s for s in self.spell_sequences if s['age'] < SPELL_DURATIONS.get(s['key'],training.duration(s['key']))]
+
+    def apply_gesture(self, ev) -> None:
+        """Chuyển sự kiện cử chỉ thành hành động giống như bấm phím tương ứng."""
+        p = self.player
+        if ev.action == 'interact':
+            self.interact_npc()
+            return
+        if ev.action == 'close_shop':
+            self.campaign.shop_open = False
+            return
+        if ev.action.startswith('buy_'):
+            self.buy_npc_item(int(ev.action[-1])-1)
+            return
+        if self.campaign.shop_open:
+            return
+        if ev.action in ('dash_left','dash_right'):
+            self.start_dash(-1 if ev.action == 'dash_left' else 1)
+            return
+        if ev.action == 'jump':
+            if p.on_ground:
+                p.vy, p.on_ground = -138, False
+            return
+        if ev.aim:  # nghiêng tay sang trái/phải để quay hướng trước khi tung chiêu
+            p.facing = ev.aim
+        action = ev.action
+        if action == "attack":
+            self.use_attack()
+        elif action in ("Q", "E", "R", 'GRAVITY', 'SWORDS', 'METEOR', 'SOUL','DRAGON','CHAINS'):
+            if self.training and self.trial_page and action in training.STANDARD and action != 'SOUL':
+                action = training.PAGES[self.trial_page][training.STANDARD.index(action)]
+            self.cast_spell(action)
+        elif action == "potion_hp":
+            self.use_potion("hp")
+        elif action == "potion_mp":
+            self.use_potion("mp")
+        binding = GESTURE_BINDINGS.get(ev.gesture)
+        if binding:
+            self.gesture_flash = binding.label
+            self.gesture_flash_timer = 0.7
+
+    def toggle_gesture(self) -> None:
+        if self.gesture is None or not self.gesture.available:
+            self.say("Thiếu thư viện điều khiển cử chỉ. Cài đặt bằng: python -m pip install -r requirements.txt", 3.5)
+            return
+        self.gesture.toggle()
+        self.say("Đã bật điều khiển cử chỉ tay" if self.gesture.enabled else "Đã tắt điều khiển cử chỉ tay", 1.8)
+
+    @staticmethod
+    def within_cast(x, origin):
+        return origin is None or abs(x-origin) <= PLAYER_REACH
+
+    def area_damage(self, cx: float, cy: float, radius: float, damage: int,
+                    damage_type: str = "", *, beast=False, origin=None) -> None:
+        for enemy in self.enemies:
+            x = enemy.x + (6 if origin is None else enemy.w/2)
+            if (not enemy.dead and self.within_cast(x, origin)
+                    and math.hypot(x - cx, enemy.y + 7 - cy) < radius):
+                self.damage_enemy(enemy, damage, x, enemy.y + 7, beast=beast)
+        if (self.boss and not self.boss.dead and self.within_cast(self.boss.x + 21, origin)
+                and math.hypot(self.boss.x + 21 - cx, self.boss.y + 15 - cy) < radius + 12):
+            self.damage_boss(damage, damage_type)
+
+    def spawn_lightning_arc(self, start: tuple[float, float],
+                            end: tuple[float, float]) -> None:
+        points = [start]
+        segments = 5
+        for index in range(1, segments):
+            ratio = index / segments
+            x = start[0] + (end[0] - start[0]) * ratio
+            y = start[1] + (end[1] - start[1]) * ratio
+            points.append((x + random.uniform(-8, 8), y + random.uniform(-8, 8)))
+        points.append(end)
+        self.lightning_arcs.append(LightningArc(points))
+
+    def chain_lightning(self, x: float, y: float, damage: int,
+                        first_target: Optional[Enemy] = None, *, origin=None) -> None:
+        in_range = [e for e in self.enemies if self.within_cast(e.x + e.w/2, origin)]
+        hit_ids: set[int] = set()
+        previous = (x, y)
+        if first_target is not None:
+            hit_ids.add(id(first_target))
+            previous = (first_target.x + first_target.w / 2,
+                        first_target.y + first_target.h / 2)
+            self.spawn_lightning_arc((x, y), previous)
+            for enemy in in_range:
+                enemy_x = enemy.x + enemy.w / 2
+                enemy_y = enemy.y + enemy.h / 2
+                if (not enemy.dead and id(enemy) not in hit_ids and
+                        math.hypot(enemy_x - previous[0], enemy_y - previous[1]) <= 30):
+                    self.damage_enemy(enemy, max(1, damage // 2),
+                                      enemy_x, enemy_y)
+                    hit_ids.add(id(enemy))
+
+        for hop in range(3):
+            candidates = [
+                enemy for enemy in in_range
+                if not enemy.dead and id(enemy) not in hit_ids
+                and math.hypot(enemy.x + enemy.w / 2 - previous[0],
+                               enemy.y + enemy.h / 2 - previous[1]) <= 112
+            ]
+            if not candidates:
+                break
+            target = min(candidates, key=lambda enemy: math.hypot(
+                enemy.x + enemy.w / 2 - previous[0],
+                enemy.y + enemy.h / 2 - previous[1]))
+            target_x = target.x + target.w / 2
+            target_y = target.y + target.h / 2
+            self.spawn_lightning_arc(previous, (target_x, target_y))
+            chain_damage = max(1, int(damage * .8 ** (hop + 1)))
+            self.damage_enemy(target, chain_damage, target_x, target_y)
+            hit_ids.add(id(target))
+
+            for enemy in in_range:
+                enemy_x = enemy.x + enemy.w / 2
+                enemy_y = enemy.y + enemy.h / 2
+                if (not enemy.dead and id(enemy) not in hit_ids and
+                        math.hypot(enemy_x - target_x, enemy_y - target_y) <= 30):
+                    self.damage_enemy(enemy, max(1, chain_damage // 2),
+                                      enemy_x, enemy_y)
+                    hit_ids.add(id(enemy))
+            previous = (target_x, target_y)
+
+    def ring_effect(self, x: float, y: float, color: tuple, mult: int = 1) -> None:
+        kind = "rune" if mult == 1 else "void"
+        radius = 43 if kind == "rune" else 70
+        duration = .46 if kind == "rune" else .68
+        self.spell_effects.append(
+            SpellEffect(kind, x, y, color, radius, duration, duration))
+
+    def use_attack(self) -> None:
+        """Quick staff strike: directional, short range, no mana cost."""
+        p = self.player
+        if p.attack_cd > 0:
+            return
+        self.character_intro = 0.0
+        self.cast_pose = 0.0
+        p.attack_cd = melee.DURATION
+        self.campaign.intro_safe = False
+        p.attack_anim = melee.DURATION
+        p.attack_facing = p.facing
+        p.attack_pending = True
+
+    def update_melee(self, dt: float) -> None:
+        p = self.player
+        previous = p.attack_anim
+        p.attack_anim = max(0., previous - dt)
+        if not p.attack_pending or previous <= 0:
+            return
+        if melee.DURATION - p.attack_anim < melee.CONTACT:
+            return
+        p.attack_pending = False
+        self.presentation.sound('swing')
+        self.presentation.legacy('J',p.x+6,p.y+4,p.attack_facing)
+        # Hit zone starts just in front of the mage and reaches about 58 px.
+        origin_x = p.x + 6
+        hit_y = p.y + 12
+        hit_center = origin_x + p.attack_facing * 34
+
+        for enemy in self.enemies:
+            if enemy.dead:
+                continue
+            enemy_x = enemy.x + enemy.w / 2
+            enemy_y = enemy.y + enemy.h / 2
+            in_front = (enemy_x - origin_x) * p.attack_facing >= -2
+            in_range = abs(enemy_x - hit_center) <= 30
+            if in_front and in_range and abs(enemy_y - hit_y) <= 25:
+                self.damage_enemy(enemy, 6 + p.power * 1, enemy_x, enemy_y)
+                self.accent('J',enemy_x,enemy_y,p.attack_facing)
+                enemy.knockback_vx = p.attack_facing * 105
+                enemy.knockback = .20
+
+        if self.boss and not self.boss.dead:
+            boss_x = self.boss.x + 21
+            in_front = (boss_x - origin_x) * p.attack_facing >= -4
+            if in_front and abs(boss_x - hit_center) <= 42:
+                self.accent('J',boss_x,hit_y,p.attack_facing)
+                self.damage_boss(6 + p.power * 1)
+
+    def upgrade(self, choice: int) -> None:
+        p = self.player
+        if p.skill_points <= 0:
+            self.upgrade_message = "Bạn chưa có điểm nâng cấp. Hãy tiêu diệt quái vật và trùm!"
+            return
+        if choice == 1:
+            p.max_hp += 25
+            p.hp = min(p.max_hp, p.hp + 35)
+            self.upgrade_message = "+25 máu tối đa, hồi 35 máu."
+        elif choice == 2:
+            p.max_mp += 20
+            p.mp = min(p.max_mp, p.mp + 30)
+            self.upgrade_message = "+20 năng lượng tối đa, hồi 30 năng lượng."
+        elif choice == 3:
+            p.power += 1
+            self.upgrade_message = "+1 sức mạnh phép thuật."
+        elif choice == 4:
+            p.defense += 1
+            p.speed = min(135, p.speed + 4)
+            self.upgrade_message = "+1 phòng thủ và tăng tốc độ."
+        p.skill_points -= 1
+        self.save_progress()
+
+    def use_potion(self, kind: str, automatic: bool = False) -> None:
+        p = self.player
+        if kind == "hp" and p.potions_hp > 0 and p.hp < p.max_hp:
+            p.potions_hp -= 1
+            p.hp = min(p.max_hp, p.hp + 55)
+            self.burst(p.x + 6, p.y + 8, GREEN, 12)
+            message = "TỰ ĐỘNG HỒI 55 MÁU" if automatic else "ĐÃ HỒI 55 MÁU"
+            self.say(message, 1.2)
+        elif kind == "mp" and p.potions_mp > 0 and p.mp < p.max_mp:
+            p.potions_mp -= 1
+            p.mp = min(p.max_mp, p.mp + 45)
+            self.burst(p.x + 6, p.y + 8, CYAN, 12)
+            message = "TỰ ĐỘNG HỒI 45 NĂNG LƯỢNG" if automatic else "ĐÃ HỒI 45 NĂNG LƯỢNG"
+            self.say(message, 1.2)
+
+    def spawn_boss(self, restoring=False) -> None:
+        if self.boss_spawned or self.training or self.bosses_defeated > self.area_index:
+            return
+        self.boss_spawned = True
+        hp = 420 + self.area_index * 230
+        self.boss = Boss(self.world_w - 300, 174, self.area["boss"], hp, hp,
+                         self.area["boss_color"], self.area["boss_kind"], self.area["boss_style"])
+        if restoring:
+            return
+        self.world_audio.cue('boss')
+        self.say(f"CẨN THẬN! {self.area['boss']} XUẤT HIỆN!", 3.4)
+        self.shake = .25
+
+    def boss_update(self, dt: float) -> None:
+        b = self.boss
+        if not b or b.dead:
+            return
+        p = self.player
+        b.hurt_timer = max(0, b.hurt_timer - dt)
+        b.attack_anim = max(0.0, b.attack_anim - dt)
+        b.phase = 2 if b.hp < b.max_hp * .48 else 1
+        # Keep the combat origin fixed. Breathing motion belongs to draw_boss.
+        origin = b.x + 21
+        if abs(p.x+6-origin) > BOSS_REACH:
+            # Re-enter a visible windup instead of firing immediately on return.
+            b.attack_timer = max(.65, b.attack_timer)
+            return
+        b.attack_timer -= dt
+        if b.attack_timer <= 0:
+            b.attack_timer = 1.9 if b.phase == 1 else 1.3
+            b.attack_anim = 1.2
+            move_index = b.attack_index
+            b.attack_index += 1
+            special_move = move_index % 2 == 1
+            style = b.style
+            patterns = {
+                "roots": ((113, 220, 111), "root"),
+                "poison": ((154, 226, 73), "poison"),
+                "ice": ((104, 221, 255), "ice"),
+                "fire": ((255, 104, 52), "fire"),
+            }
+            color, effect = patterns[style]
+            projectile_damage = 10 + self.area_index * 3
+            projectile_count = 0
+            projectile_speed = 0
+            spread_step = 0.0
+            projectile_radius = 3
+            projectile_splash = 0
+            hazard_specs = []
+
+            if style == "roots":
+                if special_move:
+                    for offset in (-30, 0, 30):
+                        hazard_specs.append((
+                            clamp(p.x + 6 + offset, 12, self.world_w - 12),
+                            15, .82, .72, .78))
+                    move_name = "Cẩn thận: dây gai sắp mọc lên!"
+                else:
+                    projectile_count, projectile_speed, spread_step = 3, 118, .18
+                    move_name = "Gai nhọn xuyên phòng!"
+            elif style == "poison":
+                if special_move:
+                    hazard_specs.append((p.x + 6, 36, .86, 3.2, .9))
+                    move_name = "Cẩn thận: độc khí sắp lan tỏa!"
+                else:
+                    projectile_count, projectile_speed = 1, 88
+                    projectile_radius, projectile_splash = 5, 25
+                    move_name = "Độc Vũ phun dịch độc!"
+            elif style == "ice":
+                if special_move:
+                    hazard_specs.append((p.x + 6, 22, .76, .9, .78))
+                    projectile_count, projectile_speed, spread_step = 3, 146, .2
+                    move_name = "Cẩn thận: sóng băng sắp đóng băng mặt đất!"
+                else:
+                    projectile_count, projectile_speed, spread_step = 5, 132, .16
+                    move_name = "Băng Vũ Phi Thăng!"
+            else:
+                if special_move:
+                    for index, offset in enumerate((-34, 0, 34)):
+                        hazard_specs.append((
+                            clamp(p.x + 6 + offset, 12, self.world_w - 12),
+                            19, .72 + index * .2, .72, .78))
+                    move_name = "Cẩn thận: khe nứt dung nham sắp phun trào!"
+                else:
+                    projectile_count, projectile_speed = 1, 84
+                    projectile_radius, projectile_splash = 5, 30
+                    move_name = "Hỏa Cầu Địa Ngục!"
+
+            for i in range(projectile_count):
+                dx = p.x + 6 - origin
+                dy = p.y + 10 - (b.y - 13)
+                spread = (i - (projectile_count - 1) / 2) * spread_step
+                ang = math.atan2(dy, dx) + spread
+                self.projectiles.append(Projectile(
+                    origin, b.y - 13, math.cos(ang) * projectile_speed,
+                    projectile_damage, color, projectile_radius, projectile_splash,
+                    "enemy", 3.0, math.sin(ang) * projectile_speed, effect,
+                    origin_x=origin, reach=BOSS_REACH))
+            placed = set()
+            for x, radius, telegraph, duration, damage_interval in hazard_specs:
+                x = clamp(x, max(radius, origin-BOSS_REACH+radius),
+                          min(self.world_w-radius, origin+BOSS_REACH-radius))
+                if x in placed:
+                    continue
+                placed.add(x)
+                self.boss_hazards.append(BossHazard(
+                    x, 194, radius, projectile_damage, color, effect,
+                    telegraph=telegraph, active_timer=duration,
+                    damage_timer=0.0, telegraph_duration=telegraph,
+                    damage_interval=damage_interval, origin_x=origin))
+            self.say(move_name, 1.0)
+            self.burst(b.x + 15, b.y + 17, color, 8)
+
+    def hit_player(self, damage: int, effect: str = "") -> None:
+        p = self.player
+        if p.invuln > 0:
+            return
+        if self.training:
+            p.invuln = .72
+            self.burst(p.x+6,p.y+8,RED,5)
+            return
+        actual = max(1, damage - p.defense * 2)
+        p.hp -= actual
+        p.invuln = .72
+        self.shake = .14
+        self.burst(p.x + 6, p.y + 8, RED, 8)
+        if effect == "poison":
+            p.poison_timer = max(p.poison_timer, 4.0)
+        elif effect == "fire":
+            p.burn_timer = max(p.burn_timer, 3.0)
+        elif effect == "root":
+            p.slow_timer = max(p.slow_timer, 2.2)
+        elif effect == "ice":
+            p.slow_timer = max(p.slow_timer, 2.8)
+        if p.hp <= 0:
+            p.hp = 0
+            self.state = "gameover"
+
+    def boss_hazards_update(self, dt: float) -> None:
+        p = self.player
+        for hazard in self.boss_hazards:
+            if hazard.telegraph > 0:
+                hazard.telegraph = max(0.0, hazard.telegraph - dt)
+                continue
+            hazard.active_timer -= dt
+            hazard.damage_timer = max(0.0, hazard.damage_timer - dt)
+            if (hazard.damage_timer <= 0 and
+                    (hazard.origin_x is None or abs(p.x+6-hazard.origin_x) <= BOSS_REACH) and
+                    abs(p.x + 6 - hazard.x) <= hazard.radius and
+                    abs(p.y + 11 - hazard.y) < 30):
+                self.hit_player(hazard.damage, hazard.effect)
+                hazard.damage_timer = hazard.damage_interval
+        self.boss_hazards = [hazard for hazard in self.boss_hazards if hazard.active_timer > 0]
+
+    def update(self, dt: float) -> None:
+        self.time += dt
+        self.world_audio.update(self)
+        if self.state != 'play' or self.campaign.shop_open:
+            self.presentation.fire_loop(False)
+        if self.state == 'ending':
+            previous = self.ending_time
+            self.ending_time += dt
+            for knock in ending.KNOCKS:
+                cue_time = ending.SCENE * (1 + knock / 5)
+                if previous < cue_time <= self.ending_time and not self.presentation.muted:
+                    sound = self.presentation.sounds.get('world-knock')
+                    if sound:
+                        sound.play()
+            if self.ending_time >= ending.DURATION:
+                self.state = 'victory'
+            return
+        if self.state=='play' and getattr(self,'character_intro',0)>0:
+            self.character_intro -= dt
+            if self.character_intro < 1e-9:
+                self.character_intro = 0.
+            if self.gesture:
+                self.gesture.set_context(False)
+                self.gesture.poll()
+            return
+        if self.state == 'play' and not self.training and not self.campaign.shop_open:
+            self.day_time = day_cycle.normalize(self.day_time + dt)
+        active = self.state in ('play', 'boss_finish')
+        visible_thought = True
+        thought = self.campaign.current
+        if thought and thought['anchor'] in ('npc','boss'):
+            anchor_x = self.campaign.npc_x if thought['anchor']=='npc' else (self.boss.x+15 if self.boss else self.campaign.npc_x-100)
+            visible_thought = -25 <= anchor_x-self.camera_x <= BASE_W+25
+        self.campaign.tick(dt, paused=not active or not visible_thought)
+        self.presentation.tick(dt if active else 0)
+        self.message_timer = max(0, self.message_timer - dt)
+        if self.last_save_notice < 0:
+            self.last_save_notice = min(0, self.last_save_notice + dt)
+        else:
+            self.last_save_notice = max(0, self.last_save_notice - dt)
+        self.shake = max(0, self.shake - dt)
+        self.gesture_flash_timer = max(0.0, self.gesture_flash_timer - dt)
+        if self.gesture is not None:
+            self.gesture.set_context(self.state == 'play', self.campaign.shop_open)
+            for ev in self.gesture.poll():  # luôn xả hàng đợi để không tồn đọng
+                if self.state == "play":
+                    was_open = self.campaign.shop_open
+                    self.apply_gesture(ev)
+                    if self.campaign.shop_open != was_open:
+                        break  # The rest of this camera batch belongs to the old context.
+        for p in self.particles:
+            p.update(dt)
+        self.particles = [p for p in self.particles if p.life > 0]
+        for arc in self.lightning_arcs:
+            arc.life -= dt
+        self.lightning_arcs = [arc for arc in self.lightning_arcs if arc.life > 0]
+        for effect in self.spell_effects:
+            effect.life -= dt
+        self.spell_effects = [effect for effect in self.spell_effects if effect.life > 0]
+        if self.state == "boss_finish":
+            self.boss_hazards.clear()
+            self.projectiles.clear()
+            if self.boss:
+                self.boss.finish_timer = max(0.0, self.boss.finish_timer - dt)
+                if self.boss.finish_timer <= 0:
+                    self.open_rest_area()
+            return
+        if self.state != "play":
+            return
+        if self.campaign.shop_open:
+            return
+        if self.training:
+            training.tick_numbers(self)
+        for hit in self.accents:
+            hit[3] += dt
+        self.accents = [hit for hit in self.accents if hit[3] < .38]
+        if self.presentation.freeze > 0:
+            return
+        p = self.player
+        keys = pygame.key.get_pressed()
+        move = 0
+        if keys[pygame.K_a] or keys[pygame.K_LEFT]:
+            move -= 1
+        if keys[pygame.K_d] or keys[pygame.K_RIGHT]:
+            move += 1
+        if move == 0 and self.gesture is not None:
+            move = self.gesture.snapshot().get('move', 0.0)
+        if abs(move) > .01 or self.campaign.current is None:
+            self.campaign.intro_safe = False
+        p.poison_timer = max(0.0, p.poison_timer - dt)
+        p.burn_timer = max(0.0, p.burn_timer - dt)
+        p.slow_timer = max(0.0, p.slow_timer - dt)
+        if p.poison_timer > 0:
+            p.poison_tick_timer -= dt
+            if p.poison_tick_timer <= 0:
+                self.hit_player(4)
+                p.poison_tick_timer = .9
+        else:
+            p.poison_tick_timer = 0.0
+        if p.burn_timer > 0:
+            p.burn_tick_timer -= dt
+            if p.burn_tick_timer <= 0:
+                self.hit_player(5)
+                p.burn_tick_timer = .7
+        else:
+            p.burn_tick_timer = 0.0
+        p.vx = move * p.speed * (0.55 if p.slow_timer > 0 else 1.0)
+        if move and p.attack_anim <= 0:
+            p.facing = 1 if move > 0 else -1
+        if p.dash_time>0:
+            self.update_dash(dt)
+        else:
+            p.x += p.vx * dt
+        p.dash_echo=max(0.,p.dash_echo-dt)
+        p.dash_cd=max(0.,p.dash_cd-dt)
+        p.x = clamp(p.x, 0, self.world_w - 20)
+        p.vy += 330 * dt
+        p.y += p.vy * dt
+        ground_y = 200
+        if p.y + 22 >= ground_y:
+            p.y = ground_y - 22
+            p.vy = 0
+            p.on_ground = True
+        else:
+            p.on_ground = False
+        p.mp = min(p.max_mp, p.mp + 3.0 * dt)
+        p.attack_cd = max(0, p.attack_cd - dt)
+        self.update_melee(dt)
+        self.cast_pose = max(0, self.cast_pose - dt)
+        p.invuln = max(0, p.invuln - dt)
+        for k in p.spell_cd:
+            p.spell_cd[k] = max(0, p.spell_cd[k] - dt)
+        self.camera_x = clamp(p.x - BASE_W * .42, 0, self.world_w - BASE_W)
+
+        self.update_spell_sequences(dt)
+        if self.state != "play":
+            return
+
+        if self.training:
+            if not any(not e.dead for e in self.enemies):
+                self.respawn -= dt
+                if self.respawn <= 0:
+                    training.targets(self,Enemy)
+        self.souls.tick(self,dt)
+        if self.state != 'play':
+            return
+        # AI state machine: patrol, detect, chase, wind-up, attack and recover.
+        if self.campaign.intro_safe:
+            return
+        darkness = 0. if self.training else day_cycle.night_strength(self.day_time)
+        for e in self.enemies:
+            old_x = e.x
+            e.moving = False
+            e.hp_visible = max(0., e.hp_visible-dt)
+            e.stagger=max(0.,e.stagger-dt)
+            e.armor_broken=max(0.,e.armor_broken-dt)
+            e.walk_phase=(e.walk_phase+dt)%math.tau
+            if e.frozen <= 0:
+                e.anim_time += dt
+            e.frozen=max(0,e.frozen-dt)
+            e.hurt_timer = max(0.0, e.hurt_timer - dt)
+            e.attack_cooldown = max(0.0, e.attack_cooldown - dt)
+            previous_attack = e.attack_anim
+            e.attack_anim = max(0.0, e.attack_anim - dt)
+            if e.dead:
+                e.death_timer = max(0.0, e.death_timer - dt)
+                continue
+            if e.airborne_ground is not None or e.frozen > 0:
+                continue
+            # A summon can stun and displace in the same frame. Resolve its
+            # impulse during the stun, without letting the target attack.
+            if e.stagger > 0:
+                if self.training and self.presentation.recoiling(e) and e.knockback > 0:
+                    e.x = clamp(e.x + e.knockback_vx * dt, 0, self.world_w - e.w)
+                    e.knockback = max(0., e.knockback - dt)
+                    e.knockback_vx *= max(0., 1. - 7. * dt)
+                continue
+            ally = self.souls.ally
+            aim_ally = ally and self.souls.seal <= .5 and abs(ally.x-e.x) < abs(p.x-e.x)
+            target = ally if aim_ally else p
+            dx = (target.x + 6) - (e.x + e.w / 2)
+            distance = abs(dx)
+            vertical_close = abs((target.y + 11) - (e.y + e.h / 2)) < 30
+            if previous_attack <= 0 and e.knockback <= 0 and abs(dx)>1:
+                e.direction = 1 if dx > 0 else -1
+            detect_range = 205 if e.kind in ("goblin", "skeleton", "demon") else 165
+            attack_range = 24 if e.kind in ("slime", "bat") else 30
+            ranged_skeleton = self.area_index == 1 and e.kind == "skeleton"
+            if e.knockback > 0:
+                e.x += e.knockback_vx * dt
+                e.knockback = max(0.0, e.knockback - dt)
+                e.knockback_vx *= max(0.0, 1.0 - 7.0 * dt)
+            elif previous_attack <= 0:
+                if distance <= detect_range and vertical_close:
+                    ranged = ranged_skeleton and attack_range < distance <= 150
+                    if not ranged and distance > attack_range:
+                        move_speed = e.speed * (1.45 if distance < 65 else 1.3) * (1+.15*darkness)
+                        e.x += e.direction * move_speed * dt
+                    elif e.attack_cooldown <= 0:
+                        e.attack_anim = .34
+                        e.ranged_attack = ranged
+                        e.attack_cooldown = 1.35 if ranged else (1.0 if e.kind in ('ice','demon') else .82)
+                else:
+                    patrol_target = e.patrol_origin + math.sin(e.anim_time * .85 + e.patrol_phase) * 34
+                    if abs(patrol_target-e.x)>3 and e.speed>0:
+                        e.direction = 1 if patrol_target > e.x else -1
+                        e.x += e.direction*e.speed*.34*dt
+            # The contact frame, projectile release and melee collision share a clock.
+            if previous_attack > .20 >= e.attack_anim and dx*e.direction>=-2:
+                strike = round(e.damage * (1+.25*darkness))
+                if e.ranged_attack:
+                    dy = target.y+10-(e.y+e.h/2)
+                    scale = 155/max(1.,math.hypot(dx,dy))
+                    self.projectiles.append(Projectile(e.x+e.w/2,e.y+e.h/2,dx*scale,
+                        strike,(224,213,184),radius=4,owner='enemy',life=2.2,vy=dy*scale,effect='bone',
+                        origin_x=e.x+e.w/2, reach=150))
+                elif distance < attack_range+8 and vertical_close:
+                    if aim_ally:
+                        self.souls.hurt(self,strike)
+                    else:
+                        self.hit_player(strike)
+            e.x = clamp(e.x, 0, self.world_w - e.w)
+            e.moving = abs(e.x-old_x)>.001 and e.knockback<=0
+            if e.moving:
+                e.walk_distance += abs(e.x-old_x)
+        self.enemies = [e for e in self.enemies if not (e.dead and e.death_timer <= 0)]
+
+        # Floating HP/MP drops settle and can be collected by touching them.
+        for drop in self.loot_drops:
+            drop.age += dt
+            if drop.kind != 'relic':
+                drop.life -= dt
+            if drop.y < 184:
+                drop.y += drop.vy * dt
+                drop.vy += 125 * dt
+            else:
+                drop.y = 184
+            if abs((p.x + 6) - drop.x) < 17 and abs((p.y + 12) - drop.y) < 27:
+                if drop.kind == "relic":
+                    relic_index = drop.relic_index
+                    if 0 <= relic_index < len(BOSS_RELICS):
+                        self.apply_boss_relic(relic_index)
+                    drop.collected = True
+                    relic = BOSS_RELICS[relic_index] if 0 <= relic_index < len(BOSS_RELICS) else None
+                    self.burst(drop.x, drop.y, relic["color"] if relic else GOLD, 20)
+                elif drop.kind == "hp":
+                    p.potions_hp += 1
+                    auto_use = p.hp <= p.max_hp * 0.45
+                    drop.collected = True
+                    if auto_use:
+                        self.use_potion(drop.kind, automatic=True)
+                    else:
+                        self.say("ĐÃ CẤT BÌNH MÁU VÀO TÚI", 1.4)
+                    self.burst(drop.x, drop.y, GREEN, 12)
+                else:
+                    p.potions_mp += 1
+                    auto_use = p.mp <= p.max_mp * 0.20
+                    drop.collected = True
+                    if auto_use:
+                        self.use_potion(drop.kind, automatic=True)
+                    else:
+                        self.say("ĐÃ CẤT BÌNH NĂNG LƯỢNG VÀO TÚI", 1.4)
+                    self.burst(drop.x, drop.y, CYAN, 12)
+        self.loot_drops = [d for d in self.loot_drops if d.life > 0 and not d.collected]
+
+        # Boss gate opens near the end of the map.
+        if not self.training and p.x > self.world_w - 520 and not self.boss_spawned:
+            self.spawn_boss()
+        if not self.training:
+            self.campaign.on_progress(self.area_index, p.x, self.world_w,
+                                      bool(self.boss and not self.boss.dead))
+        self.boss_update(dt)
+        self.boss_hazards_update(dt)
+
+        # Move projectiles and resolve collisions.
+        for proj in self.projectiles:
+            travel_dt = min(dt, proj.life)
+            if proj.origin_x is not None and proj.vx:
+                remaining = max(0., proj.reach - abs(proj.x-proj.origin_x))
+                travel_dt = min(travel_dt, remaining/abs(proj.vx))
+            proj.x += proj.vx * travel_dt
+            proj.y += proj.vy * travel_dt
+            if proj.owner == "player":
+                proj.y += math.sin(self.time * 8 + proj.x * .1) * 5 * dt
+            if proj.owner == "player":
+                for e in self.enemies:
+                    if not self.within_cast(e.x+e.w/2,proj.origin_x):
+                        continue
+                    if not e.dead and abs(proj.x - (e.x + e.w / 2)) < e.w / 2 + proj.radius and abs(proj.y - (e.y + e.h / 2)) < e.h / 2 + proj.radius:
+                        self.damage_enemy(e, proj.damage, e.x + 6, e.y + 7)
+                        if proj.effect == "lightning":
+                            self.chain_lightning(proj.x, proj.y, proj.damage, e, origin=proj.origin_x)
+                        elif proj.splash:
+                            self.area_damage(proj.x, proj.y, proj.splash, proj.damage // 2,
+                                             proj.effect, origin=proj.origin_x)
+                            if proj.effect == "fire":
+                                self.spell_effects.append(SpellEffect(
+                                    "fire", proj.x, proj.y, proj.color,
+                                    proj.splash, .3, .3))
+                        proj.life = 0
+                        if proj.effect=='fire':
+                            self.accent('E',proj.x,proj.y,1 if proj.vx>=0 else -1)
+                            self.presentation.legacy('FIRE_HIT',proj.x,proj.y,1 if proj.vx>=0 else -1)
+                            self.presentation.sound('fire-impact')
+                        break
+                if (proj.life > 0 and self.boss and not self.boss.dead
+                        and self.within_cast(self.boss.x+21,proj.origin_x)
+                        and abs(proj.x - (self.boss.x + 21)) < 20
+                        and abs(proj.y - (self.boss.y + 18)) < 22):
+                    self.damage_boss(proj.damage, proj.effect)
+                    if proj.effect == "lightning":
+                        self.chain_lightning(self.boss.x + 21, self.boss.y + 18,
+                                             proj.damage, origin=proj.origin_x)
+                    elif proj.splash:
+                        self.area_damage(proj.x, proj.y, proj.splash,
+                                         proj.damage // 2, proj.effect, origin=proj.origin_x)
+                        if proj.effect == "fire":
+                            self.spell_effects.append(SpellEffect(
+                                "fire", proj.x, proj.y, proj.color,
+                                proj.splash, .3, .3))
+                    proj.life = 0
+                    if proj.effect=='fire':
+                        self.accent('E',proj.x,proj.y,1 if proj.vx>=0 else -1)
+                        self.presentation.legacy('FIRE_HIT',proj.x,proj.y,1 if proj.vx>=0 else -1)
+                        self.presentation.sound('fire-impact')
+            else:
+                a = self.souls.ally
+                if (a and self.souls.seal <= .5
+                        and (proj.origin_x is None or abs(a.x+a.w/2-proj.origin_x)<=proj.reach)
+                        and math.hypot(proj.x-a.x-a.w/2,proj.y-a.y-a.h/2) < proj.radius+8):
+                    self.souls.hurt(self,proj.damage)
+                    proj.life = 0
+                    continue
+                distance = math.hypot(proj.x - (p.x + 6), proj.y - (p.y + 10))
+                if ((proj.origin_x is None or abs(p.x+6-proj.origin_x)<=proj.reach)
+                        and distance <= 8+proj.radius):
+                    if p.invuln <= 0 and proj.splash:
+                        self.burst(proj.x, proj.y, proj.color, 9)
+                        self.spell_effects.append(SpellEffect(
+                            'contact', proj.x, proj.y, proj.color, proj.splash, .23, .23))
+                    self.hit_player(proj.damage, proj.effect)
+                    proj.life = 0
+            proj.life = 0 if travel_dt < dt else proj.life-dt
+        self.projectiles = [pr for pr in self.projectiles if pr.life > 0 and -50 < pr.x < self.world_w + 50]
+        self.presentation.fire_loop(any(pr.owner == 'player' and pr.effect == 'fire'
+                                        for pr in self.projectiles))
+
+        # Portal / next region.
+        if self.state == 'play' and self.portal_x is not None and p.x >= self.portal_x - 7:
+            if self.area_index < self.bosses_defeated:
+                self.apply_boss_relic(self.area_index)
+            if self.area_index < 3:
+                self.area_index += 1
+                power_bonus = 4 if self.area_index == 3 else 1
+                p.power += power_bonus
+                map4_bonus = (
+                    MAP4_POWER_BONUS
+                    if self.area_index == 3 and not self.map4_balance_applied
+                    else 0
+                )
+                if self.area_index == 3:
+                    self.apply_map4_balance()
+                p.hp = p.max_hp
+                p.mp = p.max_mp
+                self.make_area()
+                self.campaign.begin(self.area_index)
+                self.save_progress()
+                if self.area_index == 3:
+                    self.say(
+                        f"MAP 4: +{power_bonus + map4_bonus} SỨC MẠNH, "
+                        f"+{MAP4_MAX_HP_BONUS} MÁU TỐI ĐA",
+                        3.0,
+                    )
+                else:
+                    self.say(
+                        f"KHU VỰC MỚI: {self.area['name']} "
+                        f"(+{power_bonus} SỨC MẠNH)",
+                        3.0,
+                    )
+                self.story_page = self.area_index
+                self.story_return = "play"
+                self.state = 'play'
+                self.world_audio.update(self)
+                self.world_audio.cue('cross')
+            else:
+                self.finished = True
+                self.campaign.merchant_ready = False
+                self.portal_x = None
+                self.ending_time = 0.
+                self.state = 'ending'
+                self.save_progress()
+
+    # ------------------------------------------------------------------
+    # Input
+    # ------------------------------------------------------------------
+    def handle_key_up(self, key: int) -> None:
+        if self.training and pygame.K_1 <= key <= pygame.K_9:
+            training.number_up(self, key - pygame.K_0)
+
+    def handle_key(self, key: int) -> None:
+        if key == pygame.K_m:
+            self.presentation.muted = not self.presentation.muted
+            if self.presentation.muted and pygame.mixer.get_init():
+                pygame.mixer.stop()
+            self.world_audio.update(self)
+            return
+        if self.state=='play' and getattr(self,'character_intro',0)>0:
+            self.character_intro=0.
+            return
+        if self.state == 'play' and self.campaign.shop_open:
+            if key in (pygame.K_ESCAPE, pygame.K_f, pygame.K_BACKSPACE):
+                self.campaign.shop_open = False
+            elif key in (pygame.K_1,pygame.K_2,pygame.K_3,pygame.K_4):
+                self.buy_npc_item(key-pygame.K_1)
+            return
+        if key == pygame.K_F11:
+            self.fullscreen = not self.fullscreen
+            flags = pygame.FULLSCREEN if self.fullscreen else 0
+            global WINDOW
+            WINDOW = pygame.display.set_mode((WINDOW_W, WINDOW_H), flags)
+            return
+        if key == pygame.K_g and self.state in ("menu", "lobby", "play", "pause"):
+            self.toggle_gesture()
+            return
+        if key == pygame.K_h and self.state in ("play", "pause"):
+            self.gesture_legend = not self.gesture_legend
+            return
+        if self.state == "menu":
+            if key == pygame.K_p:
+                training.enter(self,Player,Enemy,Campaign)
+            elif key in (pygame.K_RETURN, pygame.K_SPACE):
+                self.lobby_selection = 0
+                self.state = "lobby"
+            elif key == pygame.K_s:
+                self.state = "shop"
+            elif key == pygame.K_c:
+                self.lobby_selection = 1 if self.has_saved_game else 0
+                self.state = "lobby"
+            elif key == pygame.K_ESCAPE:
+                self.running = False
+        elif self.state == "shop":
+            if key in (pygame.K_LEFT, pygame.K_a, pygame.K_UP, pygame.K_w):
+                self.shop_selection = (self.shop_selection - 1) % len(SKIN_IDS)
+                self.shop_message = ""
+            elif key in (pygame.K_RIGHT, pygame.K_d, pygame.K_DOWN, pygame.K_s):
+                self.shop_selection = (self.shop_selection + 1) % len(SKIN_IDS)
+                self.shop_message = ""
+            elif key in (pygame.K_RETURN, pygame.K_SPACE):
+                self.activate_shop_selection()
+            elif key in (pygame.K_ESCAPE, pygame.K_BACKSPACE):
+                self.state = "menu"
+        elif self.state == "lobby":
+            if key in (pygame.K_UP, pygame.K_w):
+                self.lobby_selection = (self.lobby_selection - 1) % 2
+            elif key in (pygame.K_DOWN, pygame.K_s):
+                self.lobby_selection = (self.lobby_selection + 1) % 2
+            elif key in (pygame.K_RETURN, pygame.K_SPACE):
+                self.start_lobby_choice()
+            elif key == pygame.K_c:
+                self.lobby_selection = 1
+                self.start_lobby_choice()
+            elif key in (pygame.K_ESCAPE, pygame.K_BACKSPACE):
+                self.state = "menu"
+        elif self.state == "story":
+            if key in (pygame.K_RETURN, pygame.K_SPACE, pygame.K_e):
+                self.state = self.story_return
+                if self.state == "play":
+                    self.say(self.area["subtitle"], 2.5)
+            elif key == pygame.K_ESCAPE:
+                self.state = self.story_return
+        elif self.state == "map_intro":
+            if key in (pygame.K_RETURN, pygame.K_SPACE, pygame.K_e, pygame.K_ESCAPE):
+                self.state = "story"
+        elif self.state == "boss_epilogue":
+            if key in (pygame.K_RETURN, pygame.K_SPACE, pygame.K_e, pygame.K_ESCAPE):
+                self.portal_x = self.world_w - 105
+                self.state = "play"
+                self.say("CỔNG ĐÃ MỞ! HÃY ĐI ĐẾN CUỐI BẢN ĐỒ.", 2.0)
+        elif self.state == "play":
+            if self.training and key == pygame.K_ESCAPE:
+                training.exit_room(self)
+            elif self.training and key == pygame.K_TAB:
+                training.next_page(self)
+            elif self.training and key in (pygame.K_LEFTBRACKET, pygame.K_RIGHTBRACKET):
+                step = 1 if key == pygame.K_RIGHTBRACKET else -1
+                training.switch_room(self,training.room_index(self)+step,Enemy)
+            elif self.training and pygame.K_1 <= key <= pygame.K_9:
+                training.number_down(self, key - pygame.K_0)
+            elif self.training and key == pygame.K_BACKSPACE:
+                training.reset(self, Enemy)
+            elif key in (pygame.K_LSHIFT,pygame.K_RSHIFT):
+                held = pygame.key.get_pressed()
+                direction = int(held[pygame.K_d] or held[pygame.K_RIGHT])-int(held[pygame.K_a] or held[pygame.K_LEFT])
+                self.start_dash(direction or self.player.facing)
+            elif key in map(ord,training.HOTKEYS.lower()):
+                page = training.PAGES[self.trial_page]
+                self.cast_spell(page[training.HOTKEYS.lower().index(chr(key))])
+            elif self.training and key == pygame.K_f:
+                self.sparring = not self.sparring
+                training.reset(self, Enemy)
+            elif key == pygame.K_f:
+                self.interact_npc()
+            elif key in (pygame.K_SPACE, pygame.K_UP) and self.player.on_ground:
+                self.player.vy = -138
+                self.player.on_ground = False
+            elif key == pygame.K_j:
+                self.use_attack()
+            elif key == pygame.K_1:
+                self.use_potion("hp")
+            elif key == pygame.K_2:
+                self.use_potion("mp")
+            elif key == pygame.K_u and not self.training:
+                self.state = "upgrade"
+            elif key == pygame.K_ESCAPE:
+                self.paused_from = "play"
+                self.state = "pause"
+            elif key == pygame.K_F5:
+                self.save_progress()
+        elif self.state == "upgrade":
+            if key in (pygame.K_1, pygame.K_2, pygame.K_3, pygame.K_4):
+                self.upgrade(key - pygame.K_0)
+            elif key in (pygame.K_u, pygame.K_ESCAPE, pygame.K_RETURN):
+                self.state = "play"
+        elif self.state == "pause":
+            if key in (pygame.K_ESCAPE, pygame.K_RETURN):
+                self.state = "play"
+            elif key == pygame.K_s:
+                self.save_progress()
+            elif key == pygame.K_q:
+                self.save_progress()
+                self.state = "menu"
+        elif self.state == 'gameover' and key in (pygame.K_RETURN, pygame.K_ESCAPE):
+            self.player.hp = self.player.max_hp
+            self.player.mp = self.player.max_mp
+            self.make_area()
+            self.campaign.begin(self.area_index)
+            self.state = 'play' if key == pygame.K_RETURN else 'menu'
+            self.save_progress()
+        elif self.state == 'ending' and key in (pygame.K_RETURN, pygame.K_ESCAPE):
+            self.state = 'victory'
+        elif self.state == 'victory':
+            if key == pygame.K_r:
+                self.ending_time = 0.
+                self.state = 'ending'
+            elif key in (pygame.K_ESCAPE, pygame.K_RETURN):
+                self.state = 'menu'
+
+    def start_lobby_choice(self) -> None:
+        if self.lobby_selection == 0:
+            self.start_new_game()
+        elif self.has_saved_game:
+            self.character_intro = 0.
+            self.game_started = True
+            if self.finished:
+                self.state = "victory"
+            else:
+                self.state = "play"
+                self.say("ĐÃ TẢI TIẾN TRÌNH ĐÃ LƯU", 2)
+        else:
+            self.say("CHƯA CÓ TIẾN TRÌNH ĐỂ TIẾP TỤC", 1.8)
+
+    def handle_mouse_click(self, position: tuple[int, int]) -> None:
+        if self.state == 'ending':
+            self.state = 'victory'
+            return
+        if self.state == 'victory':
+            self.state = 'menu'
+            return
+        if self.state=='play' and getattr(self,'character_intro',0)>0:
+            self.character_intro=0.
+            return
+        if self.state == 'play' and self.campaign.shop_open:
+            for index in range(4):
+                if pygame.Rect(18+index*116,218,110,45).collidepoint(position):
+                    self.buy_npc_item(index)
+                    return
+            if position[1] < 214:
+                self.interact_npc()
+            return
+        if self.state == 'play' and self.campaign.near_npc(self.player.x):
+            if pygame.Rect(self.campaign.npc_x-self.camera_x-24,135,48,70).collidepoint(position):
+                self.interact_npc()
+            return
+        if self.training and self.state == 'play':
+            for i in range(len(training.ROOMS)):
+                if training.room_rect(i).collidepoint(position):
+                    training.switch_room(self,i,Enemy)
+                    return
+            slot = training.slot_at(position)
+            if slot is not None:
+                self.cast_spell(training.PAGES[self.trial_page][slot])
+            elif pygame.Rect(312,6,161,35).collidepoint(position):
+                self.handle_key(pygame.K_TAB)
+            return
+        if self.state == "menu":
+            if TRAIN_RECT.collidepoint(position):
+                training.enter(self,Player,Enemy,Campaign)
+            elif MAIN_START_RECT.collidepoint(position):
+                self.lobby_selection = 0
+                self.state = "lobby"
+            elif MAIN_SHOP_RECT.collidepoint(position):
+                self.state = "shop"
+            return
+        if self.state == "shop":
+            if SHOP_BACK_RECT.collidepoint(position):
+                self.state = "menu"
+                return
+            if SHOP_ACTION_RECT.collidepoint(position):
+                self.activate_shop_selection()
+                return
+            for index, rect in enumerate(SHOP_CARD_RECTS):
+                if rect.collidepoint(position):
+                    self.shop_selection = index
+                    self.shop_message = ""
+                    return
+            return
+        if self.state != "lobby":
+            return
+        if pygame.Rect(30, 218, 202, 32).collidepoint(position):
+            self.lobby_selection = 0
+            self.start_lobby_choice()
+        elif pygame.Rect(248, 218, 202, 32).collidepoint(position):
+            self.lobby_selection = 1
+            self.start_lobby_choice()
+
+    def activate_shop_selection(self) -> None:
+        skin_id = SKIN_IDS[self.shop_selection]
+        skin = PLAYER_SKINS[skin_id]
+        if skin_id in self.unlocked_skins:
+            self.equipped_skin = skin_id
+            self.shop_message = f"ĐÃ TRANG BỊ: {skin['name']}"
+            self.save_progress(mark_saved=False)
+        elif self.coins >= skin["price"]:
+            self.coins -= skin["price"]
+            self.unlocked_skins.add(skin_id)
+            self.equipped_skin = skin_id
+            self.shop_message = f"ĐÃ MUA VÀ TRANG BỊ: {skin['name']}"
+            self.save_progress(mark_saved=False)
+        else:
+            self.shop_message = "KHÔNG ĐỦ VÀNG ĐỂ MUA TRANG PHỤC NÀY"
+
+    def open_rest_area(self, resumed=False) -> None:
+        """Keep the merchant and any unclaimed relic at the cleared gate."""
+        self.boss_spawned = True
+        self.player.poison_timer = self.player.burn_timer = self.player.slow_timer = 0.
+        self.player.attack_pending = False
+        self.player.attack_anim = 0.
+        self.player.dash_time = 0.
+        self.player.dash_echo = 0.
+        self.character_intro=0.
+        self.spell_sequences.clear()
+        self.presentation.legacy_active.clear()
+        self.presentation.clear_sequences()
+        self.portal_x = self.world_w-105
+        self.campaign.after_boss(self.area_index, self.world_w, resumed=resumed)
+        if self.player.x >= self.campaign.npc_x:
+            # A player attacking from behind the boss still gets a chance to shop.
+            self.player.x = self.campaign.npc_x - 42
+            self.camera_x = self.world_w - BASE_W
+        if resumed:
+            self.player.x = self.campaign.npc_x - 52
+            self.camera_x = self.world_w - BASE_W
+            if self.area_index not in self.boss_relics_collected:
+                self.loot_drops.append(LootDrop(self.player.x+32,184,'relic',self.area_index))
+        self.enemies.clear()
+        self.projectiles.clear()
+        self.boss_hazards.clear()
+        self.state = 'play'
+        if not resumed:
+            self.world_audio.cue('gate')
+
+    def interact_npc(self) -> None:
+        if self.campaign.toggle_shop(self.player.x):
+            self.player.vx = 0
+            self.player.dash_time = 0.
+            self.presentation.sound('open')
+            if self.gesture is not None:
+                self.gesture.set_context(True,self.campaign.shop_open)
+        elif not self.training:
+            self.say('Đến gần người bán trước cổng →' if self.campaign.merchant_ready else 'Hạ thủ lĩnh để gặp người bán ở cổng.', 1.7)
+
+    def buy_npc_item(self, index: int) -> None:
+        self.coins, ok = self.campaign.buy(index,self.player,self.coins)
+        self.presentation.sound('purchase' if ok else 'error')
+        if ok:
+            self.save_progress()
+
+    def draw_thought(self, surface, text, speaker, anchor_x, anchor_y, *, challenge=False):
+        """Bong bóng gắn với nhân vật, giới hạn chiều rộng để giữ đường chơi."""
+        lines, line = [], ''
+        # Đo bằng đúng font hiển thị 4x; font nhỏ ở canvas có tỷ lệ glyph khác.
+        measure = ui_font(FONT_SMALL.get_height()*4)
+        for word in text.split():
+            if measure.size((line+' '+word).strip())[0]/4 > 174:
+                lines.append(line)
+                line = word
+            else:
+                line = (line+' '+word).strip()
+        if line:
+            lines.append(line)
+        # Tên boss đã nằm trên thanh máu. Chừa khoảng trống cho cả đầu
+        # boss cao nhất và hai bảng thông tin khi camera sát mép bản đồ.
+        width = 194
+        text_y = 3 if challenge else 18
+        height = text_y + len(lines)*11 + 3
+        x = int(clamp(anchor_x-width/2,169 if challenge else 8,BASE_W-width-8))
+        y = int(anchor_y-height-(11 if challenge else 16))
+        if not challenge:
+            y = int(clamp(y,82,195-height))
+            player_x = self.player.x+6-self.camera_x
+            if x-16 <= player_x <= x+width+16 and y+height > self.player.y-18:
+                x = int(clamp(x,169,BASE_W-width-8))
+                y = max(45,int(self.player.y-18-height))
+        shadow = pygame.Rect(x+2,y+3,width,height)
+        pygame.draw.rect(surface,(10,14,25),shadow,border_radius=9)
+        pygame.draw.rect(surface,(238,232,211),(x,y,width,height),border_radius=9)
+        pygame.draw.rect(surface,(165,152,119),(x,y,width,height),1,border_radius=9)
+        tail_x = int(clamp(anchor_x,x+12,x+width-12))
+        pygame.draw.circle(surface,(238,232,211),(tail_x,y+height+4),3)
+        pygame.draw.circle(surface,(238,232,211),(tail_x+3,y+height+(8 if challenge else 11)),2)
+        if not challenge:
+            draw_text(surface,speaker,x+10,y+5,(98,66,37),FONT_SMALL,shadow=False)
+        for i,line in enumerate(lines):
+            draw_text(surface,line,x+10,y+text_y+i*11,(35,38,46),FONT_SMALL,shadow=False)
+
+    def draw_campaign(self, surface) -> None:
+        c = self.campaign
+        npc_sx = int(c.npc_x-self.camera_x)
+        if c.intro_time > 0 and c.story_step == 0:
+            draw_text(surface,'ELANDOR · HỌC TRÒ CUỐI CÙNG' if self.area_index == 0 else f'CHƯƠNG {self.area_index+1}',158,79,GOLD,FONT_SMALL)
+        if c.current:
+            anchor = c.current['anchor']
+            challenge = anchor == 'boss' and self.boss is not None and not self.boss.dead
+            if anchor == 'npc':
+                ax, ay = npc_sx,145
+            elif anchor == 'boss':
+                ax, ay = (self.boss.x+15 if self.boss else c.npc_x-100)-self.camera_x,145
+                if challenge:
+                    ay = 201-max(frame.get_height() for frame in self.boss_sprites[self.boss.style])
+            else:
+                ax, ay = self.player.x+6-self.camera_x,self.player.y-15
+            # Lời của người ở ngoài camera đợi đến khi họ ở trong khung hình.
+            if -25 <= ax <= BASE_W+25:
+                self.draw_thought(surface,c.current['text'],c.current['speaker'],ax,ay,challenge=challenge)
+        if c.shop_open:
+            nav = self.gesture.snapshot().get('navigation', {}) if self.gesture and self.gesture.enabled else {}
+            pending = nav.get('pending')
+            pygame.draw.rect(surface,(11,19,29),(10,200,460,67),border_radius=6)
+            for index,item in enumerate(STOCK):
+                rect = pygame.Rect(18+index*116,218,110,45)
+                owned = item['id'] in c.owned
+                pygame.draw.rect(surface,(38,45,53),rect,border_radius=4)
+                active = pending == f'buy_{index+1}'
+                pygame.draw.rect(surface,GOLD if active else (144,125,82),rect,1,border_radius=4)
+                if active:
+                    surface.fill(GOLD,(rect.x+3,rect.bottom-3,round(104*nav['progress']),2))
+                draw_text(surface,f"{index+1} · {item['name']}",rect.x+5,rect.y+5,GOLD,FONT_TINY)
+                draw_text(surface,'ĐÃ TRANG BỊ' if owned else f"{item['price']} VÀNG",rect.x+5,rect.y+18,GREEN if owned else WHITE,FONT_SMALL)
+                detail = ('+1 bình máu','+1 bình mana','+2 phòng thủ · 1 lần','+1 sức mạnh · 1 lần')[index]
+                draw_text(surface,detail,rect.x+5,rect.y+31,(180,193,202),FONT_TINY)
+            if nav:
+                hint = 'Xòe tay để chọn món tiếp theo' if nav.get('needs_release') else 'Giữ 1–4 ngón để mua'
+                hint += '    ·    Ngón cái để đóng'
+            else:
+                hint = 'Bấm vào món hoặc nhấn 1–4 để mua    ·    F / Esc để đóng'
+            draw_text(surface,f'{self.coins} vàng    ·    {hint}',240,207,GOLD,FONT_TINY,True)
+
+    # ------------------------------------------------------------------
+    # Drawing
+    # ------------------------------------------------------------------
+    def draw_background(self, surface: pygame.Surface) -> None:
+        world_art.draw_backdrop(surface,4 if self.training else self.area_index,self.camera_x,self.time,self.day_time)
+
+    def draw_player(self, surface: pygame.Surface) -> None:
+        p = self.player
+        center_x = int(p.x + 6 - self.camera_x)
+        foot_y = int(p.y + 22)
+        if center_x < -70 or center_x > BASE_W + 70:
+            return
+        if p.dash_echo>0:
+            frames=self.skin_frames if p.dash_facing>0 else self.skin_frames_left
+            echo=frames[self.equipped_skin][2].copy()
+            echo.fill((48,151,171,0),special_flags=pygame.BLEND_RGB_ADD)
+            fade=min(1.,p.dash_echo/.31)
+            echo.set_alpha(round(183*fade))
+            ox,oy=p.dash_origin
+            left=round(ox-self.camera_x)-echo.get_width()//2
+            top=round(oy)-echo.get_height()
+            for row in range(0,echo.get_height(),3):
+                drift=round((1-fade)**2*(row*13%23)*p.dash_facing)
+                surface.blit(echo,(left+drift,top+row),(0,row,echo.get_width(),3))
+        # Keep crisp pixel-art edges: preloaded sprite frames are scaled once at startup.
+        moving = abs(p.vx) > 5
+        if p.attack_anim > 0:
+            frame_index = 0
+        elif self.cast_pose > 0:
+            frame_index = 4 if self.cast_pose > .12 else 5
+        elif moving:
+            frame_index = 2 if int(self.time * (22 if p.dash_time>0 else 9)) % 2 == 0 else 3
+        else:
+            frame_index = 0 if int(self.time * 2.5) % 2 == 0 else 1
+        frames = self.skin_frames.get(self.equipped_skin, self.mage_frames)
+        frames_left = self.skin_frames_left.get(self.equipped_skin, self.mage_frames_left)
+        render_facing = p.attack_facing if p.attack_anim > 0 else p.facing
+        sprite = frames[frame_index] if render_facing >= 0 else frames_left[frame_index]
+        if p.invuln > 0 and p.dash_time <= 0:
+            # A broken cyan guard fades with immunity. Keep the mage visible.
+            guard = pygame.Rect(center_x-17, foot_y-43, 35, 44)
+            span = min(1., p.invuln/.72) * 1.35
+            for angle in (0, math.pi):
+                pygame.draw.arc(surface,(96,218,236),guard,angle-span,angle+span,2)
+            if int(self.time*18)%2 == 0:
+                sprite = sprite.copy()
+                sprite.set_alpha(172)
+        target_w, target_h = sprite.get_size()
+        pygame.draw.ellipse(surface, (10, 10, 28), (center_x - 13, foot_y - 3, 27, 5))
+        if p.dash_time>0:
+            for i in (3,2,1):
+                ghost=sprite.copy()
+                ghost.set_alpha(30+12*(3-i))
+                surface.blit(ghost,(center_x-target_w//2-p.dash_facing*i*12,foot_y-target_h))
+                pygame.draw.line(surface,(99,151,164),(center_x-p.dash_facing*i*15,foot_y-9-i*4),(center_x-p.dash_facing*(i*15+14),foot_y-9-i*4))
+        if p.attack_anim > 0:
+            age = melee.DURATION - p.attack_anim
+            sprite = melee.body(sprite, p.attack_facing)
+            surface.blit(sprite, (center_x - target_w // 2 + melee.lean(age)*p.attack_facing, foot_y - target_h))
+            melee.draw_weapon(surface, center_x, foot_y, age, p.attack_facing)
+        else:
+            surface.blit(sprite, (center_x - target_w // 2, foot_y - target_h))
+        if self.cast_pose > 0:
+            # Dựng trượng khi triệu hồi; không vung cung chém cận chiến.
+            color = {'GRAVITY': (185, 109, 255), 'SWORDS': (110, 224, 255),
+                     'METEOR': (255, 164, 68)}.get(self.last_cast_key, (204, 166, 255))
+            if self.last_cast_key in training.SPELLS:
+                color = training.SPELLS[self.last_cast_key][2]
+            elif self.last_cast_key == 'SOUL':
+                color = (98,245,203)
+            hand = (center_x + p.facing * 10, foot_y - 28)
+            tip = (center_x + p.facing * 17, foot_y - 55)
+            pygame.draw.line(surface, (58, 38, 66), hand, tip, 4)
+            pygame.draw.line(surface, (232, 203, 150), hand, tip, 2)
+            radius = 6 + int(math.sin(self.cast_pose * 15) * 2)
+            pygame.draw.circle(surface, color, tip, radius, 1)
+            pygame.draw.circle(surface, (249, 242, 222), tip, 2)
+            for i in range(4):
+                angle = self.time * 4 + i * math.pi / 2
+                pos = (tip[0] + round(math.cos(angle) * 10), tip[1] + round(math.sin(angle) * 5))
+                pygame.draw.line(surface, color, pos, (pos[0], pos[1] - 3), 1)
+    def draw_enemy(self, surface: pygame.Surface, e: Enemy) -> None:
+        sx = int(e.x - self.camera_x)
+        foot = int(e.y + e.h)
+        if sx < -75 or sx > BASE_W + 75:
+            return
+        if not self.training and not e.dead and e.airborne_ground is None:
+            day_cycle.enemy_aura(surface, sx + e.w // 2, foot, self.day_time, self.area_index)
+        if self.presentation.enemy(surface, e, self.camera_x, self.area_index):
+            if (not e.dead and e.hp_visible > 0 and e.airborne_ground is None
+                    and not self.presentation.recoiling(e)):
+                center = sx + e.w//2
+                top = foot - (39 if e.kind in ('slime','bat') else 47)
+                pygame.draw.rect(surface,(26,15,31),(center-13,top,26,4),border_radius=1)
+                pygame.draw.rect(surface,(220,81,80),(center-12,top+1,round(24*max(0,e.hp/e.max_hp)),2))
+            return
+        if e.kind in self.enemy_sprites:
+            pose = "attack" if e.attack_anim > 0 else "idle"
+            sprite = self.enemy_sprites[e.kind][pose if e.direction < 0 else pose + "_right"]
+            target_w, target_h = sprite.get_size()
+            bob = 0 if pose == "attack" or e.hurt_timer > 0 else int(math.sin(e.anim_time * 7.0) * 1.2)
+            if e.dead:
+                fade = max(0.0, e.death_timer / .85)
+                sprite = sprite.copy()
+                sprite.set_alpha(int(255 * fade))
+                bob -= int((1.0 - fade) * 8)
+            elif e.hurt_timer > 0:
+                sprite = sprite.copy()
+                sprite.fill((115, 75, 95, 0), special_flags=pygame.BLEND_RGBA_ADD)
+            pygame.draw.ellipse(surface, (10, 9, 25), (sx - 8, foot - 3, target_w + 16, 5))
+            surface.blit(sprite, (sx + e.w // 2 - target_w // 2, foot - target_h + bob))
+            if not e.dead:
+                bar(surface, sx + e.w // 2 - 18, foot - target_h - 7, 36, 4, e.hp, e.max_hp, RED)
+            return
+        y = foot - 27
+        body = (255, 240, 220) if e.hurt_timer > 0 else {"slime": (89, 220, 151), "bat": (127, 88, 175)}.get(e.kind, (110, 190, 130))
+        if e.kind == "bat":
+            flap = int(math.sin(e.anim_time * 14) * 5)
+            pygame.draw.polygon(surface, body, [(sx + 6, y + 10), (sx - 5, y + 3 - flap), (sx + 1, y + 18), (sx + 18, y + 18), (sx + 25, y + 3 + flap), (sx + 15, y + 10)])
+            pygame.draw.rect(surface, (57, 31, 90), (sx + 7, y + 8, 9, 15))
+        else:
+            bounce = int(abs(math.sin(e.anim_time * 9 + e.x * .03)) * 4)
+            pygame.draw.ellipse(surface, body, (sx, y + 10 - bounce, 23, 16 + bounce))
+            pygame.draw.rect(surface, (35, 42, 52), (sx + 6, y + 17 - bounce, 3, 3))
+            pygame.draw.rect(surface, (35, 42, 52), (sx + 15, y + 17 - bounce, 3, 3))
+        if not e.dead:
+            bar(surface, sx - 2, y - 5, 28, 4, e.hp, e.max_hp, RED)
+
+    def draw_loot(self, surface: pygame.Surface) -> None:
+        for drop in self.loot_drops:
+            x = int(drop.x - self.camera_x)
+            bob = int(math.sin(drop.age * 6.0) * 2)
+            pulse = int((math.sin(drop.age * 8.0) + 1) * 1.5)
+            if drop.kind == "relic":
+                relic_index = drop.relic_index
+                color = BOSS_RELICS[relic_index]["color"] if 0 <= relic_index < len(BOSS_RELICS) else GOLD
+                pygame.draw.polygon(surface, color, [
+                    (x, int(drop.y) - 25 + bob),
+                    (x + 10, int(drop.y) - 12 + bob),
+                    (x + 7, int(drop.y) + 2 + bob),
+                    (x - 7, int(drop.y) + 2 + bob),
+                    (x - 10, int(drop.y) - 12 + bob),
+                ])
+                pygame.draw.circle(surface, (255, 239, 170), (x, int(drop.y) - 11 + bob), 4 + pulse)
+                continue
+            color = (255, 75, 104) if drop.kind == "hp" else (63, 177, 255)
+            glow = (255, 145, 165) if drop.kind == "hp" else (135, 220, 255)
+            pygame.draw.circle(surface, color, (x, int(drop.y) - 7 + bob), 7 + pulse, 1)
+            pygame.draw.rect(surface, (224, 229, 244), (x - 3, int(drop.y) - 17 + bob, 6, 3))
+            pygame.draw.rect(surface, color, (x - 5, int(drop.y) - 14 + bob, 10, 14))
+            pygame.draw.rect(surface, glow, (x - 3, int(drop.y) - 12 + bob, 2, 8))
+            pygame.draw.rect(surface, (245, 238, 255), (x - 2, int(drop.y) - 20 + bob, 4, 3))
+
+    def draw_boss(self, surface: pygame.Surface) -> None:
+        b = self.boss
+        if not b:
+            return
+        if b.dead:
+            self.draw_boss_finisher(surface, b)
+            return
+        sx = int(b.x - self.camera_x)
+        foot = 202
+        boss_sprites = (
+            self.boss_sprites_left[b.style]
+            if self.player.x < b.x + 15 else self.boss_sprites[b.style]
+        )
+        attack_frame_index = self.boss_attack_frame_index(b)
+        if (attack_frame_index is not None and
+                attack_frame_index + 1 in BOSS_PLAYER_ATTACK_FRAMES.get(b.style, ())):
+            sprite = boss_sprites[0]
+        elif attack_frame_index is not None:
+            sprite = boss_sprites[attack_frame_index]
+        elif b.attack_timer <= .65:
+            sprite = boss_sprites[1]
+        else:
+            sprite = boss_sprites[0]
+        if b.hurt_timer > 0:
+            sprite = sprite.copy()
+            sprite.fill((*b.color, 0), special_flags=pygame.BLEND_RGBA_ADD)
+        glow = {
+            "roots": (113, 220, 111), "poison": (154, 226, 73),
+            "ice": (104, 221, 255), "fire": (255, 104, 52),
+        }[b.style]
+        center_x, center_y = sx + 21, foot - 59
+        pulse = int(math.sin(self.time * 5.0) * 2)
+        pygame.draw.ellipse(surface, (10, 8, 25), (sx - 37, foot - 6, 116, 10))
+        pygame.draw.ellipse(surface, glow, (sx - 23, foot - 91 - pulse, 89, 84 + pulse), 1)
+        for i in range(4):
+            angle = self.time * 1.3 + i * math.tau / 4
+            fx = int(center_x + math.cos(angle) * 55)
+            fy = int(center_y + math.sin(angle) * 38)
+            if b.style == "roots":
+                pygame.draw.ellipse(surface, glow, (fx - 5, fy - 2, 10, 5))
+                pygame.draw.line(surface, (223, 255, 175), (fx - 4, fy + 1), (fx + 4, fy - 1), 1)
+            elif b.style == "poison":
+                pygame.draw.circle(surface, glow, (fx, fy), 3 + i % 2)
+                pygame.draw.circle(surface, (225, 255, 174), (fx - 1, fy - 1), 1)
+            elif b.style == "ice":
+                pygame.draw.polygon(surface, glow, [(fx, fy - 5), (fx + 3, fy), (fx, fy + 5), (fx - 3, fy)])
+            else:
+                pygame.draw.polygon(surface, glow, [(fx, fy - 6 - i % 2), (fx + 4, fy + 3), (fx - 4, fy + 3)])
+        bob = int(math.sin(self.time * 3.2) * 1.5)
+        surface.blit(sprite, (center_x - sprite.get_width() // 2, foot - sprite.get_height() + bob))
+        panel(surface, pygame.Rect(169, 6, 138, 21), (9, 10, 30, 235), (185, 103, 154))
+        draw_text(surface, b.name, 238, 12, GOLD, FONT_TINY if b.style == 'fire' else FONT_SMALL, True)
+        bar(surface, 173, 19, 130, 5, b.hp, b.max_hp, (226, 57, 94))
+
+    @staticmethod
+    def boss_attack_frame_index(boss: Boss) -> Optional[int]:
+        if boss.attack_anim <= 0:
+            return None
+        attack_frame = min(3, int((1.2 - boss.attack_anim) / .3))
+        return 2 + attack_frame
+
+    def draw_boss_player_attack(self, surface: pygame.Surface) -> None:
+        """Draw only the front rim above actors, so the mage never hides the edge."""
+        for hazard in self.boss_hazards:
+            if hazard.active_timer <= 0:
+                continue
+            x, y = round(hazard.x-self.camera_x), round(hazard.y)
+            r = hazard.radius
+            active = hazard.telegraph <= 0
+            rim = (255, 241, 189) if active else (255, 177, 74)
+            for side in (-1, 1):
+                edge = x + side*r
+                points = [(edge, y-6), (edge, y+3), (edge-side*4, y+6)]
+                pygame.draw.lines(surface, (35, 12, 28), False, points, 3)
+                pygame.draw.lines(surface, rim, False, points, 1)
+            if not active:
+                # This bar fills *inside* a fixed-size warning. Its ends never move.
+                amount = 1 - hazard.telegraph / hazard.telegraph_duration
+                extent = round((r-3)*amount)
+                surface.fill((53, 19, 30), (x-r+2, y+6, 2*r-3, 3))
+                surface.fill(rim, (x-extent, y+7, 2*extent+1, 1))
+
+    def draw_boss_finisher(self, surface: pygame.Surface, boss: Boss) -> None:
+        progress = clamp(1.0 - boss.finish_timer / boss.finish_duration, 0.0, 1.0)
+        sx = int(boss.x - self.camera_x)
+        center = (sx + 21, 143)
+        color = {
+            "roots": (113, 220, 111), "poison": (154, 226, 73),
+            "ice": (104, 221, 255), "fire": (255, 104, 52),
+        }[boss.style]
+        shockwave = 8 + int(progress * 70)
+        pygame.draw.circle(surface, color, center, shockwave, 1)
+
+        finisher_frame = 0 if boss.style == "roots" else 5
+        boss_sprites = (
+            self.boss_sprites_left[boss.style]
+            if self.player.x < boss.x + 15 else self.boss_sprites[boss.style]
+        )
+        sprite = boss_sprites[finisher_frame]
+        scale = max(.45, 1.0 - progress * .55)
+        size = (max(1, int(sprite.get_width() * scale)),
+                max(1, int(sprite.get_height() * scale)))
+        sprite = pygame.transform.scale(sprite, size)
+        sprite.set_alpha(int(255 * (1.0 - progress)))
+        surface.blit(sprite, (center[0] - size[0] // 2, 202 - size[1]))
+
+        if boss.style == "roots":
+            for index in range(4):
+                root_x = sx - 5 + index * 17
+                bend_x = root_x + int(math.sin(progress * 8 + index) * 9)
+                pygame.draw.lines(surface, color, False, [
+                    (root_x, 201), (root_x - 2, 184), (bend_x, 169),
+                    (center[0] + (index - 2) * 4, center[1] + 8),
+                ], 2)
+                leaf_y = 175 + index * 3
+                pygame.draw.polygon(surface, (185, 255, 139), [
+                    (bend_x, leaf_y), (bend_x + 6, leaf_y - 4),
+                    (bend_x + 4, leaf_y + 2),
+                ])
+        elif boss.style == "poison":
+            for index in range(6):
+                angle = self.time * 2.2 + index * math.tau / 6
+                orbit = 18 + int(progress * 32)
+                bubble_x = center[0] + int(math.cos(angle) * orbit)
+                bubble_y = center[1] + int(math.sin(angle) * orbit * .55)
+                radius = 3 + index % 3
+                pygame.draw.circle(surface, color, (bubble_x, bubble_y), radius, 1)
+                pygame.draw.circle(surface, (218, 255, 157),
+                                   (bubble_x - 1, bubble_y - 1), 1)
+        elif boss.style == "ice":
+            for index in range(8):
+                angle = index * math.tau / 8 + .2
+                inner = 10 + int(progress * 13)
+                outer = 24 + int(progress * 42)
+                tip = (center[0] + int(math.cos(angle) * outer),
+                       center[1] + int(math.sin(angle) * outer))
+                side_a = (center[0] + int(math.cos(angle + .18) * inner),
+                          center[1] + int(math.sin(angle + .18) * inner))
+                side_b = (center[0] + int(math.cos(angle - .18) * inner),
+                          center[1] + int(math.sin(angle - .18) * inner))
+                pygame.draw.polygon(surface, color, [side_a, tip, side_b], 1)
+        else:
+            for index in range(9):
+                angle = index * math.tau / 9 + self.time
+                inner = 11 + int(progress * 10)
+                outer = 27 + int(progress * 38)
+                tip = (center[0] + int(math.cos(angle) * outer),
+                       center[1] + int(math.sin(angle) * outer))
+                left = (center[0] + int(math.cos(angle - .15) * inner),
+                        center[1] + int(math.sin(angle - .15) * inner))
+                right = (center[0] + int(math.cos(angle + .15) * inner),
+                         center[1] + int(math.sin(angle + .15) * inner))
+                pygame.draw.polygon(surface, (255, 194, 85), [left, tip, right])
+
+    def draw_boss_hazards(self, surface: pygame.Surface) -> None:
+        """Every hazard owns its position and clock, including staggered eruptions."""
+        for h in self.boss_hazards:
+            x, y = round(h.x-self.camera_x), round(h.y)
+            r = h.radius
+            if h.active_timer <= 0 or x+r < 0 or x-r >= BASE_W:
+                continue
+            active = h.telegraph <= 0
+            ink = h.color if active else (255, 138, 55)
+            pool = pygame.Surface((2*r+1, 13), pygame.SRCALPHA)
+            pygame.draw.ellipse(pool, (*ink, 135 if active else 66), pool.get_rect())
+            pygame.draw.ellipse(pool, (*ink, 245), pool.get_rect(), 2)
+            surface.blit(pool, (x-r, y-6))
+            if not active:
+                for u in range(x-r+5, x+r-4, 8):
+                    pygame.draw.line(surface, ink, (u-2, y+2), (u+2, y-2))
+                continue
+            if h.effect == 'poison':
+                for i in range(11):
+                    rise = (h.active_timer*1.25 + i*.38) % 1
+                    u = x + ((i*19) % (2*r-8)) - r+4
+                    v = y - round((1-rise)*(12 + i%3*5))
+                    size = 1 + round(3*rise)
+                    pygame.draw.circle(surface, (74, 130, 41), (u,v), size)
+                    pygame.draw.circle(surface, (211, 255, 115), (u,v), size, 1)
+                continue
+            style = 'roots' if h.effect == 'root' else h.effect
+            frames = self.boss_player_attack_sprites.get(style)
+            if not frames:
+                continue
+            # Choose a ground-effect frame, never the boss's body or player position.
+            indices = tuple(frames)
+            index = min(len(indices)-1, int(h.active_timer*len(indices)/.72))
+            sprite = frames[indices[-1-index]]
+            height = min(34, round((2*r+1)*sprite.get_height()/sprite.get_width()))
+            sprite = pygame.transform.scale(sprite, (2*r+1, height))
+            surface.blit(sprite, (x-r, y+5-height))
+
+    def draw_projectiles(self, surface: pygame.Surface) -> None:
+        for p in self.projectiles:
+            x = int(p.x - self.camera_x)
+            y = int(p.y)
+            direction = 1 if p.vx >= 0 else -1
+            if p.owner == "player":
+                if p.effect=='fire':
+                    self.presentation.draw_fireball(surface,x,y,2.5-p.life,direction)
+                    continue
+                if p.effect == "lightning":
+                    flicker = int(math.sin(self.time * 34 + p.x) * 3)
+                    bolt = [
+                        (x - direction * 15, y + 5),
+                        (x - direction * 10, y - 4 + flicker),
+                        (x - direction * 6, y + 3),
+                        (x - direction * 2, y - 5 - flicker),
+                        (x, y),
+                    ]
+                    pygame.draw.lines(surface, (38, 129, 255), False, bolt, 6)
+                    pygame.draw.lines(surface, (104, 215, 255), False, bolt, 3)
+                    pygame.draw.lines(surface, (238, 252, 255), False, bolt, 1)
+                    pygame.draw.circle(surface, (68, 173, 255), (x, y), 6)
+                    pygame.draw.circle(surface, (245, 255, 255), (x, y), 2)
+                    continue
+                if p.effect == "fire":
+                    flicker = int(math.sin(self.time * 31 + p.x * .2) * 3)
+                    flame = [
+                        (x, y),
+                        (x - direction * 8, y - 4 - flicker),
+                        (x - direction * 19, y - 6),
+                        (x - direction * 14, y),
+                        (x - direction * 19, y + 6),
+                        (x - direction * 8, y + 4 + flicker),
+                    ]
+                    pygame.draw.polygon(surface, (224, 56, 32), flame)
+                    pygame.draw.polygon(surface, (255, 135, 43), [
+                        (x, y), (x - direction * 8, y - 3),
+                        (x - direction * 14, y),
+                        (x - direction * 8, y + 3),
+                    ])
+                    pygame.draw.circle(surface, (255, 244, 190), (x, y), 2)
+                    continue
+                # Bright comet trail and a layered spell core, matching the reference FX.
+                pygame.draw.line(surface, p.color, (x - direction * 18, y), (x, y), 5)
+                pygame.draw.line(surface, (224, 212, 255), (x - direction * 12, y), (x, y), 2)
+                pygame.draw.circle(surface, p.color, (x, y), p.radius + 2)
+                pygame.draw.circle(surface, (242, 231, 255), (x, y), max(2, p.radius - 1))
+                pygame.draw.circle(surface, (255, 255, 255), (x, y), 1)
+                if p.radius >= 5:
+                    pygame.draw.circle(surface, p.color, (x, y), p.radius + 5, 1)
+            else:
+                if p.effect != "bone":
+                    pygame.draw.line(surface, p.color, (x - direction * 8, y), (x, y), 3)
+                if p.effect == "bone":
+                    angle = math.atan2(p.vy, p.vx) + self.time * 5
+                    axis_x = math.cos(angle) * 6
+                    axis_y = math.sin(angle) * 6
+                    end_a = (int(x - axis_x), int(y - axis_y))
+                    end_b = (int(x + axis_x), int(y + axis_y))
+                    pygame.draw.line(surface, (126, 116, 101), end_a, end_b, 5)
+                    pygame.draw.line(surface, (242, 232, 207), end_a, end_b, 3)
+                    pygame.draw.circle(surface, (242, 232, 207), end_a, 3)
+                    pygame.draw.circle(surface, (242, 232, 207), end_b, 3)
+                    pygame.draw.circle(surface, (96, 83, 73), (x, y), 1)
+                elif p.effect == "ice":
+                    pygame.draw.polygon(surface, p.color, [(x, y - p.radius - 2),
+                        (x + p.radius, y), (x, y + p.radius + 2), (x - p.radius, y)])
+                elif p.effect == "fire":
+                    pygame.draw.polygon(surface, p.color, [(x, y - p.radius - 2),
+                        (x + p.radius, y + p.radius), (x, y + p.radius // 2),
+                        (x - p.radius, y + p.radius)])
+                elif p.effect == "root":
+                    pygame.draw.polygon(surface, p.color, [(x, y - p.radius - 2),
+                        (x + p.radius, y - 1), (x, y + p.radius + 2),
+                        (x - p.radius, y + 1)])
+                else:
+                    pygame.draw.circle(surface, p.color, (x, y), p.radius + 1)
+                    pygame.draw.circle(surface, (219, 255, 190), (x + 2, y - 2), 1)
+                if p.effect == "poison":
+                    pygame.draw.circle(surface, (224, 255, 146), (x, y), max(1, p.radius // 2))
+                elif p.effect == "ice":
+                    pygame.draw.line(surface, (235, 252, 255), (x, y - p.radius), (x, y + p.radius), 1)
+                elif p.effect == "root":
+                    pygame.draw.line(surface, (212, 255, 183), (x - 2, y), (x + 2, y), 1)
+                elif p.effect != "bone":
+                    pygame.draw.circle(surface, (255, 225, 240), (x, y), max(1, p.radius // 2))
+
+    def draw_lightning_arcs(self, surface: pygame.Surface) -> None:
+        for arc in self.lightning_arcs:
+            points = [(int(x - self.camera_x), int(y)) for x, y in arc.points]
+            pygame.draw.lines(surface, (38, 129, 255), False, points, 5)
+            pygame.draw.lines(surface, (142, 223, 255), False, points, 2)
+            pygame.draw.lines(surface, (245, 255, 255), False, points, 1)
+
+    def draw_spell_effects(self, surface: pygame.Surface) -> None:
+        for effect in self.spell_effects:
+            progress = 1.0 - effect.life / effect.duration
+            x = int(effect.x - self.camera_x)
+            y = int(effect.y)
+            radius = max(3, int(effect.radius * progress))
+            center = (x, y)
+
+            if effect.kind == 'contact':
+                # Fire and venom scatter from the exact contact point.
+                reach = round(effect.radius * (1-(1-progress)**3))
+                for i in range(9):
+                    angle = i*math.tau/9
+                    dx,dy = math.cos(angle), math.sin(angle)
+                    end = (x+round(dx*reach), y+round(dy*reach*.76))
+                    start = (x+round(dx*reach*progress), y+round(dy*reach*.76*progress))
+                    pygame.draw.line(surface, effect.color, start, end, 2)
+                    pygame.draw.circle(surface, (255,224,132) if effect.color[0]>200 else (211,255,117),
+                                       end, max(1,round(3*(1-progress))))
+            elif effect.kind in ('rune', 'void'):
+                # Mảnh ma lực vỡ có hướng; lõi tối giữ tương phản với mép sáng.
+                void = effect.kind == 'void'
+                count = 13 if void else 9
+                expansion = 1 - (1-progress)**3
+                reach = effect.radius * expansion
+                for index in range(count):
+                    angle = index * 2.399 + (.4 if void else -.6)
+                    variation = .58 + .42 * math.sin(index*7.17)**2
+                    distance = reach * variation
+                    dx, dy = math.cos(angle), math.sin(angle)
+                    px, py = x+dx*distance, y+dy*distance*.65
+                    length = (15 if void else 11)*(1-progress) + 2
+                    width = (3 if void else 2)*(1-progress)+.5
+                    points = [(px+dx*length,py+dy*length),
+                              (px-dy*width,py+dx*width),
+                              (px-dx*length*.45,py-dy*length*.45),
+                              (px+dy*width,py-dx*width)]
+                    pygame.draw.polygon(surface,(27,15,44) if void else (45,31,74),points)
+                    pygame.draw.line(surface,(164,113,211) if void else (202,173,239),
+                                     (px,py),(px+dx*length,py+dy*length),1)
+                if progress < .14:
+                    size = max(1,round((1-progress/.14)*(22 if void else 14)))
+                    pygame.draw.line(surface,(248,234,255),(x-size,y),(x+size,y),2)
+                    pygame.draw.line(surface,(221,189,255),(x,y-size),(x,y+size),1)
+            elif effect.kind == "fire":
+                pygame.draw.circle(surface, (255, 91, 34), center, radius, 2)
+                for index in range(7):
+                    angle = index * math.tau / 7 + self.time * 2
+                    tip_x = x + int(math.cos(angle) * radius)
+                    tip_y = y + int(math.sin(angle) * radius)
+                    side_x = x + int(math.cos(angle + .18) * radius * .55)
+                    side_y = y + int(math.sin(angle + .18) * radius * .55)
+                    other_x = x + int(math.cos(angle - .18) * radius * .55)
+                    other_y = y + int(math.sin(angle - .18) * radius * .55)
+                    pygame.draw.polygon(surface, (255, 145, 47), [
+                        center, (side_x, side_y), (tip_x, tip_y),
+                        (other_x, other_y),
+                    ])
+                pygame.draw.circle(surface, (255, 236, 166), center,
+                                   max(2, radius // 4))
+
+    def draw_hud(self, surface: pygame.Surface) -> None:
+        hud_art.draw(self,surface,draw_text,FONT_SMALL,FONT_TINY)
+    def draw_gesture_hud(self, surface: pygame.Surface) -> None:
+        """Bảng cử chỉ + khung webcam (ảnh webcam được vẽ ở độ phân giải gốc trong render)."""
+        self._preview_rect = pygame.Rect(0, 0, 0, 0)
+        if self.gesture is None:
+            return
+        if self.campaign.shop_open:
+            return
+        if not self.gesture.enabled and self.gesture.state != "error":
+            draw_text(surface, "Nhấn G để bật cử chỉ", 392, 258, (174, 170, 205), FONT_TINY)
+            return
+        info = self.gesture.snapshot()
+        current = info["gesture"]
+        if self.gesture_legend:
+            rows = [("fist", "Nắm đấm", "Đánh thường"), ("one", "1 ngón", "Phép Q"),
+                    ("two", "2 ngón", "Gọi Hồn"), ("three", "3 ngón", "Phép E"),
+                    ("open", "4–5 ngón", "Phép R"), ("thumb", "Ngón cái", "Bình máu"),
+                    ("rock", "Trỏ + út", "Bình năng lượng")]
+            panel(surface, pygame.Rect(368, 78, 108, 80), (7, 10, 33, 225), (132, 118, 186), 1)
+            if self.training:
+                rows = [('fist','Nắm tay','Trượng'),('one','1 ngón','Q'),('three','3 ngón','E'),('two','2 ngón','Gọi Hồn')]
+            for i, (key, name, action) in enumerate(rows):
+                color = GOLD if key == current else WHITE
+                y = 82 + i * 10
+                draw_text(surface, name, 373, y, color, FONT_TINY)
+                draw_text(surface, action, 424, y, CYAN if key != current else GOLD, FONT_TINY)
+        drawing=info.get('drawing',{})
+        draw_text(surface,'TRÁI: CẦN / SHOP · PHẢI: PHÉP',368,153,GOLD,FONT_TINY)
+        if not self.training:
+            draw_text(surface,'LƯỚT · KÉO HẾT CẦN 0,18 GIÂY RỒI TRẢ TÂM',6,209,CYAN,FONT_TINY)
+        if drawing.get('active'):
+            draw_text(surface,'ĐANG VẼ · NẮM TAY TRÁI ĐỂ TUNG',240,96,GOLD,FONT_SMALL,True)
+        elif self.gesture_legend:
+            draw_text(surface,'VẼ: TRỎ PHẢI + XÒE TRÁI',6,94,GOLD,FONT_TINY)
+            draw_text(surface,'O LỬA · Z SÉT · V HẮC ĐỘNG',6,104,WHITE,FONT_TINY)
+            draw_text(surface,'W VẠN KIẾM · ^ THIÊN THẠCH',6,114,WHITE,FONT_TINY)
+        if self.campaign.shop_open:
+            self._preview_rect = pygame.Rect(0,0,0,0)
+            return
+        rect = pygame.Rect(392, 162, 84, 63)
+        panel(surface, rect.inflate(4, 4), (5, 8, 26, 235), (151, 96, 238), 1)
+        if info["state"] == "running":
+            self._preview_rect = rect
+            binding = GESTURE_BINDINGS.get(current) if current else None
+            if not info["hand"]:
+                label, color = "Chưa thấy bàn tay", (174, 170, 205)
+            elif binding:
+                label, color = binding.label, GOLD if self.gesture_flash_timer > 0 else WHITE
+            else:
+                label, color = "Cử chỉ chưa hỗ trợ", (174, 170, 205)
+            draw_text(surface, label, 434, 233, color, FONT_TINY, True)
+            bar(surface, 392, 239, 84, 4, info["progress"], 1.0, PURPLE)
+            draw_text(surface, str(drawing.get('hands',0))+'/2 TAY · NẮM TRÁI: TUNG NÉT', 434, 247, (174, 170, 205), FONT_TINY, True)
+            draw_text(surface, "H: ẩn/hiện bảng cử chỉ", 434, 256, (174, 170, 205), FONT_TINY, True)
+        else:
+            # Đang mở webcam / tải mô hình / lỗi: hiển thị trạng thái thay cho ảnh.
+            color = RED if info["state"] == "error" else CYAN
+            words, line, y = info["status"].split(), "", 166
+            for word in words:
+                if len(line + " " + word) > 17:
+                    draw_text(surface, line, 394, y, color, FONT_TINY)
+                    line, y = word, y + 9
+                else:
+                    line = (line + " " + word).strip()
+            if line:
+                draw_text(surface, line, 394, y, color, FONT_TINY)
+
+    def blit_gesture_preview(self) -> None:
+        """Vẽ khung hình webcam ở độ phân giải cửa sổ (không bị pixel hóa)."""
+        if self.gesture is None or self._preview_rect.width == 0:
+            return
+        preview = self.gesture.snapshot()["preview"]
+        if preview is None:
+            return
+        data, w, h = preview
+        sx = WINDOW.get_width() / BASE_W
+        sy = WINDOW.get_height() / BASE_H
+        r = self._preview_rect
+        target = pygame.Rect(round(r.x * sx), round(r.y * sy), round(r.w * sx), round(r.h * sy))
+        cached_data, cached_size, cached_surface = self._preview_cache
+        if cached_data is not data or cached_size != target.size:
+            raw = pygame.image.frombuffer(data, (w, h), "RGB")
+            cached_surface = pygame.transform.smoothscale(raw, target.size)
+            self._preview_cache = (data, target.size, cached_surface)
+        WINDOW.blit(cached_surface, target.topleft)
+
+    def draw_world(self, surface: pygame.Surface) -> None:
+        self._world_text_start = len(TEXT_QUEUE)
+        original_camera = self.camera_x
+        if self.training and self.presentation.beast_kick and self.state == 'play':
+            self.camera_x += self.presentation.camera_kick()
+        elif self.shake > 0 and self.state == 'play' and not self.campaign.shop_open:
+            self.camera_x += math.sin(self.time*170)*min(2.5,self.shake*25)
+        self.draw_background(surface)
+        spell_lighting.draw(self,surface,training.SPELLS)
+        if self.portal_x is not None:
+            gate_art.portal(surface,self.area_index,int(self.portal_x-self.camera_x),200,self.time)
+        if self.campaign.merchant_ready:
+            gate_art.merchant(surface,self.area_index,int(self.campaign.npc_x-self.camera_x),200,self.time)
+        self.draw_boss_hazards(surface)
+        # The player may leave a short magic sparkle trail.
+        recoiling = []
+        for e in self.enemies:
+            if self.training and (e.airborne_ground is not None or self.presentation.recoiling(e)):
+                recoiling.append(e)
+            else:
+                self.draw_enemy(surface, e)
+        self.souls.draw(self,surface)
+        self.draw_loot(surface)
+        self.draw_projectiles(surface)
+        self.draw_lightning_arcs(surface)
+        if (self.boss_spawned and self.boss and
+                (not self.boss.dead or self.boss.finish_timer > 0)):
+            self.draw_boss(surface)
+        self.draw_player(surface)
+        self.draw_boss_player_attack(surface)
+        self.draw_spell_effects(surface)
+        for particle in self.particles:
+            sx = int(particle.x - self.camera_x)
+            sy = int(particle.y)
+            if 0 <= sx < BASE_W and -5 < sy < BASE_H:
+                surface.fill(particle.color, (sx, sy, particle.size, particle.size))
+        self.presentation.draw(surface,self.camera_x,draw_text,FONT_SMALL)
+        if self.training:
+            training.draw(self,surface)
+        for key,x,y,age,facing in self.accents:
+            impact_art.draw(surface,key,round(x-self.camera_x),round(y),age,facing)
+        if self.training:
+            training.draw_trial_accents(self,surface)
+            for enemy in recoiling:
+                self.draw_enemy(surface, enemy)
+            familiar_contact.draw(self, surface, recoiling)
+        self.camera_x = original_camera
+        self.draw_hud(surface)
+        if self.campaign.shop_open:
+            TEXT_QUEUE[:] = [entry for entry in TEXT_QUEUE if entry[2] < 205]
+        self.draw_campaign(surface)
+
+    def draw_menu(self, surface: pygame.Surface) -> None:
+        self.draw_background(surface)
+        # Decorative central mage.
+        pygame.draw.ellipse(surface, (11, 12, 34), (205, 208, 70, 12))
+        old_x, old_y = self.player.x, self.player.y
+        self.player.x, self.player.y = 229, 177
+        self.draw_player(surface)
+        self.player.x, self.player.y = old_x, old_y
+        panel(surface, pygame.Rect(65, 30, 350, 205), (8, 10, 31, 218), (132, 95, 207), 2)
+        draw_text(surface, "PHÁP SƯ", 240, 62, (205, 160, 255), FONT_TITLE, True)
+        draw_text(surface, "CUỐI CÙNG", 240, 89, GOLD, FONT_BIG, True)
+        draw_text(surface, "HÀNH TRÌNH KHÔI PHỤC AETHERIA", 240, 108, WHITE, FONT_SMALL, True)
+        panel(surface, TRAIN_RECT, (17, 50, 60, 245), (81, 179, 177), 1)
+        draw_text(surface, "P  ·  PHÒNG TẬP PHÉP", 240, 129, CYAN, FONT_MED, True)
+        panel(surface, MAIN_START_RECT, (42, 30, 75, 248), GOLD, 2)
+        draw_text(surface, "BẮT ĐẦU CHƠI", 240, 166, GOLD, FONT_MED, True)
+        panel(surface, MAIN_SHOP_RECT, (24, 31, 59, 248), (123, 108, 182), 1)
+        draw_text(surface, f"CỬA HÀNG TRANG PHỤC  |  {self.coins} VÀNG", 240, 202, WHITE, FONT_SMALL, True)
+        gesture_on = self.gesture is not None and self.gesture.enabled
+        draw_text(surface, "G - ĐIỀU KHIỂN CỬ CHỈ: " + ("ĐANG BẬT" if gesture_on else "ĐANG TẮT"),
+                  240, 226, GREEN if gesture_on else CYAN, FONT_SMALL, True)
+        draw_text(surface, "F11 - TOÀN MÀN HÌNH     ESC - THOÁT", 240, 240, (174, 170, 205), FONT_TINY, True)
+        draw_text(surface, "ENTER: BẮT ĐẦU   |   S: CỬA HÀNG", 240, 258, WHITE, FONT_TINY, True)
+
+    def draw_shop(self, surface: pygame.Surface) -> None:
+        self.draw_background(surface)
+        veil = pygame.Surface((BASE_W, BASE_H), pygame.SRCALPHA)
+        veil.fill((5, 7, 24, 175))
+        surface.blit(veil, (0, 0))
+        panel(surface, pygame.Rect(15, 13, 450, 253), (9, 11, 34, 244), (154, 111, 226), 2)
+        draw_text(surface, "CỬA HÀNG TRANG PHỤC", 240, 28, GOLD, FONT_BIG, True)
+        draw_text(surface, f"SỐ VÀNG: {self.coins}", 240, 43, CYAN, FONT_SMALL, True)
+
+        for index, (skin_id, rect) in enumerate(zip(SKIN_IDS, SHOP_CARD_RECTS)):
+            skin = PLAYER_SKINS[skin_id]
+            owned = skin_id in self.unlocked_skins
+            equipped = skin_id == self.equipped_skin
+            border = GOLD if index == self.shop_selection else (
+                GREEN if equipped else (123, 108, 182))
+            panel(surface, rect, (28, 27, 55, 246), border,
+                  2 if index == self.shop_selection else 1)
+            preview = self.skin_frames[skin_id][int(self.time * 2) % len(self.mage_frames)]
+            surface.blit(preview, (rect.x + 8, rect.y + 7))
+            draw_text(surface, skin["name"], rect.x + 43, rect.y + 8, WHITE, FONT_SMALL)
+            status = "ĐANG TRANG BỊ" if equipped else (
+                "ĐÃ SỞ HỮU" if owned else f"{skin['price']} VÀNG")
+            draw_text(surface, status, rect.x + 43, rect.y + 26,
+                      GREEN if equipped or owned else GOLD, FONT_TINY)
+            draw_text(surface, "TRANG PHỤC PHÁP SƯ", rect.x + 43, rect.y + 42,
+                      (190, 188, 215), FONT_TINY)
+
+        panel(surface, SHOP_ACTION_RECT, (42, 30, 75, 248), GOLD, 2)
+        action_label = "TRANG BỊ / MUA TRANG PHỤC ĐÃ CHỌN"
+        draw_text(surface, action_label, SHOP_ACTION_RECT.centerx,
+                  SHOP_ACTION_RECT.centery - 2, GOLD, FONT_SMALL, True)
+        if self.shop_message:
+            draw_text(surface, self.shop_message, 240, 238, GREEN if "KHÔNG" not in self.shop_message else RED,
+                      FONT_TINY, True)
+        panel(surface, SHOP_BACK_RECT, (24, 31, 59, 248), (123, 108, 182), 1)
+        draw_text(surface, "QUAY LẠI MENU", SHOP_BACK_RECT.centerx,
+                  SHOP_BACK_RECT.centery - 2, WHITE, FONT_TINY, True)
+
+    def draw_lobby(self, surface: pygame.Surface) -> None:
+        self.draw_background(surface)
+        shade = pygame.Surface((BASE_W, BASE_H), pygame.SRCALPHA)
+        shade.fill((5, 7, 24, 105))
+        surface.blit(shade, (0, 0))
+
+        panel(surface, pygame.Rect(12, 8, 456, 27), (8, 10, 31, 235), (154, 111, 226), 1)
+        draw_text(surface, "SẢNH PHÁP SƯ", 25, 13, GOLD, FONT_BIG)
+        draw_text(surface, "CHUẨN BỊ HÀNH TRÌNH CỦA BẠN", 455, 17, CYAN, FONT_TINY, True)
+
+        panel(surface, pygame.Rect(12, 42, 136, 164), (8, 11, 35, 238), (123, 108, 182), 1)
+        draw_text(surface, "NHÂN VẬT", 80, 51, WHITE, FONT_SMALL, True)
+        frames = self.skin_frames.get(self.equipped_skin, self.mage_frames)
+        portrait = frames[int(self.time * 2) % len(frames)]
+        pygame.draw.ellipse(surface, (18, 19, 47), (44, 131, 72, 10))
+        surface.blit(portrait, (80 - portrait.get_width() // 2, 75))
+        draw_text(surface, "PHÁP SƯ CUỐI CÙNG", 80, 145, GOLD, FONT_TINY, True)
+        draw_text(surface, f"LEVEL  {self.player.level}", 25, 162, WHITE, FONT_TINY)
+        draw_text(surface, f"PHONG ẤN  {self.bosses_defeated}/4", 25, 178, CYAN, FONT_TINY)
+        draw_text(surface, "HP", 25, 191, RED, FONT_TINY)
+        bar(surface, 44, 192, 90, 6, self.player.hp, self.player.max_hp, RED)
+
+        panel(surface, pygame.Rect(156, 42, 312, 164), (8, 11, 35, 238), (123, 108, 182), 1)
+        preview_rect = pygame.Rect(163, 49, 298, 98)
+        surface.blit(self.lobby_area_previews[self.area_index], preview_rect.topleft)
+        veil = pygame.Surface(preview_rect.size, pygame.SRCALPHA)
+        veil.fill((5, 8, 22, 65))
+        surface.blit(veil, preview_rect.topleft)
+        draw_text(surface, f"CHƯƠNG {self.area_index + 1}  |  {self.area['name']}",
+                  171, 56, GOLD, FONT_SMALL)
+        boss_preview = self.lobby_boss_previews[self.area["boss_style"]]
+        surface.blit(boss_preview, (390, 68))
+        boss_label = self.area["boss"]
+        draw_text(surface, boss_label, 176, 119, WHITE, FONT_TINY)
+        draw_text(surface, self.area["boss_title"], 176, 132, CYAN, FONT_TINY)
+        draw_text(surface, f"ĐÃ HẠ GỤC: {self.bosses_defeated}/4", 168, 160, GOLD, FONT_SMALL)
+        draw_text(surface, self.area["subtitle"], 168, 177, WHITE, FONT_TINY)
+
+        new_game_rect = pygame.Rect(30, 218, 202, 32)
+        continue_rect = pygame.Rect(248, 218, 202, 32)
+        for index, (rect, label) in enumerate((
+                (new_game_rect, "BẮT ĐẦU HÀNH TRÌNH"),
+                (continue_rect, "TIẾP TỤC TIẾN TRÌNH ĐÃ LƯU"))):
+            disabled = index == 1 and not self.has_saved_game
+            border = (255, 207, 92) if index == self.lobby_selection else (123, 108, 182)
+            fill = (35, 29, 67, 245) if not disabled else (18, 19, 34, 220)
+            color = GOLD if index == self.lobby_selection else WHITE
+            if disabled:
+                color = (116, 117, 139)
+            panel(surface, rect, fill, border, 2 if index == self.lobby_selection else 1)
+            draw_text(surface, label, rect.centerx, rect.centery - 3, color, FONT_SMALL, True)
+
+        draw_text(surface, "↑/↓ CHỌN   ENTER BẮT ĐẦU   ESC QUAY LẠI MENU",
+                  240, 259, (196, 194, 220), FONT_TINY, True)
+
+    def draw_map_intro(self, surface: pygame.Surface) -> None:
+        if self.boss_showcase is not None:
+            surface.blit(self.boss_showcase, (0, 0))
+        else:
+            self.draw_background(surface)
+            draw_text(surface, "BOSS SHOWCASE", 240, 125, GOLD, FONT_TITLE, True)
+        veil = pygame.Surface((BASE_W, 24), pygame.SRCALPHA)
+        veil.fill((5, 7, 24, 210))
+        surface.blit(veil, (0, BASE_H - 24))
+        draw_text(surface, "ENTER / SPACE / E - TIẾP TỤC",
+                  BASE_W // 2, BASE_H - 12, GOLD, FONT_SMALL, True)
+
+    def draw_story(self, surface: pygame.Surface) -> None:
+        self.draw_background(surface)
+        panel(surface, pygame.Rect(43, 54, 394, 161), (7, 9, 30, 238), (157, 107, 218), 2)
+        is_epilogue = self.state == "boss_epilogue"
+        title = f"SAU TRẬN CHIẾN: {self.area['boss']}" if is_epilogue else (
+            f"CHƯƠNG {self.area_index + 1}: {self.area['name']}")
+        subtitle = "Mảnh phong ấn đã được trao lại cho Elandor" if is_epilogue else self.area["subtitle"]
+        story = self.area["epilogue"] if is_epilogue else self.area["story"]
+        draw_text(surface, title, 240, 75, GOLD, FONT_BIG, True)
+        draw_text(surface, subtitle, 240, 96, CYAN, FONT_SMALL, True)
+        words = story.split()
+        lines, line = [], ""
+        for word in words:
+            if FONT.render(line + " " + word, False, WHITE).get_width() > 350:
+                lines.append(line)
+                line = word
+            else:
+                line = (line + " " + word).strip()
+        if line:
+            lines.append(line)
+        for i, text in enumerate(lines[:5]):
+            draw_text(surface, text, 66, 123 + i * 12, WHITE, FONT_SMALL)
+        prompt = "ENTER / SPACE - MỞ CỔNG" if is_epilogue else "ENTER / SPACE - TIẾP TỤC"
+        draw_text(surface, prompt, 240, 194, GOLD, FONT, True)
+
+    def draw_upgrade(self, surface: pygame.Surface) -> None:
+        self.draw_world(surface)
+        del TEXT_QUEUE[self._world_text_start:]
+        self._preview_rect = pygame.Rect(0,0,0,0)
+        veil = pygame.Surface((BASE_W, BASE_H), pygame.SRCALPHA)
+        veil.fill((4, 5, 18, 205))
+        surface.blit(veil, (0, 0))
+        panel(surface, pygame.Rect(91, 43, 298, 190), (14, 12, 39, 248), (156, 104, 225), 2)
+        draw_text(surface, "NÂNG CẤP PHÁP SƯ", 240, 61, GOLD, FONT_BIG, True)
+        draw_text(surface, f"ĐIỂM NÂNG CẤP: {self.player.skill_points}", 240, 81, CYAN, FONT, True)
+        options = ["1 - SINH LỰC: +25 MÁU TỐI ĐA", "2 - NĂNG LƯỢNG: +20 TỐI ĐA",
+                   "3 - PHÉP THUẬT: +1 SÁT THƯƠNG", "4 - PHÒNG THỦ + TỐC ĐỘ"]
+        for i, t in enumerate(options):
+            draw_text(surface, t, 240, 108 + i * 19, WHITE, FONT, True)
+        draw_text(surface, self.upgrade_message, 240, 191, GREEN, FONT_SMALL, True)
+        draw_text(surface, "U / ESC - QUAY LẠI TRẬN ĐẤU", 240, 216, GOLD, FONT_SMALL, True)
+
+    def draw_pause(self, surface: pygame.Surface) -> None:
+        self.draw_world(surface)
+        del TEXT_QUEUE[self._world_text_start:]
+        self._preview_rect = pygame.Rect(0,0,0,0)
+        veil = pygame.Surface((BASE_W, BASE_H), pygame.SRCALPHA)
+        veil.fill((3, 4, 18, 190))
+        surface.blit(veil, (0, 0))
+        panel(surface, pygame.Rect(68,32,344,206), (10,19,33,249), (174,144,90), 1)
+        draw_text(surface, f'CHƯƠNG {self.area_index+1}   ·   {self.area["name"]}',240,54,GOLD,FONT_MED,True)
+        draw_text(surface, self.area['subtitle'],240,77,WHITE,FONT_SMALL,True)
+        draw_text(surface, f'{len(self.boss_relics_collected)}/4 phong ấn     ·     {self.kills} quái     ·     {day_cycle.clock_text(self.day_time)}',240,96,CYAN,FONT_SMALL,True)
+        draw_text(surface, 'Ban đêm, quái đuổi nhanh hơn 15% và đánh mạnh hơn 25%.',240,112,(248,180,132),FONT_TINY,True)
+        pygame.draw.line(surface,(80,91,108),(90,126),(390,126))
+        for i,line in enumerate(('A / D   Di chuyển       Space   Nhảy       Shift   Lướt',
+                                 'U   Nâng cấp       F   Mở quầy       G   Cử chỉ       M   Âm thanh',
+                                 'S   Lưu tại đây          Q   Lưu và về menu',
+                                 'Enter / Esc   Tiếp tục')):
+            draw_text(surface,line,240,143+i*21,GOLD if i==3 else WHITE,FONT_SMALL,True)
+        if self.last_save_notice:
+            draw_text(surface,'Đã lưu' if self.last_save_notice>0 else 'Không thể lưu',240,225,GREEN if self.last_save_notice>0 else RED,FONT_SMALL,True)
+
+    def draw_gameover(self, surface: pygame.Surface) -> None:
+        self.draw_world(surface)
+        del TEXT_QUEUE[self._world_text_start:]
+        self._preview_rect = pygame.Rect(0,0,0,0)
+        veil = pygame.Surface((BASE_W, BASE_H), pygame.SRCALPHA)
+        veil.fill((20, 2, 15, 215))
+        surface.blit(veil, (0, 0))
+        draw_text(surface, "PHÁP SƯ ĐÃ THẤT BẠI", 240, 103, RED, FONT_TITLE, True)
+        draw_text(surface, "Đừng bỏ cuộc. Hãy thử lại một lần nữa!", 240, 131, WHITE, FONT, True)
+        draw_text(surface, "ENTER - THỬ LẠI KHU VỰC", 240, 159, GOLD, FONT_MED, True)
+        draw_text(surface, "ESC - VỀ MENU", 240, 179, WHITE, FONT_SMALL, True)
+
+    def draw_victory(self, surface: pygame.Surface) -> None:
+        self.draw_background(surface)
+        panel(surface, pygame.Rect(48, 38, 384, 192), (8, 10, 32, 238), (218, 175, 92), 2)
+        draw_text(surface, "TRÁI TIM NGUYÊN SƠ ĐÃ ĐƯỢC PHỤC HỒI", 240, 61, GOLD, FONT_BIG, True)
+        draw_text(surface, 'Bốn mảnh phong ấn đã hợp nhất. Aetheria bừng sáng.',
+                  240, 99, WHITE, FONT, True)
+        draw_text(surface, 'Dưới ánh đèn của thầy, Elandor đón học trò đầu tiên.',
+                  240, 123, CYAN, FONT, True)
+        draw_text(surface, f"LEVEL {self.player.level}   |   {self.coins} VÀNG   |   {self.bosses_defeated}/4 MẢNH PHONG ẤN",
+                  240, 180, GOLD, FONT, True)
+        draw_text(surface, "CẢM ƠN BẠN ĐÃ CHƠI PHÁP SƯ CUỐI CÙNG", 240, 198, WHITE, FONT_SMALL, True)
+        draw_text(surface, 'R  XEM LẠI ĐOẠN KẾT     ENTER / ESC  VỀ MENU', 240, 216, GOLD, FONT_SMALL, True)
+
+    def draw_character_intro(self, surface):
+        prologue.draw(surface, prologue.DURATION - self.character_intro, self,
+                      draw_text, FONT_TITLE, FONT_MED, FONT_SMALL)
+
+    def render(self) -> None:
+        TEXT_QUEUE.clear()
+        self._preview_rect = pygame.Rect(0, 0, 0, 0)
+        CANVAS.fill(DARK)
+        if self.state == "menu":
+            self.draw_menu(CANVAS)
+        elif self.state == "shop":
+            self.draw_shop(CANVAS)
+        elif self.state == "map_intro":
+            self.draw_map_intro(CANVAS)
+        elif self.state == "story":
+            self.draw_story(CANVAS)
+        elif self.state == "lobby":
+            self.draw_lobby(CANVAS)
+        elif self.state == "play":
+            if self.character_intro > 0:
+                self.draw_character_intro(CANVAS)
+            else:
+                self.draw_world(CANVAS)
+        elif self.state == "boss_finish":
+            self.draw_world(CANVAS)
+        elif self.state == "boss_epilogue":
+            self.draw_story(CANVAS)
+        elif self.state == "upgrade":
+            self.draw_upgrade(CANVAS)
+        elif self.state == "pause":
+            self.draw_pause(CANVAS)
+        elif self.state == "gameover":
+            self.draw_gameover(CANVAS)
+        elif self.state == 'ending':
+            ending.draw(CANVAS, self.ending_time, draw_text, FONT, FONT_SMALL)
+        elif self.state == "victory":
+            self.draw_victory(CANVAS)
+        # Nearest-neighbour scaling keeps hard pixel edges.
+        scaled = pygame.transform.scale(CANVAS, WINDOW.get_size())
+        WINDOW.blit(scaled, (0, 0))
+        self.blit_gesture_preview()
+        flush_ui_text(WINDOW)
+        pygame.display.flip()
+
+    def run(self) -> None:
+        # Fixed-step simulation avoids uneven movement when Windows briefly
+        # delays a frame. Rendering remains capped at the display refresh rate.
+        fixed_dt = 1.0 / 120.0
+        accumulator = 0.0
+        while self.running:
+            frame_dt = min(CLOCK.tick(FPS) / 1000.0, 0.05)
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    self.running = False
+                elif event.type == pygame.KEYDOWN:
+                    self.handle_key(event.key)
+                elif event.type == pygame.KEYUP:
+                    self.handle_key_up(event.key)
+                elif event.type == pygame.WINDOWFOCUSLOST and self.training:
+                    training.clear_numbers(self)
+                elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                    position = (
+                        int(event.pos[0] * BASE_W / WINDOW.get_width()),
+                        int(event.pos[1] * BASE_H / WINDOW.get_height()),
+                    )
+                    self.handle_mouse_click(position)
+            accumulator += frame_dt
+            accumulator = min(accumulator, 0.10)
+            while accumulator >= fixed_dt:
+                self.update(fixed_dt)
+                accumulator -= fixed_dt
+            self.render()
+        if self.gesture is not None:
+            self.gesture.stop()
+        if self.training:
+            training.exit_room(self)
+        if self.game_started and self.state != 'menu':
+            self.save_progress()
+        pygame.quit()
+
+
+def main() -> None:
+    # Tham số: --gesture (tự bật webcam khi mở game), --cam N (chọn webcam số N).
+    args = sys.argv[1:]
+    camera_index = 0
+    if "--cam" in args:
+        try:
+            camera_index = int(args[args.index("--cam") + 1])
+        except (IndexError, ValueError):
+            print("Cách dùng: --cam <số>, ví dụ --cam 1")
+    try:
+        Game(camera_index=camera_index, auto_gesture="--gesture" in args).run()
+    except Exception as exc:
+        pygame.quit()
+        print("Trò chơi gặp lỗi:", exc)
+        raise
+
+
+if __name__ == "__main__":
+    main()

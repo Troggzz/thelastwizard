@@ -1,0 +1,4 @@
+Enemy frames copied from E:/CodeGame/the-last-wizard/web/src/game, user-provided reference artwork. Source images unchanged. Audio: Kenney Impact Sounds, Sci-Fi Sounds, Interface Sounds and RPG Audio, CC0; original licenses included in audio/. No zombie story or voices copied. Spell layers generated locally; no external service.
+
+
+PixelFX: local checkout E:/AI-Tools/Repos/pixelfx, package version 0.3.1, upstream https://github.com/patch-gg/pixelfx. PNG/JSON sprite sheets are exported offline with the repository tools/render.mjs and played using atlas frame/pivot metadata. MIT license copied to magic/PixelFX-LICENSE.txt. Custom gravity, sword and meteor sequencing is integrated locally; this provenance does not claim that every composited layer is an unmodified upstream asset. New WAV spell layers are deterministic local synthesis, not recordings or externally generated voices. The reference projects are read-only inputs.

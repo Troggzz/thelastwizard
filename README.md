@@ -1,0 +1,198 @@
+# PHÁP SƯ CUỐI CÙNG – Bản cập nhật cử chỉ tay bằng webcam
+
+[Tài liệu âm thanh các chiêu chung: mô tả, mốc thời gian và thời lượng](AM_THAN_CHIEU_THUC.md).
+[Sổ tay VFX phòng Chung, pha hoạt ảnh, thời điểm trúng và từ khóa tiếng Anh](DANH_SACH_VFX_CHIEU.md).
+
+### Tên tiếng Anh và từ khóa tìm âm thanh, VFX
+
+Đây là tên mô tả để tìm tư liệu, không phải tên gói âm thanh đã tải:
+
+| Phím | Tên chiêu tiếng Anh | Từ khóa tìm VFX / âm thanh |
+|---|---|---|
+| Q | Chain Lightning | lightning strike, electric arc, thunder impact |
+| E | Fireball | fireball charge, flame projectile, fire explosion |
+| R | Void Nova | void eruption, dark nova, arcane explosion |
+| T | Gravity Well / Black Hole Implosion | black hole suction, gravity charge, vortex pull, implosion impact |
+| Y | Thousand Swords / Sword Rain / Spectral Blade Barrage | spectral sword summon, blade launch whoosh, sword impact, blade barrage |
+| C | Meteor Strike | meteor charge rumble, meteor falling whoosh, meteor impact explosion |
+| Shift + hướng / cần kéo hết | Arcane Dash | magic dash, speed trail, dash burst |
+
+Chiêu hút địch tách tiếng tích tụ (charge), hút (suction) và co nổ (implosion). Kiếm tách triệu hồi (summon), lao kiếm (launch/whoosh) và đâm trúng (hit/impact); mốc phát tiếng đâm và va chạm thiên thạch bám theo cùng đồng hồ với sát thương.
+
+
+## Chạy game
+1. Cài Python 3.10 trở lên.
+2. Mở thư mục bằng VS Code.
+3. Mở Terminal và chạy:
+   ```bash
+   python -m pip install -r requirements.txt
+   python main.py
+   ```
+   Hoặc bấm đúp `CHAY_GAME_CU_CHI.bat` để tự cài thư viện và bật sẵn webcam.
+
+## Điều khiển
+- A / D hoặc phím mũi tên: di chuyển
+- Space / Up: nhảy
+- Nhấn Shift theo hướng di chuyển hoặc kéo hết cần trái/phải để lướt 110 px trong 0,24 giây. Lướt không tốn mana, hồi sau 0,85 giây và bảo vệ bạn trong 0,30 giây.
+- J: đánh thường bằng trượng (không tốn mana)
+- Q / E / R: phép thuật
+- Q: lôi sét bắn trúng mục tiêu, lan sang tối đa ba quái gần đó và gây sát thương lan
+- 1 trong chiến dịch dùng bình HP
+- 2 trong chiến dịch dùng bình MP
+- U: nâng cấp
+- F5: lưu
+- Esc: tạm dừng
+- F11: toàn màn hình
+- G: bật/tắt điều khiển cử chỉ tay (webcam)
+- H: ẩn/hiện bảng hướng dẫn cử chỉ
+- P ở menu mở [phòng tập VFX](#phòng-tập-vfx). Chọn phòng bằng [ hoặc ], dùng Tab đổi trang và bấm 1–9 để thử từng ô.
+
+## Điều khiển bằng cử chỉ tay (webcam)
+Bật bằng phím **G** (trong menu, khi chơi hoặc khi tạm dừng), hoặc chạy `python main.py --gesture`.
+Dùng **tay ở nửa trái ảnh webcam** để di chuyển/tương tác, **tay ở nửa phải** để ra phép. Vai tay cố định theo nửa ảnh gương, không dựa vào nhãn tay trái/phải của MediaPipe.
+
+- Tay điều khiển: xòe tay để đặt tâm cần; dịch cổ tay trái/phải để đi, về tâm để đứng, nâng lên để nhảy (hạ về tâm trước lần nhảy tiếp). Mất tay thì dừng; đưa tay lại để đặt tâm mới.
+- Đến gần NPC trước cổng sau boss: giữ **1 ngón trỏ khoảng 0,7 giây** để mở shop (hoặc F).
+- Shop mở: **xòe tay để nhả cử chỉ**, rồi giữ 1/2/3/4 ngón để mua ô tương ứng. Bốn ngón là trỏ–giữa–áp út–út, khép ngón cái; xòe cả năm là thả chọn. Mỗi lần giữ chỉ mua một lần.
+- Giơ ngón cái hoặc trỏ+út để đóng shop; có thể dùng Esc/F. Phím 1–4 hoặc bấm chuột vào ô cũng mua được.
+- Shop bán bình máu 25 vàng, bình mana 30 vàng, giáp +2 phòng thủ 110 vàng, bùa +1 sức mạnh 150 vàng. Giáp/bùa mua một lần toàn hành trình, lưu cùng tiến trình.
+- M: bật/tắt tiếng. Âm Kenney CC0 và giấy phép nằm trong `assets/audio/`.
+
+### Chiến dịch và hình ảnh
+
+Khi chọn **Chơi mới**, bạn sẽ thấy [ba ký ức và phần giới thiệu Elandor](review/campaign-opening.png). Mỗi cảnh dài **2,5 giây**, tổng cộng 10 giây. Nhấn **Enter**, **Space** hoặc nhấp chuột để bỏ qua. Trong [bốn màn](COT_TRUYEN.md), suy nghĩ và lời thoại hiện trên đầu nhân vật lúc vào vùng, giữa đường, khi gặp trùm và sau trận. Thương nhân chờ trước cổng, có thể đi tiếp mà không mua đồ.
+
+Một [vòng ngày đêm](review/environment-depth.png) dài **180 giây chơi**, bắt đầu lúc 06:00. Từ 18:00, quái thường mạnh dần theo độ tối. Từ 20:24 đến 03:36, sát thương tăng 25% và tốc độ đuổi tăng 15%. Sau đó mức tăng giảm dần về 0 lúc 06:00. Cạnh đồng hồ có năm vạch báo mức tăng. Đồng hồ dừng trong phần mở đầu, khi mở quầy hoặc tạm dừng và được lưu cùng tiến trình. Phòng tập giữ ánh trăng cố định. Sau cổng thứ tư, [ba cảnh kết](review/campaign-finale.png) kéo dài 2,5 giây mỗi cảnh, tổng cộng 7,5 giây. Dùng **Enter / Esc** để bỏ qua và **R** ở màn hình chiến thắng để xem lại.
+
+Mỗi màn có 36 quái với [ba tạo hình khác nhau](review/area-enemy-lineup.png). Xem [chuyển động của quái cả bốn màn](review/monsters-four.gif).
+
+| Màn | Quái thường |
+|---|---|
+| Rừng Tinh Linh | Quái cây, slime sét, nấm đỏ |
+| Hầm Ngục Vọng Âm | Bộ xương, dơi, pháp sư |
+| Vương Quốc Băng Giá | Bộ xương băng, slime băng, kỵ sĩ băng |
+| Pháo Đài Ma Vương | Kỵ sĩ bóng tối, bộ xương lửa, slime lửa |
+
+Quái cây, slime, bộ xương và hiệp sĩ dùng khung hình tham khảo từ bản `the-last-wizard`. Dơi giữ hình hiện có.
+
+### Tầm đánh và cách né
+
+Trong chiến dịch, phép của Elandor có tầm ngang tối đa **190 px** tính từ tâm nhân vật lúc niệm. Di chuyển sau khi tung chiêu không kéo dài tầm sét lan, lực hút hay sát thương vùng. Hồn đồng minh chọn mục tiêu trong vòng 190 px quanh Elandor. Tâm Vạn Kiếm cách tối đa 122 px, Thiên Thạch 100 px và Lôi Long 125 px. Khi trùm ở gần hơn phía trước, tâm chiêu dừng tại trùm.
+
+Trùm có tầm ngang **210 px** từ vị trí ra đòn. Hãy rời [vùng cảnh báo màu cam](review/boss-hazards.png) trước khi thanh dưới chân đầy. Vùng đã khóa sẽ đứng yên khi bạn né. Đạn lửa và độc nổ khi chạm người. Sau khi trúng đòn, bạn được miễn sát thương 0,72 giây. Hai cung xanh lam quanh người thu ngắn theo thời gian bảo vệ còn lại.
+
+Hiệu ứng bổ sung vòng ra chiêu, vệt va chạm, số sát thương, dừng hình ngắn và rung nhẹ, cùng tiếng ra chiêu/đánh trúng/mua đồ. Ảnh kiểm tra ở `review/`. Kiểm tra tự động bằng `.venv\Scripts\python.exe -m unittest discover -s tests -v`; tái tạo ảnh kiểm tra bằng `.venv\Scripts\python.exe tools/capture_review.py`. Webcam tay thật và chất lượng âm qua loa/tai nghe cần người chơi thử.
+
+| Cử chỉ | Hành động |
+|---|---|
+| Nắm đấm | Đánh thường (J), giữ để đánh liên tục |
+| Giơ 1 ngón trỏ | Phép Q |
+| Giơ 3 ngón (trỏ + giữa + áp út) | Phép E |
+| Xòe cả bàn tay | Phép R |
+| Nắm tay, ngón cái giơ lên | Dùng bình HP (giữ ~0,6 giây) |
+| Giơ ngón trỏ + ngón út (kiểu "rock") | Dùng bình MP (giữ ~0,6 giây) |
+
+- **Nghiêng bàn tay** sang trái/phải (khoảng 50° trở lên) trước khi tung chiêu để nhân vật quay hướng đó.
+- Mỗi cử chỉ cần giữ ổn định khoảng 0,15–0,2 giây mới kích hoạt (chống bắn nhầm khi đổi tay). Giữ nguyên cử chỉ thì chiêu lặp lại theo hồi chiêu; bình thuốc chỉ dùng một lần mỗi lần giữ.
+- Khung webcam ở góc dưới bên phải hiện bàn tay và thanh tiến độ giữ cử chỉ.
+- Webcam chỉ xử lý trực tiếp trên máy bạn, không ghi hình và không gửi đi đâu.
+
+### Cài đặt
+```bash
+python -m pip install -r requirements.txt
+```
+- Lần đầu bật cử chỉ, game tự tải mô hình bàn tay của Google (~8 MB) vào `assets/hand_landmarker.task`. Nếu mạng chặn, tải thủ công file này từ
+  `https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task`
+  rồi chép vào thư mục `assets`.
+- Chọn webcam khác: `python main.py --gesture --cam 1`.
+- Nếu `pip install mediapipe` báo không có bản phù hợp, hãy nâng cấp pip (`python -m pip install -U pip`) hoặc dùng Python 3.10–3.12. Các bản MediaPipe cũ chưa có gói cho Python 3.13.
+- Thiếu thư viện hoặc không có webcam thì game vẫn chơi bình thường bằng bàn phím.
+
+### Mẹo để nhận diện chính xác
+- Ngồi trước nền sáng, đủ ánh sáng, bàn tay cách webcam khoảng 40–70 cm và nằm trọn trong khung.
+- Quay lòng bàn tay hoặc mu bàn tay về phía camera đều được; giữ cổ tay hướng lên trên.
+- Muốn đổi cử chỉ, đổi dứt khoát rồi giữ yên một chút.
+- Muốn chỉnh độ nhạy, thời gian giữ hoặc đổi cử chỉ nào ứng với chiêu nào: sửa bảng `BINDINGS` ở đầu phần "Ánh xạ cử chỉ" trong `gesture_control.py`.
+
+## Cập nhật trong bản này
+- **Điều khiển cử chỉ tay bằng webcam** (file mới `gesture_control.py`): 6 cử chỉ cho đánh thường, phép Q/E/R và hai loại bình thuốc.
+- **Rừng Tinh Linh:** rừng cổ thụ, tán cây phát sáng, dây leo và nấm ma thuật.
+- **Hầm Ngục Vọng Âm:** tường đá cổ, hành lang vòm, xích treo và đuốc; quái xương có thể bắn đạn xương từ xa.
+- **Vương Quốc Băng Giá:** núi tuyết, cung điện băng và tinh thể băng.
+- **Pháo Đài Ma Vương:** thành trì đen, tháp nhọn, dung nham và tàn lửa.
+- Có sảnh chuẩn bị trước khi vào game: xem pháp sư, cấp độ, tinh thạch, khu vực/boss hiện tại; chọn bắt đầu mới hoặc tiếp tục tiến trình đã lưu bằng bàn phím hay chuột.
+- Màn hình chính có nút bắt đầu để chọn game mới/tiếp tục và cửa hàng dùng vàng mua, trang bị skin; skin và số vàng được lưu riêng mà không tự bật lựa chọn tiếp tục nếu chưa có tiến trình game.
+- Hoạt ảnh phép được phân biệt rõ: Q là tia sét xanh ngoằn ngoèo và các tia lan; E có đạn lửa và vụ nổ khi trúng mục tiêu; R tạo hố xoáy tím đậm với các quỹ đạo năng lượng. Các chiêu mới có giai đoạn chuẩn bị, ra đòn và tan biến; sát thương xảy ra ở thời điểm va chạm, với vùng tác dụng theo vị trí đã chọn khi tung chiêu.
+- Cốt truyện diễn ra tại Aetheria: Elandor, học trò cuối cùng của Hội Pháp Sư Cổ Đại, thu thập bốn mảnh phong ấn để khôi phục Trái Tim Nguyên Sơ và ngăn Ma Vương Varkhan.
+- Mỗi map có một nhiệm vụ hạ quái: lần lượt 8, 10, 12 và 14 quái. Hoàn thành nhận vàng, kinh nghiệm, 3 bình máu và 3 bình mana; thông báo hiển thị số bình nhận được. Tiến độ đã nhận thưởng được lưu. Quái thường vẫn có 65% cơ hội rơi bình máu hoặc mana.
+- Map dài hơn (2.800 đơn vị) với 36 quái; quái có thêm 40% máu, di chuyển và truy đuổi nhanh hơn, đồng thời ra đòn nhanh hơn (hồi đòn 0,82 giây; quái băng và quỷ 1 giây). Đánh thường gây 10 + 2 sát thương mỗi điểm sức mạnh (đánh boss: 8 + 2), hồi đòn trong 0,30 giây. Quái được tăng sát thương cơ bản thêm 4, riêng quái map 2 giảm 3 sát thương mỗi đòn; phép lửa E vẫn gây thêm 50% sát thương lên boss băng.
+- Khi qua map mới, nhân vật được hồi đầy máu và mana. Vào map 2–3 nhận thêm 1 sức mạnh; vào map 4 nhận thêm 6 sức mạnh và 30 máu tối đa để cân bằng độ khó cuối game. Quái thường có 65% cơ hội rơi bình máu hoặc mana; bình được tự động dùng khi HP dưới 45% hoặc MP dưới 20%, nếu chưa cần hồi thì cất vào túi đồ (phím 1/2 để dùng sau).
+- Tên khu vực trên minimap đã đồng bộ với tên chương.
+- Bản đồ được vẽ trực tiếp bằng Pygame, không cần bốn file background riêng.
+- Đòn đánh thường J có vùng đánh theo hướng nhân vật, tầm đánh gần, hiệu ứng cung phép màu tím, sát thương 10 + 2 mỗi điểm sức mạnh, hồi chiêu 0,30 giây và không tiêu hao mana.
+- Quái trúng đòn bị đẩy lùi nhẹ.
+- Nếu thiếu ảnh nhân vật/quái trong thư mục `assets`, game dùng sprite pixel-art dự phòng để vẫn có thể khởi động.
+
+## Lưu ý kiểm thử
+Phần cử chỉ đã được kiểm thử tự động: bộ phân loại 7 cử chỉ trên bàn tay giả lập (xoay, lật gương, nhiều kích thước), logic chống nhiễu, và vòng chơi Pygame chạy không màn hình với sự kiện cử chỉ giả. Việc nhận diện bàn tay thật qua MediaPipe cần webcam nên chưa thử được trong môi trường tạo bản cập nhật; nếu nhận diện chưa ưng ý, chỉnh ngưỡng trong `classify_hand`.
+# Bản chỉnh tiếp ngày 13/12/2026
+
+Chọn **Chơi mới** để xem lại đêm Hội Pháp Sư sụp đổ. Chọn **Tiếp tục** để trở về hành trình đang lưu. Vào phòng tập bằng **P** sẽ bỏ qua phần kể chuyện.
+
+Thương nhân dùng hình riêng có mũ tròn, râu, tạp dề, ba lô và đèn. Phép dùng hoạt ảnh PixelFX nhiều khung; giấy phép MIT ở assets/magic. Âm phép mới được tạo cục bộ, mỗi hệ có tiếng riêng.
+
+Hai tay theo hai nửa khung hình webcam đã lật gương:
+- Trái: xòe tay và dịch cổ tay để di chuyển, nâng để nhảy; giữ 1 ngón gần NPC để mở shop, xòe tay rồi giữ 1–4 ngón mua từng ô, ngón cái đóng.
+- Phải: tư thế 1–4 ngón dùng phép cũ. Muốn vẽ: trỏ tay phải và xòe tay trái 0,2 giây; vẽ bằng đầu ngón trỏ phải, nắm tay trái để xác nhận. Khi vẽ, cần di chuyển tạm dừng. Mất theo dõi tay quá 0,2 giây sẽ hủy nét.
+- Ký hiệu: O lửa, Z sét, V hút địch, W ngàn kiếm, ^ thiên thạch. Dùng tay điều khiển kéo hết cần để lướt. Không dừng bút để xác nhận.
+- Phím mới: T Hắc Động Tụ Địch (hút địch rồi nổ co), Y Vạn Kiếm Quy Tông (triệu hồi kiếm và đâm liên tiếp), C Thiên Thạch (báo vùng rơi rồi va chạm). Lướt được kích hoạt khi kéo hết cần theo hướng, không còn là dịch chuyển bằng V.
+
+Nhận nét đã kiểm tra với dữ liệu mô phỏng; webcam thật và cảm giác âm thanh cần thử trực tiếp trên máy.
+
+
+### Bộ chiêu nâng cấp
+
+| Phím / nét vẽ | Chiêu | Cách hoạt động |
+|---|---|---|
+| T / V | Hắc Động Tụ Địch | Hố trọng lực kéo quái vào tâm, sau đó co sập gây sát thương. |
+| Y / W | Vạn Kiếm Quy Tông | Kiếm hiện trên không, lần lượt lao vào vùng mục tiêu. |
+| C / ^ | Thiên Thạch | Vòng báo vùng rơi xuất hiện trước khi thiên thạch chạm đất. |
+| Shift + hướng / kéo hết cần | Lướt Ma Thuật | Lướt theo hướng, có thời gian bảo vệ ngắn. |
+
+O và Z vẫn gọi lửa và sét. Cơ chế hai tay giữ nguyên: mở tay điều khiển để bắt đầu vẽ bằng tay phép, nắm tay điều khiển để xác nhận. Việc đổi chiêu không đổi hình học nhận dạng hay ngưỡng; nhận diện webcam thật vẫn cần thử trực tiếp.
+
+PixelFX dùng bản mã nguồn cục bộ tại E:/AI-Tools/Repos/pixelfx (gói 0.3.1), từ [patch-gg/pixelfx trên GitHub](https://github.com/patch-gg/pixelfx). Game Pygame đọc các sprite sheet PNG/JSON xuất ngoại tuyến, giữ giấy phép MIT trong assets/magic/PixelFX-LICENSE.txt; các lớp kiếm và điều khiển thời gian được tích hợp cho game này. Không cần mạng khi chơi.
+
+## Phòng tập VFX
+
+Phòng **Chung** có [49 chiêu trên sáu trang](DANH_SACH_VFX_CHIEU.md), trong đó 16 chiêu ở trang 05–06. Gọi Hồn xuất hiện trên nhiều trang và chỉ được tính một lần. [Tám phòng nguyên tố](THU_VIEN_NGUYEN_TO.md) có 216 biến thể từ 27 dạng chiêu chung. Mỗi hệ có ba trang, lần lượt là Tốc kích, Khống chế và Tuyệt kỹ.
+
+1. Nhấn **P** ở menu để vào phòng **Chung**. Dùng **[** và **]** để lùi hoặc tiến một phòng, hoặc nhấp vào tên phòng. Đổi phòng sẽ đặt lại sân tập và mở trang đầu của phòng đó.
+2. Nhấn **Tab** để đổi trang trong phòng hiện tại. Thử từng ô từ trái sang phải bằng **1–9** hoặc phím chữ tương ứng. Mỗi cặp dưới đây chỉ cùng một ô, chỉ cần bấm một phím.
+
+   **1–Q / 2–E / 3–R / 4–T / 5–Y / 6–C / 7–X / 8–B / 9–N**
+
+3. Rê chuột lên ô để xem tên, mô tả, nhịp trúng và từ khóa. Nhấp vào ô để tung chiêu. **F** bật hoặc tắt quái tấn công, **Backspace** đặt lại sân và **Esc** rời phòng.
+
+**Tổ hợp tùy chọn.** Chỉ trang **06 · Hợp thể** của phòng **Chung** nhận tổ hợp. **1+2** gọi Vân Long (Steam Dragon) và **3+4** gọi Đại Phá Lăng Kính (Prism Catastrophe). Nhấn phím thứ hai trong 90 ms khi vẫn giữ phím thứ nhất. Cả hai chiêu đều có ô đơn trên trang này.
+
+Trong chiến dịch, **1** và **2** vẫn dùng bình máu và bình năng lượng. Các chiêu thử nghiệm chỉ có trong phòng tập.
+
+Xem [ảnh của sáu trang chung](DANH_SACH_VFX_CHIEU.md) và [24 bảng ảnh nguyên tố kèm mốc âm thanh](THU_VIEN_NGUYEN_TO.md). Để chụp lại các bảng, chạy `.venv\Scripts\python.exe tools\capture_training_gallery.py` trong thư mục game. Ảnh nằm trong `review/`.
+
+### Thử linh thú và Song Long
+
+Chọn phòng nguyên tố rồi bấm **8** hoặc **B** trên trang **Tốc kích**. Xem [tám linh thú khi trúng đòn](review/beast-impacts.png) hoặc [hoạt ảnh Bạch Hổ](review/tiger-strike.gif). Trong mỗi phòng, nhấn **Tab** hai lần từ trang Tốc kích rồi bấm **2** hoặc **E** để xem Song Long. Hai rồng trồi lên từ mặt đất rồi lần lượt phun năng lượng.
+
+Nhấp tên linh thú để xem từng chiêu. Hai mốc thời gian tính từ lúc gọi linh thú. Mỗi chiêu gây sát thương một lần, chỉ lên quái trong vùng đánh ở mốc trúng. Đánh hụt sẽ không có tiếng va chạm hay rung màn hình.
+
+| Hệ | Linh thú | Tên tiếng Anh | Trúng / hết (giây) | Đòn đánh và hiệu lực khi trúng |
+|---|---|---|---|---|
+| Hỏa | [Hỏa Phượng Hoàng](review/beast-fire.gif) | Phoenix | 0,52 / 1,08 | Phượng hoàng trỗi dậy, bung cánh lửa hất quái ra hai phía. |
+| Băng | [Băng Sói Tuyết](review/beast-ice.gif) | Snow Wolf | 0,43 / 0,96 | Sói vồ thấp, khép hàm băng và đóng băng quái trong 1,55 giây. |
+| Lôi | [Lôi Bạch Hổ](review/beast-storm.gif) | White Tiger | 0,34 / 0,82 | Hổ bổ chéo, cào ba vệt sét khiến quái tê liệt 0,48 giây. |
+| Thủy | [Thủy Cá Voi Thần](review/beast-water.gif) | Divine Whale | 0,76 / 1,37 | Cá voi vượt sóng rồi đập xuống, đẩy quái theo hướng sóng tràn. |
+| Phong | [Phong Đại Bàng](review/beast-wind.gif) | Eagle | 0,39 / 1,06 | Đại bàng bổ nhào, cuốn quái vào lốc rồi quật xuống. Vuốt gây sát thương một lần. Quái không thể đánh khi đang bị cuốn. |
+| Thổ | [Thổ Tê Giác Cổ Đại](review/beast-earth.gif) | Ancient Rhino | 0,59 / 1,14 | Tê giác húc bật từng phiến đá, đẩy lùi và làm choáng quái 0,78 giây. |
+| Quang | [Quang Hươu Thần](review/beast-light.gif) | Celestial Stag | 0,67 / 1,26 | Hươu giậm vó gọi cột nắng phá giáp. Quái chịu thêm 25% sát thương trong 2 giây. |
+| Ám | [Ám Quạ Bóng Tối](review/beast-dark.gif) | Shadow Raven | 0,72 / 1,22 | Quạ lượn vòng rồi thu sập hố đen, kéo quái về tâm và làm choáng 0,85 giây. |

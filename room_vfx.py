@@ -1,0 +1,114 @@
+"""Room spells share one ground anchor and use the same contact points as combat."""
+from math import cos, sin, tau
+import pygame
+import room_book as book
+import familiar_marks, spirit_marks
+import room_matter, room_spirit, room_quick, room_control, room_ultimates
+
+WHITE = (255,251,219)
+
+
+def contact(s, x, age, radius, color, tier, final, school, variant=None):
+    if not 0 <= age < .46:
+        return
+    if variant == 2:
+        room_quick._rake_03_contact(s, school, x, age, radius, tier, final)
+        return
+    weight = 1 + (.23*tier if final else -.21)
+    travel = 1 - (1-min(1, age/.33))**3
+    fade = 1-age/.46
+    ink = (*color,round(244*fade))
+    dark = tuple(c//4 for c in color)
+    width = round(radius*(.32+.68*travel))
+    # Elliptical pressure front runs along the ground. Carbon cracks persist.
+    for i in range(9):
+        a = i*tau/9+.18
+        dx,dy = cos(a)*width, sin(a)*width*.18
+        pts = [(x,201),(x+dx*.41,201+dy*.46),(x+dx*.59,198+dy*.48),(x+dx,201+dy)]
+        pygame.draw.lines(s,(*dark,round(210*fade)),False,pts,3)
+        pygame.draw.lines(s,ink,False,pts,1)
+    pygame.draw.ellipse(s,ink,(x-width,194,width*2,15),max(1,round(4*fade)))
+    if final:
+        # Material-specific aftershock. Leave the middle open for enemy reactions.
+        for side in (-1,1):
+            for j in range(4):
+                a = (j+1)*.27
+                px = x+side*width*(.32+j*.19)
+                h = (24+12*tier+7*sin(j*5))*fade
+                if school in ('FIRE','ICE','EARTH'):
+                    skew = side*(9 if school=='ICE' else 3 if school=='EARTH' else 9*sin(24*age+j))
+                    w = 9 if school=='EARTH' else 2
+                    top = 202-h*(1.4 if school=='ICE' else .75 if school=='EARTH' else 1.)
+                    pygame.draw.polygon(s,ink,[(px-8,202),(px+skew-w,top+5),(px+skew+w,top),(px+7,202)])
+                    pygame.draw.line(s,(*WHITE,round(225*fade)),(px,200),(px+skew,top+5),2)
+                elif school in ('LIGHT','STORM'):
+                    tip = (px+side*h*.43,193-h*1.5)
+                    points = [(px,199),tip]
+                    if school=='STORM':
+                        points[1:1] = [(px+11*side,191-h*.4),(px+side*2,194-h*.7)]
+                    pygame.draw.lines(s,ink,False,points,3)
+                    pygame.draw.lines(s,(*WHITE,round(230*fade)),False,points,1)
+                else:
+                    bend = -1 if school=='DARK' else 1
+                    pts = [(px+side*13*bend*sin(a+u*.19),200-h*u*.12) for u in range(10)]
+                    pygame.draw.lines(s,ink,False,pts,3 if school=='WATER' else 1)
+                    pygame.draw.circle(s,ink,pts[-1],max(1,round(fade*3)))
+    if age < .125:
+        pulse = 1-age/.125
+        for i in range(14):
+            a = i*tau/14+.09
+            length = (29+(i*37)%47)*weight*pulse
+            dx,dy = cos(a),sin(a)
+            tip = (x+length*dx,191+length*dy*(.2 if dy>0 else 1.))
+            pygame.draw.polygon(s,WHITE if i%3==0 else color,
+                                [(x+dy*6,191-dx*6),tip,(x-dy*6,191+dx*6)])
+        pygame.draw.circle(s,WHITE,(x,191),round(13*weight*pulse))
+    for i in range(12+4*tier):
+        u = age/.46
+        dx = ((i*53)%133-66)*weight
+        dy = (34+i*23%66)*weight
+        px,py = x+dx*u*1.65, 197-4*u*(1-u)*dy
+        size = (2+i%4)*fade
+        pygame.draw.polygon(s,ink if i%3 else (*WHITE,round(255*fade)),
+                            [(px-size,py),(px+size,py-size),(px-dx*.05,py+size*2)])
+
+
+def draw(surface,key,x,y,t,facing,beast_hit=True):
+    spell = book.SPELLS[key]
+    if not 0 <= t < spell.duration or not -200 < x < surface.get_width()+200:
+        return
+    school = spell.school
+    color = book.SCHOOLS[school][2]
+    paint = (room_matter if school in ('FIRE','ICE','STORM','WATER') else room_spirit).paint
+    layer = pygame.Surface((401,244),pygame.SRCALPHA)
+    # Each marker is a warning for the next real impact, not a decorative target.
+    for i, (beat,dx) in enumerate(zip(spell.beats,spell.offsets)):
+        wait = beat-t
+        if spell.variant != 7 and 0 < wait <= .42:
+            r = round(spell.radius*(1+wait*.65))
+            pygame.draw.ellipse(layer, (*color,round(200-300*wait)),(200+dx-r,198,2*r,9),1)
+            break
+    art = (room_quick,room_control,room_ultimates)[spell.tier]
+    # Place spray, ice and dust behind the animal so its face stays legible.
+    args = (layer,school,spell.variant,t,spell.beats,spell.offsets,color,paint)
+    if spell.variant == 7:
+        marks = familiar_marks if school in ('FIRE','ICE','STORM','WATER') else spirit_marks
+        marks.draw(layer,school,t,spell.beats[0],beast_hit)
+        age = t-spell.beats[0]
+        if beast_hit and 0 <= age < .09:
+            # A brief spark where the strike actually lands, beneath the silhouette.
+            w = round(spell.radius*.36*(1-age/.09))
+            ink = (255,185,33) if school == 'STORM' else color
+            pygame.draw.polygon(layer,ink,[(200-w,194),(200,184),(200+w,194),(200,197)])
+            pygame.draw.line(layer,WHITE,(200-w//2,192),(200+w//2,192),2)
+        art.draw(*args, beast_hit=beast_hit)
+    else:
+        art.draw(*args)
+        for i, (beat,dx) in enumerate(zip(spell.beats,spell.offsets)):
+            contact(layer,200+dx,t-beat,spell.radius,color,spell.tier,
+                    i==len(spell.beats)-1,school,spell.variant)
+    if facing<0:
+        layer = pygame.transform.flip(layer,True,False)
+    fade = .12 if key == 'WIND_08' and beast_hit else .34
+    layer.set_alpha(round(255*min(1,t/.055,(spell.duration-t)/fade)))
+    surface.blit(layer,(round(x)-200,round(y)-204))

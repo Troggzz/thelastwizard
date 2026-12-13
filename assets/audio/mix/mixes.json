@@ -1,0 +1,15535 @@
+{
+ "storm": {
+  "length": 0.605,
+  "layers": [
+   [
+    "ElectroZap",
+    1
+   ],
+   [
+    "electricspell2",
+    0.85,
+    0.055,
+    1.28
+   ],
+   [
+    "Lightning Spell Impact 4",
+    0.71,
+    0.1,
+    0.82
+   ]
+  ]
+ },
+ "flame": {
+  "length": 0.38,
+  "layers": [
+   [
+    "swing",
+    0.83
+   ],
+   [
+    "Fire Spell Impact 2",
+    0.95,
+    0,
+    1.27
+   ]
+  ]
+ },
+ "fire-loop": {
+  "length": 0.4,
+  "layers": [
+   [
+    "flame_0",
+    0.95,
+    0,
+    0.8,
+    false,
+    0.21
+   ],
+   [
+    "Fire Spell Impact 4",
+    0.32,
+    0,
+    0.75,
+    false,
+    0.18
+   ]
+  ]
+ },
+ "fire-impact": {
+  "length": 0.54,
+  "layers": [
+   [
+    "Fire Spell Impact 5",
+    1
+   ],
+   [
+    "explosion_crunch_002",
+    0.75
+   ],
+   [
+    "flame_0",
+    0.66,
+    0.08
+   ]
+  ]
+ },
+ "void-rupture": {
+  "length": 1.06,
+  "layers": [
+   [
+    "GravityBomb_03",
+    1
+   ],
+   [
+    "shade4",
+    0.58,
+    0.04,
+    0.7
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.77
+   ]
+  ]
+ },
+ "gravity": {
+  "length": 1.65,
+  "layers": [
+   [
+    "magical_4",
+    0.66,
+    0,
+    0.68
+   ],
+   [
+    "GravityBomb_02",
+    0.88,
+    0.08,
+    0.56,
+    true
+   ],
+   [
+    "Wind Spell Impact 3",
+    0.74,
+    0.78,
+    0.69,
+    true
+   ],
+   [
+    "shade7",
+    0.47,
+    1.18,
+    1.1,
+    true
+   ]
+  ]
+ },
+ "gravity-collapse": {
+  "length": 0.3,
+  "layers": [
+   [
+    "GravityBomb_01",
+    1
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.72
+   ],
+   [
+    "impact_punch_heavy_000",
+    0.69
+   ]
+  ]
+ },
+ "sword-summon": {
+  "length": 0.55,
+  "layers": [
+   [
+    "sword-unsheathe3",
+    0.96,
+    0.05
+   ],
+   [
+    "metal-ringing",
+    0.64,
+    0.11,
+    1.49
+   ]
+  ]
+ },
+ "sword-hit": {
+  "length": 0.137,
+  "layers": [
+   [
+    "knifeSlice",
+    0.9,
+    0,
+    1.42
+   ],
+   [
+    "SmallImpact_01",
+    0.66,
+    0,
+    1.12
+   ],
+   [
+    "metal-small1",
+    0.73,
+    0.013,
+    1.5
+   ]
+  ]
+ },
+ "sword-hit-2": {
+  "length": 0.137,
+  "layers": [
+   [
+    "knifeSlice2",
+    0.9,
+    0,
+    1.56
+   ],
+   [
+    "SmallImpact_02",
+    0.66,
+    0,
+    1.12
+   ],
+   [
+    "metal-small2",
+    0.73,
+    0.013,
+    1.5
+   ]
+  ]
+ },
+ "sword-hit-3": {
+  "length": 0.137,
+  "layers": [
+   [
+    "drawKnife2",
+    0.9,
+    0,
+    1.7
+   ],
+   [
+    "SmallImpact_03",
+    0.66,
+    0,
+    1.12
+   ],
+   [
+    "metal-small3",
+    0.73,
+    0.013,
+    1.5
+   ]
+  ]
+ },
+ "sword-hit-4": {
+  "length": 0.137,
+  "layers": [
+   [
+    "drawKnife3",
+    0.9,
+    0,
+    1.8399999999999999
+   ],
+   [
+    "SmallImpact_01",
+    0.66,
+    0,
+    1.12
+   ],
+   [
+    "metal-small1",
+    0.73,
+    0.013,
+    1.5
+   ]
+  ]
+ },
+ "meteor-charge": {
+  "length": 0.85,
+  "layers": [
+   [
+    "low_frequency_explosion_001",
+    0.78,
+    0,
+    0.81
+   ],
+   [
+    "Wind Spell Impact 3",
+    1,
+    0.2,
+    0.93,
+    true
+   ],
+   [
+    "flame_0",
+    0.87,
+    0.33
+   ]
+  ]
+ },
+ "meteor-impact": {
+  "length": 0.55,
+  "layers": [
+   [
+    "explosion_crunch_003",
+    1
+   ],
+   [
+    "Earth Spell Impact 4",
+    0.83,
+    0,
+    0.92
+   ],
+   [
+    "Break_01",
+    0.57,
+    0.06
+   ]
+  ]
+ },
+ "dragon-cast": {
+  "length": 0.65,
+  "layers": [
+   [
+    "giant3",
+    0.79,
+    0,
+    0.85
+   ],
+   [
+    "electricspell",
+    0.93,
+    0.12,
+    0.8
+   ]
+  ]
+ },
+ "dragon-hit": {
+  "length": 0.6,
+  "layers": [
+   [
+    "Lightning Spell Impact 5",
+    1
+   ],
+   [
+    "ElectricExplosion",
+    0.74
+   ],
+   [
+    "giant4",
+    0.54
+   ]
+  ]
+ },
+ "chains-cast": {
+  "length": 0.45,
+  "layers": [
+   [
+    "chainmail1",
+    0.9
+   ],
+   [
+    "swing2",
+    0.61,
+    0.08
+   ],
+   [
+    "metalLatch",
+    0.67,
+    0.26
+   ]
+  ]
+ },
+ "chains-hit": {
+  "length": 0.69,
+  "layers": [
+   [
+    "chainmail2",
+    1
+   ],
+   [
+    "armor-light",
+    0.83
+   ],
+   [
+    "shade5",
+    0.43,
+    0.1,
+    0.83
+   ]
+  ]
+ },
+ "soul": {
+  "length": 0.86,
+  "layers": [
+   [
+    "shade7",
+    0.55
+   ],
+   [
+    "magical_5",
+    0.91,
+    0,
+    0.74
+   ],
+   [
+    "healing",
+    0.63,
+    0.17
+   ]
+  ]
+ },
+ "blink": {
+  "length": 0.39,
+  "layers": [
+   [
+    "teleport",
+    0.82,
+    0,
+    1.44
+   ],
+   [
+    "swing3",
+    0.76
+   ],
+   [
+    "magical_2",
+    0.55,
+    0.16,
+    1.84
+   ]
+  ]
+ },
+ "swing": {
+  "length": 0.2,
+  "layers": [
+   [
+    "swing2",
+    1,
+    0,
+    1.5
+   ],
+   [
+    "cloth2",
+    0.54
+   ]
+  ]
+ },
+ "hit": {
+  "length": 0.15,
+  "layers": [
+   [
+    "wood-small",
+    1
+   ],
+   [
+    "impact_punch_medium_002",
+    0.67
+   ]
+  ]
+ },
+ "heavy": {
+  "length": 0.19,
+  "layers": [
+   [
+    "impact_punch_heavy_003",
+    0.94
+   ],
+   [
+    "Impact_01",
+    0.54
+   ]
+  ]
+ },
+ "open": {
+  "length": 0.4,
+  "layers": [
+   [
+    "bookOpen",
+    1
+   ],
+   [
+    "beltHandle1",
+    0.46
+   ]
+  ]
+ },
+ "purchase": {
+  "length": 0.49,
+  "layers": [
+   [
+    "handleCoins2",
+    0.92
+   ],
+   [
+    "coin2",
+    0.75,
+    0.11
+   ]
+  ]
+ },
+ "error": {
+  "length": 0.22,
+  "layers": [
+   [
+    "metalLatch",
+    0.94,
+    0,
+    0.68
+   ],
+   [
+    "bookClose",
+    0.71,
+    0.03
+   ]
+  ]
+ },
+ "kraken": {
+  "length": 0.6,
+  "layers": [
+   [
+    "giant2",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "Water Spell Impact 1",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "kraken-hit": {
+  "length": 0.26,
+  "layers": [
+   [
+    "Water Spell Impact 2",
+    0.95
+   ],
+   [
+    "giant2",
+    0.73,
+    0,
+    1.25
+   ]
+  ]
+ },
+ "kraken-finish": {
+  "length": 0.74,
+  "layers": [
+   [
+    "Water Spell Impact 3",
+    1
+   ],
+   [
+    "giant2",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "scarab": {
+  "length": 0.76,
+  "layers": [
+   [
+    "armor-light",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "Healing Spell Impact 2",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "scarab-hit": {
+  "length": 0.74,
+  "layers": [
+   [
+    "Healing Spell Impact 4",
+    1
+   ],
+   [
+    "armor-light",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "wolf": {
+  "length": 0.48,
+  "layers": [
+   [
+    "wolfman",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "Wind Spell Impact 3",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "wolf-hit": {
+  "length": 0.26,
+  "layers": [
+   [
+    "Wind Spell Impact 4",
+    0.95
+   ],
+   [
+    "wolfman",
+    0.73,
+    0,
+    1.25
+   ]
+  ]
+ },
+ "wolf-finish": {
+  "length": 0.74,
+  "layers": [
+   [
+    "Wind Spell Impact 5",
+    1
+   ],
+   [
+    "wolfman",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "bell": {
+  "length": 0.65,
+  "layers": [
+   [
+    "metal-ringing",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "Healing Spell Impact 4",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "bell-hit": {
+  "length": 0.26,
+  "layers": [
+   [
+    "Healing Spell Impact 5",
+    0.95
+   ],
+   [
+    "metal-ringing",
+    0.73,
+    0,
+    1.25
+   ]
+  ]
+ },
+ "bell-finish": {
+  "length": 0.44,
+  "layers": [
+   [
+    "Healing Spell Impact 1",
+    1
+   ],
+   [
+    "metal-ringing",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "clock": {
+  "length": 0.74,
+  "layers": [
+   [
+    "metalClick",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "Ice Spell Impact 5",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "clock-hit": {
+  "length": 0.74,
+  "layers": [
+   [
+    "Ice Spell Impact 2",
+    1
+   ],
+   [
+    "metalClick",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "mirror": {
+  "length": 0.5,
+  "layers": [
+   [
+    "BreakGlass_01",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "Ice Spell Impact 1",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "mirror-hit": {
+  "length": 0.2139,
+  "layers": [
+   [
+    "Ice Spell Impact 2",
+    0.95
+   ],
+   [
+    "BreakGlass_01",
+    0.73,
+    0,
+    1.25
+   ]
+  ]
+ },
+ "mirror-finish": {
+  "length": 0.74,
+  "layers": [
+   [
+    "Ice Spell Impact 3",
+    1
+   ],
+   [
+    "BreakGlass_01",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "serpent": {
+  "length": 0.62,
+  "layers": [
+   [
+    "bite-small3",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "Plant Spell Impact 2",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "serpent-hit": {
+  "length": 0.74,
+  "layers": [
+   [
+    "Plant Spell Impact 4",
+    1
+   ],
+   [
+    "bite-small3",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "comet": {
+  "length": 0.44,
+  "layers": [
+   [
+    "magical_1_0",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "Fire Spell Impact 3",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "comet-hit": {
+  "length": 0.1488,
+  "layers": [
+   [
+    "Fire Spell Impact 4",
+    0.95
+   ],
+   [
+    "magical_1_0",
+    0.73,
+    0,
+    1.25
+   ]
+  ]
+ },
+ "comet-finish": {
+  "length": 0.67,
+  "layers": [
+   [
+    "Fire Spell Impact 5",
+    1
+   ],
+   [
+    "magical_1_0",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "frost-lab": {
+  "length": 0.55,
+  "layers": [
+   [
+    "BreakGlass_02",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "Ice Spell Impact 4",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "frost-hit": {
+  "length": 0.74,
+  "layers": [
+   [
+    "Ice Spell Impact 1",
+    1
+   ],
+   [
+    "BreakGlass_02",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "thorns": {
+  "length": 0.55,
+  "layers": [
+   [
+    "Break_01",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "Plant Spell Impact 5",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "thorns-hit": {
+  "length": 0.74,
+  "layers": [
+   [
+    "Plant Spell Impact 2",
+    1
+   ],
+   [
+    "Break_01",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "tidal": {
+  "length": 0.55,
+  "layers": [
+   [
+    "bubble3",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "Water Spell Impact 1",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "tidal-hit": {
+  "length": 0.26,
+  "layers": [
+   [
+    "Water Spell Impact 2",
+    0.95
+   ],
+   [
+    "bubble3",
+    0.73,
+    0,
+    1.25
+   ]
+  ]
+ },
+ "tidal-finish": {
+  "length": 0.55,
+  "layers": [
+   [
+    "Water Spell Impact 3",
+    1
+   ],
+   [
+    "bubble3",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "quake": {
+  "length": 0.55,
+  "layers": [
+   [
+    "Earth%20Element%20Magic%20Spell_3",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "Earth Spell Impact 2",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "quake-hit": {
+  "length": 0.74,
+  "layers": [
+   [
+    "Earth Spell Impact 4",
+    1
+   ],
+   [
+    "Earth%20Element%20Magic%20Spell_3",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "phoenix": {
+  "length": 0.55,
+  "layers": [
+   [
+    "cloth-heavy",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "Fire Spell Impact 3",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "phoenix-hit": {
+  "length": 0.74,
+  "layers": [
+   [
+    "Fire Spell Impact 5",
+    1
+   ],
+   [
+    "cloth-heavy",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "eclipse": {
+  "length": 0.55,
+  "layers": [
+   [
+    "magical_4",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "GravityBomb_03",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "eclipse-hit": {
+  "length": 0.74,
+  "layers": [
+   [
+    "GravityBomb_01",
+    1
+   ],
+   [
+    "magical_4",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "tempest": {
+  "length": 0.55,
+  "layers": [
+   [
+    "swing3",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "Wind Spell Impact 5",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "tempest-hit": {
+  "length": 0.1581,
+  "layers": [
+   [
+    "Wind Spell Impact 1",
+    0.95
+   ],
+   [
+    "swing3",
+    0.73,
+    0,
+    1.25
+   ]
+  ]
+ },
+ "tempest-finish": {
+  "length": 0.34,
+  "layers": [
+   [
+    "Wind Spell Impact 2",
+    1
+   ],
+   [
+    "swing3",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "lotus": {
+  "length": 0.55,
+  "layers": [
+   [
+    "healing",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "Healing Spell Impact 1",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "lotus-hit": {
+  "length": 0.74,
+  "layers": [
+   [
+    "Healing Spell Impact 3",
+    1
+   ],
+   [
+    "healing",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "firewave": {
+  "length": 0.48,
+  "layers": [
+   [
+    "flame_0",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "Fire Spell Impact 2",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "firewave-hit": {
+  "length": 0.186,
+  "layers": [
+   [
+    "Fire Spell Impact 3",
+    0.95
+   ],
+   [
+    "flame_0",
+    0.73,
+    0,
+    1.25
+   ]
+  ]
+ },
+ "firewave-finish": {
+  "length": 0.74,
+  "layers": [
+   [
+    "Fire Spell Impact 4",
+    1
+   ],
+   [
+    "flame_0",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "frostlance": {
+  "length": 0.74,
+  "layers": [
+   [
+    "sword-unsheathe",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "Ice Spell Impact 3",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "frostlance-hit": {
+  "length": 0.74,
+  "layers": [
+   [
+    "Ice Spell Impact 5",
+    1
+   ],
+   [
+    "sword-unsheathe",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "thunderclap": {
+  "length": 0.54,
+  "layers": [
+   [
+    "electricspell2",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "Lightning Spell Impact 4",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "thunderclap-hit": {
+  "length": 0.2232,
+  "layers": [
+   [
+    "Lightning Spell Impact 5",
+    0.95
+   ],
+   [
+    "electricspell2",
+    0.73,
+    0,
+    1.25
+   ]
+  ]
+ },
+ "thunderclap-finish": {
+  "length": 0.63,
+  "layers": [
+   [
+    "Lightning Spell Impact 1",
+    1
+   ],
+   [
+    "electricspell2",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "groundbreak": {
+  "length": 0.44,
+  "layers": [
+   [
+    "Break_02",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "Earth Spell Impact 5",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "groundbreak-hit": {
+  "length": 0.1674,
+  "layers": [
+   [
+    "Earth Spell Impact 1",
+    0.95
+   ],
+   [
+    "Break_02",
+    0.73,
+    0,
+    1.25
+   ]
+  ]
+ },
+ "groundbreak-finish": {
+  "length": 0.67,
+  "layers": [
+   [
+    "Earth Spell Impact 2",
+    1
+   ],
+   [
+    "Break_02",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "holysmite": {
+  "length": 0.72,
+  "layers": [
+   [
+    "magical_3",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "Healing Spell Impact 1",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "holysmite-hit": {
+  "length": 0.74,
+  "layers": [
+   [
+    "Healing Spell Impact 3",
+    1
+   ],
+   [
+    "magical_3",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "shadowrift": {
+  "length": 0.5,
+  "layers": [
+   [
+    "shade2",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "GravityBomb_02",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "shadowrift-hit": {
+  "length": 0.26,
+  "layers": [
+   [
+    "shade4",
+    0.95
+   ],
+   [
+    "shade2",
+    0.73,
+    0,
+    1.25
+   ]
+  ]
+ },
+ "shadowrift-finish": {
+  "length": 0.74,
+  "layers": [
+   [
+    "GravityBomb_03",
+    1
+   ],
+   [
+    "shade2",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "bladestorm": {
+  "length": 0.48,
+  "layers": [
+   [
+    "knifeSlice",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "Wind Spell Impact 3",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "bladestorm-hit": {
+  "length": 0.1674,
+  "layers": [
+   [
+    "Wind Spell Impact 4",
+    0.95
+   ],
+   [
+    "knifeSlice",
+    0.73,
+    0,
+    1.25
+   ]
+  ]
+ },
+ "bladestorm-finish": {
+  "length": 0.63,
+  "layers": [
+   [
+    "Wind Spell Impact 5",
+    1
+   ],
+   [
+    "knifeSlice",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "spiritbarrage": {
+  "length": 0.4,
+  "layers": [
+   [
+    "shade3",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "Healing Spell Impact 4",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "spiritbarrage-hit": {
+  "length": 0.1674,
+  "layers": [
+   [
+    "Healing Spell Impact 5",
+    0.95
+   ],
+   [
+    "shade3",
+    0.73,
+    0,
+    1.25
+   ]
+  ]
+ },
+ "spiritbarrage-finish": {
+  "length": 0.53,
+  "layers": [
+   [
+    "Healing Spell Impact 1",
+    1
+   ],
+   [
+    "shade3",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "magma_core": {
+  "length": 0.64,
+  "layers": [
+   [
+    "Earth Spell Impact 4",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "Fire Spell Impact 5",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "magma_core-hit": {
+  "length": 0.26,
+  "layers": [
+   [
+    "Fire Spell Impact 1",
+    0.95
+   ],
+   [
+    "Earth Spell Impact 4",
+    0.73,
+    0,
+    1.25
+   ]
+  ]
+ },
+ "magma_core-finish": {
+  "length": 0.74,
+  "layers": [
+   [
+    "Fire Spell Impact 2",
+    1
+   ],
+   [
+    "Earth Spell Impact 4",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "permafrost": {
+  "length": 0.72,
+  "layers": [
+   [
+    "BreakGlass_03",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "Ice Spell Impact 1",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "permafrost-hit": {
+  "length": 0.74,
+  "layers": [
+   [
+    "Ice Spell Impact 3",
+    1
+   ],
+   [
+    "BreakGlass_03",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "storm_cage": {
+  "length": 0.56,
+  "layers": [
+   [
+    "chainmail1",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "Lightning Spell Impact 2",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "storm_cage-hit": {
+  "length": 0.26,
+  "layers": [
+   [
+    "Lightning Spell Impact 3",
+    0.95
+   ],
+   [
+    "chainmail1",
+    0.73,
+    0,
+    1.25
+   ]
+  ]
+ },
+ "storm_cage-finish": {
+  "length": 0.74,
+  "layers": [
+   [
+    "Lightning Spell Impact 4",
+    1
+   ],
+   [
+    "chainmail1",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "leviathan": {
+  "length": 0.68,
+  "layers": [
+   [
+    "giant3",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "Water Spell Impact 3",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "leviathan-hit": {
+  "length": 0.26,
+  "layers": [
+   [
+    "Water Spell Impact 4",
+    0.95
+   ],
+   [
+    "giant3",
+    0.73,
+    0,
+    1.25
+   ]
+  ]
+ },
+ "leviathan-finish": {
+  "length": 0.74,
+  "layers": [
+   [
+    "Water Spell Impact 5",
+    1
+   ],
+   [
+    "giant3",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "gale_reapers": {
+  "length": 0.42,
+  "layers": [
+   [
+    "knifeSlice2",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "Wind Spell Impact 4",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "gale_reapers-hit": {
+  "length": 0.2325,
+  "layers": [
+   [
+    "Wind Spell Impact 5",
+    0.95
+   ],
+   [
+    "knifeSlice2",
+    0.73,
+    0,
+    1.25
+   ]
+  ]
+ },
+ "gale_reapers-finish": {
+  "length": 0.74,
+  "layers": [
+   [
+    "Wind Spell Impact 1",
+    1
+   ],
+   [
+    "knifeSlice2",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "stone_titan": {
+  "length": 0.62,
+  "layers": [
+   [
+    "giant4",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "Earth Spell Impact 5",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "stone_titan-hit": {
+  "length": 0.26,
+  "layers": [
+   [
+    "Earth Spell Impact 1",
+    0.95
+   ],
+   [
+    "giant4",
+    0.73,
+    0,
+    1.25
+   ]
+  ]
+ },
+ "stone_titan-finish": {
+  "length": 0.74,
+  "layers": [
+   [
+    "Earth Spell Impact 2",
+    1
+   ],
+   [
+    "giant4",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "solar_flare": {
+  "length": 0.88,
+  "layers": [
+   [
+    "Fire Spell Impact 2",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "Healing Spell Impact 1",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "solar_flare-hit": {
+  "length": 0.74,
+  "layers": [
+   [
+    "Healing Spell Impact 3",
+    1
+   ],
+   [
+    "Fire Spell Impact 2",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "umbral_grasp": {
+  "length": 0.6,
+  "layers": [
+   [
+    "swing2",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "GravityBomb_02",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "umbral_grasp-hit": {
+  "length": 0.26,
+  "layers": [
+   [
+    "shade4",
+    0.95
+   ],
+   [
+    "swing2",
+    0.73,
+    0,
+    1.25
+   ]
+  ]
+ },
+ "umbral_grasp-finish": {
+  "length": 0.74,
+  "layers": [
+   [
+    "GravityBomb_03",
+    1
+   ],
+   [
+    "swing2",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "plasma_rift": {
+  "length": 0.7,
+  "layers": [
+   [
+    "electricspell",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "Fire Spell Impact 3",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "plasma_rift-hit": {
+  "length": 0.26,
+  "layers": [
+   [
+    "Fire Spell Impact 4",
+    0.95
+   ],
+   [
+    "electricspell",
+    0.73,
+    0,
+    1.25
+   ]
+  ]
+ },
+ "plasma_rift-finish": {
+  "length": 0.74,
+  "layers": [
+   [
+    "Fire Spell Impact 5",
+    1
+   ],
+   [
+    "electricspell",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "glacier_break": {
+  "length": 0.62,
+  "layers": [
+   [
+    "Earth Spell Impact 4",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "Ice Spell Impact 4",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "glacier_break-hit": {
+  "length": 0.26,
+  "layers": [
+   [
+    "Ice Spell Impact 5",
+    0.95
+   ],
+   [
+    "Earth Spell Impact 4",
+    0.73,
+    0,
+    1.25
+   ]
+  ]
+ },
+ "glacier_break-finish": {
+  "length": 0.74,
+  "layers": [
+   [
+    "Ice Spell Impact 1",
+    1
+   ],
+   [
+    "Earth Spell Impact 4",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "thunder_root": {
+  "length": 0.55,
+  "layers": [
+   [
+    "Plant Spell Impact 3",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "Lightning Spell Impact 5",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "thunder_root-hit": {
+  "length": 0.26,
+  "layers": [
+   [
+    "Lightning Spell Impact 1",
+    0.95
+   ],
+   [
+    "Plant Spell Impact 3",
+    0.73,
+    0,
+    1.25
+   ]
+  ]
+ },
+ "thunder_root-finish": {
+  "length": 0.74,
+  "layers": [
+   [
+    "Lightning Spell Impact 2",
+    1
+   ],
+   [
+    "Plant Spell Impact 3",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "eclipse_dive": {
+  "length": 0.8,
+  "layers": [
+   [
+    "Healing Spell Impact 3",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "GravityBomb_01",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "eclipse_dive-hit": {
+  "length": 0.74,
+  "layers": [
+   [
+    "shade4",
+    1
+   ],
+   [
+    "Healing Spell Impact 3",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "void_torrent": {
+  "length": 0.52,
+  "layers": [
+   [
+    "Water Spell Impact 4",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "GravityBomb_02",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "void_torrent-hit": {
+  "length": 0.26,
+  "layers": [
+   [
+    "shade4",
+    0.95
+   ],
+   [
+    "Water Spell Impact 4",
+    0.73,
+    0,
+    1.25
+   ]
+  ]
+ },
+ "void_torrent-finish": {
+  "length": 0.74,
+  "layers": [
+   [
+    "GravityBomb_03",
+    1
+   ],
+   [
+    "Water Spell Impact 4",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "astral_orbit": {
+  "length": 0.48,
+  "layers": [
+   [
+    "magical_6_0",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "Healing Spell Impact 3",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "astral_orbit-hit": {
+  "length": 0.2232,
+  "layers": [
+   [
+    "Healing Spell Impact 4",
+    0.95
+   ],
+   [
+    "magical_6_0",
+    0.73,
+    0,
+    1.25
+   ]
+  ]
+ },
+ "astral_orbit-finish": {
+  "length": 0.74,
+  "layers": [
+   [
+    "Healing Spell Impact 5",
+    1
+   ],
+   [
+    "magical_6_0",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "steam_dragon": {
+  "length": 0.72,
+  "layers": [
+   [
+    "Fire Spell Impact 3",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "Water Spell Impact 4",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "steam_dragon-hit": {
+  "length": 0.26,
+  "layers": [
+   [
+    "Water Spell Impact 5",
+    0.95
+   ],
+   [
+    "Fire Spell Impact 3",
+    0.73,
+    0,
+    1.25
+   ]
+  ]
+ },
+ "steam_dragon-finish": {
+  "length": 0.74,
+  "layers": [
+   [
+    "Water Spell Impact 1",
+    1
+   ],
+   [
+    "Fire Spell Impact 3",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "prism_catastrophe": {
+  "length": 0.58,
+  "layers": [
+   [
+    "BreakGlass_03",
+    0.81,
+    0,
+    0.91
+   ],
+   [
+    "Healing Spell Impact 5",
+    0.88,
+    0,
+    1.15,
+    true
+   ]
+  ]
+ },
+ "prism_catastrophe-hit": {
+  "length": 0.2232,
+  "layers": [
+   [
+    "Healing Spell Impact 1",
+    0.95
+   ],
+   [
+    "BreakGlass_03",
+    0.73,
+    0,
+    1.25
+   ]
+  ]
+ },
+ "prism_catastrophe-finish": {
+  "length": 0.74,
+  "layers": [
+   [
+    "Healing Spell Impact 2",
+    1
+   ],
+   [
+    "BreakGlass_03",
+    0.76,
+    0.01,
+    0.81
+   ],
+   [
+    "Impact_01",
+    0.39
+   ]
+  ]
+ },
+ "fire-01-cast": {
+  "length": 0.34,
+  "layers": [
+   [
+    "swing2",
+    0.77,
+    0,
+    1.15
+   ],
+   [
+    "Fire Spell Impact 1",
+    0.66,
+    0,
+    1.15,
+    true
+   ],
+   [
+    "Fire Spell Impact 4",
+    0.39,
+    0.18700000000000003,
+    1.518
+   ]
+  ]
+ },
+ "fire-01-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Fire Spell Impact 3",
+    1,
+    0,
+    1.15
+   ],
+   [
+    "swing2",
+    0.65,
+    0.01,
+    1.0465
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.15
+   ]
+  ]
+ },
+ "fire-02-cast": {
+  "length": 0.4,
+  "layers": [
+   [
+    "knifeSlice",
+    0.77,
+    0,
+    1.1902499999999998
+   ],
+   [
+    "Fire Spell Impact 2",
+    0.66,
+    0,
+    1.1902499999999998,
+    true
+   ],
+   [
+    "Fire Spell Impact 5",
+    0.39,
+    0.22000000000000003,
+    1.57113
+   ]
+  ]
+ },
+ "fire-02-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "knifeSlice",
+    0.62,
+    0,
+    1.57113
+   ],
+   [
+    "Fire Spell Impact 3",
+    1,
+    0,
+    1.5473249999999998
+   ]
+  ]
+ },
+ "fire-02-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Fire Spell Impact 4",
+    1,
+    0,
+    1.1902499999999998
+   ],
+   [
+    "knifeSlice",
+    0.65,
+    0.01,
+    1.0831274999999998
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.1902499999999998
+   ]
+  ]
+ },
+ "fire-03-cast": {
+  "length": 0.32,
+  "layers": [
+   [
+    "swing3",
+    0.77,
+    0,
+    1.2305
+   ],
+   [
+    "Fire Spell Impact 3",
+    0.66,
+    0,
+    1.2305,
+    true
+   ],
+   [
+    "Fire Spell Impact 1",
+    0.39,
+    0.17600000000000002,
+    1.62426
+   ]
+  ]
+ },
+ "fire-03-hit": {
+  "length": 0.1692,
+  "layers": [
+   [
+    "swing3",
+    0.62,
+    0,
+    1.62426
+   ],
+   [
+    "Fire Spell Impact 4",
+    1,
+    0,
+    1.59965
+   ]
+  ]
+ },
+ "fire-03-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Fire Spell Impact 5",
+    1,
+    0,
+    1.2305
+   ],
+   [
+    "swing3",
+    0.65,
+    0.01,
+    1.119755
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.2305
+   ]
+  ]
+ },
+ "fire-04-cast": {
+  "length": 0.5,
+  "layers": [
+   [
+    "magical_2",
+    0.77,
+    0,
+    1.2707499999999998
+   ],
+   [
+    "Fire Spell Impact 4",
+    0.66,
+    0,
+    1.2707499999999998,
+    true
+   ],
+   [
+    "Fire Spell Impact 2",
+    0.39,
+    0.275,
+    1.67739
+   ]
+  ]
+ },
+ "fire-04-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Fire Spell Impact 1",
+    1,
+    0,
+    1.2707499999999998
+   ],
+   [
+    "magical_2",
+    0.65,
+    0.01,
+    1.1563824999999999
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.2707499999999998
+   ]
+  ]
+ },
+ "fire-05-cast": {
+  "length": 0.36,
+  "layers": [
+   [
+    "metal-small2",
+    0.77,
+    0,
+    1.15
+   ],
+   [
+    "Fire Spell Impact 5",
+    0.66,
+    0,
+    1.15,
+    true
+   ],
+   [
+    "Fire Spell Impact 3",
+    0.39,
+    0.198,
+    1.518
+   ]
+  ]
+ },
+ "fire-05-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "metal-small2",
+    0.62,
+    0,
+    1.518
+   ],
+   [
+    "Fire Spell Impact 1",
+    1,
+    0,
+    1.4949999999999999
+   ]
+  ]
+ },
+ "fire-05-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Fire Spell Impact 2",
+    1,
+    0,
+    1.15
+   ],
+   [
+    "metal-small2",
+    0.65,
+    0.01,
+    1.0465
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.15
+   ]
+  ]
+ },
+ "fire-06-cast": {
+  "length": 0.46,
+  "layers": [
+   [
+    "bubble3",
+    0.77,
+    0,
+    1.1902499999999998
+   ],
+   [
+    "Fire Spell Impact 1",
+    0.66,
+    0,
+    1.1902499999999998,
+    true
+   ],
+   [
+    "Fire Spell Impact 4",
+    0.39,
+    0.25300000000000006,
+    1.57113
+   ]
+  ]
+ },
+ "fire-06-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "bubble3",
+    0.62,
+    0,
+    1.57113
+   ],
+   [
+    "Fire Spell Impact 2",
+    1,
+    0,
+    1.5473249999999998
+   ]
+  ]
+ },
+ "fire-06-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Fire Spell Impact 3",
+    1,
+    0,
+    1.1902499999999998
+   ],
+   [
+    "bubble3",
+    0.65,
+    0.01,
+    1.0831274999999998
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.1902499999999998
+   ]
+  ]
+ },
+ "fire-07-cast": {
+  "length": 0.4,
+  "layers": [
+   [
+    "magical_4",
+    0.77,
+    0,
+    1.2305
+   ],
+   [
+    "Fire Spell Impact 2",
+    0.66,
+    0,
+    1.2305,
+    true
+   ],
+   [
+    "Fire Spell Impact 5",
+    0.39,
+    0.22000000000000003,
+    1.62426
+   ]
+  ]
+ },
+ "fire-07-hit": {
+  "length": 0.1692,
+  "layers": [
+   [
+    "magical_4",
+    0.62,
+    0,
+    1.62426
+   ],
+   [
+    "Fire Spell Impact 3",
+    1,
+    0,
+    1.59965
+   ]
+  ]
+ },
+ "fire-07-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Fire Spell Impact 4",
+    1,
+    0,
+    1.2305
+   ],
+   [
+    "magical_4",
+    0.65,
+    0.01,
+    1.119755
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.2305
+   ]
+  ]
+ },
+ "fire-08-cast": {
+  "length": 0.52,
+  "layers": [
+   [
+    "flame_0",
+    0.77,
+    0,
+    1.2707499999999998
+   ],
+   [
+    "Fire Spell Impact 3",
+    0.66,
+    0,
+    1.2707499999999998,
+    true
+   ],
+   [
+    "Fire Spell Impact 1",
+    0.39,
+    0.28600000000000003,
+    1.67739
+   ]
+  ]
+ },
+ "beast-fire-impact": {
+  "length": 0.56,
+  "layers": [
+   [
+    "Fire Spell Impact 5",
+    1,
+    0,
+    1.2707499999999998
+   ],
+   [
+    "flame_0",
+    0.65,
+    0.01,
+    1.1563824999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    1.2707499999999998
+   ]
+  ]
+ },
+ "fire-09-cast": {
+  "length": 0.44,
+  "layers": [
+   [
+    "knifeSlice2",
+    0.77,
+    0,
+    1.15
+   ],
+   [
+    "Fire Spell Impact 4",
+    0.66,
+    0,
+    1.15,
+    true
+   ],
+   [
+    "Fire Spell Impact 2",
+    0.39,
+    0.24200000000000002,
+    1.518
+   ]
+  ]
+ },
+ "fire-09-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "knifeSlice2",
+    0.62,
+    0,
+    1.518
+   ],
+   [
+    "Fire Spell Impact 5",
+    1,
+    0,
+    1.4949999999999999
+   ]
+  ]
+ },
+ "fire-09-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Fire Spell Impact 1",
+    1,
+    0,
+    1.15
+   ],
+   [
+    "knifeSlice2",
+    0.65,
+    0.01,
+    1.0465
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.15
+   ]
+  ]
+ },
+ "fire-10-cast": {
+  "length": 0.52,
+  "layers": [
+   [
+    "Wind Spell Impact 3",
+    0.77,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "Fire Spell Impact 5",
+    0.66,
+    0,
+    1.0246499999999998,
+    true
+   ],
+   [
+    "Fire Spell Impact 3",
+    0.39,
+    0.28600000000000003,
+    1.3525379999999998
+   ]
+  ]
+ },
+ "fire-10-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "Wind Spell Impact 3",
+    0.62,
+    0,
+    1.3525379999999998
+   ],
+   [
+    "Fire Spell Impact 1",
+    1,
+    0,
+    1.332045
+   ]
+  ]
+ },
+ "fire-10-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Fire Spell Impact 2",
+    1,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "Wind Spell Impact 3",
+    0.65,
+    0.01,
+    0.9324314999999999
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0246499999999998
+   ]
+  ]
+ },
+ "fire-11-cast": {
+  "length": 0.64,
+  "layers": [
+   [
+    "BreakGlass_02",
+    0.77,
+    0,
+    1.0593000000000001
+   ],
+   [
+    "Fire Spell Impact 1",
+    0.66,
+    0,
+    1.0593000000000001,
+    true
+   ],
+   [
+    "Fire Spell Impact 4",
+    0.39,
+    0.35200000000000004,
+    1.3982760000000003
+   ]
+  ]
+ },
+ "fire-11-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "BreakGlass_02",
+    0.62,
+    0,
+    1.3982760000000003
+   ],
+   [
+    "Fire Spell Impact 2",
+    1,
+    0,
+    1.3770900000000001
+   ]
+  ]
+ },
+ "fire-11-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Fire Spell Impact 3",
+    1,
+    0,
+    1.0593000000000001
+   ],
+   [
+    "BreakGlass_02",
+    0.65,
+    0.01,
+    0.9639630000000001
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0593000000000001
+   ]
+  ]
+ },
+ "fire-12-cast": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Wind Spell Impact 1",
+    0.77,
+    0,
+    1.09395
+   ],
+   [
+    "Fire Spell Impact 2",
+    0.66,
+    0,
+    1.09395,
+    true
+   ],
+   [
+    "Fire Spell Impact 5",
+    0.39,
+    0.264,
+    1.4440140000000001
+   ]
+  ]
+ },
+ "fire-12-hit": {
+  "length": 0.2068,
+  "layers": [
+   [
+    "Wind Spell Impact 1",
+    0.62,
+    0,
+    1.4440140000000001
+   ],
+   [
+    "Fire Spell Impact 3",
+    1,
+    0,
+    1.422135
+   ]
+  ]
+ },
+ "fire-12-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Fire Spell Impact 4",
+    1,
+    0,
+    1.09395
+   ],
+   [
+    "Wind Spell Impact 1",
+    0.65,
+    0.01,
+    0.9954945000000001
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.09395
+   ]
+  ]
+ },
+ "fire-13-cast": {
+  "length": 0.56,
+  "layers": [
+   [
+    "magical_5",
+    0.77,
+    0,
+    0.99
+   ],
+   [
+    "Fire Spell Impact 3",
+    0.66,
+    0,
+    0.99,
+    true
+   ],
+   [
+    "Fire Spell Impact 1",
+    0.39,
+    0.30800000000000005,
+    1.3068
+   ]
+  ]
+ },
+ "fire-13-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "magical_5",
+    0.62,
+    0,
+    1.3068
+   ],
+   [
+    "Fire Spell Impact 4",
+    1,
+    0,
+    1.287
+   ]
+  ]
+ },
+ "fire-13-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Fire Spell Impact 5",
+    1,
+    0,
+    0.99
+   ],
+   [
+    "magical_5",
+    0.65,
+    0.01,
+    0.9009
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    0.99
+   ]
+  ]
+ },
+ "fire-14-cast": {
+  "length": 0.55,
+  "layers": [
+   [
+    "chainmail2",
+    0.77,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "Fire Spell Impact 4",
+    0.66,
+    0,
+    1.0246499999999998,
+    true
+   ],
+   [
+    "Fire Spell Impact 2",
+    0.39,
+    0.30250000000000005,
+    1.3525379999999998
+   ]
+  ]
+ },
+ "fire-14-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "chainmail2",
+    0.62,
+    0,
+    1.3525379999999998
+   ],
+   [
+    "Fire Spell Impact 5",
+    1,
+    0,
+    1.332045
+   ]
+  ]
+ },
+ "fire-14-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Fire Spell Impact 1",
+    1,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "chainmail2",
+    0.65,
+    0.01,
+    0.9324314999999999
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0246499999999998
+   ]
+  ]
+ },
+ "fire-15-cast": {
+  "length": 0.5,
+  "layers": [
+   [
+    "teleport",
+    0.77,
+    0,
+    1.0593000000000001
+   ],
+   [
+    "Fire Spell Impact 5",
+    0.66,
+    0,
+    1.0593000000000001,
+    true
+   ],
+   [
+    "Fire Spell Impact 3",
+    0.39,
+    0.275,
+    1.3982760000000003
+   ]
+  ]
+ },
+ "fire-15-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "teleport",
+    0.62,
+    0,
+    1.3982760000000003
+   ],
+   [
+    "Fire Spell Impact 1",
+    1,
+    0,
+    1.3770900000000001
+   ]
+  ]
+ },
+ "fire-15-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Fire Spell Impact 2",
+    1,
+    0,
+    1.0593000000000001
+   ],
+   [
+    "teleport",
+    0.65,
+    0.01,
+    0.9639630000000001
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0593000000000001
+   ]
+  ]
+ },
+ "fire-16-cast": {
+  "length": 0.68,
+  "layers": [
+   [
+    "metal-ringing",
+    0.77,
+    0,
+    1.09395
+   ],
+   [
+    "Fire Spell Impact 1",
+    0.66,
+    0,
+    1.09395,
+    true
+   ],
+   [
+    "Fire Spell Impact 4",
+    0.39,
+    0.37400000000000005,
+    1.4440140000000001
+   ]
+  ]
+ },
+ "fire-16-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "metal-ringing",
+    0.62,
+    0,
+    1.4440140000000001
+   ],
+   [
+    "Fire Spell Impact 2",
+    1,
+    0,
+    1.422135
+   ]
+  ]
+ },
+ "fire-16-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Fire Spell Impact 3",
+    1,
+    0,
+    1.09395
+   ],
+   [
+    "metal-ringing",
+    0.65,
+    0.01,
+    0.9954945000000001
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.09395
+   ]
+  ]
+ },
+ "fire-17-cast": {
+  "length": 0.56,
+  "layers": [
+   [
+    "bite-small2",
+    0.77,
+    0,
+    0.99
+   ],
+   [
+    "Fire Spell Impact 2",
+    0.66,
+    0,
+    0.99,
+    true
+   ],
+   [
+    "Fire Spell Impact 5",
+    0.39,
+    0.30800000000000005,
+    1.3068
+   ]
+  ]
+ },
+ "fire-17-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "bite-small2",
+    0.62,
+    0,
+    1.3068
+   ],
+   [
+    "Fire Spell Impact 3",
+    1,
+    0,
+    1.287
+   ]
+  ]
+ },
+ "fire-17-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Fire Spell Impact 4",
+    1,
+    0,
+    0.99
+   ],
+   [
+    "bite-small2",
+    0.65,
+    0.01,
+    0.9009
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    0.99
+   ]
+  ]
+ },
+ "fire-18-cast": {
+  "length": 0.66,
+  "layers": [
+   [
+    "shade3",
+    0.77,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "Fire Spell Impact 3",
+    0.66,
+    0,
+    1.0246499999999998,
+    true
+   ],
+   [
+    "Fire Spell Impact 1",
+    0.39,
+    0.36300000000000004,
+    1.3525379999999998
+   ]
+  ]
+ },
+ "fire-18-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "shade3",
+    0.62,
+    0,
+    1.3525379999999998
+   ],
+   [
+    "Fire Spell Impact 4",
+    1,
+    0,
+    1.332045
+   ]
+  ]
+ },
+ "fire-18-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Fire Spell Impact 5",
+    1,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "shade3",
+    0.65,
+    0.01,
+    0.9324314999999999
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0246499999999998
+   ]
+  ]
+ },
+ "fire-19-cast": {
+  "length": 0.78,
+  "layers": [
+   [
+    "Earth Spell Impact 3",
+    0.77,
+    0,
+    0.8774
+   ],
+   [
+    "Fire Spell Impact 4",
+    0.66,
+    0,
+    0.8774,
+    true
+   ],
+   [
+    "Fire Spell Impact 2",
+    0.39,
+    0.42900000000000005,
+    1.158168
+   ]
+  ]
+ },
+ "fire-19-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Fire Spell Impact 1",
+    1,
+    0,
+    0.8774
+   ],
+   [
+    "Earth Spell Impact 3",
+    0.65,
+    0.01,
+    0.798434
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8774
+   ]
+  ]
+ },
+ "fire-20-cast": {
+  "length": 0.72,
+  "layers": [
+   [
+    "giant4",
+    0.77,
+    0,
+    0.9060999999999999
+   ],
+   [
+    "Fire Spell Impact 5",
+    0.66,
+    0,
+    0.9060999999999999,
+    true
+   ],
+   [
+    "Fire Spell Impact 3",
+    0.39,
+    0.396,
+    1.196052
+   ]
+  ]
+ },
+ "fire-20-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "giant4",
+    0.62,
+    0,
+    1.196052
+   ],
+   [
+    "Fire Spell Impact 1",
+    1,
+    0,
+    1.17793
+   ]
+  ]
+ },
+ "fire-20-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Fire Spell Impact 2",
+    1,
+    0,
+    0.9060999999999999
+   ],
+   [
+    "giant4",
+    0.65,
+    0.01,
+    0.8245509999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.9060999999999999
+   ]
+  ]
+ },
+ "fire-21-cast": {
+  "length": 0.62,
+  "layers": [
+   [
+    "sword-unsheathe2",
+    0.77,
+    0,
+    0.82
+   ],
+   [
+    "Fire Spell Impact 1",
+    0.66,
+    0,
+    0.82,
+    true
+   ],
+   [
+    "Fire Spell Impact 4",
+    0.39,
+    0.341,
+    1.0824
+   ]
+  ]
+ },
+ "fire-21-hit": {
+  "length": 0.1692,
+  "layers": [
+   [
+    "sword-unsheathe2",
+    0.62,
+    0,
+    1.0824
+   ],
+   [
+    "Fire Spell Impact 2",
+    1,
+    0,
+    1.066
+   ]
+  ]
+ },
+ "fire-21-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Fire Spell Impact 3",
+    1,
+    0,
+    0.82
+   ],
+   [
+    "sword-unsheathe2",
+    0.65,
+    0.01,
+    0.7462
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.82
+   ]
+  ]
+ },
+ "fire-22-cast": {
+  "length": 0.74,
+  "layers": [
+   [
+    "Plant Spell Impact 2",
+    0.77,
+    0,
+    0.8486999999999999
+   ],
+   [
+    "Fire Spell Impact 2",
+    0.66,
+    0,
+    0.8486999999999999,
+    true
+   ],
+   [
+    "Fire Spell Impact 5",
+    0.39,
+    0.40700000000000003,
+    1.1202839999999998
+   ]
+  ]
+ },
+ "fire-22-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "Plant Spell Impact 2",
+    0.62,
+    0,
+    1.1202839999999998
+   ],
+   [
+    "Fire Spell Impact 3",
+    1,
+    0,
+    1.10331
+   ]
+  ]
+ },
+ "fire-22-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Fire Spell Impact 4",
+    1,
+    0,
+    0.8486999999999999
+   ],
+   [
+    "Plant Spell Impact 2",
+    0.65,
+    0.01,
+    0.7723169999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8486999999999999
+   ]
+  ]
+ },
+ "fire-23-cast": {
+  "length": 0.88,
+  "layers": [
+   [
+    "GravityBomb_03",
+    0.77,
+    0,
+    0.8774
+   ],
+   [
+    "Fire Spell Impact 3",
+    0.66,
+    0,
+    0.8774,
+    true
+   ],
+   [
+    "Fire Spell Impact 1",
+    0.39,
+    0.48400000000000004,
+    1.158168
+   ]
+  ]
+ },
+ "fire-23-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Fire Spell Impact 5",
+    1,
+    0,
+    0.8774
+   ],
+   [
+    "GravityBomb_03",
+    0.65,
+    0.01,
+    0.798434
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8774
+   ]
+  ]
+ },
+ "fire-24-cast": {
+  "length": 0.68,
+  "layers": [
+   [
+    "magical_7_0",
+    0.77,
+    0,
+    0.9060999999999999
+   ],
+   [
+    "Fire Spell Impact 4",
+    0.66,
+    0,
+    0.9060999999999999,
+    true
+   ],
+   [
+    "Fire Spell Impact 2",
+    0.39,
+    0.37400000000000005,
+    1.196052
+   ]
+  ]
+ },
+ "fire-24-hit": {
+  "length": 0.2162,
+  "layers": [
+   [
+    "magical_7_0",
+    0.62,
+    0,
+    1.196052
+   ],
+   [
+    "Fire Spell Impact 5",
+    1,
+    0,
+    1.17793
+   ]
+  ]
+ },
+ "fire-24-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Fire Spell Impact 1",
+    1,
+    0,
+    0.9060999999999999
+   ],
+   [
+    "magical_7_0",
+    0.65,
+    0.01,
+    0.8245509999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.9060999999999999
+   ]
+  ]
+ },
+ "fire-25-cast": {
+  "length": 0.8,
+  "layers": [
+   [
+    "Break_02",
+    0.77,
+    0,
+    0.82
+   ],
+   [
+    "Fire Spell Impact 5",
+    0.66,
+    0,
+    0.82,
+    true
+   ],
+   [
+    "Fire Spell Impact 3",
+    0.39,
+    0.44000000000000006,
+    1.0824
+   ]
+  ]
+ },
+ "fire-25-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "Break_02",
+    0.62,
+    0,
+    1.0824
+   ],
+   [
+    "Fire Spell Impact 1",
+    1,
+    0,
+    1.066
+   ]
+  ]
+ },
+ "fire-25-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Fire Spell Impact 2",
+    1,
+    0,
+    0.82
+   ],
+   [
+    "Break_02",
+    0.65,
+    0.01,
+    0.7462
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.82
+   ]
+  ]
+ },
+ "fire-26-cast": {
+  "length": 0.7,
+  "layers": [
+   [
+    "healing",
+    0.77,
+    0,
+    0.8486999999999999
+   ],
+   [
+    "Fire Spell Impact 1",
+    0.66,
+    0,
+    0.8486999999999999,
+    true
+   ],
+   [
+    "Fire Spell Impact 4",
+    0.39,
+    0.385,
+    1.1202839999999998
+   ]
+  ]
+ },
+ "fire-26-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "healing",
+    0.62,
+    0,
+    1.1202839999999998
+   ],
+   [
+    "Fire Spell Impact 2",
+    1,
+    0,
+    1.10331
+   ]
+  ]
+ },
+ "fire-26-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Fire Spell Impact 3",
+    1,
+    0,
+    0.8486999999999999
+   ],
+   [
+    "healing",
+    0.65,
+    0.01,
+    0.7723169999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8486999999999999
+   ]
+  ]
+ },
+ "fire-27-cast": {
+  "length": 0.7,
+  "layers": [
+   [
+    "explosion_crunch_002",
+    0.77,
+    0,
+    0.8774
+   ],
+   [
+    "Fire Spell Impact 2",
+    0.66,
+    0,
+    0.8774,
+    true
+   ],
+   [
+    "Fire Spell Impact 5",
+    0.39,
+    0.385,
+    1.158168
+   ]
+  ]
+ },
+ "fire-27-hit": {
+  "length": 0.2256,
+  "layers": [
+   [
+    "explosion_crunch_002",
+    0.62,
+    0,
+    1.158168
+   ],
+   [
+    "Fire Spell Impact 3",
+    1,
+    0,
+    1.14062
+   ]
+  ]
+ },
+ "fire-27-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Fire Spell Impact 4",
+    1,
+    0,
+    0.8774
+   ],
+   [
+    "explosion_crunch_002",
+    0.65,
+    0.01,
+    0.798434
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8774
+   ]
+  ]
+ },
+ "ice-01-cast": {
+  "length": 0.36,
+  "layers": [
+   [
+    "swing2",
+    0.77,
+    0,
+    1.15
+   ],
+   [
+    "Ice Spell Impact 1",
+    0.66,
+    0,
+    1.15,
+    true
+   ],
+   [
+    "Ice Spell Impact 4",
+    0.39,
+    0.198,
+    1.518
+   ]
+  ]
+ },
+ "ice-01-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Ice Spell Impact 3",
+    1,
+    0,
+    1.15
+   ],
+   [
+    "swing2",
+    0.65,
+    0.01,
+    1.0465
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.15
+   ]
+  ]
+ },
+ "ice-02-cast": {
+  "length": 0.43,
+  "layers": [
+   [
+    "knifeSlice",
+    0.77,
+    0,
+    1.1902499999999998
+   ],
+   [
+    "Ice Spell Impact 2",
+    0.66,
+    0,
+    1.1902499999999998,
+    true
+   ],
+   [
+    "Ice Spell Impact 5",
+    0.39,
+    0.23650000000000002,
+    1.57113
+   ]
+  ]
+ },
+ "ice-02-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "knifeSlice",
+    0.62,
+    0,
+    1.57113
+   ],
+   [
+    "Ice Spell Impact 3",
+    1,
+    0,
+    1.5473249999999998
+   ]
+  ]
+ },
+ "ice-02-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Ice Spell Impact 4",
+    1,
+    0,
+    1.1902499999999998
+   ],
+   [
+    "knifeSlice",
+    0.65,
+    0.01,
+    1.0831274999999998
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.1902499999999998
+   ]
+  ]
+ },
+ "ice-03-cast": {
+  "length": 0.34,
+  "layers": [
+   [
+    "swing3",
+    0.77,
+    0,
+    1.2305
+   ],
+   [
+    "Ice Spell Impact 3",
+    0.66,
+    0,
+    1.2305,
+    true
+   ],
+   [
+    "Ice Spell Impact 1",
+    0.39,
+    0.18700000000000003,
+    1.62426
+   ]
+  ]
+ },
+ "ice-03-hit": {
+  "length": 0.1786,
+  "layers": [
+   [
+    "swing3",
+    0.62,
+    0,
+    1.62426
+   ],
+   [
+    "Ice Spell Impact 4",
+    1,
+    0,
+    1.59965
+   ]
+  ]
+ },
+ "ice-03-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Ice Spell Impact 5",
+    1,
+    0,
+    1.2305
+   ],
+   [
+    "swing3",
+    0.65,
+    0.01,
+    1.119755
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.2305
+   ]
+  ]
+ },
+ "ice-04-cast": {
+  "length": 0.54,
+  "layers": [
+   [
+    "magical_2",
+    0.77,
+    0,
+    1.2707499999999998
+   ],
+   [
+    "Ice Spell Impact 4",
+    0.66,
+    0,
+    1.2707499999999998,
+    true
+   ],
+   [
+    "Ice Spell Impact 2",
+    0.39,
+    0.29700000000000004,
+    1.67739
+   ]
+  ]
+ },
+ "ice-04-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Ice Spell Impact 1",
+    1,
+    0,
+    1.2707499999999998
+   ],
+   [
+    "magical_2",
+    0.65,
+    0.01,
+    1.1563824999999999
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.2707499999999998
+   ]
+  ]
+ },
+ "ice-05-cast": {
+  "length": 0.39,
+  "layers": [
+   [
+    "metal-small2",
+    0.77,
+    0,
+    1.15
+   ],
+   [
+    "Ice Spell Impact 5",
+    0.66,
+    0,
+    1.15,
+    true
+   ],
+   [
+    "Ice Spell Impact 3",
+    0.39,
+    0.21450000000000002,
+    1.518
+   ]
+  ]
+ },
+ "ice-05-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "metal-small2",
+    0.62,
+    0,
+    1.518
+   ],
+   [
+    "Ice Spell Impact 1",
+    1,
+    0,
+    1.4949999999999999
+   ]
+  ]
+ },
+ "ice-05-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Ice Spell Impact 2",
+    1,
+    0,
+    1.15
+   ],
+   [
+    "metal-small2",
+    0.65,
+    0.01,
+    1.0465
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.15
+   ]
+  ]
+ },
+ "ice-06-cast": {
+  "length": 0.49,
+  "layers": [
+   [
+    "bubble3",
+    0.77,
+    0,
+    1.1902499999999998
+   ],
+   [
+    "Ice Spell Impact 1",
+    0.66,
+    0,
+    1.1902499999999998,
+    true
+   ],
+   [
+    "Ice Spell Impact 4",
+    0.39,
+    0.2695,
+    1.57113
+   ]
+  ]
+ },
+ "ice-06-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "bubble3",
+    0.62,
+    0,
+    1.57113
+   ],
+   [
+    "Ice Spell Impact 2",
+    1,
+    0,
+    1.5473249999999998
+   ]
+  ]
+ },
+ "ice-06-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Ice Spell Impact 3",
+    1,
+    0,
+    1.1902499999999998
+   ],
+   [
+    "bubble3",
+    0.65,
+    0.01,
+    1.0831274999999998
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.1902499999999998
+   ]
+  ]
+ },
+ "ice-07-cast": {
+  "length": 0.43,
+  "layers": [
+   [
+    "magical_4",
+    0.77,
+    0,
+    1.2305
+   ],
+   [
+    "Ice Spell Impact 2",
+    0.66,
+    0,
+    1.2305,
+    true
+   ],
+   [
+    "Ice Spell Impact 5",
+    0.39,
+    0.23650000000000002,
+    1.62426
+   ]
+  ]
+ },
+ "ice-07-hit": {
+  "length": 0.1786,
+  "layers": [
+   [
+    "magical_4",
+    0.62,
+    0,
+    1.62426
+   ],
+   [
+    "Ice Spell Impact 3",
+    1,
+    0,
+    1.59965
+   ]
+  ]
+ },
+ "ice-07-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Ice Spell Impact 4",
+    1,
+    0,
+    1.2305
+   ],
+   [
+    "magical_4",
+    0.65,
+    0.01,
+    1.119755
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.2305
+   ]
+  ]
+ },
+ "ice-08-cast": {
+  "length": 0.43,
+  "layers": [
+   [
+    "wolfman",
+    0.77,
+    0,
+    1.2707499999999998
+   ],
+   [
+    "Ice Spell Impact 3",
+    0.66,
+    0,
+    1.2707499999999998,
+    true
+   ],
+   [
+    "Ice Spell Impact 1",
+    0.39,
+    0.23650000000000002,
+    1.67739
+   ]
+  ]
+ },
+ "beast-ice-impact": {
+  "length": 0.53,
+  "layers": [
+   [
+    "Ice Spell Impact 5",
+    1,
+    0,
+    1.2707499999999998
+   ],
+   [
+    "wolfman",
+    0.65,
+    0.01,
+    1.1563824999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    1.2707499999999998
+   ]
+  ]
+ },
+ "ice-09-cast": {
+  "length": 0.47,
+  "layers": [
+   [
+    "knifeSlice2",
+    0.77,
+    0,
+    1.15
+   ],
+   [
+    "Ice Spell Impact 4",
+    0.66,
+    0,
+    1.15,
+    true
+   ],
+   [
+    "Ice Spell Impact 2",
+    0.39,
+    0.2585,
+    1.518
+   ]
+  ]
+ },
+ "ice-09-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "knifeSlice2",
+    0.62,
+    0,
+    1.518
+   ],
+   [
+    "Ice Spell Impact 5",
+    1,
+    0,
+    1.4949999999999999
+   ]
+  ]
+ },
+ "ice-09-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Ice Spell Impact 1",
+    1,
+    0,
+    1.15
+   ],
+   [
+    "knifeSlice2",
+    0.65,
+    0.01,
+    1.0465
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.15
+   ]
+  ]
+ },
+ "ice-10-cast": {
+  "length": 0.56,
+  "layers": [
+   [
+    "Wind Spell Impact 3",
+    0.77,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "Ice Spell Impact 5",
+    0.66,
+    0,
+    1.0246499999999998,
+    true
+   ],
+   [
+    "Ice Spell Impact 3",
+    0.39,
+    0.30800000000000005,
+    1.3525379999999998
+   ]
+  ]
+ },
+ "ice-10-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "Wind Spell Impact 3",
+    0.62,
+    0,
+    1.3525379999999998
+   ],
+   [
+    "Ice Spell Impact 1",
+    1,
+    0,
+    1.332045
+   ]
+  ]
+ },
+ "ice-10-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Ice Spell Impact 2",
+    1,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "Wind Spell Impact 3",
+    0.65,
+    0.01,
+    0.9324314999999999
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0246499999999998
+   ]
+  ]
+ },
+ "ice-11-cast": {
+  "length": 0.68,
+  "layers": [
+   [
+    "BreakGlass_02",
+    0.77,
+    0,
+    1.0593000000000001
+   ],
+   [
+    "Ice Spell Impact 1",
+    0.66,
+    0,
+    1.0593000000000001,
+    true
+   ],
+   [
+    "Ice Spell Impact 4",
+    0.39,
+    0.37400000000000005,
+    1.3982760000000003
+   ]
+  ]
+ },
+ "ice-11-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "BreakGlass_02",
+    0.62,
+    0,
+    1.3982760000000003
+   ],
+   [
+    "Ice Spell Impact 2",
+    1,
+    0,
+    1.3770900000000001
+   ]
+  ]
+ },
+ "ice-11-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Ice Spell Impact 3",
+    1,
+    0,
+    1.0593000000000001
+   ],
+   [
+    "BreakGlass_02",
+    0.65,
+    0.01,
+    0.9639630000000001
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0593000000000001
+   ]
+  ]
+ },
+ "ice-12-cast": {
+  "length": 0.51,
+  "layers": [
+   [
+    "Wind Spell Impact 1",
+    0.77,
+    0,
+    1.09395
+   ],
+   [
+    "Ice Spell Impact 2",
+    0.66,
+    0,
+    1.09395,
+    true
+   ],
+   [
+    "Ice Spell Impact 5",
+    0.39,
+    0.2805,
+    1.4440140000000001
+   ]
+  ]
+ },
+ "ice-12-hit": {
+  "length": 0.2162,
+  "layers": [
+   [
+    "Wind Spell Impact 1",
+    0.62,
+    0,
+    1.4440140000000001
+   ],
+   [
+    "Ice Spell Impact 3",
+    1,
+    0,
+    1.422135
+   ]
+  ]
+ },
+ "ice-12-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Ice Spell Impact 4",
+    1,
+    0,
+    1.09395
+   ],
+   [
+    "Wind Spell Impact 1",
+    0.65,
+    0.01,
+    0.9954945000000001
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.09395
+   ]
+  ]
+ },
+ "ice-13-cast": {
+  "length": 0.6,
+  "layers": [
+   [
+    "magical_5",
+    0.77,
+    0,
+    0.99
+   ],
+   [
+    "Ice Spell Impact 3",
+    0.66,
+    0,
+    0.99,
+    true
+   ],
+   [
+    "Ice Spell Impact 1",
+    0.39,
+    0.33,
+    1.3068
+   ]
+  ]
+ },
+ "ice-13-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "magical_5",
+    0.62,
+    0,
+    1.3068
+   ],
+   [
+    "Ice Spell Impact 4",
+    1,
+    0,
+    1.287
+   ]
+  ]
+ },
+ "ice-13-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Ice Spell Impact 5",
+    1,
+    0,
+    0.99
+   ],
+   [
+    "magical_5",
+    0.65,
+    0.01,
+    0.9009
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    0.99
+   ]
+  ]
+ },
+ "ice-14-cast": {
+  "length": 0.59,
+  "layers": [
+   [
+    "chainmail2",
+    0.77,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "Ice Spell Impact 4",
+    0.66,
+    0,
+    1.0246499999999998,
+    true
+   ],
+   [
+    "Ice Spell Impact 2",
+    0.39,
+    0.3245,
+    1.3525379999999998
+   ]
+  ]
+ },
+ "ice-14-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "chainmail2",
+    0.62,
+    0,
+    1.3525379999999998
+   ],
+   [
+    "Ice Spell Impact 5",
+    1,
+    0,
+    1.332045
+   ]
+  ]
+ },
+ "ice-14-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Ice Spell Impact 1",
+    1,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "chainmail2",
+    0.65,
+    0.01,
+    0.9324314999999999
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0246499999999998
+   ]
+  ]
+ },
+ "ice-15-cast": {
+  "length": 0.54,
+  "layers": [
+   [
+    "teleport",
+    0.77,
+    0,
+    1.0593000000000001
+   ],
+   [
+    "Ice Spell Impact 5",
+    0.66,
+    0,
+    1.0593000000000001,
+    true
+   ],
+   [
+    "Ice Spell Impact 3",
+    0.39,
+    0.29700000000000004,
+    1.3982760000000003
+   ]
+  ]
+ },
+ "ice-15-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "teleport",
+    0.62,
+    0,
+    1.3982760000000003
+   ],
+   [
+    "Ice Spell Impact 1",
+    1,
+    0,
+    1.3770900000000001
+   ]
+  ]
+ },
+ "ice-15-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Ice Spell Impact 2",
+    1,
+    0,
+    1.0593000000000001
+   ],
+   [
+    "teleport",
+    0.65,
+    0.01,
+    0.9639630000000001
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0593000000000001
+   ]
+  ]
+ },
+ "ice-16-cast": {
+  "length": 0.73,
+  "layers": [
+   [
+    "metal-ringing",
+    0.77,
+    0,
+    1.09395
+   ],
+   [
+    "Ice Spell Impact 1",
+    0.66,
+    0,
+    1.09395,
+    true
+   ],
+   [
+    "Ice Spell Impact 4",
+    0.39,
+    0.4015,
+    1.4440140000000001
+   ]
+  ]
+ },
+ "ice-16-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "metal-ringing",
+    0.62,
+    0,
+    1.4440140000000001
+   ],
+   [
+    "Ice Spell Impact 2",
+    1,
+    0,
+    1.422135
+   ]
+  ]
+ },
+ "ice-16-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Ice Spell Impact 3",
+    1,
+    0,
+    1.09395
+   ],
+   [
+    "metal-ringing",
+    0.65,
+    0.01,
+    0.9954945000000001
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.09395
+   ]
+  ]
+ },
+ "ice-17-cast": {
+  "length": 0.6,
+  "layers": [
+   [
+    "bite-small2",
+    0.77,
+    0,
+    0.99
+   ],
+   [
+    "Ice Spell Impact 2",
+    0.66,
+    0,
+    0.99,
+    true
+   ],
+   [
+    "Ice Spell Impact 5",
+    0.39,
+    0.33,
+    1.3068
+   ]
+  ]
+ },
+ "ice-17-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "bite-small2",
+    0.62,
+    0,
+    1.3068
+   ],
+   [
+    "Ice Spell Impact 3",
+    1,
+    0,
+    1.287
+   ]
+  ]
+ },
+ "ice-17-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Ice Spell Impact 4",
+    1,
+    0,
+    0.99
+   ],
+   [
+    "bite-small2",
+    0.65,
+    0.01,
+    0.9009
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    0.99
+   ]
+  ]
+ },
+ "ice-18-cast": {
+  "length": 0.71,
+  "layers": [
+   [
+    "shade3",
+    0.77,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "Ice Spell Impact 3",
+    0.66,
+    0,
+    1.0246499999999998,
+    true
+   ],
+   [
+    "Ice Spell Impact 1",
+    0.39,
+    0.3905,
+    1.3525379999999998
+   ]
+  ]
+ },
+ "ice-18-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "shade3",
+    0.62,
+    0,
+    1.3525379999999998
+   ],
+   [
+    "Ice Spell Impact 4",
+    1,
+    0,
+    1.332045
+   ]
+  ]
+ },
+ "ice-18-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Ice Spell Impact 5",
+    1,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "shade3",
+    0.65,
+    0.01,
+    0.9324314999999999
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0246499999999998
+   ]
+  ]
+ },
+ "ice-19-cast": {
+  "length": 0.83,
+  "layers": [
+   [
+    "Earth Spell Impact 3",
+    0.77,
+    0,
+    0.8774
+   ],
+   [
+    "Ice Spell Impact 4",
+    0.66,
+    0,
+    0.8774,
+    true
+   ],
+   [
+    "Ice Spell Impact 2",
+    0.39,
+    0.4565,
+    1.158168
+   ]
+  ]
+ },
+ "ice-19-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Ice Spell Impact 1",
+    1,
+    0,
+    0.8774
+   ],
+   [
+    "Earth Spell Impact 3",
+    0.65,
+    0.01,
+    0.798434
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8774
+   ]
+  ]
+ },
+ "ice-20-cast": {
+  "length": 0.77,
+  "layers": [
+   [
+    "giant4",
+    0.77,
+    0,
+    0.9060999999999999
+   ],
+   [
+    "Ice Spell Impact 5",
+    0.66,
+    0,
+    0.9060999999999999,
+    true
+   ],
+   [
+    "Ice Spell Impact 3",
+    0.39,
+    0.42350000000000004,
+    1.196052
+   ]
+  ]
+ },
+ "ice-20-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "giant4",
+    0.62,
+    0,
+    1.196052
+   ],
+   [
+    "Ice Spell Impact 1",
+    1,
+    0,
+    1.17793
+   ]
+  ]
+ },
+ "ice-20-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Ice Spell Impact 2",
+    1,
+    0,
+    0.9060999999999999
+   ],
+   [
+    "giant4",
+    0.65,
+    0.01,
+    0.8245509999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.9060999999999999
+   ]
+  ]
+ },
+ "ice-21-cast": {
+  "length": 0.66,
+  "layers": [
+   [
+    "sword-unsheathe2",
+    0.77,
+    0,
+    0.82
+   ],
+   [
+    "Ice Spell Impact 1",
+    0.66,
+    0,
+    0.82,
+    true
+   ],
+   [
+    "Ice Spell Impact 4",
+    0.39,
+    0.36300000000000004,
+    1.0824
+   ]
+  ]
+ },
+ "ice-21-hit": {
+  "length": 0.1786,
+  "layers": [
+   [
+    "sword-unsheathe2",
+    0.62,
+    0,
+    1.0824
+   ],
+   [
+    "Ice Spell Impact 2",
+    1,
+    0,
+    1.066
+   ]
+  ]
+ },
+ "ice-21-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Ice Spell Impact 3",
+    1,
+    0,
+    0.82
+   ],
+   [
+    "sword-unsheathe2",
+    0.65,
+    0.01,
+    0.7462
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.82
+   ]
+  ]
+ },
+ "ice-22-cast": {
+  "length": 0.79,
+  "layers": [
+   [
+    "Plant Spell Impact 2",
+    0.77,
+    0,
+    0.8486999999999999
+   ],
+   [
+    "Ice Spell Impact 2",
+    0.66,
+    0,
+    0.8486999999999999,
+    true
+   ],
+   [
+    "Ice Spell Impact 5",
+    0.39,
+    0.43450000000000005,
+    1.1202839999999998
+   ]
+  ]
+ },
+ "ice-22-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "Plant Spell Impact 2",
+    0.62,
+    0,
+    1.1202839999999998
+   ],
+   [
+    "Ice Spell Impact 3",
+    1,
+    0,
+    1.10331
+   ]
+  ]
+ },
+ "ice-22-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Ice Spell Impact 4",
+    1,
+    0,
+    0.8486999999999999
+   ],
+   [
+    "Plant Spell Impact 2",
+    0.65,
+    0.01,
+    0.7723169999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8486999999999999
+   ]
+  ]
+ },
+ "ice-23-cast": {
+  "length": 0.94,
+  "layers": [
+   [
+    "GravityBomb_03",
+    0.77,
+    0,
+    0.8774
+   ],
+   [
+    "Ice Spell Impact 3",
+    0.66,
+    0,
+    0.8774,
+    true
+   ],
+   [
+    "Ice Spell Impact 1",
+    0.39,
+    0.517,
+    1.158168
+   ]
+  ]
+ },
+ "ice-23-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Ice Spell Impact 5",
+    1,
+    0,
+    0.8774
+   ],
+   [
+    "GravityBomb_03",
+    0.65,
+    0.01,
+    0.798434
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8774
+   ]
+  ]
+ },
+ "ice-24-cast": {
+  "length": 0.73,
+  "layers": [
+   [
+    "magical_7_0",
+    0.77,
+    0,
+    0.9060999999999999
+   ],
+   [
+    "Ice Spell Impact 4",
+    0.66,
+    0,
+    0.9060999999999999,
+    true
+   ],
+   [
+    "Ice Spell Impact 2",
+    0.39,
+    0.4015,
+    1.196052
+   ]
+  ]
+ },
+ "ice-24-hit": {
+  "length": 0.2256,
+  "layers": [
+   [
+    "magical_7_0",
+    0.62,
+    0,
+    1.196052
+   ],
+   [
+    "Ice Spell Impact 5",
+    1,
+    0,
+    1.17793
+   ]
+  ]
+ },
+ "ice-24-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Ice Spell Impact 1",
+    1,
+    0,
+    0.9060999999999999
+   ],
+   [
+    "magical_7_0",
+    0.65,
+    0.01,
+    0.8245509999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.9060999999999999
+   ]
+  ]
+ },
+ "ice-25-cast": {
+  "length": 0.86,
+  "layers": [
+   [
+    "Break_02",
+    0.77,
+    0,
+    0.82
+   ],
+   [
+    "Ice Spell Impact 5",
+    0.66,
+    0,
+    0.82,
+    true
+   ],
+   [
+    "Ice Spell Impact 3",
+    0.39,
+    0.47300000000000003,
+    1.0824
+   ]
+  ]
+ },
+ "ice-25-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "Break_02",
+    0.62,
+    0,
+    1.0824
+   ],
+   [
+    "Ice Spell Impact 1",
+    1,
+    0,
+    1.066
+   ]
+  ]
+ },
+ "ice-25-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Ice Spell Impact 2",
+    1,
+    0,
+    0.82
+   ],
+   [
+    "Break_02",
+    0.65,
+    0.01,
+    0.7462
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.82
+   ]
+  ]
+ },
+ "ice-26-cast": {
+  "length": 0.75,
+  "layers": [
+   [
+    "healing",
+    0.77,
+    0,
+    0.8486999999999999
+   ],
+   [
+    "Ice Spell Impact 1",
+    0.66,
+    0,
+    0.8486999999999999,
+    true
+   ],
+   [
+    "Ice Spell Impact 4",
+    0.39,
+    0.41250000000000003,
+    1.1202839999999998
+   ]
+  ]
+ },
+ "ice-26-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "healing",
+    0.62,
+    0,
+    1.1202839999999998
+   ],
+   [
+    "Ice Spell Impact 2",
+    1,
+    0,
+    1.10331
+   ]
+  ]
+ },
+ "ice-26-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Ice Spell Impact 3",
+    1,
+    0,
+    0.8486999999999999
+   ],
+   [
+    "healing",
+    0.65,
+    0.01,
+    0.7723169999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8486999999999999
+   ]
+  ]
+ },
+ "ice-27-cast": {
+  "length": 0.75,
+  "layers": [
+   [
+    "explosion_crunch_002",
+    0.77,
+    0,
+    0.8774
+   ],
+   [
+    "Ice Spell Impact 2",
+    0.66,
+    0,
+    0.8774,
+    true
+   ],
+   [
+    "Ice Spell Impact 5",
+    0.39,
+    0.41250000000000003,
+    1.158168
+   ]
+  ]
+ },
+ "ice-27-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "explosion_crunch_002",
+    0.62,
+    0,
+    1.158168
+   ],
+   [
+    "Ice Spell Impact 3",
+    1,
+    0,
+    1.14062
+   ]
+  ]
+ },
+ "ice-27-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Ice Spell Impact 4",
+    1,
+    0,
+    0.8774
+   ],
+   [
+    "explosion_crunch_002",
+    0.65,
+    0.01,
+    0.798434
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8774
+   ]
+  ]
+ },
+ "storm-01-cast": {
+  "length": 0.31,
+  "layers": [
+   [
+    "swing2",
+    0.77,
+    0,
+    1.15
+   ],
+   [
+    "Lightning Spell Impact 1",
+    0.66,
+    0,
+    1.15,
+    true
+   ],
+   [
+    "Lightning Spell Impact 4",
+    0.39,
+    0.1705,
+    1.518
+   ]
+  ]
+ },
+ "storm-01-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Lightning Spell Impact 3",
+    1,
+    0,
+    1.15
+   ],
+   [
+    "swing2",
+    0.65,
+    0.01,
+    1.0465
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.15
+   ]
+  ]
+ },
+ "storm-02-cast": {
+  "length": 0.36,
+  "layers": [
+   [
+    "knifeSlice",
+    0.77,
+    0,
+    1.1902499999999998
+   ],
+   [
+    "Lightning Spell Impact 2",
+    0.66,
+    0,
+    1.1902499999999998,
+    true
+   ],
+   [
+    "Lightning Spell Impact 5",
+    0.39,
+    0.198,
+    1.57113
+   ]
+  ]
+ },
+ "storm-02-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "knifeSlice",
+    0.62,
+    0,
+    1.57113
+   ],
+   [
+    "Lightning Spell Impact 3",
+    1,
+    0,
+    1.5473249999999998
+   ]
+  ]
+ },
+ "storm-02-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Lightning Spell Impact 4",
+    1,
+    0,
+    1.1902499999999998
+   ],
+   [
+    "knifeSlice",
+    0.65,
+    0.01,
+    1.0831274999999998
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.1902499999999998
+   ]
+  ]
+ },
+ "storm-03-cast": {
+  "length": 0.29,
+  "layers": [
+   [
+    "swing3",
+    0.77,
+    0,
+    1.2305
+   ],
+   [
+    "Lightning Spell Impact 3",
+    0.66,
+    0,
+    1.2305,
+    true
+   ],
+   [
+    "Lightning Spell Impact 1",
+    0.39,
+    0.1595,
+    1.62426
+   ]
+  ]
+ },
+ "storm-03-hit": {
+  "length": 0.1504,
+  "layers": [
+   [
+    "swing3",
+    0.62,
+    0,
+    1.62426
+   ],
+   [
+    "Lightning Spell Impact 4",
+    1,
+    0,
+    1.59965
+   ]
+  ]
+ },
+ "storm-03-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Lightning Spell Impact 5",
+    1,
+    0,
+    1.2305
+   ],
+   [
+    "swing3",
+    0.65,
+    0.01,
+    1.119755
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.2305
+   ]
+  ]
+ },
+ "storm-04-cast": {
+  "length": 0.45,
+  "layers": [
+   [
+    "magical_2",
+    0.77,
+    0,
+    1.2707499999999998
+   ],
+   [
+    "Lightning Spell Impact 4",
+    0.66,
+    0,
+    1.2707499999999998,
+    true
+   ],
+   [
+    "Lightning Spell Impact 2",
+    0.39,
+    0.24750000000000003,
+    1.67739
+   ]
+  ]
+ },
+ "storm-04-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Lightning Spell Impact 1",
+    1,
+    0,
+    1.2707499999999998
+   ],
+   [
+    "magical_2",
+    0.65,
+    0.01,
+    1.1563824999999999
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.2707499999999998
+   ]
+  ]
+ },
+ "storm-05-cast": {
+  "length": 0.32,
+  "layers": [
+   [
+    "metal-small2",
+    0.77,
+    0,
+    1.15
+   ],
+   [
+    "Lightning Spell Impact 5",
+    0.66,
+    0,
+    1.15,
+    true
+   ],
+   [
+    "Lightning Spell Impact 3",
+    0.39,
+    0.17600000000000002,
+    1.518
+   ]
+  ]
+ },
+ "storm-05-hit": {
+  "length": 0.2162,
+  "layers": [
+   [
+    "metal-small2",
+    0.62,
+    0,
+    1.518
+   ],
+   [
+    "Lightning Spell Impact 1",
+    1,
+    0,
+    1.4949999999999999
+   ]
+  ]
+ },
+ "storm-05-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Lightning Spell Impact 2",
+    1,
+    0,
+    1.15
+   ],
+   [
+    "metal-small2",
+    0.65,
+    0.01,
+    1.0465
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.15
+   ]
+  ]
+ },
+ "storm-06-cast": {
+  "length": 0.41,
+  "layers": [
+   [
+    "bubble3",
+    0.77,
+    0,
+    1.1902499999999998
+   ],
+   [
+    "Lightning Spell Impact 1",
+    0.66,
+    0,
+    1.1902499999999998,
+    true
+   ],
+   [
+    "Lightning Spell Impact 4",
+    0.39,
+    0.2255,
+    1.57113
+   ]
+  ]
+ },
+ "storm-06-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "bubble3",
+    0.62,
+    0,
+    1.57113
+   ],
+   [
+    "Lightning Spell Impact 2",
+    1,
+    0,
+    1.5473249999999998
+   ]
+  ]
+ },
+ "storm-06-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Lightning Spell Impact 3",
+    1,
+    0,
+    1.1902499999999998
+   ],
+   [
+    "bubble3",
+    0.65,
+    0.01,
+    1.0831274999999998
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.1902499999999998
+   ]
+  ]
+ },
+ "storm-07-cast": {
+  "length": 0.36,
+  "layers": [
+   [
+    "magical_4",
+    0.77,
+    0,
+    1.2305
+   ],
+   [
+    "Lightning Spell Impact 2",
+    0.66,
+    0,
+    1.2305,
+    true
+   ],
+   [
+    "Lightning Spell Impact 5",
+    0.39,
+    0.198,
+    1.62426
+   ]
+  ]
+ },
+ "storm-07-hit": {
+  "length": 0.1504,
+  "layers": [
+   [
+    "magical_4",
+    0.62,
+    0,
+    1.62426
+   ],
+   [
+    "Lightning Spell Impact 3",
+    1,
+    0,
+    1.59965
+   ]
+  ]
+ },
+ "storm-07-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Lightning Spell Impact 4",
+    1,
+    0,
+    1.2305
+   ],
+   [
+    "magical_4",
+    0.65,
+    0.01,
+    1.119755
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.2305
+   ]
+  ]
+ },
+ "storm-08-cast": {
+  "length": 0.34,
+  "layers": [
+   [
+    "mnstr3",
+    0.77,
+    0,
+    1.2707499999999998
+   ],
+   [
+    "Lightning Spell Impact 3",
+    0.66,
+    0,
+    1.2707499999999998,
+    true
+   ],
+   [
+    "Lightning Spell Impact 1",
+    0.39,
+    0.18700000000000003,
+    1.67739
+   ]
+  ]
+ },
+ "beast-storm-impact": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Lightning Spell Impact 5",
+    1,
+    0,
+    1.2707499999999998
+   ],
+   [
+    "mnstr3",
+    0.65,
+    0.01,
+    1.1563824999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    1.2707499999999998
+   ]
+  ]
+ },
+ "storm-09-cast": {
+  "length": 0.4,
+  "layers": [
+   [
+    "knifeSlice2",
+    0.77,
+    0,
+    1.15
+   ],
+   [
+    "Lightning Spell Impact 4",
+    0.66,
+    0,
+    1.15,
+    true
+   ],
+   [
+    "Lightning Spell Impact 2",
+    0.39,
+    0.22000000000000003,
+    1.518
+   ]
+  ]
+ },
+ "storm-09-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "knifeSlice2",
+    0.62,
+    0,
+    1.518
+   ],
+   [
+    "Lightning Spell Impact 5",
+    1,
+    0,
+    1.4949999999999999
+   ]
+  ]
+ },
+ "storm-09-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Lightning Spell Impact 1",
+    1,
+    0,
+    1.15
+   ],
+   [
+    "knifeSlice2",
+    0.65,
+    0.01,
+    1.0465
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.15
+   ]
+  ]
+ },
+ "storm-10-cast": {
+  "length": 0.47,
+  "layers": [
+   [
+    "Wind Spell Impact 3",
+    0.77,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "Lightning Spell Impact 5",
+    0.66,
+    0,
+    1.0246499999999998,
+    true
+   ],
+   [
+    "Lightning Spell Impact 3",
+    0.39,
+    0.2585,
+    1.3525379999999998
+   ]
+  ]
+ },
+ "storm-10-hit": {
+  "length": 0.2162,
+  "layers": [
+   [
+    "Wind Spell Impact 3",
+    0.62,
+    0,
+    1.3525379999999998
+   ],
+   [
+    "Lightning Spell Impact 1",
+    1,
+    0,
+    1.332045
+   ]
+  ]
+ },
+ "storm-10-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Lightning Spell Impact 2",
+    1,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "Wind Spell Impact 3",
+    0.65,
+    0.01,
+    0.9324314999999999
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0246499999999998
+   ]
+  ]
+ },
+ "storm-11-cast": {
+  "length": 0.58,
+  "layers": [
+   [
+    "BreakGlass_02",
+    0.77,
+    0,
+    1.0593000000000001
+   ],
+   [
+    "Lightning Spell Impact 1",
+    0.66,
+    0,
+    1.0593000000000001,
+    true
+   ],
+   [
+    "Lightning Spell Impact 4",
+    0.39,
+    0.319,
+    1.3982760000000003
+   ]
+  ]
+ },
+ "storm-11-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "BreakGlass_02",
+    0.62,
+    0,
+    1.3982760000000003
+   ],
+   [
+    "Lightning Spell Impact 2",
+    1,
+    0,
+    1.3770900000000001
+   ]
+  ]
+ },
+ "storm-11-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Lightning Spell Impact 3",
+    1,
+    0,
+    1.0593000000000001
+   ],
+   [
+    "BreakGlass_02",
+    0.65,
+    0.01,
+    0.9639630000000001
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0593000000000001
+   ]
+  ]
+ },
+ "storm-12-cast": {
+  "length": 0.43,
+  "layers": [
+   [
+    "Wind Spell Impact 1",
+    0.77,
+    0,
+    1.09395
+   ],
+   [
+    "Lightning Spell Impact 2",
+    0.66,
+    0,
+    1.09395,
+    true
+   ],
+   [
+    "Lightning Spell Impact 5",
+    0.39,
+    0.23650000000000002,
+    1.4440140000000001
+   ]
+  ]
+ },
+ "storm-12-hit": {
+  "length": 0.188,
+  "layers": [
+   [
+    "Wind Spell Impact 1",
+    0.62,
+    0,
+    1.4440140000000001
+   ],
+   [
+    "Lightning Spell Impact 3",
+    1,
+    0,
+    1.422135
+   ]
+  ]
+ },
+ "storm-12-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Lightning Spell Impact 4",
+    1,
+    0,
+    1.09395
+   ],
+   [
+    "Wind Spell Impact 1",
+    0.65,
+    0.01,
+    0.9954945000000001
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.09395
+   ]
+  ]
+ },
+ "storm-13-cast": {
+  "length": 0.5,
+  "layers": [
+   [
+    "magical_5",
+    0.77,
+    0,
+    0.99
+   ],
+   [
+    "Lightning Spell Impact 3",
+    0.66,
+    0,
+    0.99,
+    true
+   ],
+   [
+    "Lightning Spell Impact 1",
+    0.39,
+    0.275,
+    1.3068
+   ]
+  ]
+ },
+ "storm-13-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "magical_5",
+    0.62,
+    0,
+    1.3068
+   ],
+   [
+    "Lightning Spell Impact 4",
+    1,
+    0,
+    1.287
+   ]
+  ]
+ },
+ "storm-13-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Lightning Spell Impact 5",
+    1,
+    0,
+    0.99
+   ],
+   [
+    "magical_5",
+    0.65,
+    0.01,
+    0.9009
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    0.99
+   ]
+  ]
+ },
+ "storm-14-cast": {
+  "length": 0.5,
+  "layers": [
+   [
+    "chainmail2",
+    0.77,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "Lightning Spell Impact 4",
+    0.66,
+    0,
+    1.0246499999999998,
+    true
+   ],
+   [
+    "Lightning Spell Impact 2",
+    0.39,
+    0.275,
+    1.3525379999999998
+   ]
+  ]
+ },
+ "storm-14-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "chainmail2",
+    0.62,
+    0,
+    1.3525379999999998
+   ],
+   [
+    "Lightning Spell Impact 5",
+    1,
+    0,
+    1.332045
+   ]
+  ]
+ },
+ "storm-14-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Lightning Spell Impact 1",
+    1,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "chainmail2",
+    0.65,
+    0.01,
+    0.9324314999999999
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0246499999999998
+   ]
+  ]
+ },
+ "storm-15-cast": {
+  "length": 0.45,
+  "layers": [
+   [
+    "teleport",
+    0.77,
+    0,
+    1.0593000000000001
+   ],
+   [
+    "Lightning Spell Impact 5",
+    0.66,
+    0,
+    1.0593000000000001,
+    true
+   ],
+   [
+    "Lightning Spell Impact 3",
+    0.39,
+    0.24750000000000003,
+    1.3982760000000003
+   ]
+  ]
+ },
+ "storm-15-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "teleport",
+    0.62,
+    0,
+    1.3982760000000003
+   ],
+   [
+    "Lightning Spell Impact 1",
+    1,
+    0,
+    1.3770900000000001
+   ]
+  ]
+ },
+ "storm-15-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Lightning Spell Impact 2",
+    1,
+    0,
+    1.0593000000000001
+   ],
+   [
+    "teleport",
+    0.65,
+    0.01,
+    0.9639630000000001
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0593000000000001
+   ]
+  ]
+ },
+ "storm-16-cast": {
+  "length": 0.61,
+  "layers": [
+   [
+    "metal-ringing",
+    0.77,
+    0,
+    1.09395
+   ],
+   [
+    "Lightning Spell Impact 1",
+    0.66,
+    0,
+    1.09395,
+    true
+   ],
+   [
+    "Lightning Spell Impact 4",
+    0.39,
+    0.3355,
+    1.4440140000000001
+   ]
+  ]
+ },
+ "storm-16-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "metal-ringing",
+    0.62,
+    0,
+    1.4440140000000001
+   ],
+   [
+    "Lightning Spell Impact 2",
+    1,
+    0,
+    1.422135
+   ]
+  ]
+ },
+ "storm-16-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Lightning Spell Impact 3",
+    1,
+    0,
+    1.09395
+   ],
+   [
+    "metal-ringing",
+    0.65,
+    0.01,
+    0.9954945000000001
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.09395
+   ]
+  ]
+ },
+ "storm-17-cast": {
+  "length": 0.5,
+  "layers": [
+   [
+    "bite-small2",
+    0.77,
+    0,
+    0.99
+   ],
+   [
+    "Lightning Spell Impact 2",
+    0.66,
+    0,
+    0.99,
+    true
+   ],
+   [
+    "Lightning Spell Impact 5",
+    0.39,
+    0.275,
+    1.3068
+   ]
+  ]
+ },
+ "storm-17-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "bite-small2",
+    0.62,
+    0,
+    1.3068
+   ],
+   [
+    "Lightning Spell Impact 3",
+    1,
+    0,
+    1.287
+   ]
+  ]
+ },
+ "storm-17-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Lightning Spell Impact 4",
+    1,
+    0,
+    0.99
+   ],
+   [
+    "bite-small2",
+    0.65,
+    0.01,
+    0.9009
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    0.99
+   ]
+  ]
+ },
+ "storm-18-cast": {
+  "length": 0.59,
+  "layers": [
+   [
+    "shade3",
+    0.77,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "Lightning Spell Impact 3",
+    0.66,
+    0,
+    1.0246499999999998,
+    true
+   ],
+   [
+    "Lightning Spell Impact 1",
+    0.39,
+    0.3245,
+    1.3525379999999998
+   ]
+  ]
+ },
+ "storm-18-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "shade3",
+    0.62,
+    0,
+    1.3525379999999998
+   ],
+   [
+    "Lightning Spell Impact 4",
+    1,
+    0,
+    1.332045
+   ]
+  ]
+ },
+ "storm-18-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Lightning Spell Impact 5",
+    1,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "shade3",
+    0.65,
+    0.01,
+    0.9324314999999999
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0246499999999998
+   ]
+  ]
+ },
+ "storm-19-cast": {
+  "length": 0.7,
+  "layers": [
+   [
+    "Earth Spell Impact 3",
+    0.77,
+    0,
+    0.8774
+   ],
+   [
+    "Lightning Spell Impact 4",
+    0.66,
+    0,
+    0.8774,
+    true
+   ],
+   [
+    "Lightning Spell Impact 2",
+    0.39,
+    0.385,
+    1.158168
+   ]
+  ]
+ },
+ "storm-19-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Lightning Spell Impact 1",
+    1,
+    0,
+    0.8774
+   ],
+   [
+    "Earth Spell Impact 3",
+    0.65,
+    0.01,
+    0.798434
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8774
+   ]
+  ]
+ },
+ "storm-20-cast": {
+  "length": 0.65,
+  "layers": [
+   [
+    "giant4",
+    0.77,
+    0,
+    0.9060999999999999
+   ],
+   [
+    "Lightning Spell Impact 5",
+    0.66,
+    0,
+    0.9060999999999999,
+    true
+   ],
+   [
+    "Lightning Spell Impact 3",
+    0.39,
+    0.35750000000000004,
+    1.196052
+   ]
+  ]
+ },
+ "storm-20-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "giant4",
+    0.62,
+    0,
+    1.196052
+   ],
+   [
+    "Lightning Spell Impact 1",
+    1,
+    0,
+    1.17793
+   ]
+  ]
+ },
+ "storm-20-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Lightning Spell Impact 2",
+    1,
+    0,
+    0.9060999999999999
+   ],
+   [
+    "giant4",
+    0.65,
+    0.01,
+    0.8245509999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.9060999999999999
+   ]
+  ]
+ },
+ "storm-21-cast": {
+  "length": 0.56,
+  "layers": [
+   [
+    "sword-unsheathe2",
+    0.77,
+    0,
+    0.82
+   ],
+   [
+    "Lightning Spell Impact 1",
+    0.66,
+    0,
+    0.82,
+    true
+   ],
+   [
+    "Lightning Spell Impact 4",
+    0.39,
+    0.30800000000000005,
+    1.0824
+   ]
+  ]
+ },
+ "storm-21-hit": {
+  "length": 0.1504,
+  "layers": [
+   [
+    "sword-unsheathe2",
+    0.62,
+    0,
+    1.0824
+   ],
+   [
+    "Lightning Spell Impact 2",
+    1,
+    0,
+    1.066
+   ]
+  ]
+ },
+ "storm-21-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Lightning Spell Impact 3",
+    1,
+    0,
+    0.82
+   ],
+   [
+    "sword-unsheathe2",
+    0.65,
+    0.01,
+    0.7462
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.82
+   ]
+  ]
+ },
+ "storm-22-cast": {
+  "length": 0.67,
+  "layers": [
+   [
+    "Plant Spell Impact 2",
+    0.77,
+    0,
+    0.8486999999999999
+   ],
+   [
+    "Lightning Spell Impact 2",
+    0.66,
+    0,
+    0.8486999999999999,
+    true
+   ],
+   [
+    "Lightning Spell Impact 5",
+    0.39,
+    0.36850000000000005,
+    1.1202839999999998
+   ]
+  ]
+ },
+ "storm-22-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "Plant Spell Impact 2",
+    0.62,
+    0,
+    1.1202839999999998
+   ],
+   [
+    "Lightning Spell Impact 3",
+    1,
+    0,
+    1.10331
+   ]
+  ]
+ },
+ "storm-22-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Lightning Spell Impact 4",
+    1,
+    0,
+    0.8486999999999999
+   ],
+   [
+    "Plant Spell Impact 2",
+    0.65,
+    0.01,
+    0.7723169999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8486999999999999
+   ]
+  ]
+ },
+ "storm-23-cast": {
+  "length": 0.79,
+  "layers": [
+   [
+    "GravityBomb_03",
+    0.77,
+    0,
+    0.8774
+   ],
+   [
+    "Lightning Spell Impact 3",
+    0.66,
+    0,
+    0.8774,
+    true
+   ],
+   [
+    "Lightning Spell Impact 1",
+    0.39,
+    0.43450000000000005,
+    1.158168
+   ]
+  ]
+ },
+ "storm-23-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Lightning Spell Impact 5",
+    1,
+    0,
+    0.8774
+   ],
+   [
+    "GravityBomb_03",
+    0.65,
+    0.01,
+    0.798434
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8774
+   ]
+  ]
+ },
+ "storm-24-cast": {
+  "length": 0.61,
+  "layers": [
+   [
+    "magical_7_0",
+    0.77,
+    0,
+    0.9060999999999999
+   ],
+   [
+    "Lightning Spell Impact 4",
+    0.66,
+    0,
+    0.9060999999999999,
+    true
+   ],
+   [
+    "Lightning Spell Impact 2",
+    0.39,
+    0.3355,
+    1.196052
+   ]
+  ]
+ },
+ "storm-24-hit": {
+  "length": 0.188,
+  "layers": [
+   [
+    "magical_7_0",
+    0.62,
+    0,
+    1.196052
+   ],
+   [
+    "Lightning Spell Impact 5",
+    1,
+    0,
+    1.17793
+   ]
+  ]
+ },
+ "storm-24-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Lightning Spell Impact 1",
+    1,
+    0,
+    0.9060999999999999
+   ],
+   [
+    "magical_7_0",
+    0.65,
+    0.01,
+    0.8245509999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.9060999999999999
+   ]
+  ]
+ },
+ "storm-25-cast": {
+  "length": 0.72,
+  "layers": [
+   [
+    "Break_02",
+    0.77,
+    0,
+    0.82
+   ],
+   [
+    "Lightning Spell Impact 5",
+    0.66,
+    0,
+    0.82,
+    true
+   ],
+   [
+    "Lightning Spell Impact 3",
+    0.39,
+    0.396,
+    1.0824
+   ]
+  ]
+ },
+ "storm-25-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "Break_02",
+    0.62,
+    0,
+    1.0824
+   ],
+   [
+    "Lightning Spell Impact 1",
+    1,
+    0,
+    1.066
+   ]
+  ]
+ },
+ "storm-25-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Lightning Spell Impact 2",
+    1,
+    0,
+    0.82
+   ],
+   [
+    "Break_02",
+    0.65,
+    0.01,
+    0.7462
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.82
+   ]
+  ]
+ },
+ "storm-26-cast": {
+  "length": 0.63,
+  "layers": [
+   [
+    "healing",
+    0.77,
+    0,
+    0.8486999999999999
+   ],
+   [
+    "Lightning Spell Impact 1",
+    0.66,
+    0,
+    0.8486999999999999,
+    true
+   ],
+   [
+    "Lightning Spell Impact 4",
+    0.39,
+    0.34650000000000003,
+    1.1202839999999998
+   ]
+  ]
+ },
+ "storm-26-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "healing",
+    0.62,
+    0,
+    1.1202839999999998
+   ],
+   [
+    "Lightning Spell Impact 2",
+    1,
+    0,
+    1.10331
+   ]
+  ]
+ },
+ "storm-26-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Lightning Spell Impact 3",
+    1,
+    0,
+    0.8486999999999999
+   ],
+   [
+    "healing",
+    0.65,
+    0.01,
+    0.7723169999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8486999999999999
+   ]
+  ]
+ },
+ "storm-27-cast": {
+  "length": 0.63,
+  "layers": [
+   [
+    "explosion_crunch_002",
+    0.77,
+    0,
+    0.8774
+   ],
+   [
+    "Lightning Spell Impact 2",
+    0.66,
+    0,
+    0.8774,
+    true
+   ],
+   [
+    "Lightning Spell Impact 5",
+    0.39,
+    0.34650000000000003,
+    1.158168
+   ]
+  ]
+ },
+ "storm-27-hit": {
+  "length": 0.1974,
+  "layers": [
+   [
+    "explosion_crunch_002",
+    0.62,
+    0,
+    1.158168
+   ],
+   [
+    "Lightning Spell Impact 3",
+    1,
+    0,
+    1.14062
+   ]
+  ]
+ },
+ "storm-27-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Lightning Spell Impact 4",
+    1,
+    0,
+    0.8774
+   ],
+   [
+    "explosion_crunch_002",
+    0.65,
+    0.01,
+    0.798434
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8774
+   ]
+  ]
+ },
+ "water-01-cast": {
+  "length": 0.35,
+  "layers": [
+   [
+    "swing2",
+    0.77,
+    0,
+    1.15
+   ],
+   [
+    "Water Spell Impact 1",
+    0.66,
+    0,
+    1.15,
+    true
+   ],
+   [
+    "Water Spell Impact 4",
+    0.39,
+    0.1925,
+    1.518
+   ]
+  ]
+ },
+ "water-01-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Water Spell Impact 3",
+    1,
+    0,
+    1.15
+   ],
+   [
+    "swing2",
+    0.65,
+    0.01,
+    1.0465
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.15
+   ]
+  ]
+ },
+ "water-02-cast": {
+  "length": 0.42,
+  "layers": [
+   [
+    "knifeSlice",
+    0.77,
+    0,
+    1.1902499999999998
+   ],
+   [
+    "Water Spell Impact 2",
+    0.66,
+    0,
+    1.1902499999999998,
+    true
+   ],
+   [
+    "Water Spell Impact 5",
+    0.39,
+    0.231,
+    1.57113
+   ]
+  ]
+ },
+ "water-02-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "knifeSlice",
+    0.62,
+    0,
+    1.57113
+   ],
+   [
+    "Water Spell Impact 3",
+    1,
+    0,
+    1.5473249999999998
+   ]
+  ]
+ },
+ "water-02-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Water Spell Impact 4",
+    1,
+    0,
+    1.1902499999999998
+   ],
+   [
+    "knifeSlice",
+    0.65,
+    0.01,
+    1.0831274999999998
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.1902499999999998
+   ]
+  ]
+ },
+ "water-03-cast": {
+  "length": 0.33,
+  "layers": [
+   [
+    "swing3",
+    0.77,
+    0,
+    1.2305
+   ],
+   [
+    "Water Spell Impact 3",
+    0.66,
+    0,
+    1.2305,
+    true
+   ],
+   [
+    "Water Spell Impact 1",
+    0.39,
+    0.18150000000000002,
+    1.62426
+   ]
+  ]
+ },
+ "water-03-hit": {
+  "length": 0.1786,
+  "layers": [
+   [
+    "swing3",
+    0.62,
+    0,
+    1.62426
+   ],
+   [
+    "Water Spell Impact 4",
+    1,
+    0,
+    1.59965
+   ]
+  ]
+ },
+ "water-03-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Water Spell Impact 5",
+    1,
+    0,
+    1.2305
+   ],
+   [
+    "swing3",
+    0.65,
+    0.01,
+    1.119755
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.2305
+   ]
+  ]
+ },
+ "water-04-cast": {
+  "length": 0.52,
+  "layers": [
+   [
+    "magical_2",
+    0.77,
+    0,
+    1.2707499999999998
+   ],
+   [
+    "Water Spell Impact 4",
+    0.66,
+    0,
+    1.2707499999999998,
+    true
+   ],
+   [
+    "Water Spell Impact 2",
+    0.39,
+    0.28600000000000003,
+    1.67739
+   ]
+  ]
+ },
+ "water-04-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Water Spell Impact 1",
+    1,
+    0,
+    1.2707499999999998
+   ],
+   [
+    "magical_2",
+    0.65,
+    0.01,
+    1.1563824999999999
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.2707499999999998
+   ]
+  ]
+ },
+ "water-05-cast": {
+  "length": 0.37,
+  "layers": [
+   [
+    "metal-small2",
+    0.77,
+    0,
+    1.15
+   ],
+   [
+    "Water Spell Impact 5",
+    0.66,
+    0,
+    1.15,
+    true
+   ],
+   [
+    "Water Spell Impact 3",
+    0.39,
+    0.20350000000000001,
+    1.518
+   ]
+  ]
+ },
+ "water-05-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "metal-small2",
+    0.62,
+    0,
+    1.518
+   ],
+   [
+    "Water Spell Impact 1",
+    1,
+    0,
+    1.4949999999999999
+   ]
+  ]
+ },
+ "water-05-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Water Spell Impact 2",
+    1,
+    0,
+    1.15
+   ],
+   [
+    "metal-small2",
+    0.65,
+    0.01,
+    1.0465
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.15
+   ]
+  ]
+ },
+ "water-06-cast": {
+  "length": 0.48,
+  "layers": [
+   [
+    "bubble3",
+    0.77,
+    0,
+    1.1902499999999998
+   ],
+   [
+    "Water Spell Impact 1",
+    0.66,
+    0,
+    1.1902499999999998,
+    true
+   ],
+   [
+    "Water Spell Impact 4",
+    0.39,
+    0.264,
+    1.57113
+   ]
+  ]
+ },
+ "water-06-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "bubble3",
+    0.62,
+    0,
+    1.57113
+   ],
+   [
+    "Water Spell Impact 2",
+    1,
+    0,
+    1.5473249999999998
+   ]
+  ]
+ },
+ "water-06-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Water Spell Impact 3",
+    1,
+    0,
+    1.1902499999999998
+   ],
+   [
+    "bubble3",
+    0.65,
+    0.01,
+    1.0831274999999998
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.1902499999999998
+   ]
+  ]
+ },
+ "water-07-cast": {
+  "length": 0.42,
+  "layers": [
+   [
+    "magical_4",
+    0.77,
+    0,
+    1.2305
+   ],
+   [
+    "Water Spell Impact 2",
+    0.66,
+    0,
+    1.2305,
+    true
+   ],
+   [
+    "Water Spell Impact 5",
+    0.39,
+    0.231,
+    1.62426
+   ]
+  ]
+ },
+ "water-07-hit": {
+  "length": 0.1692,
+  "layers": [
+   [
+    "magical_4",
+    0.62,
+    0,
+    1.62426
+   ],
+   [
+    "Water Spell Impact 3",
+    1,
+    0,
+    1.59965
+   ]
+  ]
+ },
+ "water-07-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Water Spell Impact 4",
+    1,
+    0,
+    1.2305
+   ],
+   [
+    "magical_4",
+    0.65,
+    0.01,
+    1.119755
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.2305
+   ]
+  ]
+ },
+ "water-08-cast": {
+  "length": 0.76,
+  "layers": [
+   [
+    "Water Spell Impact 4",
+    0.77,
+    0,
+    1.2707499999999998
+   ],
+   [
+    "Water Spell Impact 3",
+    0.66,
+    0,
+    1.2707499999999998,
+    true
+   ],
+   [
+    "Water Spell Impact 1",
+    0.39,
+    0.41800000000000004,
+    1.67739
+   ]
+  ]
+ },
+ "beast-water-impact": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Water Spell Impact 5",
+    1,
+    0,
+    1.2707499999999998
+   ],
+   [
+    "Water Spell Impact 4",
+    0.65,
+    0.01,
+    1.1563824999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    1.2707499999999998
+   ]
+  ]
+ },
+ "water-09-cast": {
+  "length": 0.46,
+  "layers": [
+   [
+    "knifeSlice2",
+    0.77,
+    0,
+    1.15
+   ],
+   [
+    "Water Spell Impact 4",
+    0.66,
+    0,
+    1.15,
+    true
+   ],
+   [
+    "Water Spell Impact 2",
+    0.39,
+    0.25300000000000006,
+    1.518
+   ]
+  ]
+ },
+ "water-09-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "knifeSlice2",
+    0.62,
+    0,
+    1.518
+   ],
+   [
+    "Water Spell Impact 5",
+    1,
+    0,
+    1.4949999999999999
+   ]
+  ]
+ },
+ "water-09-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Water Spell Impact 1",
+    1,
+    0,
+    1.15
+   ],
+   [
+    "knifeSlice2",
+    0.65,
+    0.01,
+    1.0465
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.15
+   ]
+  ]
+ },
+ "water-10-cast": {
+  "length": 0.54,
+  "layers": [
+   [
+    "Wind Spell Impact 3",
+    0.77,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "Water Spell Impact 5",
+    0.66,
+    0,
+    1.0246499999999998,
+    true
+   ],
+   [
+    "Water Spell Impact 3",
+    0.39,
+    0.29700000000000004,
+    1.3525379999999998
+   ]
+  ]
+ },
+ "water-10-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "Wind Spell Impact 3",
+    0.62,
+    0,
+    1.3525379999999998
+   ],
+   [
+    "Water Spell Impact 1",
+    1,
+    0,
+    1.332045
+   ]
+  ]
+ },
+ "water-10-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Water Spell Impact 2",
+    1,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "Wind Spell Impact 3",
+    0.65,
+    0.01,
+    0.9324314999999999
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0246499999999998
+   ]
+  ]
+ },
+ "water-11-cast": {
+  "length": 0.67,
+  "layers": [
+   [
+    "BreakGlass_02",
+    0.77,
+    0,
+    1.0593000000000001
+   ],
+   [
+    "Water Spell Impact 1",
+    0.66,
+    0,
+    1.0593000000000001,
+    true
+   ],
+   [
+    "Water Spell Impact 4",
+    0.39,
+    0.36850000000000005,
+    1.3982760000000003
+   ]
+  ]
+ },
+ "water-11-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "BreakGlass_02",
+    0.62,
+    0,
+    1.3982760000000003
+   ],
+   [
+    "Water Spell Impact 2",
+    1,
+    0,
+    1.3770900000000001
+   ]
+  ]
+ },
+ "water-11-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Water Spell Impact 3",
+    1,
+    0,
+    1.0593000000000001
+   ],
+   [
+    "BreakGlass_02",
+    0.65,
+    0.01,
+    0.9639630000000001
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0593000000000001
+   ]
+  ]
+ },
+ "water-12-cast": {
+  "length": 0.5,
+  "layers": [
+   [
+    "Wind Spell Impact 1",
+    0.77,
+    0,
+    1.09395
+   ],
+   [
+    "Water Spell Impact 2",
+    0.66,
+    0,
+    1.09395,
+    true
+   ],
+   [
+    "Water Spell Impact 5",
+    0.39,
+    0.275,
+    1.4440140000000001
+   ]
+  ]
+ },
+ "water-12-hit": {
+  "length": 0.2162,
+  "layers": [
+   [
+    "Wind Spell Impact 1",
+    0.62,
+    0,
+    1.4440140000000001
+   ],
+   [
+    "Water Spell Impact 3",
+    1,
+    0,
+    1.422135
+   ]
+  ]
+ },
+ "water-12-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Water Spell Impact 4",
+    1,
+    0,
+    1.09395
+   ],
+   [
+    "Wind Spell Impact 1",
+    0.65,
+    0.01,
+    0.9954945000000001
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.09395
+   ]
+  ]
+ },
+ "water-13-cast": {
+  "length": 0.58,
+  "layers": [
+   [
+    "magical_5",
+    0.77,
+    0,
+    0.99
+   ],
+   [
+    "Water Spell Impact 3",
+    0.66,
+    0,
+    0.99,
+    true
+   ],
+   [
+    "Water Spell Impact 1",
+    0.39,
+    0.319,
+    1.3068
+   ]
+  ]
+ },
+ "water-13-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "magical_5",
+    0.62,
+    0,
+    1.3068
+   ],
+   [
+    "Water Spell Impact 4",
+    1,
+    0,
+    1.287
+   ]
+  ]
+ },
+ "water-13-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Water Spell Impact 5",
+    1,
+    0,
+    0.99
+   ],
+   [
+    "magical_5",
+    0.65,
+    0.01,
+    0.9009
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    0.99
+   ]
+  ]
+ },
+ "water-14-cast": {
+  "length": 0.57,
+  "layers": [
+   [
+    "chainmail2",
+    0.77,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "Water Spell Impact 4",
+    0.66,
+    0,
+    1.0246499999999998,
+    true
+   ],
+   [
+    "Water Spell Impact 2",
+    0.39,
+    0.3135,
+    1.3525379999999998
+   ]
+  ]
+ },
+ "water-14-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "chainmail2",
+    0.62,
+    0,
+    1.3525379999999998
+   ],
+   [
+    "Water Spell Impact 5",
+    1,
+    0,
+    1.332045
+   ]
+  ]
+ },
+ "water-14-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Water Spell Impact 1",
+    1,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "chainmail2",
+    0.65,
+    0.01,
+    0.9324314999999999
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0246499999999998
+   ]
+  ]
+ },
+ "water-15-cast": {
+  "length": 0.52,
+  "layers": [
+   [
+    "teleport",
+    0.77,
+    0,
+    1.0593000000000001
+   ],
+   [
+    "Water Spell Impact 5",
+    0.66,
+    0,
+    1.0593000000000001,
+    true
+   ],
+   [
+    "Water Spell Impact 3",
+    0.39,
+    0.28600000000000003,
+    1.3982760000000003
+   ]
+  ]
+ },
+ "water-15-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "teleport",
+    0.62,
+    0,
+    1.3982760000000003
+   ],
+   [
+    "Water Spell Impact 1",
+    1,
+    0,
+    1.3770900000000001
+   ]
+  ]
+ },
+ "water-15-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Water Spell Impact 2",
+    1,
+    0,
+    1.0593000000000001
+   ],
+   [
+    "teleport",
+    0.65,
+    0.01,
+    0.9639630000000001
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0593000000000001
+   ]
+  ]
+ },
+ "water-16-cast": {
+  "length": 0.71,
+  "layers": [
+   [
+    "metal-ringing",
+    0.77,
+    0,
+    1.09395
+   ],
+   [
+    "Water Spell Impact 1",
+    0.66,
+    0,
+    1.09395,
+    true
+   ],
+   [
+    "Water Spell Impact 4",
+    0.39,
+    0.3905,
+    1.4440140000000001
+   ]
+  ]
+ },
+ "water-16-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "metal-ringing",
+    0.62,
+    0,
+    1.4440140000000001
+   ],
+   [
+    "Water Spell Impact 2",
+    1,
+    0,
+    1.422135
+   ]
+  ]
+ },
+ "water-16-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Water Spell Impact 3",
+    1,
+    0,
+    1.09395
+   ],
+   [
+    "metal-ringing",
+    0.65,
+    0.01,
+    0.9954945000000001
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.09395
+   ]
+  ]
+ },
+ "water-17-cast": {
+  "length": 0.58,
+  "layers": [
+   [
+    "bite-small2",
+    0.77,
+    0,
+    0.99
+   ],
+   [
+    "Water Spell Impact 2",
+    0.66,
+    0,
+    0.99,
+    true
+   ],
+   [
+    "Water Spell Impact 5",
+    0.39,
+    0.319,
+    1.3068
+   ]
+  ]
+ },
+ "water-17-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "bite-small2",
+    0.62,
+    0,
+    1.3068
+   ],
+   [
+    "Water Spell Impact 3",
+    1,
+    0,
+    1.287
+   ]
+  ]
+ },
+ "water-17-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Water Spell Impact 4",
+    1,
+    0,
+    0.99
+   ],
+   [
+    "bite-small2",
+    0.65,
+    0.01,
+    0.9009
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    0.99
+   ]
+  ]
+ },
+ "water-18-cast": {
+  "length": 0.69,
+  "layers": [
+   [
+    "shade3",
+    0.77,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "Water Spell Impact 3",
+    0.66,
+    0,
+    1.0246499999999998,
+    true
+   ],
+   [
+    "Water Spell Impact 1",
+    0.39,
+    0.3795,
+    1.3525379999999998
+   ]
+  ]
+ },
+ "water-18-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "shade3",
+    0.62,
+    0,
+    1.3525379999999998
+   ],
+   [
+    "Water Spell Impact 4",
+    1,
+    0,
+    1.332045
+   ]
+  ]
+ },
+ "water-18-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Water Spell Impact 5",
+    1,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "shade3",
+    0.65,
+    0.01,
+    0.9324314999999999
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0246499999999998
+   ]
+  ]
+ },
+ "water-19-cast": {
+  "length": 0.81,
+  "layers": [
+   [
+    "Earth Spell Impact 3",
+    0.77,
+    0,
+    0.8774
+   ],
+   [
+    "Water Spell Impact 4",
+    0.66,
+    0,
+    0.8774,
+    true
+   ],
+   [
+    "Water Spell Impact 2",
+    0.39,
+    0.44550000000000006,
+    1.158168
+   ]
+  ]
+ },
+ "water-19-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Water Spell Impact 1",
+    1,
+    0,
+    0.8774
+   ],
+   [
+    "Earth Spell Impact 3",
+    0.65,
+    0.01,
+    0.798434
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8774
+   ]
+  ]
+ },
+ "water-20-cast": {
+  "length": 0.75,
+  "layers": [
+   [
+    "giant4",
+    0.77,
+    0,
+    0.9060999999999999
+   ],
+   [
+    "Water Spell Impact 5",
+    0.66,
+    0,
+    0.9060999999999999,
+    true
+   ],
+   [
+    "Water Spell Impact 3",
+    0.39,
+    0.41250000000000003,
+    1.196052
+   ]
+  ]
+ },
+ "water-20-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "giant4",
+    0.62,
+    0,
+    1.196052
+   ],
+   [
+    "Water Spell Impact 1",
+    1,
+    0,
+    1.17793
+   ]
+  ]
+ },
+ "water-20-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Water Spell Impact 2",
+    1,
+    0,
+    0.9060999999999999
+   ],
+   [
+    "giant4",
+    0.65,
+    0.01,
+    0.8245509999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.9060999999999999
+   ]
+  ]
+ },
+ "water-21-cast": {
+  "length": 0.64,
+  "layers": [
+   [
+    "sword-unsheathe2",
+    0.77,
+    0,
+    0.82
+   ],
+   [
+    "Water Spell Impact 1",
+    0.66,
+    0,
+    0.82,
+    true
+   ],
+   [
+    "Water Spell Impact 4",
+    0.39,
+    0.35200000000000004,
+    1.0824
+   ]
+  ]
+ },
+ "water-21-hit": {
+  "length": 0.1692,
+  "layers": [
+   [
+    "sword-unsheathe2",
+    0.62,
+    0,
+    1.0824
+   ],
+   [
+    "Water Spell Impact 2",
+    1,
+    0,
+    1.066
+   ]
+  ]
+ },
+ "water-21-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Water Spell Impact 3",
+    1,
+    0,
+    0.82
+   ],
+   [
+    "sword-unsheathe2",
+    0.65,
+    0.01,
+    0.7462
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.82
+   ]
+  ]
+ },
+ "water-22-cast": {
+  "length": 0.77,
+  "layers": [
+   [
+    "Plant Spell Impact 2",
+    0.77,
+    0,
+    0.8486999999999999
+   ],
+   [
+    "Water Spell Impact 2",
+    0.66,
+    0,
+    0.8486999999999999,
+    true
+   ],
+   [
+    "Water Spell Impact 5",
+    0.39,
+    0.42350000000000004,
+    1.1202839999999998
+   ]
+  ]
+ },
+ "water-22-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "Plant Spell Impact 2",
+    0.62,
+    0,
+    1.1202839999999998
+   ],
+   [
+    "Water Spell Impact 3",
+    1,
+    0,
+    1.10331
+   ]
+  ]
+ },
+ "water-22-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Water Spell Impact 4",
+    1,
+    0,
+    0.8486999999999999
+   ],
+   [
+    "Plant Spell Impact 2",
+    0.65,
+    0.01,
+    0.7723169999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8486999999999999
+   ]
+  ]
+ },
+ "water-23-cast": {
+  "length": 0.92,
+  "layers": [
+   [
+    "GravityBomb_03",
+    0.77,
+    0,
+    0.8774
+   ],
+   [
+    "Water Spell Impact 3",
+    0.66,
+    0,
+    0.8774,
+    true
+   ],
+   [
+    "Water Spell Impact 1",
+    0.39,
+    0.5060000000000001,
+    1.158168
+   ]
+  ]
+ },
+ "water-23-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Water Spell Impact 5",
+    1,
+    0,
+    0.8774
+   ],
+   [
+    "GravityBomb_03",
+    0.65,
+    0.01,
+    0.798434
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8774
+   ]
+  ]
+ },
+ "water-24-cast": {
+  "length": 0.71,
+  "layers": [
+   [
+    "magical_7_0",
+    0.77,
+    0,
+    0.9060999999999999
+   ],
+   [
+    "Water Spell Impact 4",
+    0.66,
+    0,
+    0.9060999999999999,
+    true
+   ],
+   [
+    "Water Spell Impact 2",
+    0.39,
+    0.3905,
+    1.196052
+   ]
+  ]
+ },
+ "water-24-hit": {
+  "length": 0.2162,
+  "layers": [
+   [
+    "magical_7_0",
+    0.62,
+    0,
+    1.196052
+   ],
+   [
+    "Water Spell Impact 5",
+    1,
+    0,
+    1.17793
+   ]
+  ]
+ },
+ "water-24-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Water Spell Impact 1",
+    1,
+    0,
+    0.9060999999999999
+   ],
+   [
+    "magical_7_0",
+    0.65,
+    0.01,
+    0.8245509999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.9060999999999999
+   ]
+  ]
+ },
+ "water-25-cast": {
+  "length": 0.83,
+  "layers": [
+   [
+    "Break_02",
+    0.77,
+    0,
+    0.82
+   ],
+   [
+    "Water Spell Impact 5",
+    0.66,
+    0,
+    0.82,
+    true
+   ],
+   [
+    "Water Spell Impact 3",
+    0.39,
+    0.4565,
+    1.0824
+   ]
+  ]
+ },
+ "water-25-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "Break_02",
+    0.62,
+    0,
+    1.0824
+   ],
+   [
+    "Water Spell Impact 1",
+    1,
+    0,
+    1.066
+   ]
+  ]
+ },
+ "water-25-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Water Spell Impact 2",
+    1,
+    0,
+    0.82
+   ],
+   [
+    "Break_02",
+    0.65,
+    0.01,
+    0.7462
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.82
+   ]
+  ]
+ },
+ "water-26-cast": {
+  "length": 0.73,
+  "layers": [
+   [
+    "healing",
+    0.77,
+    0,
+    0.8486999999999999
+   ],
+   [
+    "Water Spell Impact 1",
+    0.66,
+    0,
+    0.8486999999999999,
+    true
+   ],
+   [
+    "Water Spell Impact 4",
+    0.39,
+    0.4015,
+    1.1202839999999998
+   ]
+  ]
+ },
+ "water-26-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "healing",
+    0.62,
+    0,
+    1.1202839999999998
+   ],
+   [
+    "Water Spell Impact 2",
+    1,
+    0,
+    1.10331
+   ]
+  ]
+ },
+ "water-26-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Water Spell Impact 3",
+    1,
+    0,
+    0.8486999999999999
+   ],
+   [
+    "healing",
+    0.65,
+    0.01,
+    0.7723169999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8486999999999999
+   ]
+  ]
+ },
+ "water-27-cast": {
+  "length": 0.73,
+  "layers": [
+   [
+    "explosion_crunch_002",
+    0.77,
+    0,
+    0.8774
+   ],
+   [
+    "Water Spell Impact 2",
+    0.66,
+    0,
+    0.8774,
+    true
+   ],
+   [
+    "Water Spell Impact 5",
+    0.39,
+    0.4015,
+    1.158168
+   ]
+  ]
+ },
+ "water-27-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "explosion_crunch_002",
+    0.62,
+    0,
+    1.158168
+   ],
+   [
+    "Water Spell Impact 3",
+    1,
+    0,
+    1.14062
+   ]
+  ]
+ },
+ "water-27-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Water Spell Impact 4",
+    1,
+    0,
+    0.8774
+   ],
+   [
+    "explosion_crunch_002",
+    0.65,
+    0.01,
+    0.798434
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8774
+   ]
+  ]
+ },
+ "wind-01-cast": {
+  "length": 0.32,
+  "layers": [
+   [
+    "swing2",
+    0.77,
+    0,
+    1.15
+   ],
+   [
+    "Wind Spell Impact 1",
+    0.66,
+    0,
+    1.15,
+    true
+   ],
+   [
+    "Wind Spell Impact 4",
+    0.39,
+    0.17600000000000002,
+    1.518
+   ]
+  ]
+ },
+ "wind-01-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Wind Spell Impact 3",
+    1,
+    0,
+    1.15
+   ],
+   [
+    "swing2",
+    0.65,
+    0.01,
+    1.0465
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.15
+   ]
+  ]
+ },
+ "wind-02-cast": {
+  "length": 0.38,
+  "layers": [
+   [
+    "knifeSlice",
+    0.77,
+    0,
+    1.1902499999999998
+   ],
+   [
+    "Wind Spell Impact 2",
+    0.66,
+    0,
+    1.1902499999999998,
+    true
+   ],
+   [
+    "Wind Spell Impact 5",
+    0.39,
+    0.20900000000000002,
+    1.57113
+   ]
+  ]
+ },
+ "wind-02-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "knifeSlice",
+    0.62,
+    0,
+    1.57113
+   ],
+   [
+    "Wind Spell Impact 3",
+    1,
+    0,
+    1.5473249999999998
+   ]
+  ]
+ },
+ "wind-02-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Wind Spell Impact 4",
+    1,
+    0,
+    1.1902499999999998
+   ],
+   [
+    "knifeSlice",
+    0.65,
+    0.01,
+    1.0831274999999998
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.1902499999999998
+   ]
+  ]
+ },
+ "wind-03-cast": {
+  "length": 0.3,
+  "layers": [
+   [
+    "swing3",
+    0.77,
+    0,
+    1.2305
+   ],
+   [
+    "Wind Spell Impact 3",
+    0.66,
+    0,
+    1.2305,
+    true
+   ],
+   [
+    "Wind Spell Impact 1",
+    0.39,
+    0.165,
+    1.62426
+   ]
+  ]
+ },
+ "wind-03-hit": {
+  "length": 0.1598,
+  "layers": [
+   [
+    "swing3",
+    0.62,
+    0,
+    1.62426
+   ],
+   [
+    "Wind Spell Impact 4",
+    1,
+    0,
+    1.59965
+   ]
+  ]
+ },
+ "wind-03-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Wind Spell Impact 5",
+    1,
+    0,
+    1.2305
+   ],
+   [
+    "swing3",
+    0.65,
+    0.01,
+    1.119755
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.2305
+   ]
+  ]
+ },
+ "wind-04-cast": {
+  "length": 0.47,
+  "layers": [
+   [
+    "magical_2",
+    0.77,
+    0,
+    1.2707499999999998
+   ],
+   [
+    "Wind Spell Impact 4",
+    0.66,
+    0,
+    1.2707499999999998,
+    true
+   ],
+   [
+    "Wind Spell Impact 2",
+    0.39,
+    0.2585,
+    1.67739
+   ]
+  ]
+ },
+ "wind-04-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Wind Spell Impact 1",
+    1,
+    0,
+    1.2707499999999998
+   ],
+   [
+    "magical_2",
+    0.65,
+    0.01,
+    1.1563824999999999
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.2707499999999998
+   ]
+  ]
+ },
+ "wind-05-cast": {
+  "length": 0.34,
+  "layers": [
+   [
+    "metal-small2",
+    0.77,
+    0,
+    1.15
+   ],
+   [
+    "Wind Spell Impact 5",
+    0.66,
+    0,
+    1.15,
+    true
+   ],
+   [
+    "Wind Spell Impact 3",
+    0.39,
+    0.18700000000000003,
+    1.518
+   ]
+  ]
+ },
+ "wind-05-hit": {
+  "length": 0.2256,
+  "layers": [
+   [
+    "metal-small2",
+    0.62,
+    0,
+    1.518
+   ],
+   [
+    "Wind Spell Impact 1",
+    1,
+    0,
+    1.4949999999999999
+   ]
+  ]
+ },
+ "wind-05-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Wind Spell Impact 2",
+    1,
+    0,
+    1.15
+   ],
+   [
+    "metal-small2",
+    0.65,
+    0.01,
+    1.0465
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.15
+   ]
+  ]
+ },
+ "wind-06-cast": {
+  "length": 0.43,
+  "layers": [
+   [
+    "bubble3",
+    0.77,
+    0,
+    1.1902499999999998
+   ],
+   [
+    "Wind Spell Impact 1",
+    0.66,
+    0,
+    1.1902499999999998,
+    true
+   ],
+   [
+    "Wind Spell Impact 4",
+    0.39,
+    0.23650000000000002,
+    1.57113
+   ]
+  ]
+ },
+ "wind-06-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "bubble3",
+    0.62,
+    0,
+    1.57113
+   ],
+   [
+    "Wind Spell Impact 2",
+    1,
+    0,
+    1.5473249999999998
+   ]
+  ]
+ },
+ "wind-06-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Wind Spell Impact 3",
+    1,
+    0,
+    1.1902499999999998
+   ],
+   [
+    "bubble3",
+    0.65,
+    0.01,
+    1.0831274999999998
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.1902499999999998
+   ]
+  ]
+ },
+ "wind-07-cast": {
+  "length": 0.38,
+  "layers": [
+   [
+    "magical_4",
+    0.77,
+    0,
+    1.2305
+   ],
+   [
+    "Wind Spell Impact 2",
+    0.66,
+    0,
+    1.2305,
+    true
+   ],
+   [
+    "Wind Spell Impact 5",
+    0.39,
+    0.20900000000000002,
+    1.62426
+   ]
+  ]
+ },
+ "wind-07-hit": {
+  "length": 0.1504,
+  "layers": [
+   [
+    "magical_4",
+    0.62,
+    0,
+    1.62426
+   ],
+   [
+    "Wind Spell Impact 3",
+    1,
+    0,
+    1.59965
+   ]
+  ]
+ },
+ "wind-07-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Wind Spell Impact 4",
+    1,
+    0,
+    1.2305
+   ],
+   [
+    "magical_4",
+    0.65,
+    0.01,
+    1.119755
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.2305
+   ]
+  ]
+ },
+ "wind-08-cast": {
+  "length": 0.39,
+  "layers": [
+   [
+    "cloth-heavy",
+    0.45,
+    0,
+    0.77
+   ],
+   [
+    "Wind Spell Impact 3",
+    0.9,
+    0,
+    1.3,
+    true
+   ],
+   [
+    "swing3",
+    1,
+    0.2,
+    1.05
+   ]
+  ]
+ },
+ "beast-wind-impact": {
+  "length": 0.525,
+  "layers": [
+   [
+    "impact_punch_heavy_001",
+    1
+   ],
+   [
+    "knifeSlice2",
+    0.7,
+    0,
+    1.15
+   ],
+   [
+    "Wind Spell Impact 1",
+    0.95,
+    0.035,
+    0.78
+   ],
+   [
+    "Wind Spell Impact 5",
+    0.85,
+    0.19,
+    1.28,
+    true
+   ]
+  ]
+ },
+ "beast-wind-slam": {
+  "length": 0.34,
+  "layers": [
+   [
+    "explosion_crunch_000",
+    0.94,
+    0,
+    1.2
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.88,
+    0,
+    1.15
+   ],
+   [
+    "Earth Spell Impact 4",
+    0.73,
+    0.015,
+    1.25
+   ]
+  ]
+ },
+ "wind-09-cast": {
+  "length": 0.41,
+  "layers": [
+   [
+    "knifeSlice2",
+    0.77,
+    0,
+    1.15
+   ],
+   [
+    "Wind Spell Impact 4",
+    0.66,
+    0,
+    1.15,
+    true
+   ],
+   [
+    "Wind Spell Impact 2",
+    0.39,
+    0.2255,
+    1.518
+   ]
+  ]
+ },
+ "wind-09-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "knifeSlice2",
+    0.62,
+    0,
+    1.518
+   ],
+   [
+    "Wind Spell Impact 5",
+    1,
+    0,
+    1.4949999999999999
+   ]
+  ]
+ },
+ "wind-09-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Wind Spell Impact 1",
+    1,
+    0,
+    1.15
+   ],
+   [
+    "knifeSlice2",
+    0.65,
+    0.01,
+    1.0465
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.15
+   ]
+  ]
+ },
+ "wind-10-cast": {
+  "length": 0.49,
+  "layers": [
+   [
+    "Wind Spell Impact 3",
+    0.77,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "Wind Spell Impact 5",
+    0.66,
+    0,
+    1.0246499999999998,
+    true
+   ],
+   [
+    "Wind Spell Impact 3",
+    0.39,
+    0.2695,
+    1.3525379999999998
+   ]
+  ]
+ },
+ "wind-10-hit": {
+  "length": 0.2256,
+  "layers": [
+   [
+    "Wind Spell Impact 3",
+    0.62,
+    0,
+    1.3525379999999998
+   ],
+   [
+    "Wind Spell Impact 1",
+    1,
+    0,
+    1.332045
+   ]
+  ]
+ },
+ "wind-10-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Wind Spell Impact 2",
+    1,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "Wind Spell Impact 3",
+    0.65,
+    0.01,
+    0.9324314999999999
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0246499999999998
+   ]
+  ]
+ },
+ "wind-11-cast": {
+  "length": 0.6,
+  "layers": [
+   [
+    "BreakGlass_02",
+    0.77,
+    0,
+    1.0593000000000001
+   ],
+   [
+    "Wind Spell Impact 1",
+    0.66,
+    0,
+    1.0593000000000001,
+    true
+   ],
+   [
+    "Wind Spell Impact 4",
+    0.39,
+    0.33,
+    1.3982760000000003
+   ]
+  ]
+ },
+ "wind-11-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "BreakGlass_02",
+    0.62,
+    0,
+    1.3982760000000003
+   ],
+   [
+    "Wind Spell Impact 2",
+    1,
+    0,
+    1.3770900000000001
+   ]
+  ]
+ },
+ "wind-11-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Wind Spell Impact 3",
+    1,
+    0,
+    1.0593000000000001
+   ],
+   [
+    "BreakGlass_02",
+    0.65,
+    0.01,
+    0.9639630000000001
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0593000000000001
+   ]
+  ]
+ },
+ "wind-12-cast": {
+  "length": 0.45,
+  "layers": [
+   [
+    "Wind Spell Impact 1",
+    0.77,
+    0,
+    1.09395
+   ],
+   [
+    "Wind Spell Impact 2",
+    0.66,
+    0,
+    1.09395,
+    true
+   ],
+   [
+    "Wind Spell Impact 5",
+    0.39,
+    0.24750000000000003,
+    1.4440140000000001
+   ]
+  ]
+ },
+ "wind-12-hit": {
+  "length": 0.188,
+  "layers": [
+   [
+    "Wind Spell Impact 1",
+    0.62,
+    0,
+    1.4440140000000001
+   ],
+   [
+    "Wind Spell Impact 3",
+    1,
+    0,
+    1.422135
+   ]
+  ]
+ },
+ "wind-12-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Wind Spell Impact 4",
+    1,
+    0,
+    1.09395
+   ],
+   [
+    "Wind Spell Impact 1",
+    0.65,
+    0.01,
+    0.9954945000000001
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.09395
+   ]
+  ]
+ },
+ "wind-13-cast": {
+  "length": 0.53,
+  "layers": [
+   [
+    "magical_5",
+    0.77,
+    0,
+    0.99
+   ],
+   [
+    "Wind Spell Impact 3",
+    0.66,
+    0,
+    0.99,
+    true
+   ],
+   [
+    "Wind Spell Impact 1",
+    0.39,
+    0.29150000000000004,
+    1.3068
+   ]
+  ]
+ },
+ "wind-13-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "magical_5",
+    0.62,
+    0,
+    1.3068
+   ],
+   [
+    "Wind Spell Impact 4",
+    1,
+    0,
+    1.287
+   ]
+  ]
+ },
+ "wind-13-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Wind Spell Impact 5",
+    1,
+    0,
+    0.99
+   ],
+   [
+    "magical_5",
+    0.65,
+    0.01,
+    0.9009
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    0.99
+   ]
+  ]
+ },
+ "wind-14-cast": {
+  "length": 0.52,
+  "layers": [
+   [
+    "chainmail2",
+    0.77,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "Wind Spell Impact 4",
+    0.66,
+    0,
+    1.0246499999999998,
+    true
+   ],
+   [
+    "Wind Spell Impact 2",
+    0.39,
+    0.28600000000000003,
+    1.3525379999999998
+   ]
+  ]
+ },
+ "wind-14-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "chainmail2",
+    0.62,
+    0,
+    1.3525379999999998
+   ],
+   [
+    "Wind Spell Impact 5",
+    1,
+    0,
+    1.332045
+   ]
+  ]
+ },
+ "wind-14-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Wind Spell Impact 1",
+    1,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "chainmail2",
+    0.65,
+    0.01,
+    0.9324314999999999
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0246499999999998
+   ]
+  ]
+ },
+ "wind-15-cast": {
+  "length": 0.47,
+  "layers": [
+   [
+    "teleport",
+    0.77,
+    0,
+    1.0593000000000001
+   ],
+   [
+    "Wind Spell Impact 5",
+    0.66,
+    0,
+    1.0593000000000001,
+    true
+   ],
+   [
+    "Wind Spell Impact 3",
+    0.39,
+    0.2585,
+    1.3982760000000003
+   ]
+  ]
+ },
+ "wind-15-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "teleport",
+    0.62,
+    0,
+    1.3982760000000003
+   ],
+   [
+    "Wind Spell Impact 1",
+    1,
+    0,
+    1.3770900000000001
+   ]
+  ]
+ },
+ "wind-15-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Wind Spell Impact 2",
+    1,
+    0,
+    1.0593000000000001
+   ],
+   [
+    "teleport",
+    0.65,
+    0.01,
+    0.9639630000000001
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0593000000000001
+   ]
+  ]
+ },
+ "wind-16-cast": {
+  "length": 0.64,
+  "layers": [
+   [
+    "metal-ringing",
+    0.77,
+    0,
+    1.09395
+   ],
+   [
+    "Wind Spell Impact 1",
+    0.66,
+    0,
+    1.09395,
+    true
+   ],
+   [
+    "Wind Spell Impact 4",
+    0.39,
+    0.35200000000000004,
+    1.4440140000000001
+   ]
+  ]
+ },
+ "wind-16-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "metal-ringing",
+    0.62,
+    0,
+    1.4440140000000001
+   ],
+   [
+    "Wind Spell Impact 2",
+    1,
+    0,
+    1.422135
+   ]
+  ]
+ },
+ "wind-16-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Wind Spell Impact 3",
+    1,
+    0,
+    1.09395
+   ],
+   [
+    "metal-ringing",
+    0.65,
+    0.01,
+    0.9954945000000001
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.09395
+   ]
+  ]
+ },
+ "wind-17-cast": {
+  "length": 0.53,
+  "layers": [
+   [
+    "bite-small2",
+    0.77,
+    0,
+    0.99
+   ],
+   [
+    "Wind Spell Impact 2",
+    0.66,
+    0,
+    0.99,
+    true
+   ],
+   [
+    "Wind Spell Impact 5",
+    0.39,
+    0.29150000000000004,
+    1.3068
+   ]
+  ]
+ },
+ "wind-17-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "bite-small2",
+    0.62,
+    0,
+    1.3068
+   ],
+   [
+    "Wind Spell Impact 3",
+    1,
+    0,
+    1.287
+   ]
+  ]
+ },
+ "wind-17-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Wind Spell Impact 4",
+    1,
+    0,
+    0.99
+   ],
+   [
+    "bite-small2",
+    0.65,
+    0.01,
+    0.9009
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    0.99
+   ]
+  ]
+ },
+ "wind-18-cast": {
+  "length": 0.62,
+  "layers": [
+   [
+    "shade3",
+    0.77,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "Wind Spell Impact 3",
+    0.66,
+    0,
+    1.0246499999999998,
+    true
+   ],
+   [
+    "Wind Spell Impact 1",
+    0.39,
+    0.341,
+    1.3525379999999998
+   ]
+  ]
+ },
+ "wind-18-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "shade3",
+    0.62,
+    0,
+    1.3525379999999998
+   ],
+   [
+    "Wind Spell Impact 4",
+    1,
+    0,
+    1.332045
+   ]
+  ]
+ },
+ "wind-18-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Wind Spell Impact 5",
+    1,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "shade3",
+    0.65,
+    0.01,
+    0.9324314999999999
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0246499999999998
+   ]
+  ]
+ },
+ "wind-19-cast": {
+  "length": 0.73,
+  "layers": [
+   [
+    "Earth Spell Impact 3",
+    0.77,
+    0,
+    0.8774
+   ],
+   [
+    "Wind Spell Impact 4",
+    0.66,
+    0,
+    0.8774,
+    true
+   ],
+   [
+    "Wind Spell Impact 2",
+    0.39,
+    0.4015,
+    1.158168
+   ]
+  ]
+ },
+ "wind-19-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Wind Spell Impact 1",
+    1,
+    0,
+    0.8774
+   ],
+   [
+    "Earth Spell Impact 3",
+    0.65,
+    0.01,
+    0.798434
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8774
+   ]
+  ]
+ },
+ "wind-20-cast": {
+  "length": 0.68,
+  "layers": [
+   [
+    "giant4",
+    0.77,
+    0,
+    0.9060999999999999
+   ],
+   [
+    "Wind Spell Impact 5",
+    0.66,
+    0,
+    0.9060999999999999,
+    true
+   ],
+   [
+    "Wind Spell Impact 3",
+    0.39,
+    0.37400000000000005,
+    1.196052
+   ]
+  ]
+ },
+ "wind-20-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "giant4",
+    0.62,
+    0,
+    1.196052
+   ],
+   [
+    "Wind Spell Impact 1",
+    1,
+    0,
+    1.17793
+   ]
+  ]
+ },
+ "wind-20-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Wind Spell Impact 2",
+    1,
+    0,
+    0.9060999999999999
+   ],
+   [
+    "giant4",
+    0.65,
+    0.01,
+    0.8245509999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.9060999999999999
+   ]
+  ]
+ },
+ "wind-21-cast": {
+  "length": 0.58,
+  "layers": [
+   [
+    "sword-unsheathe2",
+    0.77,
+    0,
+    0.82
+   ],
+   [
+    "Wind Spell Impact 1",
+    0.66,
+    0,
+    0.82,
+    true
+   ],
+   [
+    "Wind Spell Impact 4",
+    0.39,
+    0.319,
+    1.0824
+   ]
+  ]
+ },
+ "wind-21-hit": {
+  "length": 0.1598,
+  "layers": [
+   [
+    "sword-unsheathe2",
+    0.62,
+    0,
+    1.0824
+   ],
+   [
+    "Wind Spell Impact 2",
+    1,
+    0,
+    1.066
+   ]
+  ]
+ },
+ "wind-21-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Wind Spell Impact 3",
+    1,
+    0,
+    0.82
+   ],
+   [
+    "sword-unsheathe2",
+    0.65,
+    0.01,
+    0.7462
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.82
+   ]
+  ]
+ },
+ "wind-22-cast": {
+  "length": 0.7,
+  "layers": [
+   [
+    "Plant Spell Impact 2",
+    0.77,
+    0,
+    0.8486999999999999
+   ],
+   [
+    "Wind Spell Impact 2",
+    0.66,
+    0,
+    0.8486999999999999,
+    true
+   ],
+   [
+    "Wind Spell Impact 5",
+    0.39,
+    0.385,
+    1.1202839999999998
+   ]
+  ]
+ },
+ "wind-22-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "Plant Spell Impact 2",
+    0.62,
+    0,
+    1.1202839999999998
+   ],
+   [
+    "Wind Spell Impact 3",
+    1,
+    0,
+    1.10331
+   ]
+  ]
+ },
+ "wind-22-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Wind Spell Impact 4",
+    1,
+    0,
+    0.8486999999999999
+   ],
+   [
+    "Plant Spell Impact 2",
+    0.65,
+    0.01,
+    0.7723169999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8486999999999999
+   ]
+  ]
+ },
+ "wind-23-cast": {
+  "length": 0.83,
+  "layers": [
+   [
+    "GravityBomb_03",
+    0.77,
+    0,
+    0.8774
+   ],
+   [
+    "Wind Spell Impact 3",
+    0.66,
+    0,
+    0.8774,
+    true
+   ],
+   [
+    "Wind Spell Impact 1",
+    0.39,
+    0.4565,
+    1.158168
+   ]
+  ]
+ },
+ "wind-23-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Wind Spell Impact 5",
+    1,
+    0,
+    0.8774
+   ],
+   [
+    "GravityBomb_03",
+    0.65,
+    0.01,
+    0.798434
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8774
+   ]
+  ]
+ },
+ "wind-24-cast": {
+  "length": 0.64,
+  "layers": [
+   [
+    "magical_7_0",
+    0.77,
+    0,
+    0.9060999999999999
+   ],
+   [
+    "Wind Spell Impact 4",
+    0.66,
+    0,
+    0.9060999999999999,
+    true
+   ],
+   [
+    "Wind Spell Impact 2",
+    0.39,
+    0.35200000000000004,
+    1.196052
+   ]
+  ]
+ },
+ "wind-24-hit": {
+  "length": 0.1974,
+  "layers": [
+   [
+    "magical_7_0",
+    0.62,
+    0,
+    1.196052
+   ],
+   [
+    "Wind Spell Impact 5",
+    1,
+    0,
+    1.17793
+   ]
+  ]
+ },
+ "wind-24-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Wind Spell Impact 1",
+    1,
+    0,
+    0.9060999999999999
+   ],
+   [
+    "magical_7_0",
+    0.65,
+    0.01,
+    0.8245509999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.9060999999999999
+   ]
+  ]
+ },
+ "wind-25-cast": {
+  "length": 0.75,
+  "layers": [
+   [
+    "Break_02",
+    0.77,
+    0,
+    0.82
+   ],
+   [
+    "Wind Spell Impact 5",
+    0.66,
+    0,
+    0.82,
+    true
+   ],
+   [
+    "Wind Spell Impact 3",
+    0.39,
+    0.41250000000000003,
+    1.0824
+   ]
+  ]
+ },
+ "wind-25-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "Break_02",
+    0.62,
+    0,
+    1.0824
+   ],
+   [
+    "Wind Spell Impact 1",
+    1,
+    0,
+    1.066
+   ]
+  ]
+ },
+ "wind-25-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Wind Spell Impact 2",
+    1,
+    0,
+    0.82
+   ],
+   [
+    "Break_02",
+    0.65,
+    0.01,
+    0.7462
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.82
+   ]
+  ]
+ },
+ "wind-26-cast": {
+  "length": 0.66,
+  "layers": [
+   [
+    "healing",
+    0.77,
+    0,
+    0.8486999999999999
+   ],
+   [
+    "Wind Spell Impact 1",
+    0.66,
+    0,
+    0.8486999999999999,
+    true
+   ],
+   [
+    "Wind Spell Impact 4",
+    0.39,
+    0.36300000000000004,
+    1.1202839999999998
+   ]
+  ]
+ },
+ "wind-26-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "healing",
+    0.62,
+    0,
+    1.1202839999999998
+   ],
+   [
+    "Wind Spell Impact 2",
+    1,
+    0,
+    1.10331
+   ]
+  ]
+ },
+ "wind-26-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Wind Spell Impact 3",
+    1,
+    0,
+    0.8486999999999999
+   ],
+   [
+    "healing",
+    0.65,
+    0.01,
+    0.7723169999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8486999999999999
+   ]
+  ]
+ },
+ "wind-27-cast": {
+  "length": 0.66,
+  "layers": [
+   [
+    "explosion_crunch_002",
+    0.77,
+    0,
+    0.8774
+   ],
+   [
+    "Wind Spell Impact 2",
+    0.66,
+    0,
+    0.8774,
+    true
+   ],
+   [
+    "Wind Spell Impact 5",
+    0.39,
+    0.36300000000000004,
+    1.158168
+   ]
+  ]
+ },
+ "wind-27-hit": {
+  "length": 0.2068,
+  "layers": [
+   [
+    "explosion_crunch_002",
+    0.62,
+    0,
+    1.158168
+   ],
+   [
+    "Wind Spell Impact 3",
+    1,
+    0,
+    1.14062
+   ]
+  ]
+ },
+ "wind-27-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Wind Spell Impact 4",
+    1,
+    0,
+    0.8774
+   ],
+   [
+    "explosion_crunch_002",
+    0.65,
+    0.01,
+    0.798434
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8774
+   ]
+  ]
+ },
+ "earth-01-cast": {
+  "length": 0.38,
+  "layers": [
+   [
+    "swing2",
+    0.77,
+    0,
+    1.15
+   ],
+   [
+    "Earth Spell Impact 1",
+    0.66,
+    0,
+    1.15,
+    true
+   ],
+   [
+    "Earth Spell Impact 4",
+    0.39,
+    0.20900000000000002,
+    1.518
+   ]
+  ]
+ },
+ "earth-01-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Earth Spell Impact 3",
+    1,
+    0,
+    1.15
+   ],
+   [
+    "swing2",
+    0.65,
+    0.01,
+    1.0465
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.15
+   ]
+  ]
+ },
+ "earth-02-cast": {
+  "length": 0.45,
+  "layers": [
+   [
+    "knifeSlice",
+    0.77,
+    0,
+    1.1902499999999998
+   ],
+   [
+    "Earth Spell Impact 2",
+    0.66,
+    0,
+    1.1902499999999998,
+    true
+   ],
+   [
+    "Earth Spell Impact 5",
+    0.39,
+    0.24750000000000003,
+    1.57113
+   ]
+  ]
+ },
+ "earth-02-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "knifeSlice",
+    0.62,
+    0,
+    1.57113
+   ],
+   [
+    "Earth Spell Impact 3",
+    1,
+    0,
+    1.5473249999999998
+   ]
+  ]
+ },
+ "earth-02-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Earth Spell Impact 4",
+    1,
+    0,
+    1.1902499999999998
+   ],
+   [
+    "knifeSlice",
+    0.65,
+    0.01,
+    1.0831274999999998
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.1902499999999998
+   ]
+  ]
+ },
+ "earth-03-cast": {
+  "length": 0.36,
+  "layers": [
+   [
+    "swing3",
+    0.77,
+    0,
+    1.2305
+   ],
+   [
+    "Earth Spell Impact 3",
+    0.66,
+    0,
+    1.2305,
+    true
+   ],
+   [
+    "Earth Spell Impact 1",
+    0.39,
+    0.198,
+    1.62426
+   ]
+  ]
+ },
+ "earth-03-hit": {
+  "length": 0.188,
+  "layers": [
+   [
+    "swing3",
+    0.62,
+    0,
+    1.62426
+   ],
+   [
+    "Earth Spell Impact 4",
+    1,
+    0,
+    1.59965
+   ]
+  ]
+ },
+ "earth-03-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Earth Spell Impact 5",
+    1,
+    0,
+    1.2305
+   ],
+   [
+    "swing3",
+    0.65,
+    0.01,
+    1.119755
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.2305
+   ]
+  ]
+ },
+ "earth-04-cast": {
+  "length": 0.56,
+  "layers": [
+   [
+    "magical_2",
+    0.77,
+    0,
+    1.2707499999999998
+   ],
+   [
+    "Earth Spell Impact 4",
+    0.66,
+    0,
+    1.2707499999999998,
+    true
+   ],
+   [
+    "Earth Spell Impact 2",
+    0.39,
+    0.30800000000000005,
+    1.67739
+   ]
+  ]
+ },
+ "earth-04-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Earth Spell Impact 1",
+    1,
+    0,
+    1.2707499999999998
+   ],
+   [
+    "magical_2",
+    0.65,
+    0.01,
+    1.1563824999999999
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.2707499999999998
+   ]
+  ]
+ },
+ "earth-05-cast": {
+  "length": 0.4,
+  "layers": [
+   [
+    "metal-small2",
+    0.77,
+    0,
+    1.15
+   ],
+   [
+    "Earth Spell Impact 5",
+    0.66,
+    0,
+    1.15,
+    true
+   ],
+   [
+    "Earth Spell Impact 3",
+    0.39,
+    0.22000000000000003,
+    1.518
+   ]
+  ]
+ },
+ "earth-05-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "metal-small2",
+    0.62,
+    0,
+    1.518
+   ],
+   [
+    "Earth Spell Impact 1",
+    1,
+    0,
+    1.4949999999999999
+   ]
+  ]
+ },
+ "earth-05-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Earth Spell Impact 2",
+    1,
+    0,
+    1.15
+   ],
+   [
+    "metal-small2",
+    0.65,
+    0.01,
+    1.0465
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.15
+   ]
+  ]
+ },
+ "earth-06-cast": {
+  "length": 0.52,
+  "layers": [
+   [
+    "bubble3",
+    0.77,
+    0,
+    1.1902499999999998
+   ],
+   [
+    "Earth Spell Impact 1",
+    0.66,
+    0,
+    1.1902499999999998,
+    true
+   ],
+   [
+    "Earth Spell Impact 4",
+    0.39,
+    0.28600000000000003,
+    1.57113
+   ]
+  ]
+ },
+ "earth-06-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "bubble3",
+    0.62,
+    0,
+    1.57113
+   ],
+   [
+    "Earth Spell Impact 2",
+    1,
+    0,
+    1.5473249999999998
+   ]
+  ]
+ },
+ "earth-06-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Earth Spell Impact 3",
+    1,
+    0,
+    1.1902499999999998
+   ],
+   [
+    "bubble3",
+    0.65,
+    0.01,
+    1.0831274999999998
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.1902499999999998
+   ]
+  ]
+ },
+ "earth-07-cast": {
+  "length": 0.45,
+  "layers": [
+   [
+    "magical_4",
+    0.77,
+    0,
+    1.2305
+   ],
+   [
+    "Earth Spell Impact 2",
+    0.66,
+    0,
+    1.2305,
+    true
+   ],
+   [
+    "Earth Spell Impact 5",
+    0.39,
+    0.24750000000000003,
+    1.62426
+   ]
+  ]
+ },
+ "earth-07-hit": {
+  "length": 0.188,
+  "layers": [
+   [
+    "magical_4",
+    0.62,
+    0,
+    1.62426
+   ],
+   [
+    "Earth Spell Impact 3",
+    1,
+    0,
+    1.59965
+   ]
+  ]
+ },
+ "earth-07-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Earth Spell Impact 4",
+    1,
+    0,
+    1.2305
+   ],
+   [
+    "magical_4",
+    0.65,
+    0.01,
+    1.119755
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.2305
+   ]
+  ]
+ },
+ "earth-08-cast": {
+  "length": 0.59,
+  "layers": [
+   [
+    "giant3",
+    0.77,
+    0,
+    1.2707499999999998
+   ],
+   [
+    "Earth Spell Impact 3",
+    0.66,
+    0,
+    1.2707499999999998,
+    true
+   ],
+   [
+    "Earth Spell Impact 1",
+    0.39,
+    0.3245,
+    1.67739
+   ]
+  ]
+ },
+ "beast-earth-impact": {
+  "length": 0.55,
+  "layers": [
+   [
+    "Earth Spell Impact 5",
+    1,
+    0,
+    1.2707499999999998
+   ],
+   [
+    "giant3",
+    0.65,
+    0.01,
+    1.1563824999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    1.2707499999999998
+   ]
+  ]
+ },
+ "earth-09-cast": {
+  "length": 0.49,
+  "layers": [
+   [
+    "knifeSlice2",
+    0.77,
+    0,
+    1.15
+   ],
+   [
+    "Earth Spell Impact 4",
+    0.66,
+    0,
+    1.15,
+    true
+   ],
+   [
+    "Earth Spell Impact 2",
+    0.39,
+    0.2695,
+    1.518
+   ]
+  ]
+ },
+ "earth-09-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "knifeSlice2",
+    0.62,
+    0,
+    1.518
+   ],
+   [
+    "Earth Spell Impact 5",
+    1,
+    0,
+    1.4949999999999999
+   ]
+  ]
+ },
+ "earth-09-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Earth Spell Impact 1",
+    1,
+    0,
+    1.15
+   ],
+   [
+    "knifeSlice2",
+    0.65,
+    0.01,
+    1.0465
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.15
+   ]
+  ]
+ },
+ "earth-10-cast": {
+  "length": 0.58,
+  "layers": [
+   [
+    "Wind Spell Impact 3",
+    0.77,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "Earth Spell Impact 5",
+    0.66,
+    0,
+    1.0246499999999998,
+    true
+   ],
+   [
+    "Earth Spell Impact 3",
+    0.39,
+    0.319,
+    1.3525379999999998
+   ]
+  ]
+ },
+ "earth-10-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "Wind Spell Impact 3",
+    0.62,
+    0,
+    1.3525379999999998
+   ],
+   [
+    "Earth Spell Impact 1",
+    1,
+    0,
+    1.332045
+   ]
+  ]
+ },
+ "earth-10-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Earth Spell Impact 2",
+    1,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "Wind Spell Impact 3",
+    0.65,
+    0.01,
+    0.9324314999999999
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0246499999999998
+   ]
+  ]
+ },
+ "earth-11-cast": {
+  "length": 0.72,
+  "layers": [
+   [
+    "BreakGlass_02",
+    0.77,
+    0,
+    1.0593000000000001
+   ],
+   [
+    "Earth Spell Impact 1",
+    0.66,
+    0,
+    1.0593000000000001,
+    true
+   ],
+   [
+    "Earth Spell Impact 4",
+    0.39,
+    0.396,
+    1.3982760000000003
+   ]
+  ]
+ },
+ "earth-11-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "BreakGlass_02",
+    0.62,
+    0,
+    1.3982760000000003
+   ],
+   [
+    "Earth Spell Impact 2",
+    1,
+    0,
+    1.3770900000000001
+   ]
+  ]
+ },
+ "earth-11-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Earth Spell Impact 3",
+    1,
+    0,
+    1.0593000000000001
+   ],
+   [
+    "BreakGlass_02",
+    0.65,
+    0.01,
+    0.9639630000000001
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0593000000000001
+   ]
+  ]
+ },
+ "earth-12-cast": {
+  "length": 0.54,
+  "layers": [
+   [
+    "Wind Spell Impact 1",
+    0.77,
+    0,
+    1.09395
+   ],
+   [
+    "Earth Spell Impact 2",
+    0.66,
+    0,
+    1.09395,
+    true
+   ],
+   [
+    "Earth Spell Impact 5",
+    0.39,
+    0.29700000000000004,
+    1.4440140000000001
+   ]
+  ]
+ },
+ "earth-12-hit": {
+  "length": 0.2256,
+  "layers": [
+   [
+    "Wind Spell Impact 1",
+    0.62,
+    0,
+    1.4440140000000001
+   ],
+   [
+    "Earth Spell Impact 3",
+    1,
+    0,
+    1.422135
+   ]
+  ]
+ },
+ "earth-12-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Earth Spell Impact 4",
+    1,
+    0,
+    1.09395
+   ],
+   [
+    "Wind Spell Impact 1",
+    0.65,
+    0.01,
+    0.9954945000000001
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.09395
+   ]
+  ]
+ },
+ "earth-13-cast": {
+  "length": 0.63,
+  "layers": [
+   [
+    "magical_5",
+    0.77,
+    0,
+    0.99
+   ],
+   [
+    "Earth Spell Impact 3",
+    0.66,
+    0,
+    0.99,
+    true
+   ],
+   [
+    "Earth Spell Impact 1",
+    0.39,
+    0.34650000000000003,
+    1.3068
+   ]
+  ]
+ },
+ "earth-13-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "magical_5",
+    0.62,
+    0,
+    1.3068
+   ],
+   [
+    "Earth Spell Impact 4",
+    1,
+    0,
+    1.287
+   ]
+  ]
+ },
+ "earth-13-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Earth Spell Impact 5",
+    1,
+    0,
+    0.99
+   ],
+   [
+    "magical_5",
+    0.65,
+    0.01,
+    0.9009
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    0.99
+   ]
+  ]
+ },
+ "earth-14-cast": {
+  "length": 0.62,
+  "layers": [
+   [
+    "chainmail2",
+    0.77,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "Earth Spell Impact 4",
+    0.66,
+    0,
+    1.0246499999999998,
+    true
+   ],
+   [
+    "Earth Spell Impact 2",
+    0.39,
+    0.341,
+    1.3525379999999998
+   ]
+  ]
+ },
+ "earth-14-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "chainmail2",
+    0.62,
+    0,
+    1.3525379999999998
+   ],
+   [
+    "Earth Spell Impact 5",
+    1,
+    0,
+    1.332045
+   ]
+  ]
+ },
+ "earth-14-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Earth Spell Impact 1",
+    1,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "chainmail2",
+    0.65,
+    0.01,
+    0.9324314999999999
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0246499999999998
+   ]
+  ]
+ },
+ "earth-15-cast": {
+  "length": 0.56,
+  "layers": [
+   [
+    "teleport",
+    0.77,
+    0,
+    1.0593000000000001
+   ],
+   [
+    "Earth Spell Impact 5",
+    0.66,
+    0,
+    1.0593000000000001,
+    true
+   ],
+   [
+    "Earth Spell Impact 3",
+    0.39,
+    0.30800000000000005,
+    1.3982760000000003
+   ]
+  ]
+ },
+ "earth-15-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "teleport",
+    0.62,
+    0,
+    1.3982760000000003
+   ],
+   [
+    "Earth Spell Impact 1",
+    1,
+    0,
+    1.3770900000000001
+   ]
+  ]
+ },
+ "earth-15-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Earth Spell Impact 2",
+    1,
+    0,
+    1.0593000000000001
+   ],
+   [
+    "teleport",
+    0.65,
+    0.01,
+    0.9639630000000001
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0593000000000001
+   ]
+  ]
+ },
+ "earth-16-cast": {
+  "length": 0.76,
+  "layers": [
+   [
+    "metal-ringing",
+    0.77,
+    0,
+    1.09395
+   ],
+   [
+    "Earth Spell Impact 1",
+    0.66,
+    0,
+    1.09395,
+    true
+   ],
+   [
+    "Earth Spell Impact 4",
+    0.39,
+    0.41800000000000004,
+    1.4440140000000001
+   ]
+  ]
+ },
+ "earth-16-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "metal-ringing",
+    0.62,
+    0,
+    1.4440140000000001
+   ],
+   [
+    "Earth Spell Impact 2",
+    1,
+    0,
+    1.422135
+   ]
+  ]
+ },
+ "earth-16-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Earth Spell Impact 3",
+    1,
+    0,
+    1.09395
+   ],
+   [
+    "metal-ringing",
+    0.65,
+    0.01,
+    0.9954945000000001
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.09395
+   ]
+  ]
+ },
+ "earth-17-cast": {
+  "length": 0.63,
+  "layers": [
+   [
+    "bite-small2",
+    0.77,
+    0,
+    0.99
+   ],
+   [
+    "Earth Spell Impact 2",
+    0.66,
+    0,
+    0.99,
+    true
+   ],
+   [
+    "Earth Spell Impact 5",
+    0.39,
+    0.34650000000000003,
+    1.3068
+   ]
+  ]
+ },
+ "earth-17-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "bite-small2",
+    0.62,
+    0,
+    1.3068
+   ],
+   [
+    "Earth Spell Impact 3",
+    1,
+    0,
+    1.287
+   ]
+  ]
+ },
+ "earth-17-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Earth Spell Impact 4",
+    1,
+    0,
+    0.99
+   ],
+   [
+    "bite-small2",
+    0.65,
+    0.01,
+    0.9009
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    0.99
+   ]
+  ]
+ },
+ "earth-18-cast": {
+  "length": 0.74,
+  "layers": [
+   [
+    "shade3",
+    0.77,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "Earth Spell Impact 3",
+    0.66,
+    0,
+    1.0246499999999998,
+    true
+   ],
+   [
+    "Earth Spell Impact 1",
+    0.39,
+    0.40700000000000003,
+    1.3525379999999998
+   ]
+  ]
+ },
+ "earth-18-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "shade3",
+    0.62,
+    0,
+    1.3525379999999998
+   ],
+   [
+    "Earth Spell Impact 4",
+    1,
+    0,
+    1.332045
+   ]
+  ]
+ },
+ "earth-18-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Earth Spell Impact 5",
+    1,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "shade3",
+    0.65,
+    0.01,
+    0.9324314999999999
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0246499999999998
+   ]
+  ]
+ },
+ "earth-19-cast": {
+  "length": 0.87,
+  "layers": [
+   [
+    "Earth Spell Impact 3",
+    0.77,
+    0,
+    0.8774
+   ],
+   [
+    "Earth Spell Impact 4",
+    0.66,
+    0,
+    0.8774,
+    true
+   ],
+   [
+    "Earth Spell Impact 2",
+    0.39,
+    0.47850000000000004,
+    1.158168
+   ]
+  ]
+ },
+ "earth-19-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Earth Spell Impact 1",
+    1,
+    0,
+    0.8774
+   ],
+   [
+    "Earth Spell Impact 3",
+    0.65,
+    0.01,
+    0.798434
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8774
+   ]
+  ]
+ },
+ "earth-20-cast": {
+  "length": 0.81,
+  "layers": [
+   [
+    "giant4",
+    0.77,
+    0,
+    0.9060999999999999
+   ],
+   [
+    "Earth Spell Impact 5",
+    0.66,
+    0,
+    0.9060999999999999,
+    true
+   ],
+   [
+    "Earth Spell Impact 3",
+    0.39,
+    0.44550000000000006,
+    1.196052
+   ]
+  ]
+ },
+ "earth-20-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "giant4",
+    0.62,
+    0,
+    1.196052
+   ],
+   [
+    "Earth Spell Impact 1",
+    1,
+    0,
+    1.17793
+   ]
+  ]
+ },
+ "earth-20-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Earth Spell Impact 2",
+    1,
+    0,
+    0.9060999999999999
+   ],
+   [
+    "giant4",
+    0.65,
+    0.01,
+    0.8245509999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.9060999999999999
+   ]
+  ]
+ },
+ "earth-21-cast": {
+  "length": 0.69,
+  "layers": [
+   [
+    "sword-unsheathe2",
+    0.77,
+    0,
+    0.82
+   ],
+   [
+    "Earth Spell Impact 1",
+    0.66,
+    0,
+    0.82,
+    true
+   ],
+   [
+    "Earth Spell Impact 4",
+    0.39,
+    0.3795,
+    1.0824
+   ]
+  ]
+ },
+ "earth-21-hit": {
+  "length": 0.188,
+  "layers": [
+   [
+    "sword-unsheathe2",
+    0.62,
+    0,
+    1.0824
+   ],
+   [
+    "Earth Spell Impact 2",
+    1,
+    0,
+    1.066
+   ]
+  ]
+ },
+ "earth-21-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Earth Spell Impact 3",
+    1,
+    0,
+    0.82
+   ],
+   [
+    "sword-unsheathe2",
+    0.65,
+    0.01,
+    0.7462
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.82
+   ]
+  ]
+ },
+ "earth-22-cast": {
+  "length": 0.83,
+  "layers": [
+   [
+    "Plant Spell Impact 2",
+    0.77,
+    0,
+    0.8486999999999999
+   ],
+   [
+    "Earth Spell Impact 2",
+    0.66,
+    0,
+    0.8486999999999999,
+    true
+   ],
+   [
+    "Earth Spell Impact 5",
+    0.39,
+    0.4565,
+    1.1202839999999998
+   ]
+  ]
+ },
+ "earth-22-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "Plant Spell Impact 2",
+    0.62,
+    0,
+    1.1202839999999998
+   ],
+   [
+    "Earth Spell Impact 3",
+    1,
+    0,
+    1.10331
+   ]
+  ]
+ },
+ "earth-22-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Earth Spell Impact 4",
+    1,
+    0,
+    0.8486999999999999
+   ],
+   [
+    "Plant Spell Impact 2",
+    0.65,
+    0.01,
+    0.7723169999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8486999999999999
+   ]
+  ]
+ },
+ "earth-23-cast": {
+  "length": 0.99,
+  "layers": [
+   [
+    "GravityBomb_03",
+    0.77,
+    0,
+    0.8774
+   ],
+   [
+    "Earth Spell Impact 3",
+    0.66,
+    0,
+    0.8774,
+    true
+   ],
+   [
+    "Earth Spell Impact 1",
+    0.39,
+    0.5445,
+    1.158168
+   ]
+  ]
+ },
+ "earth-23-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Earth Spell Impact 5",
+    1,
+    0,
+    0.8774
+   ],
+   [
+    "GravityBomb_03",
+    0.65,
+    0.01,
+    0.798434
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8774
+   ]
+  ]
+ },
+ "earth-24-cast": {
+  "length": 0.76,
+  "layers": [
+   [
+    "magical_7_0",
+    0.77,
+    0,
+    0.9060999999999999
+   ],
+   [
+    "Earth Spell Impact 4",
+    0.66,
+    0,
+    0.9060999999999999,
+    true
+   ],
+   [
+    "Earth Spell Impact 2",
+    0.39,
+    0.41800000000000004,
+    1.196052
+   ]
+  ]
+ },
+ "earth-24-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "magical_7_0",
+    0.62,
+    0,
+    1.196052
+   ],
+   [
+    "Earth Spell Impact 5",
+    1,
+    0,
+    1.17793
+   ]
+  ]
+ },
+ "earth-24-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Earth Spell Impact 1",
+    1,
+    0,
+    0.9060999999999999
+   ],
+   [
+    "magical_7_0",
+    0.65,
+    0.01,
+    0.8245509999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.9060999999999999
+   ]
+  ]
+ },
+ "earth-25-cast": {
+  "length": 0.9,
+  "layers": [
+   [
+    "Break_02",
+    0.77,
+    0,
+    0.82
+   ],
+   [
+    "Earth Spell Impact 5",
+    0.66,
+    0,
+    0.82,
+    true
+   ],
+   [
+    "Earth Spell Impact 3",
+    0.39,
+    0.49500000000000005,
+    1.0824
+   ]
+  ]
+ },
+ "earth-25-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "Break_02",
+    0.62,
+    0,
+    1.0824
+   ],
+   [
+    "Earth Spell Impact 1",
+    1,
+    0,
+    1.066
+   ]
+  ]
+ },
+ "earth-25-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Earth Spell Impact 2",
+    1,
+    0,
+    0.82
+   ],
+   [
+    "Break_02",
+    0.65,
+    0.01,
+    0.7462
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.82
+   ]
+  ]
+ },
+ "earth-26-cast": {
+  "length": 0.78,
+  "layers": [
+   [
+    "healing",
+    0.77,
+    0,
+    0.8486999999999999
+   ],
+   [
+    "Earth Spell Impact 1",
+    0.66,
+    0,
+    0.8486999999999999,
+    true
+   ],
+   [
+    "Earth Spell Impact 4",
+    0.39,
+    0.42900000000000005,
+    1.1202839999999998
+   ]
+  ]
+ },
+ "earth-26-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "healing",
+    0.62,
+    0,
+    1.1202839999999998
+   ],
+   [
+    "Earth Spell Impact 2",
+    1,
+    0,
+    1.10331
+   ]
+  ]
+ },
+ "earth-26-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Earth Spell Impact 3",
+    1,
+    0,
+    0.8486999999999999
+   ],
+   [
+    "healing",
+    0.65,
+    0.01,
+    0.7723169999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8486999999999999
+   ]
+  ]
+ },
+ "earth-27-cast": {
+  "length": 0.78,
+  "layers": [
+   [
+    "explosion_crunch_002",
+    0.77,
+    0,
+    0.8774
+   ],
+   [
+    "Earth Spell Impact 2",
+    0.66,
+    0,
+    0.8774,
+    true
+   ],
+   [
+    "Earth Spell Impact 5",
+    0.39,
+    0.42900000000000005,
+    1.158168
+   ]
+  ]
+ },
+ "earth-27-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "explosion_crunch_002",
+    0.62,
+    0,
+    1.158168
+   ],
+   [
+    "Earth Spell Impact 3",
+    1,
+    0,
+    1.14062
+   ]
+  ]
+ },
+ "earth-27-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Earth Spell Impact 4",
+    1,
+    0,
+    0.8774
+   ],
+   [
+    "explosion_crunch_002",
+    0.65,
+    0.01,
+    0.798434
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8774
+   ]
+  ]
+ },
+ "light-01-cast": {
+  "length": 0.33,
+  "layers": [
+   [
+    "swing2",
+    0.77,
+    0,
+    1.15
+   ],
+   [
+    "Healing Spell Impact 1",
+    0.66,
+    0,
+    1.15,
+    true
+   ],
+   [
+    "Healing Spell Impact 4",
+    0.39,
+    0.18150000000000002,
+    1.518
+   ]
+  ]
+ },
+ "light-01-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Healing Spell Impact 3",
+    1,
+    0,
+    1.15
+   ],
+   [
+    "swing2",
+    0.65,
+    0.01,
+    1.0465
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.15
+   ]
+  ]
+ },
+ "light-02-cast": {
+  "length": 0.39,
+  "layers": [
+   [
+    "knifeSlice",
+    0.77,
+    0,
+    1.1902499999999998
+   ],
+   [
+    "Healing Spell Impact 2",
+    0.66,
+    0,
+    1.1902499999999998,
+    true
+   ],
+   [
+    "Healing Spell Impact 5",
+    0.39,
+    0.21450000000000002,
+    1.57113
+   ]
+  ]
+ },
+ "light-02-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "knifeSlice",
+    0.62,
+    0,
+    1.57113
+   ],
+   [
+    "Healing Spell Impact 3",
+    1,
+    0,
+    1.5473249999999998
+   ]
+  ]
+ },
+ "light-02-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Healing Spell Impact 4",
+    1,
+    0,
+    1.1902499999999998
+   ],
+   [
+    "knifeSlice",
+    0.65,
+    0.01,
+    1.0831274999999998
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.1902499999999998
+   ]
+  ]
+ },
+ "light-03-cast": {
+  "length": 0.31,
+  "layers": [
+   [
+    "swing3",
+    0.77,
+    0,
+    1.2305
+   ],
+   [
+    "Healing Spell Impact 3",
+    0.66,
+    0,
+    1.2305,
+    true
+   ],
+   [
+    "Healing Spell Impact 1",
+    0.39,
+    0.1705,
+    1.62426
+   ]
+  ]
+ },
+ "light-03-hit": {
+  "length": 0.1692,
+  "layers": [
+   [
+    "swing3",
+    0.62,
+    0,
+    1.62426
+   ],
+   [
+    "Healing Spell Impact 4",
+    1,
+    0,
+    1.59965
+   ]
+  ]
+ },
+ "light-03-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Healing Spell Impact 5",
+    1,
+    0,
+    1.2305
+   ],
+   [
+    "swing3",
+    0.65,
+    0.01,
+    1.119755
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.2305
+   ]
+  ]
+ },
+ "light-04-cast": {
+  "length": 0.49,
+  "layers": [
+   [
+    "magical_2",
+    0.77,
+    0,
+    1.2707499999999998
+   ],
+   [
+    "Healing Spell Impact 4",
+    0.66,
+    0,
+    1.2707499999999998,
+    true
+   ],
+   [
+    "Healing Spell Impact 2",
+    0.39,
+    0.2695,
+    1.67739
+   ]
+  ]
+ },
+ "light-04-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Healing Spell Impact 1",
+    1,
+    0,
+    1.2707499999999998
+   ],
+   [
+    "magical_2",
+    0.65,
+    0.01,
+    1.1563824999999999
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.2707499999999998
+   ]
+  ]
+ },
+ "light-05-cast": {
+  "length": 0.35,
+  "layers": [
+   [
+    "metal-small2",
+    0.77,
+    0,
+    1.15
+   ],
+   [
+    "Healing Spell Impact 5",
+    0.66,
+    0,
+    1.15,
+    true
+   ],
+   [
+    "Healing Spell Impact 3",
+    0.39,
+    0.1925,
+    1.518
+   ]
+  ]
+ },
+ "light-05-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "metal-small2",
+    0.62,
+    0,
+    1.518
+   ],
+   [
+    "Healing Spell Impact 1",
+    1,
+    0,
+    1.4949999999999999
+   ]
+  ]
+ },
+ "light-05-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Healing Spell Impact 2",
+    1,
+    0,
+    1.15
+   ],
+   [
+    "metal-small2",
+    0.65,
+    0.01,
+    1.0465
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.15
+   ]
+  ]
+ },
+ "light-06-cast": {
+  "length": 0.45,
+  "layers": [
+   [
+    "bubble3",
+    0.77,
+    0,
+    1.1902499999999998
+   ],
+   [
+    "Healing Spell Impact 1",
+    0.66,
+    0,
+    1.1902499999999998,
+    true
+   ],
+   [
+    "Healing Spell Impact 4",
+    0.39,
+    0.24750000000000003,
+    1.57113
+   ]
+  ]
+ },
+ "light-06-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "bubble3",
+    0.62,
+    0,
+    1.57113
+   ],
+   [
+    "Healing Spell Impact 2",
+    1,
+    0,
+    1.5473249999999998
+   ]
+  ]
+ },
+ "light-06-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Healing Spell Impact 3",
+    1,
+    0,
+    1.1902499999999998
+   ],
+   [
+    "bubble3",
+    0.65,
+    0.01,
+    1.0831274999999998
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.1902499999999998
+   ]
+  ]
+ },
+ "light-07-cast": {
+  "length": 0.39,
+  "layers": [
+   [
+    "magical_4",
+    0.77,
+    0,
+    1.2305
+   ],
+   [
+    "Healing Spell Impact 2",
+    0.66,
+    0,
+    1.2305,
+    true
+   ],
+   [
+    "Healing Spell Impact 5",
+    0.39,
+    0.21450000000000002,
+    1.62426
+   ]
+  ]
+ },
+ "light-07-hit": {
+  "length": 0.1598,
+  "layers": [
+   [
+    "magical_4",
+    0.62,
+    0,
+    1.62426
+   ],
+   [
+    "Healing Spell Impact 3",
+    1,
+    0,
+    1.59965
+   ]
+  ]
+ },
+ "light-07-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Healing Spell Impact 4",
+    1,
+    0,
+    1.2305
+   ],
+   [
+    "magical_4",
+    0.65,
+    0.01,
+    1.119755
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.2305
+   ]
+  ]
+ },
+ "light-08-cast": {
+  "length": 0.67,
+  "layers": [
+   [
+    "magical_3",
+    0.77,
+    0,
+    1.2707499999999998
+   ],
+   [
+    "Healing Spell Impact 3",
+    0.66,
+    0,
+    1.2707499999999998,
+    true
+   ],
+   [
+    "Healing Spell Impact 1",
+    0.39,
+    0.36850000000000005,
+    1.67739
+   ]
+  ]
+ },
+ "beast-light-impact": {
+  "length": 0.59,
+  "layers": [
+   [
+    "Healing Spell Impact 5",
+    1,
+    0,
+    1.2707499999999998
+   ],
+   [
+    "magical_3",
+    0.65,
+    0.01,
+    1.1563824999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    1.2707499999999998
+   ]
+  ]
+ },
+ "light-09-cast": {
+  "length": 0.43,
+  "layers": [
+   [
+    "knifeSlice2",
+    0.77,
+    0,
+    1.15
+   ],
+   [
+    "Healing Spell Impact 4",
+    0.66,
+    0,
+    1.15,
+    true
+   ],
+   [
+    "Healing Spell Impact 2",
+    0.39,
+    0.23650000000000002,
+    1.518
+   ]
+  ]
+ },
+ "light-09-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "knifeSlice2",
+    0.62,
+    0,
+    1.518
+   ],
+   [
+    "Healing Spell Impact 5",
+    1,
+    0,
+    1.4949999999999999
+   ]
+  ]
+ },
+ "light-09-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "Healing Spell Impact 1",
+    1,
+    0,
+    1.15
+   ],
+   [
+    "knifeSlice2",
+    0.65,
+    0.01,
+    1.0465
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.15
+   ]
+  ]
+ },
+ "light-10-cast": {
+  "length": 0.51,
+  "layers": [
+   [
+    "Wind Spell Impact 3",
+    0.77,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "Healing Spell Impact 5",
+    0.66,
+    0,
+    1.0246499999999998,
+    true
+   ],
+   [
+    "Healing Spell Impact 3",
+    0.39,
+    0.2805,
+    1.3525379999999998
+   ]
+  ]
+ },
+ "light-10-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "Wind Spell Impact 3",
+    0.62,
+    0,
+    1.3525379999999998
+   ],
+   [
+    "Healing Spell Impact 1",
+    1,
+    0,
+    1.332045
+   ]
+  ]
+ },
+ "light-10-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Healing Spell Impact 2",
+    1,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "Wind Spell Impact 3",
+    0.65,
+    0.01,
+    0.9324314999999999
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0246499999999998
+   ]
+  ]
+ },
+ "light-11-cast": {
+  "length": 0.63,
+  "layers": [
+   [
+    "BreakGlass_02",
+    0.77,
+    0,
+    1.0593000000000001
+   ],
+   [
+    "Healing Spell Impact 1",
+    0.66,
+    0,
+    1.0593000000000001,
+    true
+   ],
+   [
+    "Healing Spell Impact 4",
+    0.39,
+    0.34650000000000003,
+    1.3982760000000003
+   ]
+  ]
+ },
+ "light-11-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "BreakGlass_02",
+    0.62,
+    0,
+    1.3982760000000003
+   ],
+   [
+    "Healing Spell Impact 2",
+    1,
+    0,
+    1.3770900000000001
+   ]
+  ]
+ },
+ "light-11-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Healing Spell Impact 3",
+    1,
+    0,
+    1.0593000000000001
+   ],
+   [
+    "BreakGlass_02",
+    0.65,
+    0.01,
+    0.9639630000000001
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0593000000000001
+   ]
+  ]
+ },
+ "light-12-cast": {
+  "length": 0.47,
+  "layers": [
+   [
+    "Wind Spell Impact 1",
+    0.77,
+    0,
+    1.09395
+   ],
+   [
+    "Healing Spell Impact 2",
+    0.66,
+    0,
+    1.09395,
+    true
+   ],
+   [
+    "Healing Spell Impact 5",
+    0.39,
+    0.2585,
+    1.4440140000000001
+   ]
+  ]
+ },
+ "light-12-hit": {
+  "length": 0.1974,
+  "layers": [
+   [
+    "Wind Spell Impact 1",
+    0.62,
+    0,
+    1.4440140000000001
+   ],
+   [
+    "Healing Spell Impact 3",
+    1,
+    0,
+    1.422135
+   ]
+  ]
+ },
+ "light-12-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Healing Spell Impact 4",
+    1,
+    0,
+    1.09395
+   ],
+   [
+    "Wind Spell Impact 1",
+    0.65,
+    0.01,
+    0.9954945000000001
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.09395
+   ]
+  ]
+ },
+ "light-13-cast": {
+  "length": 0.55,
+  "layers": [
+   [
+    "magical_5",
+    0.77,
+    0,
+    0.99
+   ],
+   [
+    "Healing Spell Impact 3",
+    0.66,
+    0,
+    0.99,
+    true
+   ],
+   [
+    "Healing Spell Impact 1",
+    0.39,
+    0.30250000000000005,
+    1.3068
+   ]
+  ]
+ },
+ "light-13-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "magical_5",
+    0.62,
+    0,
+    1.3068
+   ],
+   [
+    "Healing Spell Impact 4",
+    1,
+    0,
+    1.287
+   ]
+  ]
+ },
+ "light-13-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Healing Spell Impact 5",
+    1,
+    0,
+    0.99
+   ],
+   [
+    "magical_5",
+    0.65,
+    0.01,
+    0.9009
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    0.99
+   ]
+  ]
+ },
+ "light-14-cast": {
+  "length": 0.54,
+  "layers": [
+   [
+    "chainmail2",
+    0.77,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "Healing Spell Impact 4",
+    0.66,
+    0,
+    1.0246499999999998,
+    true
+   ],
+   [
+    "Healing Spell Impact 2",
+    0.39,
+    0.29700000000000004,
+    1.3525379999999998
+   ]
+  ]
+ },
+ "light-14-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "chainmail2",
+    0.62,
+    0,
+    1.3525379999999998
+   ],
+   [
+    "Healing Spell Impact 5",
+    1,
+    0,
+    1.332045
+   ]
+  ]
+ },
+ "light-14-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Healing Spell Impact 1",
+    1,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "chainmail2",
+    0.65,
+    0.01,
+    0.9324314999999999
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0246499999999998
+   ]
+  ]
+ },
+ "light-15-cast": {
+  "length": 0.49,
+  "layers": [
+   [
+    "teleport",
+    0.77,
+    0,
+    1.0593000000000001
+   ],
+   [
+    "Healing Spell Impact 5",
+    0.66,
+    0,
+    1.0593000000000001,
+    true
+   ],
+   [
+    "Healing Spell Impact 3",
+    0.39,
+    0.2695,
+    1.3982760000000003
+   ]
+  ]
+ },
+ "light-15-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "teleport",
+    0.62,
+    0,
+    1.3982760000000003
+   ],
+   [
+    "Healing Spell Impact 1",
+    1,
+    0,
+    1.3770900000000001
+   ]
+  ]
+ },
+ "light-15-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Healing Spell Impact 2",
+    1,
+    0,
+    1.0593000000000001
+   ],
+   [
+    "teleport",
+    0.65,
+    0.01,
+    0.9639630000000001
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0593000000000001
+   ]
+  ]
+ },
+ "light-16-cast": {
+  "length": 0.67,
+  "layers": [
+   [
+    "metal-ringing",
+    0.77,
+    0,
+    1.09395
+   ],
+   [
+    "Healing Spell Impact 1",
+    0.66,
+    0,
+    1.09395,
+    true
+   ],
+   [
+    "Healing Spell Impact 4",
+    0.39,
+    0.36850000000000005,
+    1.4440140000000001
+   ]
+  ]
+ },
+ "light-16-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "metal-ringing",
+    0.62,
+    0,
+    1.4440140000000001
+   ],
+   [
+    "Healing Spell Impact 2",
+    1,
+    0,
+    1.422135
+   ]
+  ]
+ },
+ "light-16-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Healing Spell Impact 3",
+    1,
+    0,
+    1.09395
+   ],
+   [
+    "metal-ringing",
+    0.65,
+    0.01,
+    0.9954945000000001
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.09395
+   ]
+  ]
+ },
+ "light-17-cast": {
+  "length": 0.55,
+  "layers": [
+   [
+    "bite-small2",
+    0.77,
+    0,
+    0.99
+   ],
+   [
+    "Healing Spell Impact 2",
+    0.66,
+    0,
+    0.99,
+    true
+   ],
+   [
+    "Healing Spell Impact 5",
+    0.39,
+    0.30250000000000005,
+    1.3068
+   ]
+  ]
+ },
+ "light-17-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "bite-small2",
+    0.62,
+    0,
+    1.3068
+   ],
+   [
+    "Healing Spell Impact 3",
+    1,
+    0,
+    1.287
+   ]
+  ]
+ },
+ "light-17-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Healing Spell Impact 4",
+    1,
+    0,
+    0.99
+   ],
+   [
+    "bite-small2",
+    0.65,
+    0.01,
+    0.9009
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    0.99
+   ]
+  ]
+ },
+ "light-18-cast": {
+  "length": 0.65,
+  "layers": [
+   [
+    "shade3",
+    0.77,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "Healing Spell Impact 3",
+    0.66,
+    0,
+    1.0246499999999998,
+    true
+   ],
+   [
+    "Healing Spell Impact 1",
+    0.39,
+    0.35750000000000004,
+    1.3525379999999998
+   ]
+  ]
+ },
+ "light-18-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "shade3",
+    0.62,
+    0,
+    1.3525379999999998
+   ],
+   [
+    "Healing Spell Impact 4",
+    1,
+    0,
+    1.332045
+   ]
+  ]
+ },
+ "light-18-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "Healing Spell Impact 5",
+    1,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "shade3",
+    0.65,
+    0.01,
+    0.9324314999999999
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0246499999999998
+   ]
+  ]
+ },
+ "light-19-cast": {
+  "length": 0.76,
+  "layers": [
+   [
+    "Earth Spell Impact 3",
+    0.77,
+    0,
+    0.8774
+   ],
+   [
+    "Healing Spell Impact 4",
+    0.66,
+    0,
+    0.8774,
+    true
+   ],
+   [
+    "Healing Spell Impact 2",
+    0.39,
+    0.41800000000000004,
+    1.158168
+   ]
+  ]
+ },
+ "light-19-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Healing Spell Impact 1",
+    1,
+    0,
+    0.8774
+   ],
+   [
+    "Earth Spell Impact 3",
+    0.65,
+    0.01,
+    0.798434
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8774
+   ]
+  ]
+ },
+ "light-20-cast": {
+  "length": 0.71,
+  "layers": [
+   [
+    "giant4",
+    0.77,
+    0,
+    0.9060999999999999
+   ],
+   [
+    "Healing Spell Impact 5",
+    0.66,
+    0,
+    0.9060999999999999,
+    true
+   ],
+   [
+    "Healing Spell Impact 3",
+    0.39,
+    0.3905,
+    1.196052
+   ]
+  ]
+ },
+ "light-20-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "giant4",
+    0.62,
+    0,
+    1.196052
+   ],
+   [
+    "Healing Spell Impact 1",
+    1,
+    0,
+    1.17793
+   ]
+  ]
+ },
+ "light-20-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Healing Spell Impact 2",
+    1,
+    0,
+    0.9060999999999999
+   ],
+   [
+    "giant4",
+    0.65,
+    0.01,
+    0.8245509999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.9060999999999999
+   ]
+  ]
+ },
+ "light-21-cast": {
+  "length": 0.61,
+  "layers": [
+   [
+    "sword-unsheathe2",
+    0.77,
+    0,
+    0.82
+   ],
+   [
+    "Healing Spell Impact 1",
+    0.66,
+    0,
+    0.82,
+    true
+   ],
+   [
+    "Healing Spell Impact 4",
+    0.39,
+    0.3355,
+    1.0824
+   ]
+  ]
+ },
+ "light-21-hit": {
+  "length": 0.1598,
+  "layers": [
+   [
+    "sword-unsheathe2",
+    0.62,
+    0,
+    1.0824
+   ],
+   [
+    "Healing Spell Impact 2",
+    1,
+    0,
+    1.066
+   ]
+  ]
+ },
+ "light-21-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Healing Spell Impact 3",
+    1,
+    0,
+    0.82
+   ],
+   [
+    "sword-unsheathe2",
+    0.65,
+    0.01,
+    0.7462
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.82
+   ]
+  ]
+ },
+ "light-22-cast": {
+  "length": 0.73,
+  "layers": [
+   [
+    "Plant Spell Impact 2",
+    0.77,
+    0,
+    0.8486999999999999
+   ],
+   [
+    "Healing Spell Impact 2",
+    0.66,
+    0,
+    0.8486999999999999,
+    true
+   ],
+   [
+    "Healing Spell Impact 5",
+    0.39,
+    0.4015,
+    1.1202839999999998
+   ]
+  ]
+ },
+ "light-22-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "Plant Spell Impact 2",
+    0.62,
+    0,
+    1.1202839999999998
+   ],
+   [
+    "Healing Spell Impact 3",
+    1,
+    0,
+    1.10331
+   ]
+  ]
+ },
+ "light-22-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Healing Spell Impact 4",
+    1,
+    0,
+    0.8486999999999999
+   ],
+   [
+    "Plant Spell Impact 2",
+    0.65,
+    0.01,
+    0.7723169999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8486999999999999
+   ]
+  ]
+ },
+ "light-23-cast": {
+  "length": 0.86,
+  "layers": [
+   [
+    "GravityBomb_03",
+    0.77,
+    0,
+    0.8774
+   ],
+   [
+    "Healing Spell Impact 3",
+    0.66,
+    0,
+    0.8774,
+    true
+   ],
+   [
+    "Healing Spell Impact 1",
+    0.39,
+    0.47300000000000003,
+    1.158168
+   ]
+  ]
+ },
+ "light-23-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Healing Spell Impact 5",
+    1,
+    0,
+    0.8774
+   ],
+   [
+    "GravityBomb_03",
+    0.65,
+    0.01,
+    0.798434
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8774
+   ]
+  ]
+ },
+ "light-24-cast": {
+  "length": 0.67,
+  "layers": [
+   [
+    "magical_7_0",
+    0.77,
+    0,
+    0.9060999999999999
+   ],
+   [
+    "Healing Spell Impact 4",
+    0.66,
+    0,
+    0.9060999999999999,
+    true
+   ],
+   [
+    "Healing Spell Impact 2",
+    0.39,
+    0.36850000000000005,
+    1.196052
+   ]
+  ]
+ },
+ "light-24-hit": {
+  "length": 0.2068,
+  "layers": [
+   [
+    "magical_7_0",
+    0.62,
+    0,
+    1.196052
+   ],
+   [
+    "Healing Spell Impact 5",
+    1,
+    0,
+    1.17793
+   ]
+  ]
+ },
+ "light-24-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Healing Spell Impact 1",
+    1,
+    0,
+    0.9060999999999999
+   ],
+   [
+    "magical_7_0",
+    0.65,
+    0.01,
+    0.8245509999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.9060999999999999
+   ]
+  ]
+ },
+ "light-25-cast": {
+  "length": 0.78,
+  "layers": [
+   [
+    "Break_02",
+    0.77,
+    0,
+    0.82
+   ],
+   [
+    "Healing Spell Impact 5",
+    0.66,
+    0,
+    0.82,
+    true
+   ],
+   [
+    "Healing Spell Impact 3",
+    0.39,
+    0.42900000000000005,
+    1.0824
+   ]
+  ]
+ },
+ "light-25-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "Break_02",
+    0.62,
+    0,
+    1.0824
+   ],
+   [
+    "Healing Spell Impact 1",
+    1,
+    0,
+    1.066
+   ]
+  ]
+ },
+ "light-25-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Healing Spell Impact 2",
+    1,
+    0,
+    0.82
+   ],
+   [
+    "Break_02",
+    0.65,
+    0.01,
+    0.7462
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.82
+   ]
+  ]
+ },
+ "light-26-cast": {
+  "length": 0.69,
+  "layers": [
+   [
+    "healing",
+    0.77,
+    0,
+    0.8486999999999999
+   ],
+   [
+    "Healing Spell Impact 1",
+    0.66,
+    0,
+    0.8486999999999999,
+    true
+   ],
+   [
+    "Healing Spell Impact 4",
+    0.39,
+    0.3795,
+    1.1202839999999998
+   ]
+  ]
+ },
+ "light-26-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "healing",
+    0.62,
+    0,
+    1.1202839999999998
+   ],
+   [
+    "Healing Spell Impact 2",
+    1,
+    0,
+    1.10331
+   ]
+  ]
+ },
+ "light-26-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Healing Spell Impact 3",
+    1,
+    0,
+    0.8486999999999999
+   ],
+   [
+    "healing",
+    0.65,
+    0.01,
+    0.7723169999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8486999999999999
+   ]
+  ]
+ },
+ "light-27-cast": {
+  "length": 0.69,
+  "layers": [
+   [
+    "explosion_crunch_002",
+    0.77,
+    0,
+    0.8774
+   ],
+   [
+    "Healing Spell Impact 2",
+    0.66,
+    0,
+    0.8774,
+    true
+   ],
+   [
+    "Healing Spell Impact 5",
+    0.39,
+    0.3795,
+    1.158168
+   ]
+  ]
+ },
+ "light-27-hit": {
+  "length": 0.2162,
+  "layers": [
+   [
+    "explosion_crunch_002",
+    0.62,
+    0,
+    1.158168
+   ],
+   [
+    "Healing Spell Impact 3",
+    1,
+    0,
+    1.14062
+   ]
+  ]
+ },
+ "light-27-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "Healing Spell Impact 4",
+    1,
+    0,
+    0.8774
+   ],
+   [
+    "explosion_crunch_002",
+    0.65,
+    0.01,
+    0.798434
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8774
+   ]
+  ]
+ },
+ "dark-01-cast": {
+  "length": 0.37,
+  "layers": [
+   [
+    "swing2",
+    0.77,
+    0,
+    1.15
+   ],
+   [
+    "GravityBomb_01",
+    0.66,
+    0,
+    1.15,
+    true
+   ],
+   [
+    "GravityBomb_03",
+    0.39,
+    0.20350000000000001,
+    1.518
+   ]
+  ]
+ },
+ "dark-01-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "shade4",
+    1,
+    0,
+    1.15
+   ],
+   [
+    "swing2",
+    0.65,
+    0.01,
+    1.0465
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.15
+   ]
+  ]
+ },
+ "dark-02-cast": {
+  "length": 0.44,
+  "layers": [
+   [
+    "knifeSlice",
+    0.77,
+    0,
+    1.1902499999999998
+   ],
+   [
+    "GravityBomb_02",
+    0.66,
+    0,
+    1.1902499999999998,
+    true
+   ],
+   [
+    "shade7",
+    0.39,
+    0.24200000000000002,
+    1.57113
+   ]
+  ]
+ },
+ "dark-02-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "knifeSlice",
+    0.62,
+    0,
+    1.57113
+   ],
+   [
+    "shade4",
+    1,
+    0,
+    1.5473249999999998
+   ]
+  ]
+ },
+ "dark-02-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "GravityBomb_03",
+    1,
+    0,
+    1.1902499999999998
+   ],
+   [
+    "knifeSlice",
+    0.65,
+    0.01,
+    1.0831274999999998
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.1902499999999998
+   ]
+  ]
+ },
+ "dark-03-cast": {
+  "length": 0.35,
+  "layers": [
+   [
+    "swing3",
+    0.77,
+    0,
+    1.2305
+   ],
+   [
+    "shade4",
+    0.66,
+    0,
+    1.2305,
+    true
+   ],
+   [
+    "GravityBomb_01",
+    0.39,
+    0.1925,
+    1.62426
+   ]
+  ]
+ },
+ "dark-03-hit": {
+  "length": 0.1786,
+  "layers": [
+   [
+    "swing3",
+    0.62,
+    0,
+    1.62426
+   ],
+   [
+    "GravityBomb_03",
+    1,
+    0,
+    1.59965
+   ]
+  ]
+ },
+ "dark-03-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "shade7",
+    1,
+    0,
+    1.2305
+   ],
+   [
+    "swing3",
+    0.65,
+    0.01,
+    1.119755
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.2305
+   ]
+  ]
+ },
+ "dark-04-cast": {
+  "length": 0.55,
+  "layers": [
+   [
+    "magical_2",
+    0.77,
+    0,
+    1.2707499999999998
+   ],
+   [
+    "GravityBomb_03",
+    0.66,
+    0,
+    1.2707499999999998,
+    true
+   ],
+   [
+    "GravityBomb_02",
+    0.39,
+    0.30250000000000005,
+    1.67739
+   ]
+  ]
+ },
+ "dark-04-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "GravityBomb_01",
+    1,
+    0,
+    1.2707499999999998
+   ],
+   [
+    "magical_2",
+    0.65,
+    0.01,
+    1.1563824999999999
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.2707499999999998
+   ]
+  ]
+ },
+ "dark-05-cast": {
+  "length": 0.39,
+  "layers": [
+   [
+    "metal-small2",
+    0.77,
+    0,
+    1.15
+   ],
+   [
+    "shade7",
+    0.66,
+    0,
+    1.15,
+    true
+   ],
+   [
+    "shade4",
+    0.39,
+    0.21450000000000002,
+    1.518
+   ]
+  ]
+ },
+ "dark-05-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "metal-small2",
+    0.62,
+    0,
+    1.518
+   ],
+   [
+    "GravityBomb_01",
+    1,
+    0,
+    1.4949999999999999
+   ]
+  ]
+ },
+ "dark-05-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "GravityBomb_02",
+    1,
+    0,
+    1.15
+   ],
+   [
+    "metal-small2",
+    0.65,
+    0.01,
+    1.0465
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.15
+   ]
+  ]
+ },
+ "dark-06-cast": {
+  "length": 0.5,
+  "layers": [
+   [
+    "bubble3",
+    0.77,
+    0,
+    1.1902499999999998
+   ],
+   [
+    "GravityBomb_01",
+    0.66,
+    0,
+    1.1902499999999998,
+    true
+   ],
+   [
+    "GravityBomb_03",
+    0.39,
+    0.275,
+    1.57113
+   ]
+  ]
+ },
+ "dark-06-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "bubble3",
+    0.62,
+    0,
+    1.57113
+   ],
+   [
+    "GravityBomb_02",
+    1,
+    0,
+    1.5473249999999998
+   ]
+  ]
+ },
+ "dark-06-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "shade4",
+    1,
+    0,
+    1.1902499999999998
+   ],
+   [
+    "bubble3",
+    0.65,
+    0.01,
+    1.0831274999999998
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.1902499999999998
+   ]
+  ]
+ },
+ "dark-07-cast": {
+  "length": 0.44,
+  "layers": [
+   [
+    "magical_4",
+    0.77,
+    0,
+    1.2305
+   ],
+   [
+    "GravityBomb_02",
+    0.66,
+    0,
+    1.2305,
+    true
+   ],
+   [
+    "shade7",
+    0.39,
+    0.24200000000000002,
+    1.62426
+   ]
+  ]
+ },
+ "dark-07-hit": {
+  "length": 0.1786,
+  "layers": [
+   [
+    "magical_4",
+    0.62,
+    0,
+    1.62426
+   ],
+   [
+    "shade4",
+    1,
+    0,
+    1.59965
+   ]
+  ]
+ },
+ "dark-07-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "GravityBomb_03",
+    1,
+    0,
+    1.2305
+   ],
+   [
+    "magical_4",
+    0.65,
+    0.01,
+    1.119755
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.2305
+   ]
+  ]
+ },
+ "dark-08-cast": {
+  "length": 0.72,
+  "layers": [
+   [
+    "shade5",
+    0.77,
+    0,
+    1.2707499999999998
+   ],
+   [
+    "shade4",
+    0.66,
+    0,
+    1.2707499999999998,
+    true
+   ],
+   [
+    "GravityBomb_01",
+    0.39,
+    0.396,
+    1.67739
+   ]
+  ]
+ },
+ "beast-dark-impact": {
+  "length": 0.5,
+  "layers": [
+   [
+    "shade7",
+    1,
+    0,
+    1.2707499999999998
+   ],
+   [
+    "shade5",
+    0.65,
+    0.01,
+    1.1563824999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    1.2707499999999998
+   ]
+  ]
+ },
+ "dark-09-cast": {
+  "length": 0.48,
+  "layers": [
+   [
+    "knifeSlice2",
+    0.77,
+    0,
+    1.15
+   ],
+   [
+    "GravityBomb_03",
+    0.66,
+    0,
+    1.15,
+    true
+   ],
+   [
+    "GravityBomb_02",
+    0.39,
+    0.264,
+    1.518
+   ]
+  ]
+ },
+ "dark-09-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "knifeSlice2",
+    0.62,
+    0,
+    1.518
+   ],
+   [
+    "shade7",
+    1,
+    0,
+    1.4949999999999999
+   ]
+  ]
+ },
+ "dark-09-finish": {
+  "length": 0.48,
+  "layers": [
+   [
+    "GravityBomb_01",
+    1,
+    0,
+    1.15
+   ],
+   [
+    "knifeSlice2",
+    0.65,
+    0.01,
+    1.0465
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.15
+   ]
+  ]
+ },
+ "dark-10-cast": {
+  "length": 0.57,
+  "layers": [
+   [
+    "Wind Spell Impact 3",
+    0.77,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "shade7",
+    0.66,
+    0,
+    1.0246499999999998,
+    true
+   ],
+   [
+    "shade4",
+    0.39,
+    0.3135,
+    1.3525379999999998
+   ]
+  ]
+ },
+ "dark-10-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "Wind Spell Impact 3",
+    0.62,
+    0,
+    1.3525379999999998
+   ],
+   [
+    "GravityBomb_01",
+    1,
+    0,
+    1.332045
+   ]
+  ]
+ },
+ "dark-10-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "GravityBomb_02",
+    1,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "Wind Spell Impact 3",
+    0.65,
+    0.01,
+    0.9324314999999999
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0246499999999998
+   ]
+  ]
+ },
+ "dark-11-cast": {
+  "length": 0.7,
+  "layers": [
+   [
+    "BreakGlass_02",
+    0.77,
+    0,
+    1.0593000000000001
+   ],
+   [
+    "GravityBomb_01",
+    0.66,
+    0,
+    1.0593000000000001,
+    true
+   ],
+   [
+    "GravityBomb_03",
+    0.39,
+    0.385,
+    1.3982760000000003
+   ]
+  ]
+ },
+ "dark-11-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "BreakGlass_02",
+    0.62,
+    0,
+    1.3982760000000003
+   ],
+   [
+    "GravityBomb_02",
+    1,
+    0,
+    1.3770900000000001
+   ]
+  ]
+ },
+ "dark-11-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "shade4",
+    1,
+    0,
+    1.0593000000000001
+   ],
+   [
+    "BreakGlass_02",
+    0.65,
+    0.01,
+    0.9639630000000001
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0593000000000001
+   ]
+  ]
+ },
+ "dark-12-cast": {
+  "length": 0.52,
+  "layers": [
+   [
+    "Wind Spell Impact 1",
+    0.77,
+    0,
+    1.09395
+   ],
+   [
+    "GravityBomb_02",
+    0.66,
+    0,
+    1.09395,
+    true
+   ],
+   [
+    "shade7",
+    0.39,
+    0.28600000000000003,
+    1.4440140000000001
+   ]
+  ]
+ },
+ "dark-12-hit": {
+  "length": 0.2256,
+  "layers": [
+   [
+    "Wind Spell Impact 1",
+    0.62,
+    0,
+    1.4440140000000001
+   ],
+   [
+    "shade4",
+    1,
+    0,
+    1.422135
+   ]
+  ]
+ },
+ "dark-12-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "GravityBomb_03",
+    1,
+    0,
+    1.09395
+   ],
+   [
+    "Wind Spell Impact 1",
+    0.65,
+    0.01,
+    0.9954945000000001
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.09395
+   ]
+  ]
+ },
+ "dark-13-cast": {
+  "length": 0.61,
+  "layers": [
+   [
+    "magical_5",
+    0.77,
+    0,
+    0.99
+   ],
+   [
+    "shade4",
+    0.66,
+    0,
+    0.99,
+    true
+   ],
+   [
+    "GravityBomb_01",
+    0.39,
+    0.3355,
+    1.3068
+   ]
+  ]
+ },
+ "dark-13-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "magical_5",
+    0.62,
+    0,
+    1.3068
+   ],
+   [
+    "GravityBomb_03",
+    1,
+    0,
+    1.287
+   ]
+  ]
+ },
+ "dark-13-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "shade7",
+    1,
+    0,
+    0.99
+   ],
+   [
+    "magical_5",
+    0.65,
+    0.01,
+    0.9009
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    0.99
+   ]
+  ]
+ },
+ "dark-14-cast": {
+  "length": 0.6,
+  "layers": [
+   [
+    "chainmail2",
+    0.77,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "GravityBomb_03",
+    0.66,
+    0,
+    1.0246499999999998,
+    true
+   ],
+   [
+    "GravityBomb_02",
+    0.39,
+    0.33,
+    1.3525379999999998
+   ]
+  ]
+ },
+ "dark-14-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "chainmail2",
+    0.62,
+    0,
+    1.3525379999999998
+   ],
+   [
+    "shade7",
+    1,
+    0,
+    1.332045
+   ]
+  ]
+ },
+ "dark-14-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "GravityBomb_01",
+    1,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "chainmail2",
+    0.65,
+    0.01,
+    0.9324314999999999
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0246499999999998
+   ]
+  ]
+ },
+ "dark-15-cast": {
+  "length": 0.55,
+  "layers": [
+   [
+    "teleport",
+    0.77,
+    0,
+    1.0593000000000001
+   ],
+   [
+    "shade7",
+    0.66,
+    0,
+    1.0593000000000001,
+    true
+   ],
+   [
+    "shade4",
+    0.39,
+    0.30250000000000005,
+    1.3982760000000003
+   ]
+  ]
+ },
+ "dark-15-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "teleport",
+    0.62,
+    0,
+    1.3982760000000003
+   ],
+   [
+    "GravityBomb_01",
+    1,
+    0,
+    1.3770900000000001
+   ]
+  ]
+ },
+ "dark-15-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "GravityBomb_02",
+    1,
+    0,
+    1.0593000000000001
+   ],
+   [
+    "teleport",
+    0.65,
+    0.01,
+    0.9639630000000001
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0593000000000001
+   ]
+  ]
+ },
+ "dark-16-cast": {
+  "length": 0.74,
+  "layers": [
+   [
+    "metal-ringing",
+    0.77,
+    0,
+    1.09395
+   ],
+   [
+    "GravityBomb_01",
+    0.66,
+    0,
+    1.09395,
+    true
+   ],
+   [
+    "GravityBomb_03",
+    0.39,
+    0.40700000000000003,
+    1.4440140000000001
+   ]
+  ]
+ },
+ "dark-16-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "metal-ringing",
+    0.62,
+    0,
+    1.4440140000000001
+   ],
+   [
+    "GravityBomb_02",
+    1,
+    0,
+    1.422135
+   ]
+  ]
+ },
+ "dark-16-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "shade4",
+    1,
+    0,
+    1.09395
+   ],
+   [
+    "metal-ringing",
+    0.65,
+    0.01,
+    0.9954945000000001
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.09395
+   ]
+  ]
+ },
+ "dark-17-cast": {
+  "length": 0.61,
+  "layers": [
+   [
+    "bite-small2",
+    0.77,
+    0,
+    0.99
+   ],
+   [
+    "GravityBomb_02",
+    0.66,
+    0,
+    0.99,
+    true
+   ],
+   [
+    "shade7",
+    0.39,
+    0.3355,
+    1.3068
+   ]
+  ]
+ },
+ "dark-17-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "bite-small2",
+    0.62,
+    0,
+    1.3068
+   ],
+   [
+    "shade4",
+    1,
+    0,
+    1.287
+   ]
+  ]
+ },
+ "dark-17-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "GravityBomb_03",
+    1,
+    0,
+    0.99
+   ],
+   [
+    "bite-small2",
+    0.65,
+    0.01,
+    0.9009
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    0.99
+   ]
+  ]
+ },
+ "dark-18-cast": {
+  "length": 0.72,
+  "layers": [
+   [
+    "shade3",
+    0.77,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "shade4",
+    0.66,
+    0,
+    1.0246499999999998,
+    true
+   ],
+   [
+    "GravityBomb_01",
+    0.39,
+    0.396,
+    1.3525379999999998
+   ]
+  ]
+ },
+ "dark-18-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "shade3",
+    0.62,
+    0,
+    1.3525379999999998
+   ],
+   [
+    "GravityBomb_03",
+    1,
+    0,
+    1.332045
+   ]
+  ]
+ },
+ "dark-18-finish": {
+  "length": 0.61,
+  "layers": [
+   [
+    "shade7",
+    1,
+    0,
+    1.0246499999999998
+   ],
+   [
+    "shade3",
+    0.65,
+    0.01,
+    0.9324314999999999
+   ],
+   [
+    "Impact_02",
+    0.52,
+    0,
+    1.0246499999999998
+   ]
+  ]
+ },
+ "dark-19-cast": {
+  "length": 0.85,
+  "layers": [
+   [
+    "Earth Spell Impact 3",
+    0.77,
+    0,
+    0.8774
+   ],
+   [
+    "GravityBomb_03",
+    0.66,
+    0,
+    0.8774,
+    true
+   ],
+   [
+    "GravityBomb_02",
+    0.39,
+    0.4675,
+    1.158168
+   ]
+  ]
+ },
+ "dark-19-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "GravityBomb_01",
+    1,
+    0,
+    0.8774
+   ],
+   [
+    "Earth Spell Impact 3",
+    0.65,
+    0.01,
+    0.798434
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8774
+   ]
+  ]
+ },
+ "dark-20-cast": {
+  "length": 0.78,
+  "layers": [
+   [
+    "giant4",
+    0.77,
+    0,
+    0.9060999999999999
+   ],
+   [
+    "shade7",
+    0.66,
+    0,
+    0.9060999999999999,
+    true
+   ],
+   [
+    "shade4",
+    0.39,
+    0.42900000000000005,
+    1.196052
+   ]
+  ]
+ },
+ "dark-20-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "giant4",
+    0.62,
+    0,
+    1.196052
+   ],
+   [
+    "GravityBomb_01",
+    1,
+    0,
+    1.17793
+   ]
+  ]
+ },
+ "dark-20-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "GravityBomb_02",
+    1,
+    0,
+    0.9060999999999999
+   ],
+   [
+    "giant4",
+    0.65,
+    0.01,
+    0.8245509999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.9060999999999999
+   ]
+  ]
+ },
+ "dark-21-cast": {
+  "length": 0.68,
+  "layers": [
+   [
+    "sword-unsheathe2",
+    0.77,
+    0,
+    0.82
+   ],
+   [
+    "GravityBomb_01",
+    0.66,
+    0,
+    0.82,
+    true
+   ],
+   [
+    "GravityBomb_03",
+    0.39,
+    0.37400000000000005,
+    1.0824
+   ]
+  ]
+ },
+ "dark-21-hit": {
+  "length": 0.1786,
+  "layers": [
+   [
+    "sword-unsheathe2",
+    0.62,
+    0,
+    1.0824
+   ],
+   [
+    "GravityBomb_02",
+    1,
+    0,
+    1.066
+   ]
+  ]
+ },
+ "dark-21-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "shade4",
+    1,
+    0,
+    0.82
+   ],
+   [
+    "sword-unsheathe2",
+    0.65,
+    0.01,
+    0.7462
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.82
+   ]
+  ]
+ },
+ "dark-22-cast": {
+  "length": 0.81,
+  "layers": [
+   [
+    "Plant Spell Impact 2",
+    0.77,
+    0,
+    0.8486999999999999
+   ],
+   [
+    "GravityBomb_02",
+    0.66,
+    0,
+    0.8486999999999999,
+    true
+   ],
+   [
+    "shade7",
+    0.39,
+    0.44550000000000006,
+    1.1202839999999998
+   ]
+  ]
+ },
+ "dark-22-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "Plant Spell Impact 2",
+    0.62,
+    0,
+    1.1202839999999998
+   ],
+   [
+    "shade4",
+    1,
+    0,
+    1.10331
+   ]
+  ]
+ },
+ "dark-22-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "GravityBomb_03",
+    1,
+    0,
+    0.8486999999999999
+   ],
+   [
+    "Plant Spell Impact 2",
+    0.65,
+    0.01,
+    0.7723169999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8486999999999999
+   ]
+  ]
+ },
+ "dark-23-cast": {
+  "length": 0.96,
+  "layers": [
+   [
+    "GravityBomb_03",
+    0.77,
+    0,
+    0.8774
+   ],
+   [
+    "shade4",
+    0.66,
+    0,
+    0.8774,
+    true
+   ],
+   [
+    "GravityBomb_01",
+    0.39,
+    0.528,
+    1.158168
+   ]
+  ]
+ },
+ "dark-23-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "shade7",
+    1,
+    0,
+    0.8774
+   ],
+   [
+    "GravityBomb_03",
+    0.65,
+    0.01,
+    0.798434
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8774
+   ]
+  ]
+ },
+ "dark-24-cast": {
+  "length": 0.74,
+  "layers": [
+   [
+    "magical_7_0",
+    0.77,
+    0,
+    0.9060999999999999
+   ],
+   [
+    "GravityBomb_03",
+    0.66,
+    0,
+    0.9060999999999999,
+    true
+   ],
+   [
+    "GravityBomb_02",
+    0.39,
+    0.40700000000000003,
+    1.196052
+   ]
+  ]
+ },
+ "dark-24-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "magical_7_0",
+    0.62,
+    0,
+    1.196052
+   ],
+   [
+    "shade7",
+    1,
+    0,
+    1.17793
+   ]
+  ]
+ },
+ "dark-24-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "GravityBomb_01",
+    1,
+    0,
+    0.9060999999999999
+   ],
+   [
+    "magical_7_0",
+    0.65,
+    0.01,
+    0.8245509999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.9060999999999999
+   ]
+  ]
+ },
+ "dark-25-cast": {
+  "length": 0.87,
+  "layers": [
+   [
+    "Break_02",
+    0.77,
+    0,
+    0.82
+   ],
+   [
+    "shade7",
+    0.66,
+    0,
+    0.82,
+    true
+   ],
+   [
+    "shade4",
+    0.39,
+    0.47850000000000004,
+    1.0824
+   ]
+  ]
+ },
+ "dark-25-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "Break_02",
+    0.62,
+    0,
+    1.0824
+   ],
+   [
+    "GravityBomb_01",
+    1,
+    0,
+    1.066
+   ]
+  ]
+ },
+ "dark-25-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "GravityBomb_02",
+    1,
+    0,
+    0.82
+   ],
+   [
+    "Break_02",
+    0.65,
+    0.01,
+    0.7462
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.82
+   ]
+  ]
+ },
+ "dark-26-cast": {
+  "length": 0.76,
+  "layers": [
+   [
+    "healing",
+    0.77,
+    0,
+    0.8486999999999999
+   ],
+   [
+    "GravityBomb_01",
+    0.66,
+    0,
+    0.8486999999999999,
+    true
+   ],
+   [
+    "GravityBomb_03",
+    0.39,
+    0.41800000000000004,
+    1.1202839999999998
+   ]
+  ]
+ },
+ "dark-26-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "healing",
+    0.62,
+    0,
+    1.1202839999999998
+   ],
+   [
+    "GravityBomb_02",
+    1,
+    0,
+    1.10331
+   ]
+  ]
+ },
+ "dark-26-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "shade4",
+    1,
+    0,
+    0.8486999999999999
+   ],
+   [
+    "healing",
+    0.65,
+    0.01,
+    0.7723169999999999
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8486999999999999
+   ]
+  ]
+ },
+ "dark-27-cast": {
+  "length": 0.76,
+  "layers": [
+   [
+    "explosion_crunch_002",
+    0.77,
+    0,
+    0.8774
+   ],
+   [
+    "GravityBomb_02",
+    0.66,
+    0,
+    0.8774,
+    true
+   ],
+   [
+    "shade7",
+    0.39,
+    0.41800000000000004,
+    1.158168
+   ]
+  ]
+ },
+ "dark-27-hit": {
+  "length": 0.23,
+  "layers": [
+   [
+    "explosion_crunch_002",
+    0.62,
+    0,
+    1.158168
+   ],
+   [
+    "shade4",
+    1,
+    0,
+    1.14062
+   ]
+  ]
+ },
+ "dark-27-finish": {
+  "length": 0.82,
+  "layers": [
+   [
+    "GravityBomb_03",
+    1,
+    0,
+    0.8774
+   ],
+   [
+    "explosion_crunch_002",
+    0.65,
+    0.01,
+    0.798434
+   ],
+   [
+    "low_frequency_explosion_001",
+    0.52,
+    0,
+    0.8774
+   ]
+  ]
+ }
+}
