@@ -96,7 +96,7 @@ def main():
               '| Tệp | Hệ | ID | Tên chiêu | Thiết kế | Khung | X, Y | Trạng thái |',
               '|---|---|---|---|---|---:|---|---|', *rows]
     (ROOT / 'VFX_DOI_CHIEU.md').write_text('\n'.join(report)+'\n', encoding='utf-8')
-    print(summary)
+    print(f'{len(anchors)} valid sheets, {len(anchors)*8} frames, {active} active, {matched} names matched')
     return int(len(anchors) != 136 or bool(names) and matched != 136)
 
 

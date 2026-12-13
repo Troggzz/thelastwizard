@@ -14,7 +14,8 @@ import main as game
 import room_book
 import training
 
-KEYS = tuple(f'{school}_03' for school in room_book.SCHOOLS)
+KEYS = (tuple(f'{school}_03' for school in room_book.SCHOOLS) if '--pilot' in sys.argv else
+        ('FIRE_09','ICE_06','STORM_04','WATER_20','WIND_26','EARTH_19','LIGHT_21','DARK_23'))
 CROP = (96, 39, 384, 171)
 W, H = CROP[2], CROP[3] + 32
 GAP = 6
@@ -77,10 +78,11 @@ def capture():
         game.pygame.quit()
     out = ROOT/'review'
     out.mkdir(exist_ok=True)
-    grid(stills).save(out/'pack136.png')
+    name = 'pilot03' if '--pilot' in sys.argv else 'pack136'
+    grid(stills).save(out/(name+'.png'))
     frames = [grid(cards).quantize(256, method=Image.Quantize.FASTOCTREE)
               for i in (0, 4) for cards in zip(*clips[i:i+4])]
-    frames[0].save(out/'pack136.gif', save_all=True, append_images=frames[1:],
+    frames[0].save(out/(name+'.gif'), save_all=True, append_images=frames[1:],
                    duration=50, loop=0, optimize=False)
     print(out, KEYS)
 

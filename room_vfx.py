@@ -16,7 +16,7 @@ try:
     _VFX_ANCHORS = json.loads((_VFX_PATH / 'anchors.json').read_text(encoding='utf-8'))
 except (OSError, ValueError):
     _VFX_ANCHORS = {}
-_ACTIVE_SPRITE_SLOTS = {3}
+_ACTIVE_SPRITE_SLOTS = {*range(1,8), 9, *range(19,28)}
 
 
 @lru_cache(maxsize=32)
@@ -34,7 +34,7 @@ def frames(key):
         cells = []
         for i in range(8):
             tile = sheet.subsurface((i%4*96, i//4*96, 96, 96))
-            if not tile.get_bounding_rect().width or tile.get_bounding_rect().size == (96,96):
+            if not tile.get_bounding_rect().width or pygame.mask.from_surface(tile,0).count() == 96*96:
                 return None
             cells.append(pygame.transform.scale(tile, (size, size)))
         return cells, round(ax*scale), round(floor*scale)
@@ -48,7 +48,7 @@ def pose(spell, age):
     i = bisect_right(beats, age) - 1
     if i < 0:
         u = age / beats[0]
-        frame = int(u * (4 if len(beats) == 1 else 2))
+        frame = min(3, int(u * (4 if len(beats) == 1 else 2)))
         dx = offsets[0]
         if spell.variant in (0, 4):
             dx -= (dx+104)*(1-u**1.4)
@@ -61,7 +61,7 @@ def pose(spell, age):
     u = max(0., (elapsed-.055)/(beats[i+1]-beats[i]-.055))
     dx = offsets[i] + (offsets[i+1]-offsets[i])*u*u*(3-2*u)
     phase = (i+u)/(len(beats)-1)
-    return 2+round(phase*2), dx, elapsed
+    return (2 if elapsed < .06 else 3) if len(beats)==2 else 2+round(phase*2), dx, elapsed
 
 
 def _draw_sprite(layer, key, spell, t):
