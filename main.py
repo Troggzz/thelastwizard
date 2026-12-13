@@ -2053,7 +2053,7 @@ class Game:
             # A summon can stun and displace in the same frame. Resolve its
             # impulse during the stun, without letting the target attack.
             if e.stagger > 0:
-                if self.training and self.presentation.recoiling(e) and e.knockback > 0:
+                if self.training and e.summon_contact and self.presentation.recoiling(e) and e.knockback > 0:
                     e.x = clamp(e.x + e.knockback_vx * dt, 0, self.world_w - e.w)
                     e.knockback = max(0., e.knockback - dt)
                     e.knockback_vx *= max(0., 1. - 7. * dt)
@@ -3331,8 +3331,8 @@ class Game:
             for enemy in recoiling:
                 self.draw_enemy(surface, enemy)
             familiar_contact.draw(self, surface, recoiling)
-        self.camera_x = original_camera
         self.draw_hud(surface)
+        self.camera_x = original_camera
         if self.training and self.lab.compare and self.lab.key in training.room_book.SPELLS:
             TEXT_QUEUE[:] = [entry for entry in TEXT_QUEUE if not 41 <= entry[2] < 209]
             self._preview_rect = pygame.Rect(0, 0, 0, 0)

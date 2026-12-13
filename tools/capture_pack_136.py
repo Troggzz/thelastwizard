@@ -16,7 +16,7 @@ import training
 
 KEYS = (tuple(f'{school}_03' for school in room_book.SCHOOLS) if '--pilot' in sys.argv else
         ('FIRE_09','ICE_06','STORM_04','WATER_20','WIND_26','EARTH_19','LIGHT_21','DARK_23'))
-CROP = (96, 39, 384, 171)
+CROP = (96, 41, 384, 168)
 W, H = CROP[2], CROP[3] + 32
 GAP = 6
 FONT = ImageFont.truetype('C:/Windows/Fonts/arialbd.ttf', 15)
@@ -25,7 +25,8 @@ SMALL = ImageFont.truetype('C:/Windows/Fonts/arial.ttf', 13)
 
 def frame(g, key):
     game.TEXT_QUEUE.clear()
-    g.draw_world(game.CANVAS)
+    with patch.object(g, 'draw_hud'):
+        g.draw_world(game.CANVAS)
     crop = game.CANVAS.subsurface(CROP)
     pixels = game.pygame.image.tobytes(crop, 'RGB')
     card = Image.new('RGB', (W, H), '#141d2c')
@@ -70,7 +71,7 @@ def grid(cards):
 
 def capture():
     random.seed(136)
-    with TemporaryDirectory() as tmp, patch.object(game, 'SAVE_PATH', Path(tmp)/'save.json'):
+    with TemporaryDirectory(dir=ROOT) as tmp, patch.object(game, 'SAVE_PATH', Path(tmp)/'save.json'):
         g = game.Game()
         g.presentation.muted = True
         training.enter(g, game.Player, game.Enemy, game.Campaign)

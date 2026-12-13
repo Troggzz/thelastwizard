@@ -331,6 +331,7 @@ def enter(g, player_type, enemy_type, campaign_type):
     g.make_area()
     g.world_w = 760
     reset(g, enemy_type)
+    g.world_audio.update(g)
 
 
 def exit_room(g):
@@ -377,8 +378,8 @@ def reset(g, enemy_type):
         getattr(g.presentation,name).clear()
     for group in (g.projectiles,g.particles,g.spell_sequences,g.spell_effects,g.lightning_arcs,g.accents):
         group.clear()
-    if g.souls.ally:
-        g.souls.ally.x = p.x-32
+    g.souls.ally = None
+    g.souls.seal = 0.
     targets(g,enemy_type)
 
 
@@ -425,6 +426,16 @@ BEAST_REACTION = {
     'EARTH': (17, 12, .44, 8, .110),
     'LIGHT': ( 0, 17, .22, 4, .061),
     'DARK':  ( 4,  5, .36, 5, .078),
+}
+
+
+# Visual impulse only. Match the school without moving the combat collider.
+# Forward throw, lift, compression, camera kick. Negative throw pulls inward.
+ELEMENT_IMPULSE = {
+    'FIRE':  (10, 13, .23, 3), 'ICE':   (0, 0, .12, 2),
+    'STORM': (3,  5, .17, 4), 'WATER': (11, 6, .15, 3),
+    'WIND':  (-5, 17, .15, 2), 'EARTH': (3,  7, .32, 5),
+    'LIGHT': (2, 10, .18, 3), 'DARK':  (-10, 4, .27, 4),
 }
 
 
@@ -482,6 +493,17 @@ def room_hit(g,s,spell,i):
         if spell.variant in (10,13,16) and not last:
             e.frozen = max(e.frozen,spell.beats[i+1]-spell.beats[i])
     if struck:
+        if last and not beast:
+            push, lift, squash, kick = ELEMENT_IMPULSE[school]
+            weight = (.70, .85, 1.)[spell.tier]
+            g.presentation.beast_kick = (g.presentation.elapsed, kick * weight * s['facing'])
+            for e in struck:
+                if e.airborne_ground is not None:
+                    continue
+                direction = s['facing'] if school == 'WATER' else (1 if e.x+6 >= cx else -1)
+                e.recoil = (g.presentation.elapsed, direction*push*weight, lift*weight,
+                            squash*weight, tuple(int(v*.60) for v in SPELLS[s['key']][2]))
+                e.summon_contact = None
         g.presentation.freeze = max(g.presentation.freeze,(.045,.055,.082)[spell.tier] if last else .025)
         g.shake = max(g.shake,(.14,.18,.24)[spell.tier] if last else .085)
         g.burst(cx,188,SPELLS[s['key']][2],12+5*spell.tier if last else 6)

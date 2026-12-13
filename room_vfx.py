@@ -1,4 +1,6 @@
 """Room spells share one ground anchor and use the same contact points as combat."""
+from bisect import bisect_right
+from functools import lru_cache
 from math import cos, sin, tau
 import json
 from pathlib import Path
@@ -9,8 +11,6 @@ import room_matter, room_spirit, room_quick, room_control, room_ultimates
 
 WHITE = (255,251,219)
 _VFX_PATH = Path(__file__).resolve().parent / 'assets' / 'vfx' / 'elemental'
-from functools import lru_cache
-from bisect import bisect_right
 
 try:
     _VFX_ANCHORS = json.loads((_VFX_PATH / 'anchors.json').read_text(encoding='utf-8'))

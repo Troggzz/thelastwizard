@@ -31,6 +31,11 @@ class LabControls(unittest.TestCase):
 
     def test_free_casts_and_both_contact_clocks(self):
         g = self.game
+        self.press(pg.K_x)
+        self.assertIsNotNone(g.souls.ally)
+        self.press(pg.K_BACKSPACE)
+        self.assertIsNone(g.souls.ally)
+        self.assertFalse(g.souls.seal)
         g.player.mp = 0
         target = g.enemies[0]
         hp = target.hp
