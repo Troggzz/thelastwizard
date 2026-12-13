@@ -15,9 +15,9 @@ import room_vfx
 
 def main():
     pygame.init()
-    fonts = 'arial,segoeui,dejavusans'
-    title = pygame.font.SysFont(fonts, 21, bold=True)
-    label = pygame.font.SysFont(fonts, 16)
+    fonts = pygame.font.match_font('segoeui') or pygame.font.match_font('dejavusans')
+    title = pygame.font.Font(fonts, 21)
+    label = pygame.font.Font(fonts, 16)
     columns = ('CHUẨN BỊ','NHỊP TRÚNG 1','NHỊP TRÚNG 2','NHỊP TRÚNG 3','BÓNG ĐEN • NHỊP 3')
     cw,ch=300,250
     pad,head=18,54

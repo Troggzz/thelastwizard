@@ -14,9 +14,8 @@ import main as game
 import room_book
 import training
 
-KEYS = ('FIRE_09', 'ICE_06', 'STORM_04', 'WATER_20',
-        'WIND_26', 'EARTH_19', 'LIGHT_21', 'DARK_23')
-CROP = (144, 39, 336, 171)
+KEYS = tuple(f'{school}_03' for school in room_book.SCHOOLS)
+CROP = (96, 39, 384, 171)
 W, H = CROP[2], CROP[3] + 32
 GAP = 6
 FONT = ImageFont.truetype('C:/Windows/Fonts/arialbd.ttf', 15)

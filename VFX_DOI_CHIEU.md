@@ -1,6 +1,6 @@
 # Đối chiếu hiệu ứng tám hệ
 
-136/136 ảnh hợp lệ, 1088 khung khớp ảnh rời, 0 chiêu đã gắn.
+136/136 ảnh hợp lệ, 1088 khung khớp ảnh rời, 8 chiêu đã gắn.
 
 136/136 tên khớp thiết kế.
 
@@ -12,7 +12,7 @@ Tâm X và đường đất Y tính từ góc trên trái ô, theo trung điểm
 |---|---|---|---|---|---:|---|---|
 | [FIRE_01.png](assets/vfx/elemental/FIRE_01.png) | Hỏa | FIRE_01 | Hỏa Nha | Khớp | 8 | 61, 69 | Chưa gắn |
 | [FIRE_02.png](assets/vfx/elemental/FIRE_02.png) | Hỏa | FIRE_02 | Viêm Cước | Khớp | 8 | 48, 82 | Chưa gắn |
-| [FIRE_03.png](assets/vfx/elemental/FIRE_03.png) | Hỏa | FIRE_03 | Phượng Trảo | Khớp | 8 | 48, 73 | Chưa gắn |
+| [FIRE_03.png](assets/vfx/elemental/FIRE_03.png) | Hỏa | FIRE_03 | Phượng Trảo | Khớp | 8 | 48, 73 | Đã gắn |
 | [FIRE_04.png](assets/vfx/elemental/FIRE_04.png) | Hỏa | FIRE_04 | Thiên Hỏa Trụ | Khớp | 8 | 48, 93 | Chưa gắn |
 | [FIRE_05.png](assets/vfx/elemental/FIRE_05.png) | Hỏa | FIRE_05 | Hỏa Lôi Tử | Khớp | 8 | 61, 74 | Chưa gắn |
 | [FIRE_06.png](assets/vfx/elemental/FIRE_06.png) | Hỏa | FIRE_06 | Địa Hỏa Phun | Khớp | 8 | 48, 71 | Chưa gắn |
@@ -29,7 +29,7 @@ Tâm X và đường đất Y tính từ góc trên trái ô, theo trung điểm
 | [FIRE_27.png](assets/vfx/elemental/FIRE_27.png) | Hỏa | FIRE_27 | Hỏa Tiên Cầu | Khớp | 8 | 55, 87 | Chưa gắn |
 | [ICE_01.png](assets/vfx/elemental/ICE_01.png) | Băng | ICE_01 | Hàn Tiễn | Khớp | 8 | 61, 65 | Chưa gắn |
 | [ICE_02.png](assets/vfx/elemental/ICE_02.png) | Băng | ICE_02 | Băng Liềm | Khớp | 8 | 48, 77 | Chưa gắn |
-| [ICE_03.png](assets/vfx/elemental/ICE_03.png) | Băng | ICE_03 | Tam Lăng | Khớp | 8 | 44, 77 | Chưa gắn |
+| [ICE_03.png](assets/vfx/elemental/ICE_03.png) | Băng | ICE_03 | Tam Lăng | Khớp | 8 | 44, 77 | Đã gắn |
 | [ICE_04.png](assets/vfx/elemental/ICE_04.png) | Băng | ICE_04 | Băng Ấn | Khớp | 8 | 48, 91 | Chưa gắn |
 | [ICE_05.png](assets/vfx/elemental/ICE_05.png) | Băng | ICE_05 | Tuyết Cầu Gai | Khớp | 8 | 61, 71 | Chưa gắn |
 | [ICE_06.png](assets/vfx/elemental/ICE_06.png) | Băng | ICE_06 | Băng Liên | Khớp | 8 | 48, 67 | Chưa gắn |
@@ -46,7 +46,7 @@ Tâm X và đường đất Y tính từ góc trên trái ô, theo trung điểm
 | [ICE_27.png](assets/vfx/elemental/ICE_27.png) | Băng | ICE_27 | Băng Luân | Khớp | 8 | 49, 83 | Chưa gắn |
 | [STORM_01.png](assets/vfx/elemental/STORM_01.png) | Lôi | STORM_01 | Lôi Cầu Nhảy | Khớp | 8 | 63, 81 | Chưa gắn |
 | [STORM_02.png](assets/vfx/elemental/STORM_02.png) | Lôi | STORM_02 | Nghịch Lôi | Khớp | 8 | 48, 75 | Chưa gắn |
-| [STORM_03.png](assets/vfx/elemental/STORM_03.png) | Lôi | STORM_03 | Tam Liên Điểm | Khớp | 8 | 51, 68 | Chưa gắn |
+| [STORM_03.png](assets/vfx/elemental/STORM_03.png) | Lôi | STORM_03 | Tam Liên Điểm | Khớp | 8 | 51, 68 | Đã gắn |
 | [STORM_04.png](assets/vfx/elemental/STORM_04.png) | Lôi | STORM_04 | Lôi Phạt | Khớp | 8 | 48, 75 | Chưa gắn |
 | [STORM_05.png](assets/vfx/elemental/STORM_05.png) | Lôi | STORM_05 | Điện Nhện | Khớp | 8 | 61, 73 | Chưa gắn |
 | [STORM_06.png](assets/vfx/elemental/STORM_06.png) | Lôi | STORM_06 | Lôi Võng | Khớp | 8 | 48, 58 | Chưa gắn |
@@ -63,7 +63,7 @@ Tâm X và đường đất Y tính từ góc trên trái ô, theo trung điểm
 | [STORM_27.png](assets/vfx/elemental/STORM_27.png) | Lôi | STORM_27 | Lôi Toa | Khớp | 8 | 59, 81 | Chưa gắn |
 | [WATER_01.png](assets/vfx/elemental/WATER_01.png) | Thủy | WATER_01 | Ngư Tiễn | Khớp | 8 | 61, 65 | Chưa gắn |
 | [WATER_02.png](assets/vfx/elemental/WATER_02.png) | Thủy | WATER_02 | Thủy Luân | Khớp | 8 | 50, 88 | Chưa gắn |
-| [WATER_03.png](assets/vfx/elemental/WATER_03.png) | Thủy | WATER_03 | Tam Tiên | Khớp | 8 | 51, 73 | Chưa gắn |
+| [WATER_03.png](assets/vfx/elemental/WATER_03.png) | Thủy | WATER_03 | Tam Tiên | Khớp | 8 | 51, 73 | Đã gắn |
 | [WATER_04.png](assets/vfx/elemental/WATER_04.png) | Thủy | WATER_04 | Thác Trời | Khớp | 8 | 48, 89 | Chưa gắn |
 | [WATER_05.png](assets/vfx/elemental/WATER_05.png) | Thủy | WATER_05 | Bong Bóng Trói | Khớp | 8 | 61, 72 | Chưa gắn |
 | [WATER_06.png](assets/vfx/elemental/WATER_06.png) | Thủy | WATER_06 | Dũng Tuyền | Khớp | 8 | 48, 70 | Chưa gắn |
@@ -80,7 +80,7 @@ Tâm X và đường đất Y tính từ góc trên trái ô, theo trung điểm
 | [WATER_27.png](assets/vfx/elemental/WATER_27.png) | Thủy | WATER_27 | Qua Lưu | Khớp | 8 | 59, 87 | Chưa gắn |
 | [WIND_01.png](assets/vfx/elemental/WIND_01.png) | Phong | WIND_01 | Phong Nhẫn | Khớp | 8 | 47, 82 | Chưa gắn |
 | [WIND_02.png](assets/vfx/elemental/WIND_02.png) | Phong | WIND_02 | Toàn Phong | Khớp | 8 | 47, 87 | Chưa gắn |
-| [WIND_03.png](assets/vfx/elemental/WIND_03.png) | Phong | WIND_03 | Liễu Diệp Trảm | Khớp | 8 | 48, 72 | Chưa gắn |
+| [WIND_03.png](assets/vfx/elemental/WIND_03.png) | Phong | WIND_03 | Liễu Diệp Trảm | Khớp | 8 | 48, 72 | Đã gắn |
 | [WIND_04.png](assets/vfx/elemental/WIND_04.png) | Phong | WIND_04 | Thiên Nhãn Phong | Khớp | 8 | 46, 73 | Chưa gắn |
 | [WIND_05.png](assets/vfx/elemental/WIND_05.png) | Phong | WIND_05 | Hồi Phong Tiêu | Khớp | 8 | 47, 77 | Chưa gắn |
 | [WIND_06.png](assets/vfx/elemental/WIND_06.png) | Phong | WIND_06 | Liên Hoàn Khí | Khớp | 8 | 48, 63 | Chưa gắn |
@@ -97,7 +97,7 @@ Tâm X và đường đất Y tính từ góc trên trái ô, theo trung điểm
 | [WIND_27.png](assets/vfx/elemental/WIND_27.png) | Phong | WIND_27 | Khổng Tước Luân | Khớp | 8 | 48, 82 | Chưa gắn |
 | [EARTH_01.png](assets/vfx/elemental/EARTH_01.png) | Thổ | EARTH_01 | Lăn Thạch | Khớp | 8 | 59, 80 | Chưa gắn |
 | [EARTH_02.png](assets/vfx/elemental/EARTH_02.png) | Thổ | EARTH_02 | Thạch Quyền | Khớp | 8 | 48, 80 | Chưa gắn |
-| [EARTH_03.png](assets/vfx/elemental/EARTH_03.png) | Thổ | EARTH_03 | Tam Nham Đinh | Khớp | 8 | 45, 79 | Chưa gắn |
+| [EARTH_03.png](assets/vfx/elemental/EARTH_03.png) | Thổ | EARTH_03 | Tam Nham Đinh | Khớp | 8 | 45, 79 | Đã gắn |
 | [EARTH_04.png](assets/vfx/elemental/EARTH_04.png) | Thổ | EARTH_04 | Trấn Sơn | Khớp | 8 | 48, 85 | Chưa gắn |
 | [EARTH_05.png](assets/vfx/elemental/EARTH_05.png) | Thổ | EARTH_05 | Nê Đạn | Khớp | 8 | 61, 71 | Chưa gắn |
 | [EARTH_06.png](assets/vfx/elemental/EARTH_06.png) | Thổ | EARTH_06 | Thạch Lâm | Khớp | 8 | 48, 64 | Chưa gắn |
@@ -114,7 +114,7 @@ Tâm X và đường đất Y tính từ góc trên trái ô, theo trung điểm
 | [EARTH_27.png](assets/vfx/elemental/EARTH_27.png) | Thổ | EARTH_27 | Lang Nha Chùy | Khớp | 8 | 49, 85 | Chưa gắn |
 | [LIGHT_01.png](assets/vfx/elemental/LIGHT_01.png) | Quang | LIGHT_01 | Thánh Thương | Khớp | 8 | 61, 61 | Chưa gắn |
 | [LIGHT_02.png](assets/vfx/elemental/LIGHT_02.png) | Quang | LIGHT_02 | Thăng Quang | Khớp | 8 | 48, 76 | Chưa gắn |
-| [LIGHT_03.png](assets/vfx/elemental/LIGHT_03.png) | Quang | LIGHT_03 | Tam Tinh Kiếm | Khớp | 8 | 52, 77 | Chưa gắn |
+| [LIGHT_03.png](assets/vfx/elemental/LIGHT_03.png) | Quang | LIGHT_03 | Tam Tinh Kiếm | Khớp | 8 | 52, 77 | Đã gắn |
 | [LIGHT_04.png](assets/vfx/elemental/LIGHT_04.png) | Quang | LIGHT_04 | Phán Quyết | Khớp | 8 | 47, 93 | Chưa gắn |
 | [LIGHT_05.png](assets/vfx/elemental/LIGHT_05.png) | Quang | LIGHT_05 | Linh Điệp | Khớp | 8 | 61, 69 | Chưa gắn |
 | [LIGHT_06.png](assets/vfx/elemental/LIGHT_06.png) | Quang | LIGHT_06 | Quang Trận | Khớp | 8 | 47, 91 | Chưa gắn |
@@ -131,7 +131,7 @@ Tâm X và đường đất Y tính từ góc trên trái ô, theo trung điểm
 | [LIGHT_27.png](assets/vfx/elemental/LIGHT_27.png) | Quang | LIGHT_27 | Kim Cang Xử | Khớp | 8 | 48, 81 | Chưa gắn |
 | [DARK_01.png](assets/vfx/elemental/DARK_01.png) | Ám | DARK_01 | Ảnh Xà | Khớp | 8 | 61, 59 | Chưa gắn |
 | [DARK_02.png](assets/vfx/elemental/DARK_02.png) | Ám | DARK_02 | Minh Thủ | Khớp | 8 | 48, 77 | Chưa gắn |
-| [DARK_03.png](assets/vfx/elemental/DARK_03.png) | Ám | DARK_03 | Liệt Ảnh | Khớp | 8 | 46, 71 | Chưa gắn |
+| [DARK_03.png](assets/vfx/elemental/DARK_03.png) | Ám | DARK_03 | Liệt Ảnh | Khớp | 8 | 46, 71 | Đã gắn |
 | [DARK_04.png](assets/vfx/elemental/DARK_04.png) | Ám | DARK_04 | Hắc Nhật | Khớp | 8 | 48, 85 | Chưa gắn |
 | [DARK_05.png](assets/vfx/elemental/DARK_05.png) | Ám | DARK_05 | Phệ Dơi | Khớp | 8 | 61, 69 | Chưa gắn |
 | [DARK_06.png](assets/vfx/elemental/DARK_06.png) | Ám | DARK_06 | U Đằng | Khớp | 8 | 48, 65 | Chưa gắn |

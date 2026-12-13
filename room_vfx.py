@@ -1,11 +1,90 @@
 """Room spells share one ground anchor and use the same contact points as combat."""
 from math import cos, sin, tau
+import json
+from pathlib import Path
 import pygame
 import room_book as book
 import familiar_marks, spirit_marks
 import room_matter, room_spirit, room_quick, room_control, room_ultimates
 
 WHITE = (255,251,219)
+_VFX_PATH = Path(__file__).resolve().parent / 'assets' / 'vfx' / 'elemental'
+from functools import lru_cache
+from bisect import bisect_right
+
+try:
+    _VFX_ANCHORS = json.loads((_VFX_PATH / 'anchors.json').read_text(encoding='utf-8'))
+except (OSError, ValueError):
+    _VFX_ANCHORS = {}
+_ACTIVE_SPRITE_SLOTS = {3}
+
+
+@lru_cache(maxsize=32)
+def frames(key):
+    """Cache a small working set. The original animation stays pixel sharp."""
+    try:
+        sheet = pygame.image.load(str(_VFX_PATH / f'{key}.png'))
+        if sheet.get_size() != (384, 192) or not sheet.get_masks()[3]:
+            return None
+        ax, floor = _VFX_ANCHORS[key]
+        if not (0 <= ax < 96 and 0 < floor <= 96):
+            return None
+        scale = 2 if book.SPELLS[key].tier == 2 else 1.5
+        size = int(96 * scale)
+        cells = []
+        for i in range(8):
+            tile = sheet.subsurface((i%4*96, i//4*96, 96, 96))
+            if not tile.get_bounding_rect().width or tile.get_bounding_rect().size == (96,96):
+                return None
+            cells.append(pygame.transform.scale(tile, (size, size)))
+        return cells, round(ax*scale), round(floor*scale)
+    except (OSError, pygame.error, ValueError, KeyError, TypeError):
+        return None
+
+
+def pose(spell, age):
+    # Contact poses survive a render frame even when a simulation tick crosses a beat.
+    beats, offsets = spell.beats, spell.offsets
+    i = bisect_right(beats, age) - 1
+    if i < 0:
+        u = age / beats[0]
+        frame = int(u * (4 if len(beats) == 1 else 2))
+        dx = offsets[0]
+        if spell.variant in (0, 4):
+            dx -= (dx+104)*(1-u**1.4)
+        return frame, dx, -1
+    elapsed = age - beats[i]
+    if i == len(beats)-1:
+        progress = elapsed / (spell.duration-beats[i])
+        frame = 4 + min(3, int(progress*4))
+        return frame, offsets[i], elapsed
+    u = max(0., (elapsed-.055)/(beats[i+1]-beats[i]-.055))
+    dx = offsets[i] + (offsets[i+1]-offsets[i])*u*u*(3-2*u)
+    phase = (i+u)/(len(beats)-1)
+    return 2+round(phase*2), dx, elapsed
+
+
+def _draw_sprite(layer, key, spell, t):
+    if spell.variant+1 not in _ACTIVE_SPRITE_SLOTS or key not in _VFX_ANCHORS:
+        return False
+    data = frames(key)
+    if data is None:
+        return False
+    cells, ax, floor = data
+    index, dx, elapsed = pose(spell, t)
+    x = 200+round(dx)
+    image = cells[index]
+    # Keep the original motion between cells, compensating for the travel of
+    # the horizontal shots. The whole layer is mirrored only once by draw().
+    if spell.variant in (0,4) and index < 5:
+        ax = image.get_bounding_rect().centerx
+    layer.blit(image, (x-ax, 204-floor))
+    if 0 <= elapsed < .085:
+        ink = book.SCHOOLS[spell.school][2]
+        r = round((1-elapsed/.085)*(6+spell.tier*2))
+        pygame.draw.polygon(layer,ink,[(x-r,192),(x,192-r),(x+r,192),(x,194)])
+        pygame.draw.line(layer,WHITE,(x-r//2,192),(x+r//2,192))
+    return True
 
 
 def contact(s, x, age, radius, color, tier, final, school, variant=None):
@@ -91,6 +170,7 @@ def draw(surface,key,x,y,t,facing,beast_hit=True):
     art = (room_quick,room_control,room_ultimates)[spell.tier]
     # Place spray, ice and dust behind the animal so its face stays legible.
     args = (layer,school,spell.variant,t,spell.beats,spell.offsets,color,paint)
+    sprite_active = _draw_sprite(layer, key, spell, t)
     if spell.variant == 7:
         marks = familiar_marks if school in ('FIRE','ICE','STORM','WATER') else spirit_marks
         marks.draw(layer,school,t,spell.beats[0],beast_hit)
@@ -102,7 +182,7 @@ def draw(surface,key,x,y,t,facing,beast_hit=True):
             pygame.draw.polygon(layer,ink,[(200-w,194),(200,184),(200+w,194),(200,197)])
             pygame.draw.line(layer,WHITE,(200-w//2,192),(200+w//2,192),2)
         art.draw(*args, beast_hit=beast_hit)
-    else:
+    elif not sprite_active:
         art.draw(*args)
         for i, (beat,dx) in enumerate(zip(spell.beats,spell.offsets)):
             contact(layer,200+dx,t-beat,spell.radius,color,spell.tier,
