@@ -21,6 +21,10 @@ Chiêu hút địch tách tiếng tích tụ (charge), hút (suction) và co n�
 
 
 ## Chạy game
+Bấm đúp **CHAY_GAME.bat** để dùng môi trường Python sẵn có. Xem [báo cáo chạy thử](BAO_CAO_SANG.md). Có thể kéo thanh âm lượng ở menu và khi tạm dừng, dùng **− / +** để chỉnh hoặc **M** để tắt và bật tiếng.
+
+Nếu cần tự cài môi trường mới, làm theo các bước sau.
+
 1. Cài Python 3.10 trở lên.
 2. Mở thư mục bằng VS Code.
 3. Mở Terminal và chạy:
@@ -165,7 +169,7 @@ PixelFX dùng bản mã nguồn cục bộ tại E:/AI-Tools/Repos/pixelfx (gói
 
 ## Phòng tập VFX
 
-Phòng **Chung** có [49 chiêu trên sáu trang](DANH_SACH_VFX_CHIEU.md), trong đó 16 chiêu ở trang 05–06. Gọi Hồn xuất hiện trên nhiều trang và chỉ được tính một lần. [Tám phòng nguyên tố](THU_VIEN_NGUYEN_TO.md) có 216 biến thể từ 27 dạng chiêu chung. Mỗi hệ có ba trang, lần lượt là Tốc kích, Khống chế và Tuyệt kỹ.
+Phòng **Chung** có [49 chiêu trên sáu trang](DANH_SACH_VFX_CHIEU.md). Gọi Hồn xuất hiện trên nhiều trang và chỉ được tính một lần. [Tám phòng nguyên tố](THU_VIEN_NGUYEN_TO.md) có 216 chiêu, mỗi hệ gồm ba trang Tốc kích, Khống chế và Tuyệt kỹ. Xem [bảng gắn 136 hiệu ứng](VFX_DOI_CHIEU.md). Cả 265 chiêu đều dùng được ngay khi vào phòng tập, kể cả Gọi Hồn.
 
 1. Nhấn **P** ở menu để vào phòng **Chung**. Dùng **[** và **]** để lùi hoặc tiến một phòng, hoặc nhấp vào tên phòng. Đổi phòng sẽ đặt lại sân tập và mở trang đầu của phòng đó.
 2. Nhấn **Tab** để đổi trang trong phòng hiện tại. Thử từng ô từ trái sang phải bằng **1–9** hoặc phím chữ tương ứng. Mỗi cặp dưới đây chỉ cùng một ô, chỉ cần bấm một phím.
@@ -174,11 +178,19 @@ Phòng **Chung** có [49 chiêu trên sáu trang](DANH_SACH_VFX_CHIEU.md), trong
 
 3. Rê chuột lên ô để xem tên, mô tả, nhịp trúng và từ khóa. Nhấp vào ô để tung chiêu. **F** bật hoặc tắt quái tấn công, **Backspace** đặt lại sân và **Esc** rời phòng.
 
+| Phím trong phòng tập | Thao tác |
+|---|---|
+| P và dấu chấm | Dừng hoặc tiếp tục. Dấu chấm tiến một khung 1/60 giây rồi dừng. |
+| K và L | Đổi tốc độ 1×, ½×, ¼×. L lặp lại chiêu vừa chọn. |
+| O và F | Đổi một hoặc bốn bia. F đổi giữa đứng yên và di chuyển có phản công. |
+| I và M | Bật vùng va chạm và tắt hoặc mở âm thanh. Vạch vàng đánh dấu nhịp sát thương. |
+| V | So sánh cùng số chiêu của tám hệ. Từ phòng Chung sẽ mở Hỏa 01. Chọn ô mới để xem chiêu khác, bấm V lần nữa để về sân. |
+
 **Tổ hợp tùy chọn.** Chỉ trang **06 · Hợp thể** của phòng **Chung** nhận tổ hợp. **1+2** gọi Vân Long (Steam Dragon) và **3+4** gọi Đại Phá Lăng Kính (Prism Catastrophe). Nhấn phím thứ hai trong 90 ms khi vẫn giữ phím thứ nhất. Cả hai chiêu đều có ô đơn trên trang này.
 
 Trong chiến dịch, **1** và **2** vẫn dùng bình máu và bình năng lượng. Các chiêu thử nghiệm chỉ có trong phòng tập.
 
-Xem [ảnh của sáu trang chung](DANH_SACH_VFX_CHIEU.md) và [24 bảng ảnh nguyên tố kèm mốc âm thanh](THU_VIEN_NGUYEN_TO.md). Để chụp lại các bảng, chạy `.venv\Scripts\python.exe tools\capture_training_gallery.py` trong thư mục game. Ảnh nằm trong `review/`.
+Xem [sổ tay phòng Chung](DANH_SACH_VFX_CHIEU.md), [24 trang nguyên tố kèm mốc âm thanh](THU_VIEN_NGUYEN_TO.md) và [ảnh động tám chiêu](review/pack136.gif).
 
 ### Thử linh thú và Song Long
 
