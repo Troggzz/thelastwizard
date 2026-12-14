@@ -9,6 +9,7 @@ import room_book as book
 import familiar_marks, spirit_marks
 import fire_dragon_detail
 import elemental_contact
+import spell_fx
 import room_matter, room_spirit, room_quick, room_control, room_ultimates
 
 WHITE = (255,251,219)
@@ -234,6 +235,17 @@ def draw(surface,key,x,y,t,facing,beast_hit=True,confirmed=True):
     # Place spray, ice and dust behind the animal so its face stays legible.
     args = (layer,school,spell.variant,t,spell.beats,spell.offsets,color,paint)
     sprite_active = _draw_sprite(layer, key, spell, t, confirmed)
+    material = spell_fx.BY_KEY.get(key)
+    signature = material and spell.variant+1 in (1,3,6,10,14,20,27)
+    if signature:
+        i = bisect_right(spell.beats,t)
+        prev = spell.beats[i-1] if i else 0
+        end = spell.beats[i] if i<len(spell.beats) else spell.duration
+        u = (t-prev)/(end-prev)
+        k = min(1,t/.22) * (1-u**2 if i==len(spell.beats) else 1)
+        pulse = max(0,1-min(abs(t-beat) for beat in spell.beats)/.23)**2
+        _, dx, _ = pose(spell,t)
+        material[0].seal(layer,200+dx,172-24*sin(tau*.5*u),spell.variant+1,t,k,pulse)
     if spell.variant == 7:
         marks = familiar_marks if school in ('FIRE','ICE','STORM','WATER') else spirit_marks
         marks.draw(layer,school,t,spell.beats[0],beast_hit)
@@ -245,6 +257,9 @@ def draw(surface,key,x,y,t,facing,beast_hit=True,confirmed=True):
             pygame.draw.polygon(layer,ink,[(200-w,194),(200,184),(200+w,194),(200,197)])
             pygame.draw.line(layer,WHITE,(200-w//2,192),(200+w//2,192),2)
         art.draw(*args, beast_hit=beast_hit)
+    elif signature and not sprite_active:
+        if confirmed and i and t-prev < .08:
+            pygame.draw.circle(layer,WHITE,(200+spell.offsets[i-1],192),4)
     elif not sprite_active:
         art.draw(*args)
         if school == 'FIRE':

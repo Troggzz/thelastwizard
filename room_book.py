@@ -15,14 +15,14 @@ SCHOOLS = {
 TIERS = ('Tốc kích','Khống chế','Tuyệt kỹ')
 # Short HUD label, full Vietnamese name, English name, motion, search cue.
 BEASTS = {
-    'FIRE': ('PHƯỢNG','Hỏa Phượng Hoàng','Phoenix','Phượng trỗi dậy, bung quạt lửa','phoenix rising flame wings'),
-    'ICE': ('SÓI TUYẾT','Băng Sói Tuyết','Snow Wolf','Sói vồ thấp, khép hai hàm băng','frost wolf ice fangs'),
-    'STORM': ('BẠCH HỔ','Lôi Bạch Hổ','White Tiger','Hổ bổ chéo, xé ba vệt sét','thunder tiger triple claw'),
-    'WATER': ('CÁ VOI','Thủy Cá Voi Thần','Divine Whale','Cá voi vượt sóng, đập triều về trước','whale breach tidal wave'),
-    'WIND': ('ĐẠI BÀNG','Phong Đại Bàng','Eagle','Bổ nhào, cuốn quái lên cao rồi quật xuống','eagle talon dive cyclone slam'),
-    'EARTH': ('TÊ GIÁC','Thổ Tê Giác Cổ Đại','Ancient Rhino','Tê giác húc bật từng phiến đá','earth rhino charge fissure'),
-    'LIGHT': ('HƯƠU','Quang Hươu Thần','Celestial Stag','Hươu giậm vó, gọi cột nắng','radiant stag antler sunbeam'),
-    'DARK': ('QUẠ','Ám Quạ Bóng Tối','Shadow Raven','Quạ lượn vòng, thu sập hố đen','shadow raven implosion'),
+    'FIRE': ('PHƯỢNG', 'Niết Bàn Vũ', 'Phoenix', 'Phượng trỗi dậy, bung quạt lửa', 'phoenix rising flame wings'),
+    'ICE': ('SÓI TUYẾT', 'Sói Gọi Mùa Đông', 'Snow Wolf', 'Sói vồ thấp, khép hai hàm băng', 'frost wolf ice fangs'),
+    'STORM': ('BẠCH HỔ', 'Hổ Xé Tầng Mây', 'White Tiger', 'Hổ bổ chéo, xé ba vệt sét', 'thunder tiger triple claw'),
+    'WATER': ('CÁ VOI', 'Kình Ngư Lật Biển', 'Divine Whale', 'Cá voi vượt sóng, đập triều về trước', 'whale breach tidal wave'),
+    'WIND': ('ĐẠI BÀNG', 'Ưng Bắt Mây', 'Eagle', 'Bổ nhào, cuốn quái lên cao rồi quật xuống', 'eagle talon dive cyclone slam'),
+    'EARTH': ('TÊ GIÁC', 'Tê Giác Phá Thành', 'Ancient Rhino', 'Tê giác húc bật từng phiến đá', 'earth rhino charge fissure'),
+    'LIGHT': ('HƯƠU', 'Hươu Gõ Cửa Trời', 'Celestial Stag', 'Hươu giậm vó, gọi cột nắng', 'radiant stag antler sunbeam'),
+    'DARK': ('QUẠ', 'Quạ Báo Tử', 'Shadow Raven', 'Quạ lượn vòng, thu sập hố đen', 'shadow raven implosion'),
 }
 # Seconds to contact, radius, base multiplier (plus finisher), recovery seconds.
 BEAST_STRIKES = {

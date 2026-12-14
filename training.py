@@ -403,7 +403,7 @@ def cast(g,key):
     cx = max(24,min(g.world_w-24,p.x+130*p.facing))
     g.spell_sequences.append(dict(key=key,x=cx,y=200,age=0.,next_hit=0,
                                   damage=8+p.power*3,facing=p.facing))
-    if key in fire_vfx.PROFILES:
+    if fire_vfx.active(key):
         g.spell_sequences[-1].update(fire_source=p.x+6,fire_beats=SPELLS[key][3])
     if key in room_book.SPELLS:
         spell = room_book.SPELLS[key]
@@ -535,7 +535,7 @@ def room_hit(g,s,spell,i):
             g.presentation.beast_kick = (g.presentation.elapsed, kick * s['facing'])
             g.presentation.freeze = max(g.presentation.freeze, stop)
             s['beast_hit'] = True
-        if school == 'FIRE':
+        if fire_vfx.active(s['key']):
             g.fire.hit(g,s['key'],cx,s['facing'],first,last)
 
 
@@ -572,7 +572,7 @@ def tick_spell(g,s):
             continue
         first = len(g.presentation.numbers)
         landed = g.area_damage(cx,188,78,s['damage']*power)
-        if landed and key in fire_vfx.PROFILES:
+        if landed and fire_vfx.active(key):
             g.fire.hit(g,key,cx,s['facing'],first,s['next_hit']==len(times))
         for e in g.enemies:
             if e.dead or math.hypot(e.x+6-cx,e.y+7-188)>=78:
@@ -632,7 +632,7 @@ def draw_trial_accents(g,surface):
 
 def draw(g,surface,fire_only=None):
     for s in g.spell_sequences:
-        if fire_only is not None and (s['key'] in fire_vfx.PROFILES) != fire_only:
+        if fire_only is not None and fire_vfx.active(s['key']) != fire_only:
             continue
         key = s['key']
         if key in SPELLS:

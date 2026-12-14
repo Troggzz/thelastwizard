@@ -13,6 +13,7 @@ KEYS=[f'FIRE_{i:02}' for i in range(1,28)]+['E','METEOR','PHOENIX','FIREWAVE','M
 OUT=ROOT/'review/vfx/hoa/lan2'
 CACHE=ROOT/'review/fire_v1'
 SIZE=(352,168)
+TITLE='HỎA'
 
 def prepare(g,key):
     random.seed(381)
@@ -27,7 +28,7 @@ def prepare(g,key):
 
 def measure(g):
     times=[]
-    for key in ('FIRE_03','FIRE_10','FIRE_27','FIRE_08'):
+    for key in (KEYS[2],KEYS[9],KEYS[26],KEYS[7]):
         prepare(g,key)
         g.enemies=[copy.copy(g.enemies[i%4]) for i in range(24)]
         for i,e in enumerate(g.enemies):e.x=22+i*18
@@ -39,7 +40,7 @@ def measure(g):
 
 def capture(g,key):
     prepare(g,key)
-    frames=[];trace=[];hits=[]
+    frames=[];trace=[];hits=[0] if key in ('Q','R') and any(e.hp<100000 for e in g.enemies) else []
     for tick in range(480):
         hp=[e.hp for e in g.enemies]
         g.update(1/120)
@@ -82,14 +83,15 @@ def font(size):
 def export(key,frames,old,hits):
     w,h=SIZE; ink='#ffbf62'; bg='#111421';f=font(15)
     a,b=hits[0],hits[-1]
-    indices=[2,a-3,a,b if b>a else b+2,b+5,b+10,b+17]
+    indices=[min(2,a),max(0,a-3),a,b if b>a else b+2,b+5,b+10,b+17] if a else [0,1,2,4,7,12,19]
     # Omit the lab controls on both sides without obscuring the action.
     def clean(raw):
         pic=Image.frombytes('RGB',SIZE,raw)
         return pic
     strip=Image.new('RGB',(7*(w+3),2*h+82),bg);pen=ImageDraw.Draw(strip)
     pen.text((9,5),key+'    /    '+tr.NAMES[key]+'     •     Hàng trên  CŨ      /      Hàng dưới  MỚI',ink,font(21))
-    for j,(label,i) in enumerate(zip(('Vận','Tung','Trúng','Dồn lực','Bật lùi','Tàn lửa','Tan'),indices)):
+    labels=('Vận','Tung','Trúng','Dồn lực','Bật lùi','Dư âm','Tan') if a else ('Trúng ngay','Ngưng','Bật lùi','Tỏa','Rơi','Dư âm','Tan')
+    for j,(label,i) in enumerate(zip(labels,indices)):
         x=j*(w+3);pen.text((x+9,38),f'{label}    {round((i+1)*1000/30)} ms','white',f)
         for row,src in enumerate((old,frames)):
             strip.paste(clean(src[i]),(x,65+row*(h+4)))
@@ -104,8 +106,8 @@ def export(key,frames,old,hits):
 
 
 def board():
-    img=Image.new('RGB',(4*356,9*201+52),'#111421');pen=ImageDraw.Draw(img)
-    pen.text((10,8),'HỎA     /     34 CHIÊU                                         KHUNG VA CHẠM     •     BẢN MỚI','#ffbe61',font(24))
+    img=Image.new('RGB',(4*356,((len(KEYS)+3)//4)*201+52),'#111421');pen=ImageDraw.Draw(img)
+    pen.text((10,8),''+TITLE+f'     /     {len(KEYS)} CHIÊU                                         KHUNG VA CHẠM     •     BẢN MỚI','#ffbe61',font(24))
     for i,key in enumerate(KEYS):
         x=i%4*356;y=i//4*201+52
         pen.text((x+7,y),key+'   '+tr.NAMES[key],'#ffe6c6',font(15))

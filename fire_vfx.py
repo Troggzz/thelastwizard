@@ -4,6 +4,12 @@ from presentation import FireNumber
 import pygame as pg
 import room_book
 import fire_art
+import spell_fx
+
+
+def active(key):
+    return key in PROFILES or key in spell_fx.BY_KEY
+
 
 # Path, number of filaments, crest height, relative weight.
 PROFILES = {
@@ -73,6 +79,8 @@ def charge(s,x,y,t,d,w):
 def launch(g,s):
     for seq in g.spell_sequences:
         key=seq['key']
+        if key in spell_fx.BY_KEY and 'fire_beats' in seq:
+            spell_fx.launch(g,s,seq)
         if key not in PROFILES:continue
         profile=PROFILES[key];w=profile[-1];d=seq['facing'];t=seq['age'];i=seq['next_hit']
         if 'fire_beats' not in seq:continue
@@ -110,11 +118,14 @@ class FireFX:
         self.hold=0.
 
     def hit(self,g,key,x,d,first,final=True):
-        w=PROFILES[key][-1] if final else 0
+        if not active(key):return
+        profile = PROFILES.get(key)
+        tint = ORANGE if profile else spell_fx.BY_KEY[key][0].COLOR
+        w = (profile[-1] if profile else spell_fx.weight(key)) if final else 0
         event=self.pool[self.cursor];self.cursor=(self.cursor+1)%len(self.pool)
         self.frame=None
         self.hold=(.045,.060,.083)[w]
-        event.update(kind=PROFILES[key][0],x=x,d=d,w=w,age=0.,stop=self.hold)
+        event.update(key=key,kind=profile[0] if profile else None,x=x,d=d,w=w,age=0.,stop=self.hold)
         p=g.presentation
         p.beast_kick=(p.elapsed,d*(2+2*w))
         for i in range(first,len(p.numbers)):
@@ -125,7 +136,7 @@ class FireFX:
                     number[1]=other[1]-15
             for e in g.enemies:
                 if not e.dead and min(abs(e.x+6-number[0]),abs(e.x+e.w/2-number[0]))<.01 and not p.recoiling(e):
-                    e.recoil=(p.elapsed,d*(5+3*w),6+4*w,.18+.055*w,ORANGE)
+                    e.recoil=(p.elapsed,d*(5+3*w),6+4*w,.18+.055*w,tint)
                     e.summon_contact=None
 
     def tick(self,dt):
@@ -140,6 +151,9 @@ class FireFX:
             if not e:continue
             x=round(e['x']-camera);d=e['d'];w=e['w'];t=e['age']
             if not -110<x<590:continue
+            if e['key'] in spell_fx.BY_KEY:
+                spell_fx.impact(s,e,x,self.reduced)
+                if not e['kind']:continue
             fade=(1-t/.78)**.7
             width=round((26+w*12)*fade)
             if width:

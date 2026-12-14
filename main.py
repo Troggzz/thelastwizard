@@ -1422,6 +1422,7 @@ class Game:
         origin = p.x + 6
         boss = self.boss
         boss_dx = (boss.x + 21 - origin) * p.facing if boss and not boss.dead else math.inf
+        first_number = len(self.presentation.numbers)
         if key == "Q":
             candidates = [(e.x+e.w/2, e) for e in self.enemies if not e.dead
                           and 0 <= (e.x+e.w/2-origin)*p.facing <= PLAYER_REACH]
@@ -1442,6 +1443,8 @@ class Game:
                 if 0 <= boss_dx <= PLAYER_REACH and abs(boss.x+21-tx) <= 112:
                     self.spawn_lightning_arc((tx,184),(boss.x+21,172))
                     self.damage_boss(damage,'lightning')
+            if len(self.presentation.numbers) > first_number:
+                self.fire.hit(self,key,tx,p.facing,first_number)
             self.shake=max(self.shake,.12)
         elif key == "E":
             self.projectiles.append(Projectile(origin, p.y + 9, p.facing * 145,
@@ -1450,7 +1453,8 @@ class Game:
         elif key == "R":
             cx = origin + p.facing * 48
             self.burst(cx, p.y + 10, (111, 65, 255), 30)
-            self.area_damage(cx, p.y + 10, 70, damage * 4, origin=origin)
+            if self.area_damage(cx, p.y + 10, 70, damage * 4, origin=origin):
+                self.fire.hit(self,key,cx,p.facing,first_number)
             self.ring_effect(cx, p.y + 10, (127, 86, 255), 2)
             self.accent('R',cx,p.y+10,p.facing)
             self.presentation.legacy('R',cx,p.y+10,p.facing)
@@ -1465,8 +1469,9 @@ class Game:
                 'key': key, 'x': cx, 'y': 200, 'age': 0.0,
                 'next_hit': 0, 'damage': damage, 'facing': p.facing, 'origin': origin,
             })
-            if key == 'METEOR':
-                self.spell_sequences[-1].update(fire_beats=(METEOR_IMPACT,),fire_source=origin)
+            beat = {'METEOR': METEOR_IMPACT, 'GRAVITY': GRAVITY_IMPACT, 'DRAGON': .65, 'CHAINS': .45}.get(key)
+            if beat:
+                self.spell_sequences[-1].update(fire_beats=(beat,),fire_source=origin)
             self.presentation.spell_sequence(key, origin if key=='DRAGON' else cx,
                 188 if key in ('DRAGON','CHAINS') else 200, p.facing, travel=abs(cx-origin))
 
@@ -1522,7 +1527,9 @@ class Game:
                 if spell['next_hit'] == 0 and age >= GRAVITY_IMPACT:
                     spell['next_hit'] = 1
                     self.accent(key,cx,cy,spell['facing'])
-                    self.area_damage(cx, cy, 80, damage * 3, origin=origin)
+                    first = len(self.presentation.numbers)
+                    if self.area_damage(cx, cy, 80, damage * 3, origin=origin):
+                        self.fire.hit(self,key,cx,spell['facing'],first)
                     self.shake = max(self.shake, .18)
             elif key == 'SWORDS':
                 # Tám đợt kiếm đúng các mốc xuyên xuống của hoạt ảnh.
@@ -1543,7 +1550,10 @@ class Game:
             elif key in ('DRAGON','CHAINS') and spell['next_hit']==0 and age >= (.65 if key=='DRAGON' else .45):
                 spell['next_hit']=1
                 self.accent(key,cx,cy,spell['facing'])
+                first = len(self.presentation.numbers)
                 landed = self.area_damage(cx,cy,65,damage*(3 if key=='DRAGON' else 2),origin=origin)
+                if landed:
+                    self.fire.hit(self,key,cx,spell['facing'],first)
                 if landed and key == 'DRAGON':
                     self.presentation.freeze = max(self.presentation.freeze, .078)
                     self.presentation.beast_kick = (self.presentation.elapsed, 5 * spell['facing'])
@@ -3565,7 +3575,7 @@ class Game:
         self.draw_background(surface)
         if not self.fire.reduced:
             spell_lighting.draw(self,surface,training.SPELLS)
-        if any(seq['key'] in fire_vfx.PROFILES for seq in self.spell_sequences):
+        if any(fire_vfx.active(seq['key']) for seq in self.spell_sequences):
             training.draw(self,surface,fire_only=True)
         fire_vfx.launch(self,surface)
         self.fire.draw(surface,self.camera_x)
