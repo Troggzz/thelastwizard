@@ -12,6 +12,12 @@ SHALE = (85, 42, 43)
 CLAY = (156, 77, 44)
 OCHRE = (216, 129, 64)
 GLINT = (255, 230, 145)
+CAMPAIGN_IDS = {1, 2, 3, 4, 8, 14, 16, 19}
+CAMPAIGN_DESIGNS = {
+    1: 'slope_rockfall', 2: 'red_earth_fist', 3: 'mountain_teeth',
+    4: 'mountain_crush', 8: 'siege_rhino', 14: 'closing_canyon',
+    16: 'groundquake', 19: 'giant_footstep',
+}
 
 
 def stone(s, x, y, r, h, a=0):
@@ -44,7 +50,180 @@ def soil(s, x, y, r):
         pg.draw.circle(s,OCHRE,(b[0]-.13*r,b[1]-.15*r),round(r*f*.77))
 
 
+def _local(x, y, dx, dy, facing=1, scale=1):
+    return x+facing*dx*scale, y+dy*scale
+
+
+def _boulder(s, x, y, size, angle=0):
+    stone(s, x, y, size, size*.78, angle)
+    if size > 8:
+        pg.draw.lines(s, INK, False,
+                      [(x-size*.48,y-size*.13),(x-size*.12,y-size*.48),
+                       (x+size*.08,y-size*.16),(x+size*.37,y-size*.30)],
+                      max(1,round(size*.075)))
+        pg.draw.line(s, GLINT, (x-size*.12,y-size*.48),
+                     (x+size*.08,y-size*.16), max(1,round(size*.06)))
+
+
+def _fist(s, x, y, scale, facing=1, turn=0):
+    """A clenched, faceted earth fist with a rising forearm and knuckles."""
+    if scale <= .02:
+        return
+    p=lambda dx,dy:_local(x,y,dx,dy,facing,scale)
+    arm=[p(-37,3),p(-28,-13),p(-12,-15),p(-8,-7),p(-14,9),p(-22,18),p(-38,16)]
+    pg.draw.polygon(s,INK,arm)
+    pg.draw.polygon(s,SHALE,[arm[0],arm[1],arm[2],arm[4],arm[5],arm[6]])
+    pg.draw.lines(s,OCHRE,False,[p(-33,3),p(-26,-9),p(-15,-11)],max(1,round(2*scale)))
+    fist=[p(-17,-12),p(-8,-22),p(4,-23),p(9,-17),p(17,-22),p(25,-17),
+          p(27,-8),p(34,-3),p(29,9),p(19,16),p(-2,15),p(-17,7)]
+    pg.draw.polygon(s,INK,fist)
+    pg.draw.polygon(s,CLAY,[fist[0],fist[1],fist[2],fist[3],fist[4],fist[6],fist[7],fist[8],fist[10]])
+    pg.draw.polygon(s,OCHRE,[fist[1],fist[2],fist[3],fist[5],fist[6],fist[4]])
+    for j in range(4):
+        cx,cy=p(-7+j*8,-18-(j%2)*2)
+        pg.draw.circle(s,GLINT,(round(cx),round(cy)),max(1,round(2*scale)))
+        pg.draw.line(s,INK,p(-8+j*8,-15),p(-7+j*8,-6),max(1,round(2*scale)))
+    pg.draw.lines(s,GLINT,False,[p(-14,-7),p(-6,-12),p(1,-10),p(7,-13)],
+                  max(1,round(2*scale)))
+    if turn:
+        pg.draw.line(s,INK,p(19,2),p(26,6+turn*3),max(1,round(2*scale)))
+
+
+def _mountain(s, x, base, scale, facing=1, tilt=0):
+    """A heavy multi-peak massif with an exposed, fractured front face."""
+    if scale <= .02:
+        return
+    p=lambda dx,dy:_local(x,base,dx+tilt*dy,dy,facing,scale)
+    rim=[p(-62,0),p(-51,-24),p(-35,-29),p(-27,-48),p(-11,-37),
+         p(1,-88),p(17,-65),p(32,-78),p(42,-43),p(57,-35),p(67,0)]
+    pg.draw.polygon(s,INK,rim)
+    pg.draw.polygon(s,SHALE,[rim[0],rim[1],rim[2],rim[3],rim[5],rim[6],rim[10]])
+    pg.draw.polygon(s,CLAY,[rim[3],rim[4],rim[5],rim[6],rim[8],rim[10],rim[7]])
+    pg.draw.polygon(s,OCHRE,[rim[3],rim[4],rim[5],p(6,-54),p(-8,-44)])
+    pg.draw.lines(s,GLINT,False,[rim[2],rim[3],rim[5]],max(1,round(2*scale)))
+    pg.draw.lines(s,GLINT,False,[rim[7],rim[8],rim[9]],max(1,round(2*scale)))
+    pg.draw.lines(s,INK,False,[rim[5],p(-7,-59),p(5,-50),p(-4,-31),rim[0]],
+                  max(1,round(3*scale)))
+    pg.draw.polygon(s,(105,47,42),[rim[5],rim[6],rim[10],p(24,-12)])
+    for j in range(3):
+        pg.draw.lines(s,OCHRE,False,[p(-49+j*6,-16-j*3),p(-33+j*5,-20-j*4),
+                                      p(-16+j*4,-14-j*3)],max(1,round(scale)))
+
+
+def _rhino(s, x, y, scale, facing=1, run=0):
+    """Armored charging rhino with a long horn, hump and four pounding legs."""
+    if scale <= .02:
+        return
+    p=lambda dx,dy:_local(x,y,dx,dy,facing,scale)
+    body=[p(-37,-4),p(-29,-17),p(-10,-22),p(11,-20),p(23,-12),
+          p(34,-10),p(43,-3),p(35,6),p(20,12),p(-20,11),p(-35,6)]
+    pg.draw.polygon(s,INK,body)
+    pg.draw.polygon(s,SHALE,[body[0],body[1],body[2],body[3],body[4],body[7],body[9],body[10]])
+    pg.draw.polygon(s,CLAY,[body[2],body[3],body[4],body[5],body[6],body[8],body[9]])
+    pg.draw.polygon(s,OCHRE,[p(-26,-15),p(-10,-21),p(9,-18),p(2,-7),p(-17,-7)])
+    # Horn and brow project beyond the blunt muzzle.
+    pg.draw.polygon(s,INK,[p(29,-12),p(43,-17),p(56,-31),p(51,-12),p(42,-3)])
+    pg.draw.polygon(s,GLINT,[p(43,-17),p(56,-31),p(51,-12)])
+    pg.draw.polygon(s,OCHRE,[p(35,-9),p(44,-10),p(50,-16),p(47,-4),p(37,0)])
+    pg.draw.circle(s,GLINT,(round(p(30,-9)[0]),round(p(30,-9)[1])),max(1,round(2*scale)))
+    for j in range(4):
+        side=-1 if j<2 else 1
+        dx=-23+(j%2)*37
+        leg=[p(dx-5,6),p(dx+4,7),p(dx+7,18+run*side),p(dx-6,18-run*side),p(dx-9,10)]
+        pg.draw.polygon(s,INK,leg)
+        pg.draw.polygon(s,CLAY,[leg[0],leg[1],leg[2],leg[3]])
+        pg.draw.line(s,GLINT,leg[2],leg[3],max(1,round(scale)))
+    pg.draw.polygon(s,INK,[p(-31,-10),p(-45,-18),p(-42,-4),p(-34,1)])
+    pg.draw.line(s,GLINT,p(-34,-11),p(-43,-16),max(1,round(scale)))
+
+
+def _foot(s, x, base, scale, facing=1, crush=0):
+    """A giant stone boot sole with separated toes and a weight-bearing heel."""
+    if scale <= .02:
+        return
+    p=lambda dx,dy:_local(x,base,dx,dy,facing,scale)
+    toe_spread=1+crush*.22
+    outline=[p(-39,-10),p(-30,-28),p(-12,-34),p(7,-30),p(22,-22),
+             p(33,-17),p(41,-9),p(40,0),p(32,3),p(29,-4),p(23,4),
+             p(17,-2),p(11,5),p(5,-1),p(-3,5),p(-10,-1),p(-19,6),p(-28,2),p(-40,0)]
+    pg.draw.polygon(s,INK,outline)
+    pg.draw.polygon(s,SHALE,[outline[0],outline[1],outline[2],outline[3],outline[4],outline[5],outline[6],outline[7],outline[8]])
+    pg.draw.polygon(s,CLAY,[outline[1],outline[2],outline[3],outline[4],outline[5],outline[6],outline[7],outline[8],outline[10],outline[12],outline[14],outline[16],outline[18]])
+    pg.draw.lines(s,GLINT,False,[outline[1],outline[2],outline[3],outline[4]],max(1,round(2*scale)))
+    for j in range(4):
+        pg.draw.line(s,INK,p(13+j*5,-3),p(12+j*5,-13),max(1,round(2*scale*toe_spread)))
+    pg.draw.polygon(s,OCHRE,[p(-29,-24),p(-12,-30),p(4,-25),p(-4,-14),p(-23,-14)])
+
+
+def _canyon(s, x, base, gap, height, phase=0, reduced=False):
+    """Two fractured cliff walls leaning inward over a narrowing ravine."""
+    for side in (-1,1):
+        center=x+side*gap
+        lean=-side*(8+10*sin(phase+side))
+        pts=[(center+side*4,base),(center+side*1,base-height*.26),
+             (center+side*13,base-height*.46),(center+side*8,base-height*.67),
+             (center+side*25,base-height),(center-side*18,base-height*.82),
+             (center-side*7,base-height*.52),(center-side*22,base-height*.33),
+             (center-side*32,base-height*.12)]
+        pg.draw.polygon(s,INK,pts)
+        pg.draw.polygon(s,SHALE,[pts[0],pts[1],pts[2],pts[3],pts[4],pts[5],pts[7],pts[8]])
+        pg.draw.polygon(s,CLAY,[pts[2],pts[3],pts[4],pts[5],pts[6]])
+        pg.draw.lines(s,GLINT,False,[pts[1],pts[2],pts[3],pts[4]],2)
+        pg.draw.lines(s,INK,False,[pts[5],pts[6],pts[7]],2)
+        if not reduced:
+            pg.draw.lines(s,OCHRE,False,[pts[0],(center+lean,base-height*.23),pts[6]],2)
+    if not reduced:
+        pg.draw.lines(s,INK,False,[(x-gap*.35,base-2),(x-5,base-13),
+                                   (x+4,base-7),(x+gap*.35,base-3)],3)
+
+
+def _quake(s, x, y, scale, phase, facing=1, reduced=False):
+    """Layered ground-pressure rings split by branching tectonic cracks."""
+    if scale <= .02:
+        return
+    for j in range(2 if reduced else 4):
+        radius=scale*(16+19*j+8*sin(phase+j))
+        rect=(round(x-radius),round(y-4-j),round(radius*2),round(8+2*j))
+        pg.draw.arc(s,INK,rect,.08*pi,.92*pi,max(1,round(3*scale)))
+        if not reduced:
+            pg.draw.arc(s,GLINT if j==0 else OCHRE,rect,.12*pi,.86*pi,1)
+    for side in (-1,1):
+        end=x+facing*side*scale*(30+10*sin(phase+side))
+        path=[(x,y),(x+facing*side*scale*11,y-9*scale),
+              (x+facing*side*scale*18,y-3*scale),(end,y-12*scale)]
+        pg.draw.lines(s,INK,False,path,max(1,round(4*scale)))
+        if not reduced:
+            pg.draw.lines(s,GLINT,False,path,1)
+
+
 def charge(s,x,y,d,u,n):
+    if n in CAMPAIGN_IDS:
+        u=max(0.0,min(1.0,u))
+        if n==1:
+            _boulder(s,x-d*(13-11*u),y+8*(1-u),10+11*u,-d*(.4+u))
+            for j in range(4):
+                _boulder(s,x-d*(24+12*j)*(1-u),y+12+j*2,3+2*u,.4*j)
+        elif n==2:
+            _fist(s,x-d*12*(1-u),y+18*(1-u),.38+.42*u,d,turn=sin(u*pi))
+            pg.draw.arc(s,GLINT,(x-27,y-21,54,35),pi, tau, 2)
+        elif n==3:
+            for j,scale in enumerate((.28,.36,.31)):
+                _mountain(s,x+d*(j-1)*21,199,scale*(.7+.3*u),d,tilt=(j-1)*.12)
+        elif n==4:
+            _mountain(s,x,104+11*u,.62+.15*u,d,tilt=.04*sin(u*pi))
+            if u>.3:
+                pg.draw.arc(s,INK,(x-60,168,120,34),.12*pi,.88*pi,3)
+        elif n==8:
+            _rhino(s,x-d*16*(1-u),190,.48+.22*u,d,run=sin(u*8))
+        elif n==14:
+            _canyon(s,x,197,62-18*u,38+48*u,tau*u)
+        elif n==16:
+            _quake(s,x,193,.42+.48*u,tau*u,d)
+            for j in range(4):
+                _boulder(s,x+d*(j-1.5)*18,167-8*sin(tau*u+j),3+u*2,j+u)
+        else:  # EARTH_19, the giant stone foot rises before its crushing step.
+            _foot(s,x-d*11*(1-u),138+15*u,.74+.12*u,d,crush=.05)
+        return
     # Pull gravel up out of the floor into a compact, wobbling mass.
     for j in range(5):
         v=max(0,u-.09*j)
@@ -55,6 +234,31 @@ def charge(s,x,y,d,u,n):
 def travel(s,origin,x,d,u,n,i,w):
     v=1-u
     lead=origin+(x-origin)*u
+    if n in CAMPAIGN_IDS:
+        if n==1:
+            _boulder(s,lead,184-7*sin(pi*u),14+5*u,d*(u*1.7))
+            for j in range(5):
+                _boulder(s,lead-d*(18+11*j)*(1-u),193-j%2*7,5+j%2,d*(u*2+j*.4))
+        elif n==2:
+            _fist(s,lead,179-5*sin(pi*u),.76+.10*u,d,turn=sin(u*tau))
+        elif n==3:
+            for j,scale in enumerate((.38,.52,.43)):
+                _mountain(s,lead+d*(j-1)*25,198,scale*(.55+.45*u),d,tilt=(j-1)*.17)
+        elif n==4:
+            _mountain(s,lead,104+87*u,.83,d,tilt=.08*sin(u*pi))
+            if not (u<.08 or u>.96):
+                pg.draw.arc(s,INK,(lead-65,155,130,37),.1*pi,.9*pi,3)
+        elif n==8:
+            _rhino(s,lead,188,.84+.08*u,d,run=sin(u*tau*1.4))
+            for j in range(3):
+                _boulder(s,lead-d*(40+16*j)*(1-u),198-j*5,5-j*.7,d*(u+j))
+        elif n==14:
+            _canyon(s,lead,198,78-54*u,72+39*u,u*tau)
+        elif n==16:
+            _quake(s,lead,191,.56+.55*u,u*tau*1.4,d)
+        else:  # EARTH_19, one enormous advancing stone sole.
+            _foot(s,lead,145+42*u,.87,d,crush=.1+.75*u)
+        return
     if n==1:
         for j in range(4):
             soil(s,lead-d*(12+j*6),195-j,7-j)
@@ -338,10 +542,46 @@ def mountain_teeth(s,x,t):
 
 def seal(s,x,y,n,t,k,p):
     if n==1:
-        for j in range(6):
-            soil(s,x-11*j,195-11*abs(sin(t*9+j)),(10-j)*k)
+        # A rough incline and staggered rolling boulders make this read as a slide.
+        slope=[(x-91,198),(x-62,181),(x-30,187),(x+3,169),(x+45,177),(x+83,158),
+               (x+97,198)]
+        pg.draw.polygon(s,SHALE,slope)
+        pg.draw.lines(s,INK,True,slope,3)
+        for j in range(4):
+            q=(t*72+j*31)%145
+            _boulder(s,x-67+q,177-q*.16,10+(j%2)*4, t*3+j)
+    elif n==2:
+        # Alternating uppercut fists leave a pair of knuckle marks.
+        pulse=.65+.28*(.5+.5*sin(t*15))
+        _fist(s,x-22,186,pulse*.7,1,turn=sin(t*10))
+        _fist(s,x+25,188,pulse*.58,-1,turn=-sin(t*10))
+        for side in (-1,1):
+            pg.draw.arc(s,GLINT,(x+side*13-13,156,28,26),.1*pi,.83*pi,2)
     elif n==3:
         mountain_teeth(s,x,t)
+    elif n==4:
+        fall=min(1.0,max(0.0,(t-.12)/.28))
+        settle=max(.58,1.0-max(0.0,t-.52)*.42)
+        _mountain(s,x,118+60*fall,1.0*settle,1,tilt=.07*sin(t*5))
+        for side in (-1,1):
+            pg.draw.lines(s,INK,False,[(x+side*63,198),(x+side*42,190),
+                                       (x+side*24,194)],3)
+    elif n==8:
+        run=sin(t*13)
+        _rhino(s,x+22*sin(t*3),189,.92,1,run=run)
+        for j in range(4):
+            _boulder(s,x-49-j*13,196-j%2*5,7-j*.7,t*2+j)
+    elif n==14:
+        gap=59-35*max(0,min(1,p))
+        height=98+22*k
+        _canyon(s,x,198,gap,height,t*2.3)
+    elif n==16:
+        _quake(s,x,193,.72+.38*max(0,min(1,p)),t*4,1)
+        for j in range(5):
+            stone(s,x+(-1)**j*(14+j*12),181-j%2*9,6+j%3,4,t*3+j)
+    elif n==19:
+        _foot(s,x+4*sin(t*4),197,1.06,1,crush=p)
+        pg.draw.arc(s,INK,(x-68,181,136,30),.12*pi,.88*pi,3)
     elif n==6:
         for j in range(-3,4):
             r=(11+5*(j%2))*k
@@ -357,13 +597,6 @@ def seal(s,x,y,n,t,k,p):
         for j in range(11):
             a=t*2+j*.31
             stone(s,x+sin(j*7)*46*k,h+19+(a%1)*max(0,176-h),4*k,6*k,a)
-    elif n==14:
-        for side in (-1,1):
-            for j in range(6):
-                a=x+side*(80-50*p+7*sin(j*9+t))
-                h=193-j*18*k
-                stone(s,a+side*18*k,h,27*k,17*k,side*.12)
-                stone(s,a-side*6*k,h+3,16*k,11*k,side*(.18*j-.2))
     elif n==20:
         for side in (-1,1):
             for j in range(5):
@@ -388,6 +621,50 @@ def impact(s,x,d,t,w,n,reduced):
     if k<=0:
         return
     width=(26+11*w+n%7*3)*k
+    if n in CAMPAIGN_IDS:
+        if n==1:
+            _boulder(s,x,181+10*(1-k),17*k,0.22+t*5)
+            for j in range(1 if reduced else 4):
+                _boulder(s,x-d*(21+17*j)*k,194-j%2*7,6*k, t*4+j)
+            pg.draw.arc(s,INK,(x-51*k,184,102*k,29),.08*pi,.92*pi,3)
+        elif n==2:
+            _fist(s,x-d*7,190,.88*k,d,turn=1-k)
+            for side in (-1,1):
+                crack=[(x+side*8,196),(x+side*19,188),(x+side*27,192),
+                       (x+side*40,180+3*(side<0))]
+                pg.draw.lines(s,INK,False,crack,3)
+                if not reduced:
+                    pg.draw.lines(s,GLINT,False,crack,1)
+        elif n==3:
+            for j,scale in enumerate((.42,.57,.46)):
+                _mountain(s,x+d*(j-1)*29,198,scale*k,d,tilt=(j-1)*.14)
+            for side in (-1,1):
+                pg.draw.lines(s,INK,False,[(x,195),(x+side*23,191),(x+side*44,197)],3)
+        elif n==4:
+            _mountain(s,x,197,1.03*k,d,tilt=.04*sin(t*8))
+            for side in (-1,1):
+                for j in range(2 if reduced else 5):
+                    _boulder(s,x+side*(49+13*j)*k,190-j*8,7*k,t*7+j)
+        elif n==8:
+            _rhino(s,x,190,.9*k,d,run=sin(t*20))
+            for j in range(1 if reduced else 4):
+                _boulder(s,x-d*(38+14*j)*k,195-j%2*7,6*k,t*3+j)
+        elif n==14:
+            _canyon(s,x,198,26+20*k,116*k,t*6,reduced=reduced)
+        elif n==16:
+            _quake(s,x,193,.58+.52*k,t*9,d,reduced=reduced)
+        else:  # EARTH_19, one enormous sole stamps a crater into the floor.
+            _foot(s,x,198,1.12*k,d,crush=k)
+            for side in (-1,1):
+                pg.draw.lines(s,INK,False,[(x+side*30,195),(x+side*52*k,189),
+                                           (x+side*70*k,195)],3)
+        for a,b,j,f in flecks(x,d,t,w,n,reduced):
+            r=(2+j%5)*f
+            if j%4==0:
+                soil(s,a,b,1.3*r)
+            else:
+                stone(s,a,b,r,.82*r,j+t*12)
+        return
     if n in (5,8,9,15,20):
         for j in range(4):
             soil(s,x+d*j*width*.31,197-4*j,(9-j)*k)
