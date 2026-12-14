@@ -97,7 +97,7 @@ class WorldAudio:
                 self.stop()
             return
         scene = game.state
-        if scene == 'play' and game.character_intro > 0:
+        if scene == 'play' and game.character_intro > 0 and game.area_index == 0:
             scene = 'memory'
         elif scene in ('play','boss_finish'):
             scene = game.area_index

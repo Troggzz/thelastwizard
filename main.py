@@ -24,6 +24,7 @@ import day_cycle
 from world_audio import WorldAudio
 import ending
 import prologue
+import chapter_story
 import hud_art
 import gate_art
 import actor_art
@@ -1054,6 +1055,12 @@ class Game:
             return
         self.player.x = x
         self.camera_x = clamp(x - BASE_W*.42, 0, self.world_w - BASE_W)
+        self.campaign.clue_seen = bool(cp.get('clue_seen', x >= self.world_w * .25))
+        # Resume at the beginning of the interrupted caption so it can be read in full.
+        beat = cp.get('chapter_beat')
+        if (self.area_index and not (step or count or boss_hp) and x <= 300
+                and type(beat) is int and 0 <= beat < len(chapter_story.BRIDGES[self.area_index][1])):
+            self.character_intro = chapter_story.DURATION - beat * chapter_story.SCENE
         self.quest_kills = clamp(count, 0, len(self.enemies))
         self.enemies = [e for e in self.enemies if e.spawn_id in living]
         enemy_respawn.restore(self, cp.get('respawns'))
@@ -1080,9 +1087,12 @@ class Game:
         if self.bosses_defeated <= self.area_index and p.hp > 0:
             checkpoint = dict(area=self.area_index, x=p.x, quest=self.quest_kills,
                               step=self.campaign.story_step,
+                              clue_seen=self.campaign.clue_seen,
                               respawns=enemy_respawn.save(self),
                               living=[(e.spawn_id, e.x, e.hp) for e in self.enemies if not e.dead],
                               boss_hp=self.boss.hp if self.boss and not self.boss.dead else 0)
+            if self.area_index and self.character_intro > 0 and self.campaign.intro_safe:
+                checkpoint['chapter_beat'] = chapter_story.beat_at(self.character_intro)
         saved = save_json({
             "has_saved_game": self.has_saved_game or mark_saved,
             "checkpoint": checkpoint,
@@ -1944,7 +1954,16 @@ class Game:
             if self.ending_time >= ending.DURATION:
                 self.state = 'victory'
             return
+        if (self.state == 'play' and self.character_intro > 0 and self.area_index
+                and not self.campaign.intro_safe):
+            # A checkpoint already in combat takes precedence over the arrival scene.
+            self.character_intro = 0.
         if self.state=='play' and getattr(self,'character_intro',0)>0:
+            if self.area_index == 1:
+                elapsed = chapter_story.DURATION - self.character_intro
+                for knock in chapter_story.KNOCKS:
+                    if elapsed < knock <= chapter_story.DURATION - (self.character_intro - dt):
+                        self.world_audio.cue('knock')
             self.character_intro -= dt
             if self.character_intro < 1e-9:
                 self.character_intro = 0.
@@ -2310,6 +2329,7 @@ class Game:
                 p.mp = p.max_mp
                 self.make_area()
                 self.campaign.begin(self.area_index)
+                self.character_intro = chapter_story.DURATION
                 self.save_progress()
                 if self.area_index == 3:
                     self.say(
@@ -2382,8 +2402,13 @@ class Game:
                 self.presentation.ui_sound('confirm')
             elif key in (pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT, pygame.K_w, pygame.K_a, pygame.K_d):
                 self.presentation.ui_sound('move')
-        if self.state=='play' and getattr(self,'character_intro',0)>0:
-            self.character_intro=0.
+        if self.state == 'play' and self.character_intro > 0 and key != pygame.K_F11:
+            if key == pygame.K_ESCAPE and stage_preview.active(self):
+                stage_preview.leave(self)
+            elif self.area_index and key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+                self.character_intro = chapter_story.next_scene(self.character_intro)
+            elif not self.area_index or key in (pygame.K_SPACE, pygame.K_ESCAPE):
+                self.character_intro = 0.
             return
         if (self.state == 'play' and not self.training
                 and key in (pygame.K_RETURN, pygame.K_KP_ENTER)
@@ -2556,7 +2581,8 @@ class Game:
         if self.lobby_selection == 0:
             self.start_new_game()
         elif self.has_saved_game:
-            self.character_intro = 0.
+            if self.area_index == 0:
+                self.character_intro = 0.
             self.game_started = True
             if self.finished:
                 self.state = "victory"
@@ -3662,6 +3688,9 @@ class Game:
         draw_text(surface, 'R  XEM LẠI ĐOẠN KẾT     ENTER / ESC  VỀ MENU', 240, 216, GOLD, FONT_SMALL, True)
 
     def draw_character_intro(self, surface):
+        if self.area_index:
+            chapter_story.draw(surface, self, draw_text, FONT_MED, FONT_SMALL)
+            return
         prologue.draw(surface, prologue.DURATION - self.character_intro, self,
                       draw_text, FONT_TITLE, FONT_MED, FONT_SMALL)
 

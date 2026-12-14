@@ -16,24 +16,30 @@ MEMORIES = (
 CHAPTERS = (
     ('RỪNG TINH LINH', 'Trượng của thầy chỉ về phía Cổ Thụ.',
      'Mảnh Sinh Mệnh đang hành hạ bà!'),
-    ('HẦM NGỤC VỌNG ÂM', 'Lại ba tiếng gõ. Từ phòng bào chế!',
-     'Mảnh Độc Tố làm cả hầm ngạt khói.'),
-    ('VƯƠNG QUỐC BĂNG GIÁ', 'Đèn vẫn sáng. Sao phố vắng thế?',
-     'Vết chân bé xíu dẫn lên cung điện.'),
-    ('PHÁO ĐÀI MA VƯƠNG', 'Chỉ còn mảnh Hỏa Nguyên.',
-     'Dấu Hội… Varkhan cũng từng là học trò.'),
+    ('HẦM NGỤC VỌNG ÂM', 'Mảnh Độc Tố đang nuốt lấy ông ấy.',
+     'Phải gỡ lời nguyền trước khi nó lan vào phổi.'),
+    ('VƯƠNG QUỐC BĂNG GIÁ', 'Nữ Hoàng đang ghì cơn lở tuyết!',
+     'Lấy Băng Tâm trước khi cả làng vỡ nát.'),
+    ('PHÁO ĐÀI MA VƯƠNG', 'Varkhan giữ mảnh phong ấn cuối cùng.',
+     'Cánh cửa lớp học sau lưng hắn vẫn đóng.'),
+)
+CLUES = (
+    'Có tiếng trẻ con… dưới lòng đất?',
+    'Ông khóa trái cửa để giữ khói độc lại.',
+    'Từng mái nhà đều có một lớp băng che.',
+    'Bên lề sổ, nét chữ thầy… “Phép đổi phép.”',
 )
 MIDPOINTS = (
     'Rễ vẫn che tổ chim. Bà còn tỉnh!',
-    'Lọ thuốc giải của ông ấy… trống rỗng.',
-    'Bà tự đóng băng để giữ Băng Tâm!',
-    'Hắn phá ấn để độc chiếm nguồn phép.',
+    'Mảnh Độc Tố đã ngấm vào tay ông ấy!',
+    'Băng Tâm đang đóng băng cả tay bà!',
+    'Gọi thầy về, lá chắn của làng sẽ vỡ!',
 )
 CHALLENGES = (
     'Chạy đi con! Rễ không nghe ta nữa!',
-    'Liều cuối… ta cho lũ trẻ rồi.',
+    'Đừng lại gần! Hơi thở ta có độc!',
     'Ta mà buông tay, tuyết sẽ vùi cả làng!',
-    'Đổi ba mảnh lấy thầy ngươi chứ?',
+    'Một ngôi làng… đáng giá hơn thầy sao?',
 )
 EPILOGUES = (
     ('Cổ Thụ', 'Dưới rễ ta… có ai gõ ba tiếng.'),
@@ -86,6 +92,7 @@ class Campaign:
         self.npc_x = 0
         self.area = 0
         self.story_step = 0
+        self.clue_seen = False
         self.owned = set()
         self.intro_time = 0.0
         self.title = ''
@@ -116,6 +123,7 @@ class Campaign:
     def begin(self, area):
         self.area = area
         self.story_step = 0
+        self.clue_seen = False
         self.queue.clear()
         self.current = None
         self.merchant_ready = self.shop_open = False
@@ -147,12 +155,16 @@ class Campaign:
         if self.area != area:
             self.area = area
             self.story_step = 0
+            self.clue_seen = False
         if boss_active and self.story_step < 2:
             self.story_step = 2
             self.speak(CHALLENGES[area], EPILOGUES[area][0], 'boss', replace=True)
         elif self.story_step == 0 and player_x >= world_w * .46:
             self.story_step = 1
             self.speak(MIDPOINTS[area])
+        elif self.story_step == 0 and not self.clue_seen and player_x >= world_w * .25:
+            self.clue_seen = True
+            self.speak(CLUES[area])
 
     def after_boss(self, area, world_w, resumed=False):
         self.area = area

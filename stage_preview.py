@@ -4,6 +4,7 @@ import random
 import sys
 
 import pygame
+import chapter_story
 
 from campaign import Campaign, CHAPTERS
 from soul_magic import Souls, GUARDIANS
@@ -154,6 +155,8 @@ def start(g, index, mode):
     g.world_audio.update(g)
     if mode == 'start':
         g.campaign.begin(index)
+        if index:
+            g.character_intro = chapter_story.DURATION
         return
 
     g.enemies.clear()

@@ -37,6 +37,7 @@ def _run():
     assert g.state == 'play' and g.character_intro > 0
     g.render()
     visited = set()
+    arrivals = set()
     bosses = set()
     night = False
     last_action = -1
@@ -52,6 +53,8 @@ def _run():
             area = g.area_index
             night |= m.day_cycle.night_strength(g.day_time) > .9
             if g.state == 'victory':
+                assert arrivals == {(i, j) for i in range(1, 4) for j in range(4)}
+                print(f'Rendered {len(arrivals)} chapter scenes')
                 assert len(bosses) == len(visited) == len(g.boss_relics_collected) == 4
                 assert g.finished and len(g.completed_quests) == 4
                 assert m.load_json()['finished']
@@ -97,6 +100,11 @@ def _run():
                 return
             if g.state == 'gameover':
                 raise RuntimeError(f'Defeated at {now:.1f}s area={area+1} x={p.x:.1f} kills={g.kills} boss={g.boss}')
+            if g.state == 'play' and g.character_intro > 0 and area:
+                beat = (area, m.chapter_story.beat_at(g.character_intro))
+                if beat not in arrivals:
+                    g.render()
+                    arrivals.add(beat)
             if g.state != 'play' or g.character_intro > 0:
                 continue
             if g.campaign.merchant_ready:

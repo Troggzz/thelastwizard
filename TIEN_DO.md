@@ -8,5 +8,7 @@
 - Một lần chạy thử ban đầu ghi vào bản lưu. Đã khôi phục đúng mã SHA256 và cách ly bản lưu khi kiểm tra. Không có quy trình đóng gói riêng.
 - Đã lưu chuyển động gốc 21 chiêu ở bước mô phỏng 1/120 giây, tách sáng nền, chỉnh dáng 8 linh thú và 4 rồng. Đã kiểm tra 136 sheet và các khung trúng hai hướng, bổ sung phản ứng trúng theo hệ.
 - Đã chạy đủ 12 điểm thử màn, hội thoại tại cổng, cân bằng J và MP. Trước đợt Gọi Hồn, 92/92 kiểm tra và cả chiến dịch đã qua.
-- Đang ghép Gọi Hồn 5 ô, hoạt cảnh thu hồn, hồi quái 12 giây và kiểm tra lưu tiếp. Còn chạy lại chiến dịch, kiểm ảnh và cập nhật báo cáo.
-- Đã thử cả 12 điểm vào của bốn màn bằng phím và chuột, thử lại sau khi thua, mua đồ, qua cổng, kiểm tra bản lưu và hội thoại. Còn ghép chỉnh cân bằng và chạy lại toàn bộ game.
+- Đã kiểm tra Gọi Hồn 5 ô, hoạt cảnh thu hồn, hồi quái 12 giây, hồi sinh bị khóa sau khi hạ trùm, 12 điểm vào của bốn màn, mua đồ, qua cổng, bản lưu và hội thoại NPC.
+- Đã thêm 12 khung truyện minh họa nối ba lần qua màn, bốn cảnh mỗi lần, 2,5 giây/cảnh. Enter đi từng cảnh, Space/nhấp chuột bỏ qua. Thế giới và đồng hồ dừng. Tiến trình khởi đầu màn lưu đúng cảnh bị ngắt. Ba tiếng gõ dùng âm gõ hiện có.
+- Đã bổ sung lời nghĩ manh mối và cao trào riêng từng màn. Giữ đồng bộ các câu mở màn với mạch minh họa. Bài kiểm tra liên quan truyện, checkpoint, chọn màn và qua cổng: 12/12 đạt.
+- Đang hoàn thiện một lượt VFX độc lập. Còn ghép kết quả, chạy toàn bộ bài kiểm tra và chơi xuyên chiến dịch với đủ 12 cảnh, kiểm thử lần cuối rồi cập nhật báo cáo.
