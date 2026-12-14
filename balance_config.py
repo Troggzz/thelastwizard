@@ -1,6 +1,76 @@
 """Shared campaign numbers. Area and spell slot indices start at zero."""
 
 START_GOLD = 0
+START_GEMS = 25
+BOSS_GEMS = 1
+
+# Player() is also used in menus. The campaign fills hp to max_hp on entry.
+PLAYER = dict(hp=100, max_hp=180, mp=240, max_mp=240, level=1, xp=0, xp_next=180,
+              power=1, defense=0, speed=120, potions_hp=5, potions_mp=3, skill_points=0)
+SAVED_SPEED_RANGE = (80, 180)
+SAVED_MP_FLOOR = 120
+MP_REGEN = 3.0
+AUTO_HP_THRESHOLD = .45
+AUTO_MP_THRESHOLD = .20
+XP_FACTOR = 1.32
+XP_INCREMENT = 25
+POINTS_PER_LEVEL = 1
+UPGRADE_MAX_HP = 25
+UPGRADE_HEAL = 35
+UPGRADE_MAX_MP = 20
+UPGRADE_RESTORE_MP = 30
+UPGRADE_POWER = 1
+UPGRADE_DEFENSE = 1
+UPGRADE_SPEED = 4
+UPGRADE_SPEED_CAP = 135
+
+# Power granted when entering each area, in addition to relics and the final bonus.
+AREA_POWER = (0, 1, 1, 4)
+MAP4_MAX_HP_BONUS = 30
+MAP4_POWER_BONUS = 2
+LEGACY_FINAL_STATS = dict(max_hp=204, max_mp=256, power=5, defense=0, speed=120)
+RELIC_BONUS = dict(max_hp=6, max_mp=4, power=1)
+BOSS_RELICS = [
+    dict(name='BÁU VẬT SINH MỆNH', bonuses=RELIC_BONUS.copy(), color=(113, 220, 111)),
+    dict(name='BÁU VẬT ĐỘC TỐ', bonuses=RELIC_BONUS.copy(), color=(154, 226, 73)),
+    dict(name='BÁU VẬT BĂNG TÂM', bonuses=RELIC_BONUS.copy(), color=(104, 221, 255)),
+    dict(name='BÁU VẬT HỎA NGUYÊN', bonuses=RELIC_BONUS.copy(), color=(255, 104, 52)),
+]
+PLAYER_SKINS = {
+    'classic': dict(name='ÁO CHOÀNG CỔ ĐIỂN', price=0, tint=(255, 255, 255, 255)),
+    'forest': dict(name='LINH HỒN RỪNG', price=120, tint=(190, 255, 180, 255)),
+    'ice': dict(name='BĂNG TÂM', price=180, tint=(165, 220, 255, 255)),
+    'fire': dict(name='HỎA NGUYÊN', price=240, tint=(255, 175, 145, 255)),
+}
+
+# Combat scales. Slot and school multipliers apply after spell_damage().
+SPELL_BASE = 8
+SPELL_PER_POWER = 3
+STAFF_BASE = 6
+STAFF_PER_POWER = 1
+DEFENSE_REDUCTION = 2
+BROKEN_ARMOR_MULTIPLIER = 1.25
+FIRE_VS_ICE_MULTIPLIER = 1.5
+NIGHT_SPEED_BONUS = .15
+NIGHT_DAMAGE_BONUS = .25
+POISON_DAMAGE = 4
+BURN_DAMAGE = 5
+BOSS_PHASE_THRESHOLD = .48
+BOSS_DAMAGE = (10, 13, 16, 19)
+
+
+def spell_damage(power):
+    return SPELL_BASE + power * SPELL_PER_POWER
+
+
+def staff_damage(power):
+    return STAFF_BASE + power * STAFF_PER_POWER
+
+
+def next_level_xp(previous):
+    return int(previous * XP_FACTOR + XP_INCREMENT)
+
+
 ENEMY_COUNT = 36
 ENEMY_GOLD = (2, 2, 3, 3)
 BOSS_GOLD = (46, 60, 72, 88)

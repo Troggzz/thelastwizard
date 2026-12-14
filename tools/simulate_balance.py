@@ -64,7 +64,8 @@ def measure():
             stages.append(dict(waves=waves, level=p.level, boss_level=pre_boss,
                                income=income, mobs=mobs, power=p.power, hp=p.max_hp, mp=p.max_mp))
             g.apply_boss_relic(stage, silent=True)
-            p.power += 4 if stage == 2 else 1
+            if stage + 1 < len(game.AREAS):
+                p.power += cfg.AREA_POWER[stage + 1]
             if stage == 2:
                 g.apply_map4_balance()
             g.state = 'play'
@@ -198,14 +199,15 @@ def cohort(a, stage, samples, loadout, baseline=False):
     clock = np.zeros(shape)
     elapsed = noise()*game.day_cycle.CYCLE_SECONDS if a else np.zeros(shape)
     slots = np.array(cfg.SLOT_LEVELS)
-    regen = 3.
+    regen = cfg.MP_REGEN
     # Distribution of casting opportunities from priorities and CD caps.
     def combat(level, boss=False):
         nonlocal magic
-        armor = np.minimum(2, level-1)
-        strength = stage['power'] + power + level-1-armor
-        sec = (base.speed + speed + 4*armor) / base.speed
-        attack = 8 + 3*strength
+        points = (level-1)*cfg.POINTS_PER_LEVEL
+        armor = np.minimum(2, points)
+        strength = stage['power'] + power + (points-armor)*cfg.UPGRADE_POWER
+        sec = (base.speed + speed + cfg.UPGRADE_SPEED*armor) / base.speed
+        attack = cfg.spell_damage(strength)
         ready = (slots <= level) / np.array(cfg.SLOT_CD)
         weight = ready * np.array(cfg.SLOT_POWER)**.65
         rates = np.minimum(ready, frequency[..., None]*weight/weight.sum())
@@ -215,7 +217,7 @@ def cohort(a, stage, samples, loadout, baseline=False):
         neighbors = 1 if boss else 1 + np.clip((radius-15)/85, 0., 1.2)
         dps = (rates*full*neighbors).sum(-1)*accuracy
         lag = (rates*delay).sum(-1)/rates.sum(-1)
-        staff = (6+strength)*accuracy/float(game.melee.COOLDOWN)
+        staff = cfg.staff_damage(strength)*accuracy/float(game.melee.COOLDOWN)
         ally = (np.ceil(attack/2) + min(3, 1+(level-1)//4))*count/(1.05+.13*(count-1))
         ally = ally*profile(.18, .39, .58)
         def fight(hp, limit):
@@ -226,7 +228,7 @@ def cohort(a, stage, samples, loadout, baseline=False):
             t = np.minimum(hp/(dps+ally), full_time) + remaining/sustained
             t = lag + np.maximum(t, limit)
             return t
-        return fight, spend, armor+defense, sec
+        return fight, spend, armor*cfg.UPGRADE_DEFENSE+defense, sec
 
     def receive(t, hit, interval, avoid, protection):
         # Fractional last attack is sampled instead of always rounded in the same direction.
@@ -235,7 +237,7 @@ def cohort(a, stage, samples, loadout, baseline=False):
         # Shared random rolls preserve matched comparisons between loadouts and schools.
         landed = sum((attacks > n) & (noise() < chance) for n in range(12))
         landed += np.floor(np.maximum(0, attacks-12)*chance + noise()).astype(int)
-        return np.maximum(1, np.rint(hit)-2*protection)*landed
+        return np.maximum(1, np.rint(hit)-cfg.DEFENSE_REDUCTION*protection)*landed
 
     for i, (level, hp, dmg, speed_e, size) in enumerate(stage['waves']):
         fight, spend, armor, sec = combat(level)
@@ -246,10 +248,10 @@ def cohort(a, stage, samples, loadout, baseline=False):
         dusk = np.clip((phase-.5)*10, 0., 1.)
         dawn = np.clip((phase-.9)*10, 0., 1.)
         night = dusk*dusk*(3-2*dusk)*(1-dawn*dawn*(3-2*dawn))
-        approach = (profile(64., 80., 97.)-27)/(speed_e*1.3*(1+.15*night))
+        approach = (profile(64., 80., 97.)-27)/(speed_e*1.3*(1+cfg.NIGHT_SPEED_BONUS*night))
         if a == 1:
             approach = np.minimum(approach, .48)
-        damage = receive(t-approach, dmg*(1+.25*night), .94, exposure/sec, armor)
+        damage = receive(t-approach, dmg*(1+cfg.NIGHT_DAMAGE_BONUS*night), .94, exposure/sec, armor)
         health = health-damage
         magic = np.clip(magic-(spend-regen)*t+regen*travel, 0, None)
         drops = rng.binomial(size, cfg.DROP_CHANCE, size=shape)
@@ -261,7 +263,7 @@ def cohort(a, stage, samples, loadout, baseline=False):
     fight, spend, armor, sec = combat(stage['boss_level'], True)
     boss_time = fight(cfg.BOSS_HP[a], 0 if baseline else 1/cfg.BOSS_DPS_LIMIT-1)
     # Phase two begins at 48% HP. Extra poison and burn ticks are approximated.
-    hits = receive(boss_time-.35, 10+3*a, .52*1.9+.48*1.3, exposure/sec, armor)
+    hits = receive(boss_time-.35, cfg.BOSS_DAMAGE[a], (1-cfg.BOSS_PHASE_THRESHOLD)*1.9+cfg.BOSS_PHASE_THRESHOLD*1.3, exposure/sec, armor)
     if a in (1, 3):
         hits += np.floor(hits/np.maximum(1, 10+3*a-2*armor)) * np.maximum(1, (4 if a==1 else 5)-2*armor)
     return health>hits, boss_time

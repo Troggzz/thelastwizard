@@ -172,49 +172,12 @@ BOSS_PLAYER_ATTACK_FRAMES = {
     "ice": (5,),
     "fire": (4, 5),
 }
-ENEMY_CONSUMABLE_DROP_CHANCE = 0.65
-MAP4_MAX_HP_BONUS = 30
-MAP4_POWER_BONUS = 2
-
-# Legacy combat values preserved at the end of the old progression.
-# Boss relics distribute this stat increase evenly across all four chapters.
-LEGACY_FINAL_STATS = {
-    "max_hp": 204,
-    "max_mp": 256,
-    "power": 5,
-    "defense": 0,
-    "speed": 120,
-}
-
-BOSS_RELICS = [
-    {
-        "name": "BÁU VẬT SINH MỆNH",
-        "bonuses": {"max_hp": 6, "max_mp": 4, "power": 1},
-        "color": (113, 220, 111),
-    },
-    {
-        "name": "BÁU VẬT ĐỘC TỐ",
-        "bonuses": {"max_hp": 6, "max_mp": 4, "power": 1},
-        "color": (154, 226, 73),
-    },
-    {
-        "name": "BÁU VẬT BĂNG TÂM",
-        "bonuses": {"max_hp": 6, "max_mp": 4, "power": 1},
-        "color": (104, 221, 255),
-    },
-    {
-        "name": "BÁU VẬT HỎA NGUYÊN",
-        "bonuses": {"max_hp": 6, "max_mp": 4, "power": 1},
-        "color": (255, 104, 52),
-    },
-]
-
-PLAYER_SKINS = {
-    "classic": {"name": "ÁO CHOÀNG CỔ ĐIỂN", "price": 0, "tint": (255, 255, 255, 255)},
-    "forest": {"name": "LINH HỒN RỪNG", "price": 120, "tint": (190, 255, 180, 255)},
-    "ice": {"name": "BĂNG TÂM", "price": 180, "tint": (165, 220, 255, 255)},
-    "fire": {"name": "HỎA NGUYÊN", "price": 240, "tint": (255, 175, 145, 255)},
-}
+ENEMY_CONSUMABLE_DROP_CHANCE = cfg.DROP_CHANCE
+MAP4_MAX_HP_BONUS = cfg.MAP4_MAX_HP_BONUS
+MAP4_POWER_BONUS = cfg.MAP4_POWER_BONUS
+LEGACY_FINAL_STATS = cfg.LEGACY_FINAL_STATS
+BOSS_RELICS = cfg.BOSS_RELICS
+PLAYER_SKINS = cfg.PLAYER_SKINS
 SKIN_IDS = list(PLAYER_SKINS)
 TRAIN_RECT = pygame.Rect(102, 115, 134, 27)
 STAGE_RECT = pygame.Rect(244, 115, 134, 27)
@@ -471,19 +434,19 @@ class Player:
     y: float = 190
     vx: float = 0
     vy: float = 0
-    hp: int = 100
-    max_hp: int = 180
-    mp: float = 240
-    max_mp: int = 240
-    level: int = 1
-    xp: int = 0
-    xp_next: int = 180
-    power: int = 1
-    defense: int = 0
-    speed: float = 120
-    potions_hp: int = 5
-    potions_mp: int = 3
-    skill_points: int = 0
+    hp: int = cfg.PLAYER['hp']
+    max_hp: int = cfg.PLAYER['max_hp']
+    mp: float = cfg.PLAYER['mp']
+    max_mp: int = cfg.PLAYER['max_mp']
+    level: int = cfg.PLAYER['level']
+    xp: int = cfg.PLAYER['xp']
+    xp_next: int = cfg.PLAYER['xp_next']
+    power: int = cfg.PLAYER['power']
+    defense: int = cfg.PLAYER['defense']
+    speed: float = cfg.PLAYER['speed']
+    potions_hp: int = cfg.PLAYER['potions_hp']
+    potions_mp: int = cfg.PLAYER['potions_mp']
+    skill_points: int = cfg.PLAYER['skill_points']
     facing: int = 1
     on_ground: bool = False
     attack_cd: float = 0
@@ -828,7 +791,7 @@ class Game:
         self.bosses_defeated = 0
         self.boss_relics_collected: set[int] = set()
         self.coins = cfg.START_GOLD
-        self.gems = 25
+        self.gems = cfg.START_GEMS
         self.kills = 0
         self.quest_kills = 0
         self.completed_quests: set[int] = set()
@@ -995,7 +958,7 @@ class Game:
                 if key in p and hasattr(self.player, key):
                     setattr(self.player, key, int(p[key]))
             self.player.hp = int(clamp(self.player.hp, 1, self.player.max_hp))
-            self.player.max_mp = max(120 if 'market' in data else 240, self.player.max_mp)
+            self.player.max_mp = max(cfg.SAVED_MP_FLOOR if 'market' in data else cfg.PLAYER['max_mp'], self.player.max_mp)
             self.player.mp = self.player.max_mp
             self.coins = max(0, int(data.get("coins", 0)))
             self.school = data.get('school') if data.get('school') in training.room_book.SCHOOLS else None
@@ -1013,7 +976,7 @@ class Game:
             self.finished = self.bosses_defeated == len(AREAS) and bool(data.get('finished', False))
             self.day_time = day_cycle.normalize(data.get('day_time', 0.))
             self.kills = max(0, int(data.get('kills', 0)))
-            self.player.speed = clamp(int(p.get('speed', 120)), 80, 180)
+            self.player.speed = clamp(int(p.get('speed', cfg.PLAYER['speed'])), *cfg.SAVED_SPEED_RANGE)
             self.player.mp = clamp(float(p.get('mp', self.player.max_mp)), 0, self.player.max_mp)
             self.checkpoint = data.get('checkpoint')
             saved_relics = data.get("boss_relics_collected", [])
@@ -1026,12 +989,10 @@ class Game:
                 # Existing saves from the old progression get migrated to the
                 # relic model instead of receiving duplicate relic bonuses.
                 self.boss_relics_collected = set(range(self.bosses_defeated))
-                self.player.max_hp = 180 + 6 * self.bosses_defeated
-                self.player.max_mp = 240 + 4 * self.bosses_defeated
-                self.player.power = 1 + self.bosses_defeated
-                self.player.level = 1
-                self.player.xp = 0
-                self.player.xp_next = 180
+                for stat, bonus in cfg.RELIC_BONUS.items():
+                    setattr(self.player, stat, cfg.PLAYER[stat] + bonus * self.bosses_defeated)
+                for stat in ('level', 'xp', 'xp_next'):
+                    setattr(self.player, stat, cfg.PLAYER[stat])
                 self.player.hp = self.player.max_hp
                 self.player.mp = self.player.max_mp
             self.market.load(data.get('market'), self.player, legacy_owned=self.campaign.owned)
@@ -1253,7 +1214,7 @@ class Game:
         self.boss_relics_collected.clear()
         self.completed_quests.clear()
         self.campaign.owned.clear()
-        self.coins, self.gems = cfg.START_GOLD, 25
+        self.coins, self.gems = cfg.START_GOLD, cfg.START_GEMS
         self.has_saved_game = False
         self.game_started = True
         self.make_area()
@@ -1268,8 +1229,8 @@ class Game:
         while p.xp >= p.xp_next:
             p.xp -= p.xp_next
             p.level += 1
-            p.xp_next = int(p.xp_next * 1.32 + 25)
-            p.skill_points += 1
+            p.xp_next = cfg.next_level_xp(p.xp_next)
+            p.skill_points += cfg.POINTS_PER_LEVEL
             self.say(f"LÊN CẤP! ĐẠT CẤP {p.level}. +1 ĐIỂM NÂNG CẤP!", 3.2)
 
     def apply_boss_relic(self, relic_index: int, *, silent=False) -> None:
@@ -1317,7 +1278,7 @@ class Game:
         if enemy.dead:
             return
         if enemy.armor_broken > 0:
-            damage = round(damage * 1.25)
+            damage = round(damage * cfg.BROKEN_ARMOR_MULTIPLIER)
         if self.training and allied and self.lab.key == 'SOUL':
             self.lab.record_hit(self)
         enemy.hp -= damage
@@ -1358,7 +1319,7 @@ class Game:
         if not self.boss or self.boss.dead:
             return
         if self.boss.style == "ice" and damage_type == "fire":
-            damage = math.ceil(damage * 1.5)
+            damage = math.ceil(damage * cfg.FIRE_VS_ICE_MULTIPLIER)
         if self.school:
             b = self.boss
             rate = b.max_hp * cfg.BOSS_DPS_LIMIT
@@ -1389,7 +1350,7 @@ class Game:
             self.cast_pose, self.last_cast_key = .55, 'SOUL'
             self.accents.clear()
             self.bosses_defeated = max(self.bosses_defeated, self.area_index + 1)
-            self.gems += 1
+            self.gems += cfg.BOSS_GEMS
             self.gate_reward = sum(self.market.reward(self.area_index, k) for k in ('boss', 'clear'))
             self.coins += self.gate_reward
             self.add_xp(cfg.BOSS_XP[self.area_index])
@@ -1448,7 +1409,7 @@ class Game:
         p.attack_pending=False
         self.cast_pose = .55 if key in SPELL_COSTS else .25
         self.last_cast_key = key
-        damage = 8 + p.power * 3
+        damage = cfg.spell_damage(p.power)
         origin = p.x + 6
         boss = self.boss
         boss_dx = (boss.x + 21 - origin) * p.facing if boss and not boss.dead else math.inf
@@ -1815,7 +1776,7 @@ class Game:
             in_front = (enemy_x - origin_x) * p.attack_facing >= -2
             in_range = abs(enemy_x - hit_center) <= 30
             if in_front and in_range and abs(enemy_y - hit_y) <= 25:
-                self.damage_enemy(enemy, 6 + p.power * 1, enemy_x, enemy_y)
+                self.damage_enemy(enemy, cfg.staff_damage(p.power), enemy_x, enemy_y)
                 self.accent('J',enemy_x,enemy_y,p.attack_facing)
                 enemy.knockback_vx = p.attack_facing * 58
                 enemy.knockback = .10
@@ -1825,7 +1786,7 @@ class Game:
             in_front = (boss_x - origin_x) * p.attack_facing >= -4
             if in_front and abs(boss_x - hit_center) <= 42:
                 self.accent('J',boss_x,hit_y,p.attack_facing)
-                self.damage_boss(6 + p.power * 1)
+                self.damage_boss(cfg.staff_damage(p.power))
 
     def upgrade(self, choice: int) -> None:
         p = self.player
@@ -1833,19 +1794,19 @@ class Game:
             self.upgrade_message = "Bạn chưa có điểm nâng cấp. Hãy tiêu diệt quái vật và trùm!"
             return
         if choice == 1:
-            p.max_hp += 25
-            p.hp = min(p.max_hp, p.hp + 35)
+            p.max_hp += cfg.UPGRADE_MAX_HP
+            p.hp = min(p.max_hp, p.hp + cfg.UPGRADE_HEAL)
             self.upgrade_message = "+25 máu tối đa, hồi 35 máu."
         elif choice == 2:
-            p.max_mp += 20
-            p.mp = min(p.max_mp, p.mp + 30)
+            p.max_mp += cfg.UPGRADE_MAX_MP
+            p.mp = min(p.max_mp, p.mp + cfg.UPGRADE_RESTORE_MP)
             self.upgrade_message = "+20 năng lượng tối đa, hồi 30 năng lượng."
         elif choice == 3:
-            p.power += 1
+            p.power += cfg.UPGRADE_POWER
             self.upgrade_message = "+1 sức mạnh phép thuật."
         elif choice == 4:
-            p.defense += 1
-            p.speed = min(135 + self.market.modifier('speed'), p.speed + 4)
+            p.defense += cfg.UPGRADE_DEFENSE
+            p.speed = min(cfg.UPGRADE_SPEED_CAP + self.market.modifier('speed'), p.speed + cfg.UPGRADE_SPEED)
             self.upgrade_message = "+1 phòng thủ và tăng tốc độ."
         p.skill_points -= 1
         self.save_progress()
@@ -1887,7 +1848,7 @@ class Game:
         p = self.player
         b.hurt_timer = max(0, b.hurt_timer - dt)
         b.attack_anim = max(0.0, b.attack_anim - dt)
-        b.phase = 2 if b.hp < b.max_hp * .48 else 1
+        b.phase = 2 if b.hp < b.max_hp * cfg.BOSS_PHASE_THRESHOLD else 1
         # Keep the combat origin fixed. Breathing motion belongs to draw_boss.
         origin = b.x + 21
         if abs(p.x+6-origin) > BOSS_REACH:
@@ -1909,7 +1870,7 @@ class Game:
                 "fire": ((255, 104, 52), "fire"),
             }
             color, effect = patterns[style]
-            projectile_damage = 10 + self.area_index * 3
+            projectile_damage = cfg.BOSS_DAMAGE[self.area_index]
             projectile_count = 0
             projectile_speed = 0
             spread_step = 0.0
@@ -1988,7 +1949,7 @@ class Game:
             p.invuln = .72
             self.burst(p.x+6,p.y+8,RED,5)
             return
-        actual = max(1, damage - p.defense * 2)
+        actual = max(1, damage - p.defense * cfg.DEFENSE_REDUCTION)
         p.hp -= actual
         p.invuln = .72
         self.shake = .14
@@ -2147,14 +2108,14 @@ class Game:
         if p.poison_timer > 0:
             p.poison_tick_timer -= dt
             if p.poison_tick_timer <= 0:
-                self.hit_player(4)
+                self.hit_player(cfg.POISON_DAMAGE)
                 p.poison_tick_timer = .9
         else:
             p.poison_tick_timer = 0.0
         if p.burn_timer > 0:
             p.burn_tick_timer -= dt
             if p.burn_tick_timer <= 0:
-                self.hit_player(5)
+                self.hit_player(cfg.BURN_DAMAGE)
                 p.burn_tick_timer = .7
         else:
             p.burn_tick_timer = 0.0
@@ -2177,7 +2138,7 @@ class Game:
             p.on_ground = True
         else:
             p.on_ground = False
-        p.mp = min(p.max_mp, p.mp + 3.0 * dt)
+        p.mp = min(p.max_mp, p.mp + cfg.MP_REGEN * dt)
         p.attack_cd = max(0, p.attack_cd - dt)
         self.update_melee(dt)
         self.cast_pose = max(0, self.cast_pose - dt)
@@ -2256,7 +2217,7 @@ class Game:
                 if distance <= detect_range and vertical_close:
                     ranged = ranged_skeleton and attack_range < distance <= 150
                     if not ranged and distance > attack_range:
-                        move_speed = e.speed * (1.45 if distance < 65 else 1.3) * (1+.15*darkness)
+                        move_speed = e.speed * (1.45 if distance < 65 else 1.3) * (1+cfg.NIGHT_SPEED_BONUS*darkness)
                         e.x += e.direction * move_speed * dt
                     elif e.attack_cooldown <= 0:
                         e.attack_anim = .34
@@ -2269,7 +2230,7 @@ class Game:
                         e.x += e.direction*e.speed*.34*dt
             # The contact frame, projectile release and melee collision share a clock.
             if previous_attack > .20 >= e.attack_anim and dx*e.direction>=-2:
-                strike = round(e.damage * (1+.25*darkness))
+                strike = round(e.damage * (1+cfg.NIGHT_DAMAGE_BONUS*darkness))
                 if e.ranged_attack:
                     dy = target.y+10-(e.y+e.h/2)
                     scale = 155/max(1.,math.hypot(dx,dy))
@@ -2307,7 +2268,7 @@ class Game:
                     self.burst(drop.x, drop.y, relic["color"] if relic else GOLD, 20)
                 elif drop.kind == "hp":
                     market.grant_potions(p, hp=1)
-                    auto_use = p.hp <= p.max_hp * 0.45
+                    auto_use = p.hp <= p.max_hp * cfg.AUTO_HP_THRESHOLD
                     drop.collected = True
                     if auto_use:
                         self.use_potion(drop.kind, automatic=True)
@@ -2316,7 +2277,7 @@ class Game:
                     self.burst(drop.x, drop.y, GREEN, 12)
                 else:
                     market.grant_potions(p, mp=1)
-                    auto_use = p.mp <= p.max_mp * 0.20
+                    auto_use = p.mp <= p.max_mp * cfg.AUTO_MP_THRESHOLD
                     drop.collected = True
                     if auto_use:
                         self.use_potion(drop.kind, automatic=True)
@@ -2418,7 +2379,7 @@ class Game:
                 self.apply_boss_relic(self.area_index)
             if self.area_index < 3:
                 self.area_index += 1
-                power_bonus = 4 if self.area_index == 3 else 1
+                power_bonus = cfg.AREA_POWER[self.area_index]
                 p.power += power_bonus
                 map4_bonus = (
                     MAP4_POWER_BONUS

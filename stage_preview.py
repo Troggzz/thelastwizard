@@ -162,7 +162,7 @@ def start(g, index, mode):
     g.checkpoint = None
     for previous in range(index):
         g.apply_boss_relic(previous, silent=True)
-        g.player.power += 4 if previous == 2 else 1
+        g.player.power += cfg.AREA_POWER[previous+1]
     if index == 3:
         g.apply_map4_balance()
     g.player.hp, g.player.mp = g.player.max_hp, g.player.max_mp

@@ -40,7 +40,7 @@ def cast(g, action):
         targets.append(g.boss.x + 21)
     front = [(x-origin)*p.facing for x in targets if 0 <= (x-origin)*p.facing <= PLAYER_REACH]
     center = origin + p.facing*min(front, default=123)
-    total = round((8 + 3*p.power) * cfg.SLOT_POWER[slot] * cfg.SCHOOL_POWER[SCHOOLS.index(g.school)]
+    total = round(cfg.spell_damage(p.power) * cfg.SLOT_POWER[slot] * cfg.SCHOOL_POWER[SCHOOLS.index(g.school)]
                   * g.market.spell_bonus(slot))
     weights = [spec.damage_scale(i) for i in range(len(spec.beats))]
     # Round cumulative totals so multi-hit casts keep precisely their budget.
