@@ -14,7 +14,7 @@ SCHOOLS = {
     'DARK': ('Ám','Shadow',(225,110,255),1.09,.88,'Hút rồi khóa'),
 }
 TIERS = ('Tốc kích','Khống chế','Tuyệt kỹ')
-PAGE_TITLES = TIERS + ('Hành trình',)
+PAGE_TITLES = TIERS + ('Hành trình', 'Chiêu đặc biệt')
 SIGNATURE_NAMES = {
     'FIRE_28': ('Đèn Lồng', 'Đèn Lồng Ăn Lửa', 'Flame Eater Lantern', 'Đèn hút lửa rồi phun hai đợt lửa cuộn'),
     'FIRE_29': ('Kim Long', 'Kim Long Giáng Thế', 'Golden Dragon Descent', 'Rồng vàng uốn mình, phun lửa rồi bổ xuống'),
@@ -126,3 +126,4 @@ for school, (_, _, _, clock, spread, _) in SCHOOLS.items():
         SPELLS[key] = Spell(school, number-1, *cfg.SIGNATURE_STRIKES[key])
     campaign = tuple(f'{school}_{slot:02}' for slot in cfg.SLOT_IDS[school])
     PAGES.append(campaign + ('SOUL',))
+    PAGES.append((f'{school}_28', f'{school}_29'))

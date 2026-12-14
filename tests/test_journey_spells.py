@@ -32,7 +32,9 @@ class JourneySpellTests(unittest.TestCase):
             self.assertEqual(len(set(all_ids)), len(all_ids))
             self.assertTrue(all(f'{school}_{n:02}' in room_book.SPELLS for n in all_ids))
             keys = tuple(f'{school}_{n:02}' for n in active)
-            self.assertEqual(room_book.PAGES[index*4+3], keys + ('SOUL',))
+            start = index * len(room_book.PAGE_TITLES)
+            self.assertEqual(room_book.PAGES[start+3], keys + ('SOUL',))
+            self.assertEqual(room_book.PAGES[start+4], (f'{school}_28', f'{school}_29'))
             self.assertEqual(journey.rows(None, index), list(zip(
                 journey.HOTKEYS[:-1], [training.NAMES[key] for key in keys], cfg.SLOT_LEVELS,
                 strict=True)))
