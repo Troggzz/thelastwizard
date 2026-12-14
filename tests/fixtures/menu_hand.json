@@ -1,0 +1,12 @@
+{
+  "source": "Synthetic mirrored wrist trajectories, normalized coordinates, one sample per tick after pose classification",
+  "dt": 0.05,
+  "clips": {
+    "rest": [[8,0.45,0.55,"fist"]],
+    "point": [[8,0.45,0.55,"fist"],[9,0.45,0.55,"one"]],
+    "confirm": [[8,0.45,0.55,"fist"],[9,0.45,0.55,"one"],[6,0.45,0.55,"fist"],[9,0.45,0.55,"one"]],
+    "back": [[8,0.45,0.55,"fist"],[24,0.45,0.55,"open"]],
+    "left": [[8,0.45,0.55,"fist"],[1,0.41,0.54,"fist"],[1,0.36,0.54,"fist"],[1,0.30,0.55,"fist"],[3,0.24,0.55,"fist"],[1,0.31,0.54,"fist"],[1,0.40,0.55,"fist"],[9,0.45,0.55,"fist"]],
+    "right": [[8,0.45,0.55,"fist"],[1,0.49,0.54,"fist"],[1,0.54,0.54,"fist"],[1,0.60,0.55,"fist"],[3,0.66,0.55,"fist"],[1,0.59,0.54,"fist"],[1,0.50,0.55,"fist"],[9,0.45,0.55,"fist"]]
+  }
+}

@@ -24,6 +24,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional, Sequence
 from hand_navigation import HandNavigation
+from menu_hand import MenuHand
 from air_drawing import AirDrawing
 
 try:  # Thư viện nặng: cho phép game chạy tiếp nếu chưa cài.
@@ -242,6 +243,10 @@ class GestureController:
         self._drawing_info = {}
         self._updated_at = 0.0
         self._shop_mode = False
+        self._menu = None
+        self._menu_hand = MenuHand()
+        self._menu_info = {}
+        self._carry_pose = None
         self._active = False
         self._context_version = 0
 
@@ -270,6 +275,9 @@ class GestureController:
         with self._lock:
             self._events.clear()
             self._preview = None
+            self._menu_hand.reset()
+            self._menu_info = {}
+            self._carry_pose = None
             self._gesture = None
             self._progress = 0.0
             self._hand = False
@@ -292,10 +300,37 @@ class GestureController:
             self._events.clear()
         return events
 
-    def set_context(self, active: bool, shop: bool = False) -> None:
+    def _clear_menu(self):
+        held = self._menu_hand.held
+        if self._menu_hand.raw in ('one', 'open'):
+            held = self._menu_hand.raw
+        self._menu_hand.reset(held)
+        self._menu_info = {}
+        return held
+
+    def reset_menu(self) -> None:
+        """Cancel a pending confirmation when a different input device takes over."""
         with self._lock:
-            if (active, shop) != (self._active, self._shop_mode):
-                self._active, self._shop_mode = active, shop
+            if self._menu:
+                self._clear_menu()
+                self._events.clear()
+                self._context_version += 1
+
+    def set_context(self, active: bool, shop: bool = False, *, menu=None) -> None:
+        if shop:
+            menu = menu or 'market'
+        if menu:
+            active = False
+        with self._lock:
+            if (active, shop, menu) != (self._active, self._shop_mode, self._menu):
+                held = self._clear_menu()
+                if self._menu and not menu:
+                    self._carry_pose = held
+                    self._menu_hand.reset()
+                elif not self._menu and menu and self._active:
+                    # Opening the counter with a raised index must not arm a purchase.
+                    self._menu_hand.reset('one' if menu == 'market' else None)
+                self._active, self._shop_mode, self._menu = active, shop, menu
                 self._context_version += 1
                 self._events.clear()
                 self._move = 0.0
@@ -303,6 +338,19 @@ class GestureController:
                 self._drawing_info = {}
                 self._gesture = None
                 self._progress = 0.0
+
+    def feed_menu_frame(self, hands, now, *, version=None) -> None:
+        """Same input for recorded wrist samples and live, classified landmarks."""
+        with self._lock:
+            if not self._menu or (version is not None and version != self._context_version):
+                return
+            info = self._menu_hand.update(hands, now, story=self._menu == 'story')
+            self._menu_info = info
+            self._hand = info['hand']
+            self._gesture = info['gesture']
+            self._progress = info['progress']
+            if info['action']:
+                self._events.append(GestureEvent(info['action'], 'menu'))
 
     def snapshot(self) -> dict:
         with self._lock:
@@ -312,6 +360,7 @@ class GestureController:
                 "aim": self._aim, "fps": self._fps, "preview": self._preview,
                 "move": self._move if time.monotonic()-self._updated_at < .25 and self.enabled else 0.0,
                 "navigation": self._nav_info,
+                "menu": self._menu_info,
                 "drawing": self._drawing_info,
             }
 
@@ -398,12 +447,21 @@ class GestureController:
                     pts = None
                     with self._lock:
                         active, shop, version = self._active, self._shop_mode, self._context_version
+                        menu, carry = self._menu, self._carry_pose
                     if version != context_version:
                         trigger.reset()
                         navigation.reset()
                         navigation.set_shop(shop)
                         drawing.reset()
                         context_version = version
+                    if menu:
+                        samples = []
+                        for lm in result.hand_landmarks:
+                            recognized = classify_hand([(p.x*width, p.y*height) for p in lm])
+                            if recognized:
+                                samples.append((lm[0].x, lm[0].y, recognized.gesture))
+                        self.feed_menu_frame(samples, now, version=version)
+                        continue
                     nav_lm = None
                     # Vai cố định theo nửa ảnh gương: trái đi, phải phép. Không đổi vai khi mất tay.
                     for lm in result.hand_landmarks:
@@ -414,6 +472,17 @@ class GestureController:
                             pose = classify_hand(pts)
                     nav_pose = classify_hand([(p.x*width,p.y*height) for p in nav_lm]) if nav_lm else None
                     nav_gesture = nav_pose.gesture if nav_pose else None
+                    if carry:
+                        # A menu confirmation is not an attack or another shop interaction.
+                        repeated = False
+                        if nav_gesture == carry:
+                            nav_gesture, repeated = None, True
+                        if pose and pose.gesture == carry:
+                            pose, repeated = None, True
+                        if not repeated:
+                            with self._lock:
+                                if version == self._context_version:
+                                    self._carry_pose = None
                     tip=(pts[8][0]/width,pts[8][1]/height) if pts else None
                     drawing_action = drawing.update(tip, bool(pose and pose.gesture=='one'),
                                                     nav_gesture if active and not shop else None,now)
