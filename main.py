@@ -35,6 +35,7 @@ import market
 import fire_vfx
 import story_pages
 import menu_hand
+from hand_actions import ACTIONS, POSES
 import market_view
 import element_view
 import journey_spells
@@ -760,6 +761,7 @@ class Game:
         # Điều khiển cử chỉ tay (webcam). Tắt mặc định để không tự mở camera.
         self.gesture = GestureController(camera_index) if GestureController else None
         self.gesture_legend = True
+        self.hand_result = ('—','—','')
         self.gesture_flash = ""
         self.gesture_flash_timer = 0.0
         self._preview_rect = pygame.Rect(0, 0, 0, 0)
@@ -1116,7 +1118,13 @@ class Game:
             self.last_save_notice = -1.
             self.say('Không thể lưu. Kiểm tra thư mục game.', 3.)
 
+    def reset_hand_input(self):
+        self.hand_result = ('—','—','')
+        if hasattr(self.gesture,'cancel_input'):
+            self.gesture.cancel_input()
+
     def make_area(self) -> None:
+        self.reset_hand_input()
         self.walk_target = None
         self.gate_reward = 0
         if not self.training:
@@ -1383,7 +1391,7 @@ class Game:
                        finish_colors[self.boss.style], 42)
             self.save_progress()
 
-    def cast_spell(self, key: str) -> None:
+    def cast_spell(self, key: str, *, fixed=False) -> None:
         self.character_intro=0.
         p = self.player
         if self.state != 'play' or self.campaign.shop_open:
@@ -1396,20 +1404,20 @@ class Game:
                 self.souls.imprint = self.souls.imprint or ('goblin', 38, 10, 32, 14, 18)
             self.souls.summon(self, Enemy)
             return
-        if self.training and key in training.SPELLS:
+        if (self.training or fixed) and key in training.SPELLS:
             training.cast(self,key)
             return
-        if self.school and not self.training and key in journey_spells.SLOTS:
+        if not fixed and self.school and not self.training and key in journey_spells.SLOTS:
             journey_spells.cast(self, key)
             return
         costs = MANA_COSTS
         cooldowns = {"Q": .65, "E": 1.7, "R": 6.5, **SPELL_COOLDOWNS}
         if key not in costs:return
-        if not self.training and (p.spell_cd.get(key,0) > 0 or p.mp < costs[key]):
+        if not fixed and not self.training and (p.spell_cd.get(key,0) > 0 or p.mp < costs[key]):
             if p.mp < costs[key]:
                 self.say("KHÔNG ĐỦ NĂNG LƯỢNG!", 1.0)
             return
-        if not self.training:
+        if not fixed and not self.training:
             p.mp -= costs[key]
             p.spell_cd[key] = cooldowns[key]
         self.campaign.intro_safe = False
@@ -1613,6 +1621,43 @@ class Game:
         elif action == 'move':
             self.presentation.ui_sound('move')
 
+    def cast_motion(self, spec):
+        """Phép tay độc lập với ô phím và hệ đang chọn."""
+        p, key = self.player, spec.key
+        timer = 'hand_' + key
+        if not self.training:
+            if p.spell_cd.get(timer, 0) > 0:
+                return f'Đang hồi {p.spell_cd[timer]:.1f}s'
+            if p.mp < spec.mana:
+                return f'Thiếu mana · cần {spec.mana} MP'
+            if key == 'RESTORE' and p.hp >= p.max_hp:
+                return 'Máu đã đầy'
+            p.mp -= spec.mana
+            p.spell_cd[timer] = spec.cooldown
+        self.campaign.intro_safe = False
+        if key in ('RESTORE','STORM_SPEAR'):
+            if self.training:
+                self.lab.reset()
+            self.cast_pose, self.last_cast_key = .35, key
+            p.attack_pending, p.attack_anim = False, 0.
+            if key == 'RESTORE':
+                p.hp = min(p.max_hp,p.hp+35)
+                self.ring_effect(p.x+6,p.y+9,GREEN,2)
+                self.burst(p.x+6,p.y+9,GREEN,20)
+            else:
+                # Một đường sét thẳng theo hướng nhìn, không lan sang mục tiêu phía sau.
+                x = p.x+6
+                end = clamp(x+p.facing*PLAYER_REACH,0,self.world_w)
+                self.spawn_lightning_arc((x,p.y+8),(end,188))
+                self.presentation.sound('storm')
+                self.area_damage((x+end)/2,188,abs(end-x)/2+1,cfg.spell_damage(p.power)*2,
+                                 'lightning',origin=x)
+        else:
+            self.cast_spell(key,fixed=True)
+            if key in training.SPELLS:
+                self.spell_sequences[-1]['origin'] = p.x+6
+        return ''
+
     def apply_gesture(self, ev) -> None:
         p = self.player
         scene = self.menu_scene()
@@ -1636,6 +1681,15 @@ class Game:
                 self.handle_key(key, hand=True)
             return
         if self.state != 'play':
+            return
+        if self.training and self.lab.paused:
+            return
+        if ev.gesture == 'motion' and ev.action in ACTIONS:
+            spec = ACTIONS[ev.action]
+            if ev.aim:
+                p.facing = ev.aim
+            reason = self.cast_motion(spec)
+            self.hand_result = (spec.guide, '—' if reason else spec.name, reason)
             return
         if ev.action == 'interact':
             if self.training:
@@ -1662,7 +1716,16 @@ class Game:
         elif action in ("Q", "E", "R", 'GRAVITY', 'SWORDS', 'METEOR', 'SOUL','DRAGON','CHAINS'):
             if self.training and self.trial_page and action in training.STANDARD and action != 'SOUL':
                 action = training.current_page(self)[training.STANDARD.index(action)]
+            old_mp = p.mp
             self.cast_spell(action)
+            resolved = journey_spells.spell_id(self.school, journey_spells.SLOTS.index(action)) if (
+                not self.training and self.school and action in journey_spells.SLOTS) else action
+            success = self.training or p.mp < old_mp
+            if action == 'SOUL':
+                success = bool(self.souls.allies) and self.souls.charge == 0
+            reason = '' if success else ('Đang hồi' if p.spell_cd.get(action) else 'Kiểm tra cấp, mana hoặc hồn')
+            self.hand_result = ('Nét vẽ' if ev.gesture=='drawing' else POSES.get(ev.gesture,ev.gesture),
+                                training.NAMES.get(resolved,resolved) if success else '—',reason)
         elif action == "potion_hp":
             self.use_potion("hp")
         elif action == "potion_mp":
@@ -1676,6 +1739,7 @@ class Game:
         if self.gesture is None or not self.gesture.available:
             self.say("Thiếu thư viện điều khiển cử chỉ. Cài đặt bằng: python -m pip install -r requirements.txt", 3.5)
             return
+        self.hand_result = ('—','—','')
         self.gesture.toggle()
         self.say("Đã bật điều khiển cử chỉ tay" if self.gesture.enabled else "Đã tắt điều khiển cử chỉ tay", 1.8)
 
@@ -2012,6 +2076,8 @@ class Game:
     def update(self, dt: float) -> None:
         if self.training:
             if self.lab.paused:
+                if self.gesture:
+                    self.gesture.set_context(False)
                 if not self.lab.step:
                     self.presentation.fire_loop(False)
                     return
@@ -2025,7 +2091,7 @@ class Game:
             self.presentation.fire_loop(False)
         scene = self.menu_scene()
         if self.gesture is not None:
-            self.gesture.set_context(self.state == 'play' and not scene, menu=scene)
+            self.gesture.set_context(self.state == 'play' and not scene and not (self.training and self.lab.paused), menu=scene)
             for ev in self.gesture.poll():
                 self.apply_gesture(ev)
                 if self.menu_scene() != scene:
@@ -3485,64 +3551,36 @@ class Game:
             return
         if self.campaign.shop_open:
             return
-        if not self.gesture.enabled and self.gesture.state != "error":
+        if self.gesture.state == "off":
             draw_text(surface, "Nhấn G để bật cử chỉ", 392, 258, (174, 170, 205), FONT_TINY)
             return
         info = self.gesture.snapshot()
-        current = info["gesture"]
         if self.gesture_legend:
-            rows = [("fist", "Nắm đấm", "Đánh thường"), ("one", "1 ngón", "Phép Q"),
-                    ("two", "2 ngón", "Gọi Hồn"), ("three", "3 ngón", "Phép E"),
-                    ("open", "4–5 ngón", "Phép R"), ("thumb", "Ngón cái", "Bình máu"),
-                    ("rock", "Trỏ + út", "Bình năng lượng")]
-            panel(surface, pygame.Rect(368, 78, 108, 80), (7, 10, 33, 225), (132, 118, 186), 1)
-            if self.training:
-                rows = [('fist','Nắm tay','Trượng'),('one','1 ngón','Q'),('three','3 ngón','E'),('two','2 ngón','Gọi Hồn')]
-            for i, (key, name, action) in enumerate(rows):
-                color = GOLD if key == current else WHITE
-                y = 82 + i * 10
-                draw_text(surface, name, 373, y, color, FONT_TINY)
-                draw_text(surface, action, 424, y, CYAN if key != current else GOLD, FONT_TINY)
-        drawing=info.get('drawing',{})
-        draw_text(surface,'TRÁI: CẦN / SHOP · PHẢI: PHÉP',368,153,GOLD,FONT_TINY)
-        if not self.training:
-            draw_text(surface,'LƯỚT · KÉO HẾT CẦN 0,18 GIÂY RỒI TRẢ TÂM',6,209,CYAN,FONT_TINY)
-        if drawing.get('active'):
-            draw_text(surface,'ĐANG VẼ · NẮM TAY TRÁI ĐỂ TUNG',240,96,GOLD,FONT_SMALL,True)
-        elif self.gesture_legend:
-            draw_text(surface,'VẼ: TRỎ PHẢI + XÒE TRÁI',6,94,GOLD,FONT_TINY)
-            draw_text(surface,'O LỬA · Z SÉT · V HẮC ĐỘNG',6,104,WHITE,FONT_TINY)
-            draw_text(surface,'W VẠN KIẾM · ^ THIÊN THẠCH',6,114,WHITE,FONT_TINY)
-        if self.campaign.shop_open:
-            self._preview_rect = pygame.Rect(0,0,0,0)
+            panel(surface, pygame.Rect(309,62,167,81), (7,10,33,225), (132,118,186),1)
+            draw_text(surface,'TRÁI NẮM ĐỂ ĐI    ·    PHẢI RA PHÉP',314,65,GOLD,FONT_TINY)
+            for i, spec in enumerate(ACTIONS.values()):
+                draw_text(surface,spec.guide,314,76+i*9,WHITE,FONT_TINY)
+                draw_text(surface,spec.name,414,76+i*9,CYAN,FONT_TINY)
+            draw_text(surface,'Chốt nét · Nhắm mắt / cái trái',314,131,GOLD,FONT_TINY)
+        if info['state']=='running':
+            self._preview_rect = pygame.Rect(392,144,84,63)
+
+    def draw_hand_status(self):
+        if not self.gesture:
             return
-        rect = pygame.Rect(392, 162, 84, 63)
-        panel(surface, rect.inflate(4, 4), (5, 8, 26, 235), (151, 96, 238), 1)
-        if info["state"] == "running":
-            self._preview_rect = rect
-            binding = GESTURE_BINDINGS.get(current) if current else None
-            if not info["hand"]:
-                label, color = "Chưa thấy bàn tay", (174, 170, 205)
-            elif binding:
-                label, color = binding.label, GOLD if self.gesture_flash_timer > 0 else WHITE
-            else:
-                label, color = "Cử chỉ chưa hỗ trợ", (174, 170, 205)
-            draw_text(surface, label, 434, 233, color, FONT_TINY, True)
-            bar(surface, 392, 239, 84, 4, info["progress"], 1.0, PURPLE)
-            draw_text(surface, str(drawing.get('hands',0))+'/2 TAY · NẮM TRÁI: TUNG NÉT', 434, 247, (174, 170, 205), FONT_TINY, True)
-            draw_text(surface, "H: ẩn/hiện bảng cử chỉ", 434, 256, (174, 170, 205), FONT_TINY, True)
-        else:
-            # Đang mở webcam / tải mô hình / lỗi: hiển thị trạng thái thay cho ảnh.
-            color = RED if info["state"] == "error" else CYAN
-            words, line, y = info["status"].split(), "", 166
-            for word in words:
-                if len(line + " " + word) > 17:
-                    draw_text(surface, line, 394, y, color, FONT_TINY)
-                    line, y = word, y + 9
-                else:
-                    line = (line + " " + word).strip()
-            if line:
-                draw_text(surface, line, 394, y, color, FONT_TINY)
+        info = self.gesture.snapshot()
+        if info['state']=='off':
+            return
+        action, spell, reason = self.hand_result
+        mode = 'Menu' if self.menu_scene() else info['mode']
+        pose = POSES.get(info['gesture'],'Chưa rõ' if info['hand'] else 'Chưa thấy tay')
+        lines = [f"{mode}  ·  {pose}", f"Tin cậy theo độ ổn định  {info['confidence']:.0%}",
+                 f'Nhận  {action}', f'Phép  {spell}', reason or '—',
+                 info['hint'] if info['state']=='running' else info['status']]
+        x,y = (7,81) if self.state=='play' and not self.menu_scene() else (3,29)
+        panel(CANVAS,pygame.Rect(x,y,154,66),(7,16,28,237),(83,151,155),1)
+        for i,line in enumerate(lines):
+            draw_text(CANVAS,line[:33],x+4,y+2+10*i,(CYAN,WHITE,WHITE,GREEN,GOLD,CYAN)[i],FONT_TINY)
 
     def blit_gesture_preview(self) -> None:
         """Vẽ khung hình webcam ở độ phân giải cửa sổ (không bị pixel hóa)."""
@@ -3921,6 +3959,7 @@ class Game:
                 if y == 258:
                     TEXT_QUEUE[:] = [entry for entry in TEXT_QUEUE if entry[2] < 249]
                 menu_hand.draw(CANVAS, info, draw_text, FONT_TINY, y=y)
+        self.draw_hand_status()
         # Nearest-neighbour scaling keeps hard pixel edges.
         pygame.transform.scale(CANVAS, WINDOW.get_size(), WINDOW)
         self.blit_gesture_preview()
@@ -3944,6 +3983,7 @@ class Game:
                 elif event.type == pygame.WINDOWFOCUSLOST:
                     self.volume_drag = False
                     self.pages.blur()
+                    self.reset_hand_input()
                     self.walk_target = None
                     if self.gesture:
                         self.gesture.reset_menu()

@@ -1,5 +1,21 @@
 # Tiến độ hoàn thiện
 
+## Giai đoạn 3 · 14/12/2026
+
+Đã có [phòng thử độc lập](PHONG_THU_CU_CHI.bat) với [158 thẻ trong 8 nhóm](gesture-kit/TIEN_DO.md). 182 bài kiểm thử tự động đạt, gồm phát lại 10 lượt mỗi thẻ bằng mốc giả lập. Đã thử giao diện, bài âm tính, lưu và nạp kết quả, nhập và xuất mẫu, CSV. [Nguồn dữ liệu](NGUON_DU_LIEU.md). Chờ người chơi thử webcam và chọn cử chỉ giữ lại. Chưa đóng ZIP.
+
+## Giai đoạn 2 · 14/12/2026
+
+Đã tách [gesture-kit](gesture-kit/README.md), nối sự kiện với game và thêm demo độc lập. Đã sửa mất nét khi còn mốc nhưng chưa rõ tư thế, xung đột bộ lọc hai tay và mẫu hình vuông tự khai báo. 149/149 kiểm thử tự động đạt. Demo chạy trong thư mục tách riêng với mốc giả lập và camera cấp ảnh trống. Chưa đo webcam người thật, chưa đóng ZIP.
+
+## Chốt nét · 14/12/2026
+
+Đã nối nhắm cả hai mắt hoặc giơ ngón cái trái để chốt nét. Nắm trái khi vẽ tạm giữ nét. Đã thử tín hiệu giả lập, chờ thử webcam thật.
+
+## Giai đoạn 1 · 14/12/2026
+
+Sáu động tác dùng chung hand_actions.py. Đã thử bằng mốc giả lập ở phòng tập và chiến dịch. Chờ thử webcam thật theo README. Chưa đóng ZIP.
+
 ## Hành trình nguyên tố · feature/element-journey
 
 - Đã ghép 8 hệ, 64 chiêu, 4 chương, chọn hệ và thử chiêu, menu tay, NPC, cửa hàng và sổ thưởng. Đã qua bốn cổng bằng chuột, dữ liệu cử chỉ và bàn phím với bản lưu riêng. Đã sửa lỗi bấm cổng dừng thiếu một bước và tiếp tục giữa trận lại phải chọn hệ.

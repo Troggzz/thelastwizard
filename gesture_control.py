@@ -19,137 +19,18 @@ import sys
 import threading
 import time
 import urllib.request
-from collections import Counter, deque
+from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional, Sequence
 from hand_navigation import HandNavigation
 from menu_hand import MenuHand
-from air_drawing import AirDrawing
+from hand_actions import Binding, BINDINGS, ACTIONS, STROKES
+from gesture_kit import Engine, HoldTrigger, HAND_CONNECTIONS, HandPose, classify_hand
+from gesture_kit.camera import Camera, cv2, IMPORT_ERROR, MODEL_NAME, MODEL_URL
 
-try:  # Thư viện nặng: cho phép game chạy tiếp nếu chưa cài.
-    import cv2
-    import mediapipe as mp
-    from mediapipe.tasks import python as mp_python
-    from mediapipe.tasks.python import vision as mp_vision
-    IMPORT_ERROR: Optional[str] = None
-except Exception as exc:  # noqa: BLE001 - mọi lỗi import đều phải được bắt
-    cv2 = mp = mp_python = mp_vision = None  # type: ignore[assignment]
-    IMPORT_ERROR = f"{type(exc).__name__}: {exc}"
-
-MODEL_URL = ("https://storage.googleapis.com/mediapipe-models/hand_landmarker/"
-             "hand_landmarker/float16/1/hand_landmarker.task")
-MODEL_NAME = "hand_landmarker.task"
-
-# Chỉ số điểm mốc của MediaPipe Hands.
-WRIST = 0
-THUMB_MCP, THUMB_IP, THUMB_TIP = 2, 3, 4
-FINGERS = {  # (MCP, PIP, TIP)
-    "index": (5, 6, 8),
-    "middle": (9, 10, 12),
-    "ring": (13, 14, 16),
-    "pinky": (17, 18, 20),
-}
-INDEX_MCP, MIDDLE_MCP, PINKY_MCP = 5, 9, 17
-HAND_CONNECTIONS = [
-    (0, 1), (1, 2), (2, 3), (3, 4), (0, 5), (5, 6), (6, 7), (7, 8),
-    (5, 9), (9, 10), (10, 11), (11, 12), (9, 13), (13, 14), (14, 15),
-    (15, 16), (13, 17), (17, 18), (18, 19), (19, 20), (0, 17),
-]
-
-Point = Sequence[float]
-
-
-# -----------------------------------------------------------------------------
-# Phân loại cử chỉ
-# -----------------------------------------------------------------------------
-def _dist(a: Point, b: Point) -> float:
-    return math.hypot(a[0] - b[0], a[1] - b[1])
-
-
-@dataclass(frozen=True)
-class HandPose:
-    gesture: Optional[str]      # fist | thumb | one | two | three | open | rock | None
-    fingers: tuple              # (trỏ, giữa, nhẫn, út) duỗi hay không
-    thumb_out: bool
-    aim: int                    # -1 nghiêng trái, +1 nghiêng phải, 0 thẳng đứng
-
-
-def classify_hand(pts: Sequence[Point]) -> Optional[HandPose]:
-    """Phân loại cử chỉ từ 21 điểm (x, y) đã nhân theo kích thước ảnh.
-
-    Dùng khoảng cách tới cổ tay nên không phụ thuộc hướng xoay của bàn tay.
-    """
-    if len(pts) < 21:
-        return None
-    wrist = pts[WRIST]
-    palm = _dist(wrist, pts[MIDDLE_MCP])
-    if palm < 1e-6:
-        return None
-
-    flags = []
-    for mcp, pip, tip in FINGERS.values():
-        reach_tip = _dist(pts[tip], wrist)
-        reach_pip = _dist(pts[pip], wrist)
-        flags.append(reach_tip > reach_pip * 1.10 and reach_tip > palm * 1.2)
-    fingers = tuple(flags)
-
-    # Ngón cái: tip xa cổ tay hơn khớp IP và đang tách khỏi phía ngón út.
-    thumb_out = (
-        _dist(pts[THUMB_TIP], wrist) > _dist(pts[THUMB_IP], wrist) * 1.12
-        and _dist(pts[THUMB_TIP], pts[PINKY_MCP]) > _dist(pts[THUMB_IP], pts[PINKY_MCP])
-    )
-    # Ngón cái giơ lên: hướng từ MCP tới đầu ngón chủ yếu hướng lên trên ảnh.
-    tdx = pts[THUMB_TIP][0] - pts[THUMB_MCP][0]
-    tdy = pts[THUMB_TIP][1] - pts[THUMB_MCP][1]
-    thumb_up = thumb_out and tdy < 0 and abs(tdx) < abs(tdy) * 1.2
-
-    gesture: Optional[str] = None
-    if fingers == (False, False, False, False):
-        gesture = "thumb" if thumb_up else "fist"  # ngón cái chìa ngang vẫn là nắm đấm
-    elif fingers == (True, False, False, False):
-        gesture = "one"
-    elif fingers == (True, True, False, False):
-        gesture = "two"
-    elif fingers == (True, True, True, False):
-        gesture = "three"
-    elif fingers == (True, True, True, True):
-        gesture = "open" if thumb_out else "four"
-    elif fingers == (True, False, False, True):
-        gesture = "rock"
-
-    # Hướng nghiêng của bàn tay (cổ tay -> gốc ngón giữa), dùng để ngắm trái/phải.
-    dx = pts[MIDDLE_MCP][0] - wrist[0]
-    dy = pts[MIDDLE_MCP][1] - wrist[1]
-    aim = 0
-    if abs(dx) > abs(dy) * 1.19:  # lệch quá ~50 độ so với phương thẳng đứng
-        aim = 1 if dx > 0 else -1
-    return HandPose(gesture, fingers, thumb_out, aim)
-
-
-# -----------------------------------------------------------------------------
 # Ánh xạ cử chỉ -> hành động và chống nhiễu
 # -----------------------------------------------------------------------------
-@dataclass(frozen=True)
-class Binding:
-    action: str                 # attack | Q | E | R | SOUL | potion_hp | potion_mp
-    label: str                  # tên hiển thị trong game
-    hold: float                 # thời gian giữ ổn định trước khi kích hoạt (giây)
-    repeat: Optional[float]     # nếu giữ tiếp, lặp lại sau bao lâu (None = một lần)
-
-
-BINDINGS: dict[str, Binding] = {
-    "four": Binding("R", "4 ngón: phép R", 0.18, 1.20),
-    "fist":  Binding("attack", "Nắm đấm: đánh thường", 0.12, 0.45),
-    "one":   Binding("Q", "1 ngón: phép Q", 0.12, 0.40),
-    "two":   Binding("SOUL", "2 ngón: Gọi Hồn", 0.30, None),
-    "three": Binding("E", "3 ngón: phép E", 0.15, 1.00),
-    "open":  Binding("R", "Xòe tay: phép R", 0.18, 1.20),
-    "thumb": Binding("potion_hp", "Ngón cái: bình máu", 0.60, None),
-    "rock":  Binding("potion_mp", "Trỏ + út: bình năng lượng", 0.60, None),
-}
-
-
 @dataclass(frozen=True)
 class GestureEvent:
     action: str
@@ -157,57 +38,9 @@ class GestureEvent:
     aim: int = 0
 
 
-class GestureTrigger:
-    """Biến chuỗi cử chỉ từng khung hình thành sự kiện đã chống nhiễu.
-
-    * Bỏ phiếu đa số trên vài khung gần nhất để loại khung nhận sai.
-    * Phải giữ ổn định ``hold`` giây mới kích hoạt (tránh bắn nhầm khi đổi tay).
-    * Một số cử chỉ lặp lại khi giữ; bình thuốc cần giữ lâu và chỉ một lần.
-    """
-
-    def __init__(self, bindings: dict[str, Binding] = BINDINGS,
-                 window: int = 6, min_votes: int = 4) -> None:
-        self.bindings = bindings
-        self.history: deque[Optional[str]] = deque(maxlen=window)
-        self.min_votes = min_votes
-        self.current: Optional[str] = None
-        self.since = 0.0
-        self.last_fire: Optional[float] = None
-        self.progress = 0.0
-
-    def reset(self) -> None:
-        self.history.clear()
-        self.current = None
-        self.last_fire = None
-        self.progress = 0.0
-
-    def update(self, raw: Optional[str], now: float) -> Optional[Binding]:
-        self.history.append(raw)
-        value, votes = Counter(self.history).most_common(1)[0]
-        stable = value if (value is not None and votes >= self.min_votes) else None
-        if stable != self.current:
-            self.current = stable
-            self.since = now
-            self.last_fire = None
-            self.progress = 0.0
-        binding = self.bindings.get(stable) if stable else None
-        if binding is None:
-            self.progress = 0.0
-            return None
-        if self.last_fire is None:
-            held = now - self.since
-            self.progress = min(1.0, held / binding.hold)
-            if held >= binding.hold:
-                self.last_fire = now
-                return binding
-        elif binding.repeat:
-            self.progress = min(1.0, (now - self.last_fire) / binding.repeat)
-            if now - self.last_fire >= binding.repeat:
-                self.last_fire = now
-                return binding
-        else:
-            self.progress = 1.0
-        return None
+class GestureTrigger(HoldTrigger):
+    def __init__(self, bindings=BINDINGS, window=6, min_votes=4):
+        super().__init__(bindings, window, min_votes)
 
 
 # -----------------------------------------------------------------------------
@@ -230,7 +63,7 @@ class GestureController:
                            + "). Chạy: python -m pip install -r requirements.txt")
         self._thread: Optional[threading.Thread] = None
         self._stop = threading.Event()
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()
         self._events: deque[GestureEvent] = deque(maxlen=16)
         self._preview: Optional[tuple[bytes, int, int]] = None
         self._gesture: Optional[str] = None
@@ -249,6 +82,83 @@ class GestureController:
         self._carry_pose = None
         self._active = False
         self._context_version = 0
+        self.engine = Engine(ACTIONS, holds=BINDINGS)
+        self.motion, self.nav, self.pen = self.engine.motion, HandNavigation(), self.engine.pen
+        self.trigger = self.engine.trigger
+        self.history = deque(maxlen=6)
+        self.reset_input()
+
+    def reset_input(self):
+        self.engine.reset()
+        self.nav.reset()
+        self.trigger.reset()
+        self.history.clear()
+        self._nav_info = {}
+        self._drawing_info = {}
+        self.mode = 'Menu' if not self._active else 'Hành động'
+        self.hint = 'Chờ tay'
+        self._updated_at = self._move = 0.
+        self._gesture = None
+        self._hand = False
+
+    def feed_frame(self, hands, now, width, height, version=None, *, eyes_closed=None):
+        with self._lock:
+            if version is not None and (version != self._context_version or self._stop.is_set()): return
+            if not 0 <= now-self._updated_at <= .26: self.reset_input()
+            self._updated_at = now
+            samples = self.engine.tracker.update(hands,width,height)
+            if self._menu:
+                self.feed_menu_frame([(*h[0],'one' if p.gesture=='gun' else p.gesture) for h,p,_ in samples],now)
+                self.hint = 'Menu khóa phép'
+                self.history.append(self._gesture)
+                return
+            if not self._active:
+                self.hint = 'Đang dừng nhận phép'
+                self._hand = bool(samples)
+                self._gesture = samples[0][1].gesture if samples else None
+                self.history.append(self._gesture)
+                return
+            left = [row for row in samples if row[0][0][0]<.48]
+            right = [row for row in samples if row[0][0][0]>.52]
+            l = left[0] if len(left)==1 else None
+            r = right[0] if len(right)==1 else None
+            control = l[1].gesture if l else None
+            pose = r[1].gesture if r else None
+            if self._carry_pose:
+                if self._carry_pose not in (control,pose): self._carry_pose=None
+                if self._carry_pose==control: control=None
+                if self._carry_pose==pose: pose=None
+            events = self.engine.process(l if control else None, r if pose or (self.pen.drawing and r and not r[1].gesture) else None, now,
+                                         block=control in ('fist','one'), eyes_closed=eyes_closed)
+            busy = self.engine.drawing
+            stroke = next((STROKES.get(e.name) for e in events if e.kind=='drawing'),None)
+            moving = not busy and control in ('fist','one')
+            nav = self.nav.update(l[0][0] if moving else None,'open' if control=='fist' else control,now)
+            self._nav_info, self._move = nav, nav['move']
+            self._drawing_info = dict(active=self.pen.drawing,message=self.pen.message,hands=len(hands))
+            current = control if moving or not r else pose
+            if self.mode != ('Vẽ' if busy else 'Di chuyển' if moving else 'Hành động'):
+                self.history.clear()
+            self._gesture = current
+            self._hand = bool(samples)
+            self.history.append(self._gesture)
+            self._aim = r[1].aim if r else 0
+            if busy or moving:
+                self.motion.reset()
+                self.trigger.reset()
+                self.mode = 'Vẽ' if busy else 'Di chuyển'
+                self.hint = self.pen.message if busy else 'Thả tay trái để dùng phép'
+                if stroke: self._events.append(GestureEvent(stroke,'drawing',self._aim))
+                if nav['action']: self._events.append(GestureEvent(nav['action'],'navigation'))
+                return
+            self.mode = 'Hành động'
+            action = next((e.name for e in events if e.kind=='motion'), None)
+            self.hint = self.motion.hint
+            if action: self._events.append(GestureEvent(action,'motion',self._aim))
+            for event in events:
+                if event.kind == 'hold':
+                    binding = BINDINGS[event.name]
+                    self._events.append(GestureEvent(binding.action,event.name,self._aim))
 
     # --- API cho game --------------------------------------------------------
     @property
@@ -274,6 +184,7 @@ class GestureController:
         self._thread = None
         with self._lock:
             self._events.clear()
+            self.reset_input()
             self._preview = None
             self._menu_hand.reset()
             self._menu_info = {}
@@ -308,6 +219,12 @@ class GestureController:
         self._menu_info = {}
         return held
 
+    def cancel_input(self):
+        with self._lock:
+            self._context_version += 1
+            self._events.clear()
+            self.reset_input()
+
     def reset_menu(self) -> None:
         """Cancel a pending confirmation when a different input device takes over."""
         with self._lock:
@@ -331,6 +248,7 @@ class GestureController:
                     # Opening the counter with a raised index must not arm a purchase.
                     self._menu_hand.reset('one' if menu == 'market' else None)
                 self._active, self._shop_mode, self._menu = active, shop, menu
+                self.reset_input()
                 self._context_version += 1
                 self._events.clear()
                 self._move = 0.0
@@ -355,6 +273,7 @@ class GestureController:
     def snapshot(self) -> dict:
         with self._lock:
             return {
+                "mode":self.mode, "hint":self.hint, "confidence":self.history.count(self._gesture)/6 if self._gesture else 0.,
                 "state": self.state, "status": self.status, "hand": self._hand,
                 "gesture": self._gesture, "progress": self._progress,
                 "aim": self._aim, "fps": self._fps, "preview": self._preview,
@@ -382,152 +301,34 @@ class GestureController:
                        f"{MODEL_NAME} (xem README) vào thư mục assets. ({type(exc).__name__})")
             return False
 
-    def _open_camera(self):
-        backends = [cv2.CAP_DSHOW, cv2.CAP_ANY] if sys.platform == "win32" else [cv2.CAP_ANY]
-        for backend in backends:
-            cap = cv2.VideoCapture(self.camera_index, backend)
-            if cap.isOpened():
-                cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
-                cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
-                cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
-                return cap
-            cap.release()
-        return None
-
     def _fail(self, message: str) -> None:
         self.state = "error"
         self.status = message
 
     def _run(self) -> None:
-        cap = None
         try:
             if not self._ensure_model():
                 return
-            cap = self._open_camera()
-            if cap is None:
-                self._fail(f"Không mở được webcam số {self.camera_index}")
-                return
-            options = mp_vision.HandLandmarkerOptions(
-                base_options=mp_python.BaseOptions(model_asset_path=str(self.model_path)),
-                running_mode=mp_vision.RunningMode.VIDEO,
-                num_hands=2,
-                min_hand_detection_confidence=0.6,
-                min_hand_presence_confidence=0.5,
-                min_tracking_confidence=0.5,
-            )
-            trigger = GestureTrigger()
-            navigation = HandNavigation()
-            drawing = AirDrawing()
-            context_version = -1
-            last_ts = -1
-            frame_times: deque[float] = deque(maxlen=20)
-            failures = 0
-            with mp_vision.HandLandmarker.create_from_options(options) as landmarker:
-                self.state = "running"
-                self.status = "Webcam đang hoạt động"
-                while not self._stop.is_set():
-                    ok, frame = cap.read()
-                    if not ok:
-                        failures += 1
-                        if failures > 60:
-                            self._fail("Mất kết nối webcam")
-                            return
-                        time.sleep(0.02)
-                        continue
-                    failures = 0
-                    frame = cv2.flip(frame, 1)  # gương: tay phải của bạn ở bên phải màn hình
-                    height, width = frame.shape[:2]
-                    rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-                    ts = max(int(time.monotonic() * 1000), last_ts + 1)
-                    last_ts = ts
-                    result = landmarker.detect_for_video(
-                        mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb), ts)
-                    now = time.monotonic()
-                    pose = None
-                    pts = None
-                    with self._lock:
-                        active, shop, version = self._active, self._shop_mode, self._context_version
-                        menu, carry = self._menu, self._carry_pose
-                    if version != context_version:
-                        trigger.reset()
-                        navigation.reset()
-                        navigation.set_shop(shop)
-                        drawing.reset()
-                        context_version = version
-                    if menu:
-                        samples = []
-                        for lm in result.hand_landmarks:
-                            recognized = classify_hand([(p.x*width, p.y*height) for p in lm])
-                            if recognized:
-                                samples.append((lm[0].x, lm[0].y, recognized.gesture))
-                        self.feed_menu_frame(samples, now, version=version)
-                        continue
-                    nav_lm = None
-                    # Vai cố định theo nửa ảnh gương: trái đi, phải phép. Không đổi vai khi mất tay.
-                    for lm in result.hand_landmarks:
-                        if lm[0].x < .48:
-                            nav_lm = lm
-                        elif lm[0].x > .52:
-                            pts = [(p.x * width, p.y * height) for p in lm]
-                            pose = classify_hand(pts)
-                    nav_pose = classify_hand([(p.x*width,p.y*height) for p in nav_lm]) if nav_lm else None
-                    nav_gesture = nav_pose.gesture if nav_pose else None
-                    if carry:
-                        # A menu confirmation is not an attack or another shop interaction.
-                        repeated = False
-                        if nav_gesture == carry:
-                            nav_gesture, repeated = None, True
-                        if pose and pose.gesture == carry:
-                            pose, repeated = None, True
-                        if not repeated:
-                            with self._lock:
-                                if version == self._context_version:
-                                    self._carry_pose = None
-                    tip=(pts[8][0]/width,pts[8][1]/height) if pts else None
-                    drawing_action = drawing.update(tip, bool(pose and pose.gesture=='one'),
-                                                    nav_gesture if active and not shop else None,now)
-                    drawing_busy=drawing.drawing or drawing.armed_at is not None
-                    if not shop and nav_gesture == 'four':
-                        nav_gesture = 'open'
-                    navigating = active and nav_lm and not drawing_busy and not drawing_action
-                    wrist = (nav_lm[0].x, nav_lm[0].y) if navigating else None
-                    nav = navigation.update(wrist, nav_gesture, now)
-                    if active and not shop and not drawing_busy and not drawing_action:
-                        binding = trigger.update(pose.gesture if pose else None, now)
-                    else:
-                        trigger.reset()
-                        binding = None
-                    frame_times.append(now)
-                    fps = 0.0
-                    if len(frame_times) > 1 and frame_times[-1] > frame_times[0]:
-                        fps = (len(frame_times) - 1) / (frame_times[-1] - frame_times[0])
-                    preview = self._make_preview(rgb, result.hand_landmarks,nav,drawing)
-                    with self._lock:
-                        # An in-flight frame may belong to a closed shop, a
-                        # paused game or the previous level. Discard it whole.
-                        if version != self._context_version or self._stop.is_set():
-                            continue
+            frame_times = deque(maxlen=20)
+            camera = Camera(self.camera_index)
+            for version,rgb,hands,now in camera.frames(self.model_path,self._stop,lambda: self._context_version, lambda: self.pen.drawing):
+                if rgb is None:
+                    self.cancel_input()
+                    continue
+                self.state = 'running'
+                self.status = 'Mắt chưa sẵn sàng · Dùng cái trái' if camera.eye_error else 'Webcam đang hoạt động'
+                height,width = rgb.shape[:2]
+                self.feed_frame([[(p.x,p.y) for p in h] for h in hands],now,width,height,version,eyes_closed=camera.eyes_closed)
+                frame_times.append(now)
+                preview = self._make_preview(rgb,hands,self._nav_info,self.pen)
+                with self._lock:
+                    if version == self._context_version and not self._stop.is_set():
                         self._preview = preview
-                        self._hand = pose is not None
-                        self._gesture = trigger.current
-                        self._progress = trigger.progress
-                        self._aim = pose.aim if pose else 0
-                        self._fps = fps
-                        self._move = nav['move'] if active and not shop else 0.0
-                        self._updated_at = now
-                        self._nav_info = nav
-                        self._drawing_info = {'active':drawing.drawing,'message':drawing.message,'hands':len(result.hand_landmarks)}
-                        if drawing_action and active and not shop:
-                            self._events.append(GestureEvent(drawing_action,'drawing',pose.aim if pose else 0))
-                        if nav['action'] and active:
-                            self._events.append(GestureEvent(nav['action'], 'navigation'))
-                        if binding is not None and pose is not None:
-                            self._events.append(GestureEvent(binding.action, trigger.current or "", pose.aim))
+                        if len(frame_times)>1:
+                            self._fps = (len(frame_times)-1)/(now-frame_times[0])
         except Exception as exc:  # noqa: BLE001
             self._fail(f"Lỗi cử chỉ: {type(exc).__name__}: {exc}")
         finally:
-            if cap is not None:
-                cap.release()
             if self.state == "running":
                 self.state = "off"
                 self.status = "Điều khiển cử chỉ đang tắt"

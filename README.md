@@ -1,5 +1,9 @@
 # PHÁP SƯ CUỐI CÙNG – Bản cập nhật cử chỉ tay bằng webcam
 
+[Mở phòng thử 158 cử chỉ](PHONG_THU_CU_CHI.bat) · [Hướng dẫn 8 nhóm và chấm webcam](gesture-kit/README.md) · [Nguồn dữ liệu](NGUON_DU_LIEU.md)
+
+[Gesture Kit độc lập · Cài đặt, demo webcam, giả lập và thêm cử chỉ](gesture-kit/README.md)
+
 [Tài liệu âm thanh các chiêu chung: mô tả, mốc thời gian và thời lượng](AM_THAN_CHIEU_THUC.md).
 [Sổ tay VFX phòng Chung, pha hoạt ảnh, thời điểm trúng và từ khóa tiếng Anh](DANH_SACH_VFX_CHIEU.md).
 
@@ -62,7 +66,7 @@ Bắt đầu với 0 xu. Diệt quái, hạ trùm và hoàn tất màn để nh�
 Bật bằng phím **G** (trong menu, khi chơi hoặc khi tạm dừng), hoặc chạy `python main.py --gesture`.
 Dùng **tay ở nửa trái ảnh webcam** để di chuyển/tương tác, **tay ở nửa phải** để ra phép. Vai tay cố định theo nửa ảnh gương, không dựa vào nhãn tay trái/phải của MediaPipe.
 
-- Tay điều khiển: xòe tay để đặt tâm cần; dịch cổ tay trái/phải để đi, về tâm để đứng, nâng lên để nhảy (hạ về tâm trước lần nhảy tiếp). Mất tay thì dừng; đưa tay lại để đặt tâm mới.
+- Tay điều khiển: nắm tay để đặt tâm cần; dịch cổ tay trái/phải để đi, về tâm để đứng, nâng lên để nhảy (hạ về tâm trước lần nhảy tiếp). Mất tay thì dừng; đưa tay lại để đặt tâm mới.
 - Đến gần NPC trước cổng sau boss: giữ **1 ngón trỏ khoảng 0,7 giây** để mở shop (hoặc F).
 - Trong menu, màn chọn hệ và quầy, nắm tay để nghỉ. Lướt ngang một lần để chuyển một mục rồi đưa tay về giữa. Giơ trỏ để chọn, hạ ngón rồi giơ lại trong ba giây để xác nhận. Lướt đi để hủy lựa chọn. Xòe bàn tay liên tục một giây để quay lại. Vòng tròn báo thời gian giữ.
 - M: bật/tắt tiếng. Âm Kenney CC0 và giấy phép nằm trong `assets/audio/`.
@@ -92,19 +96,29 @@ Trùm có tầm ngang **210 px** từ vị trí ra đòn. Hãy rời [vùng cả
 
 Hiệu ứng bổ sung vòng ra chiêu, vệt va chạm, số sát thương, dừng hình ngắn và rung nhẹ, cùng tiếng ra chiêu/đánh trúng/mua đồ. Ảnh kiểm tra ở `review/`. Kiểm tra tự động bằng `.venv\Scripts\python.exe -m unittest discover -s tests -v`; tái tạo ảnh kiểm tra bằng `.venv\Scripts\python.exe tools/capture_review.py`. Webcam tay thật và chất lượng âm qua loa/tai nghe cần người chơi thử.
 
-| Cử chỉ | Hành động |
-|---|---|
-| Nắm đấm | Đánh thường (J), giữ để đánh liên tục |
-| Giơ 1 ngón trỏ | Phép Q |
-| Giơ 3 ngón (trỏ + giữa + áp út) | Phép E |
-| Xòe cả bàn tay | Phép R |
-| Nắm tay, ngón cái giơ lên | Dùng bình HP (giữ ~0,6 giây) |
-| Giơ ngón trỏ + ngón út (kiểu "rock") | Dùng bình MP (giữ ~0,6 giây) |
+### Sáu động tác dùng trong mọi phòng và chiến dịch
 
-- **Nghiêng bàn tay** sang trái/phải (khoảng 50° trở lên) trước khi tung chiêu để nhân vật quay hướng đó.
-- Mỗi cử chỉ cần giữ ổn định khoảng 0,15–0,2 giây mới kích hoạt (chống bắn nhầm khi đổi tay). Giữ nguyên cử chỉ thì chiêu lặp lại theo hồi chiêu; bình thuốc chỉ dùng một lần mỗi lần giữ.
-- Khung webcam ở góc dưới bên phải hiện bàn tay và thanh tiến độ giữ cử chỉ.
-- Webcam chỉ xử lý trực tiếp trên máy bạn, không ghi hình và không gửi đi đâu.
+Chạy CHAY_GAME_CU_CHI.bat. Nhấn P ở menu để vào phòng tập, H để ẩn hoặc hiện hướng dẫn. Giữ thế đầu khoảng 0,25 giây ở nửa phải ảnh gương, hoàn thành trong 1,5 giây. Sau mỗi phép, hạ tay khỏi khung ít nhất 0,25 giây.
+
+| Động tác | Phép | MP | Hồi (giây) | Kiểm chứng |
+|---|---|---|---|---|
+| Xòe rồi nắm | Trọng lực | 29 | 5.5 | Test giả lập |
+| Nắm rồi xòe | Cầu lửa | 24 | 1.7 | Test giả lập |
+| Tay súng nhấc lên | Thương sét | 12 | 1.5 | Test giả lập |
+| Xòe đẩy tới | Gió | 16 | 2.6 | Test giả lập |
+| Vẫy ngang qua lại | Mưa kiếm | 34 | 6.0 | Test giả lập |
+| Giơ ngón cái | Hồi máu | 20 | 5 | Test giả lập |
+
+Đẩy lòng bàn tay về phía webcam. Vẫy ngang cần đổi chiều. Tay súng duỗi trỏ và mở cái rồi nhấc cổ tay. Giữ ngón cái hướng lên ít nhất 0,42 giây. Hồi máu cộng tối đa 35 HP, không dùng bình. Phòng tập miễn MP và hồi chiêu. Chiến dịch từ chối hồi khi đầy máu.
+
+Thứ tự ưu tiên từ cao xuống thấp
+
+1. Menu, truyện, quầy và tạm dừng khóa phép và di chuyển.
+2. Xòe trái và trỏ phải để vẽ. Chốt bằng cách nhắm cả hai mắt 0,4 giây hoặc giơ ngón cái trái 0,15 giây. Nắm tay trái trong khi vẽ chỉ tạm giữ nét.
+3. Nắm trái để đi hoặc giữ trỏ trái để tương tác. Hạ tay trái trước khi thử phép.
+4. Nửa phải nhận động tác. Các phím tắt cũ vẫn theo hệ và trang đang chọn. Hai ngón gọi hồn, trỏ và út dùng bình mana.
+
+Bảng trạng thái hiển thị tỷ lệ trong sáu khung gần nhất có cùng tư thế hiện tại. Đây là chỉ báo ổn định, không đo xác suất đúng. Hand Landmarker cung cấp 21 mốc, game tự suy tư thế. Xem [khai báo](hand_actions.py). Không lưu ảnh webcam.
 
 ### Cài đặt
 ```bash
@@ -121,10 +135,8 @@ python -m pip install -r requirements.txt
 - Ngồi trước nền sáng, đủ ánh sáng, bàn tay cách webcam khoảng 40–70 cm và nằm trọn trong khung.
 - Quay lòng bàn tay hoặc mu bàn tay về phía camera đều được; giữ cổ tay hướng lên trên.
 - Muốn đổi cử chỉ, đổi dứt khoát rồi giữ yên một chút.
-- Muốn chỉnh độ nhạy, thời gian giữ hoặc đổi cử chỉ nào ứng với chiêu nào: sửa bảng `BINDINGS` ở đầu phần "Ánh xạ cử chỉ" trong `gesture_control.py`.
 
 ## Cập nhật trong bản này
-- **Điều khiển cử chỉ tay bằng webcam** (file mới `gesture_control.py`): 6 cử chỉ cho đánh thường, phép Q/E/R và hai loại bình thuốc.
 - **Rừng Tinh Linh:** rừng cổ thụ, tán cây phát sáng, dây leo và nấm ma thuật.
 - **Hầm Ngục Vọng Âm:** tường đá cổ, hành lang vòm, xích treo và đuốc; quái xương có thể bắn đạn xương từ xa.
 - **Vương Quốc Băng Giá:** núi tuyết, cung điện băng và tinh thể băng.
@@ -154,7 +166,7 @@ Thương nhân dùng hình riêng có mũ tròn, râu, tạp dề, ba lô và đ
 
 Hai tay theo hai nửa khung hình webcam đã lật gương:
 - Tay trái điều khiển di chuyển và nhảy. Gần NPC, giữ ngón trỏ để vào quầy rồi dùng cử chỉ menu như trên.
-- Phải: tư thế 1–4 ngón dùng phép cũ. Muốn vẽ: trỏ tay phải và xòe tay trái 0,2 giây; vẽ bằng đầu ngón trỏ phải, nắm tay trái để xác nhận. Khi vẽ, cần di chuyển tạm dừng. Mất theo dõi tay quá 0,2 giây sẽ hủy nét.
+- Phải: tư thế 1–4 ngón dùng phép cũ. Muốn vẽ: trỏ tay phải và xòe tay trái 0,2 giây; vẽ bằng đầu ngón trỏ phải, giữ trỏ phải và nhắm cả hai mắt 0,4 giây hoặc giơ ngón cái trái 0,15 giây. Khi đổi thế tay trái, nét được giữ tối đa 1,2 giây. Mất tay phải quá 0,2 giây sẽ hủy nét. Hạ tay phải sau khi chốt.
 - Ký hiệu: O lửa, Z sét, V hút địch, W ngàn kiếm, ^ thiên thạch. Dùng tay điều khiển kéo hết cần để lướt. Không dừng bút để xác nhận.
 - Phím mới: T Hắc Động Tụ Địch (hút địch rồi nổ co), Y Vạn Kiếm Quy Tông (triệu hồi kiếm và đâm liên tiếp), C Thiên Thạch (báo vùng rơi rồi va chạm). Lướt được kích hoạt khi kéo hết cần theo hướng, không còn là dịch chuyển bằng V.
 
@@ -170,7 +182,7 @@ Nhận nét đã kiểm tra với dữ liệu mô phỏng; webcam thật và c�
 | C / ^ | Thiên Thạch | Vòng báo vùng rơi xuất hiện trước khi thiên thạch chạm đất. |
 | Shift + hướng / kéo hết cần | Lướt Ma Thuật | Lướt theo hướng, có thời gian bảo vệ ngắn. |
 
-O và Z vẫn gọi lửa và sét. Cơ chế hai tay giữ nguyên: mở tay điều khiển để bắt đầu vẽ bằng tay phép, nắm tay điều khiển để xác nhận. Việc đổi chiêu không đổi hình học nhận dạng hay ngưỡng; nhận diện webcam thật vẫn cần thử trực tiếp.
+O và Z vẫn gọi lửa và sét. Cơ chế hai tay giữ nguyên: mở tay điều khiển để bắt đầu vẽ bằng tay phép, nhắm hai mắt hoặc giơ ngón cái tay điều khiển để xác nhận. Việc đổi chiêu không đổi hình học nhận dạng hay ngưỡng; nhận diện webcam thật vẫn cần thử trực tiếp.
 
 PixelFX dùng bản mã nguồn cục bộ tại E:/AI-Tools/Repos/pixelfx (gói 0.3.1), từ [patch-gg/pixelfx trên GitHub](https://github.com/patch-gg/pixelfx). Game Pygame đọc các sprite sheet PNG/JSON xuất ngoại tuyến, giữ giấy phép MIT trong assets/magic/PixelFX-LICENSE.txt; các lớp kiếm và điều khiển thời gian được tích hợp cho game này. Không cần mạng khi chơi.
 
@@ -215,3 +227,10 @@ Nhấp tên linh thú để xem từng chiêu. Hai mốc thời gian tính từ 
 | Thổ | [Thổ Tê Giác Cổ Đại](review/beast-earth.gif) | Ancient Rhino | 0,59 / 1,14 | Tê giác húc bật từng phiến đá, đẩy lùi và làm choáng quái 0,78 giây. |
 | Quang | [Quang Hươu Thần](review/beast-light.gif) | Celestial Stag | 0,67 / 1,26 | Hươu giậm vó gọi cột nắng phá giáp. Quái chịu thêm 25% sát thương trong 2 giây. |
 | Ám | [Ám Quạ Bóng Tối](review/beast-dark.gif) | Shadow Raven | 0,72 / 1,22 | Quạ lượn vòng rồi thu sập hố đen, kéo quái về tâm và làm choáng 0,85 giây. |
+
+
+### Xác nhận nét bằng mắt hoặc ngón cái
+
+Nhìn thẳng webcam, mở mắt khi bắt đầu vẽ. Khi kết thúc, giữ trỏ phải tại điểm cuối. Nhắm cả hai mắt liên tục khoảng 0,4 giây hoặc giơ ngón cái bên trái khoảng 0,15 giây. Sau đó hạ tay phải để tránh lặp phép. Nắm tay không chốt nét trong game. Ngón cái bên phải ngoài chế độ vẽ vẫn là Hồi máu.
+
+Game xử lý ảnh tại máy, chỉ kiểm tra mắt khi vẽ và không lưu hình. Nếu thiếu assets/face_landmarker.task hoặc không thấy mặt, dùng ngón cái trái. Các ngưỡng này mới được thử giả lập.
