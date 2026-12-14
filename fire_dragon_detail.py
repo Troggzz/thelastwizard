@@ -50,12 +50,12 @@ def draw_reference(layer, t, beats):
             weights=(-u*(1-u)**2,2-5*u*u+3*u**3,u+4*u*u-3*u**3,-u*u*(1-u))
             points.append(tuple(round(sum(w*p[k] for w,p in zip(weights,knots[i:i+4]))/2) for k in (0,1)))
     layer.set_clip((0,0,401,205))
-    for i in range(8,54,3):
+    from fire_art import fire
+    for i in range(4,54,4):
         px,py=points[i]
-        side=1 if i%2 else -1
-        h=12+6*sin(i+31*t)
-        pg.draw.polygon(layer,(216,49,15),[(px-7,py),(px+side*h,py-h),(px+7,py+4)])
-        pg.draw.line(layer,(255,135,19),(px,py),(px+side*h,py-h),2)
+        length=43-i*.44
+        fire(layer,'flame',px,py-6,length,length,t+i*.018,28*sin(i*.36-t*8))
+    fire(layer,'vortex',x,y,70,59,-t)
     for color,delta,offset in [((83,23,22),2,0),((195,77,8),0,0),((252,155,25),-2,-1),((255,223,105),-5,-2)]:
         for i,(px,py) in enumerate(points):
             radius=round(9-7*(i/54)**2)+delta

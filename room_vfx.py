@@ -247,9 +247,17 @@ def draw(surface,key,x,y,t,facing,beast_hit=True,confirmed=True):
         art.draw(*args, beast_hit=beast_hit)
     elif not sprite_active:
         art.draw(*args)
-        for i, (beat,dx) in enumerate(zip(spell.beats,spell.offsets)):
-            contact(layer,200+dx,t-beat,spell.radius,color,spell.tier,
-                    i==len(spell.beats)-1,school,spell.variant)
+        if school == 'FIRE':
+            from fire_art import fire
+            for beat,dx in zip(spell.beats,spell.offsets):
+                age = t-beat
+                if confirmed and 0 <= age < .18:
+                    r = 48*(1-age/.18)
+                    fire(layer,'nova',200+dx,192,r,r,age)
+        else:
+            for i, (beat,dx) in enumerate(zip(spell.beats,spell.offsets)):
+                contact(layer,200+dx,t-beat,spell.radius,color,spell.tier,
+                        i==len(spell.beats)-1,school,spell.variant)
     if facing<0:
         layer = pygame.transform.flip(layer,True,False)
     fade = .12 if key == 'WIND_08' and beast_hit else .34

@@ -1,4 +1,4 @@
-"""Run 'before' at 4a7475e then 'after' on the same machine. No live save."""
+"""Run 'before' at 957a310 then 'after' on the same machine. No live save."""
 import os, sys, time, random, tempfile, json, zlib, copy, statistics
 from pathlib import Path
 from unittest.mock import patch
@@ -10,8 +10,8 @@ import main as m
 import training as tr
 pg=m.pygame
 KEYS=[f'FIRE_{i:02}' for i in range(1,28)]+['E','METEOR','PHOENIX','FIREWAVE','MAGMA_CORE','PLASMA_RIFT','STEAM_DRAGON']
-OUT=ROOT/'review/vfx/hoa'
-CACHE=ROOT/'review/fire_old'
+OUT=ROOT/'review/vfx/hoa/lan2'
+CACHE=ROOT/'review/fire_v1'
 SIZE=(352,168)
 
 def prepare(g,key):
@@ -46,7 +46,8 @@ def capture(g,key):
         if hp!=[e.hp for e in g.enemies]:hits.append(tick//4)
         trace.append(([round(e.hp,4) for e in g.enemies],[(s['next_hit'],round(s['age'],6)) for s in g.spell_sequences],g.player.spell_cd.copy()))
         if tick%4==3:
-            m.TEXT_QUEUE.clear();g.draw_world(m.CANVAS)
+            m.TEXT_QUEUE.clear()
+            with patch.object(g, "draw_hud", lambda s: None):g.draw_world(m.CANVAS)
             m.TEXT_QUEUE[:]=[a for a in m.TEXT_QUEUE if a[0].isdigit() and 90<a[2]<200]
             m.flush_ui_text(m.CANVAS)
             x=max(0,min(128,round(g.player.x-g.camera_x)-64))
@@ -85,7 +86,6 @@ def export(key,frames,old,hits):
     # Omit the lab controls on both sides without obscuring the action.
     def clean(raw):
         pic=Image.frombytes('RGB',SIZE,raw)
-        pic.paste(bg,(0,0,w,19))
         return pic
     strip=Image.new('RGB',(7*(w+3),2*h+82),bg);pen=ImageDraw.Draw(strip)
     pen.text((9,5),key+'    /    '+tr.NAMES[key]+'     •     Hàng trên  CŨ      /      Hàng dưới  MỚI',ink,font(21))

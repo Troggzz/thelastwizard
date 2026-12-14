@@ -78,11 +78,8 @@ def magma(s,t):
             x = (j-4)*(9+13*p)
             h = (1-p)**2*(99-12*abs(j-4)+17*sin(j*7+t*17))
             if h > 2:
-                for k,col in enumerate((ember,lava,hot)):
-                    w = (13-4*k)*(1-p)
-                    tip = h*(1-.19*k)
-                    poly(s,col,(x-w,3),(x-w*.6,tip*.38),(x+7*sin(t*8+j),tip),
-                         (x+w*.4,tip*.66),(x+w,3))
+                from fire_art import flare
+                flare(s,200+x,202,47*(1-p),h,t+j*.13,(j-4)*9)
             v = age/.68
             y = 4+4*v*(1-v)*(60+(j*31)%59)
             diamond(s,crust,x,y,4,6)

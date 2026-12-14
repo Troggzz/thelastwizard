@@ -126,65 +126,8 @@ class Stroke:
                      for u in (1-j/23 for j in range(23))],r*.33)
 
     def fire(self,v):
-        x,k,p,t=self.x,self.k,self.p,self.t
-        def flame(a,y,h,w,lean=0):
-            sway=sin(t*17+a*.13)*.16
-            for scale,col in ((1.09,INK),(1,self.mid),(.77,self.col),(.46,self.hot)):
-                self.fill(col,[(a+w*scale*(u+sway*f)+lean*f*scale,y-h*f*scale) for u,f in
-                    ((-.55,0),(-1,.27),(-.55,.71),(-.36,.45),(.13,1),(.54,.53),(.86,.69),(.76,.37),(1,.24),(.51,0))])
-        if v==9:  # Rising fire helix, alternating tongues peel off the outside.
-            for d in SIDES:
-                pts=[(x+d*(63-29*j/23)*k*cos(7*t+j*.29),193-j*(4.6+p)*k) for j in range(24)]
-                self.stream(pts,12*k)
-                for a,y in pts[4::6]: flame(a,y,32*k,10,d*13)
-            flame(x,199,39*p,12)
-        elif v==10:  # Furnace vents close, then throw the lid into the air.
-            for d in SIDES:
-                for j in range(3):
-                    a=x+d*(67+18*j-32*p)
-                    flame(a,198,(96-j*22+30*p)*k,16,-d*(26-j*3))
-            self.gem(x,78-30*self.tail,24*k,1)
-        elif v==11:
-            for j in range(5,-1,-1):
-                flame(self.run-j*13,199,(28+14*(5-j)+25*p)*k,16,-35+k*17)
-            self.gem(self.run,189,22*k,2)
-        elif v==12:
-            for i,(age,a) in enumerate(self.hits):
-                if age<-.38:
-                    self.gem(x+(i-1)*68,66+abs(i-1)*32,22*k,1)
-            for i,a,u in self.paths(.38): self.dive((x+(i-1)*68,66+abs(i-1)*32),a,u,35*(-1)**i,0,22)
-        elif v==13:
-            for i,(age,a) in enumerate(self.hits):
-                d=(-1)**i
-                for j in range(13):
-                    u=sat(1+age/.46)*j/12
-                    self.gem(a+d*(1-u)*113,82+110*u-30*sin(u*pi),k*(12 if j%2 else 9),1)
-        elif v==14:
-            for d in SIDES:
-                flame(200+98*d,197,k*135,24,13*d)
-            for i,a,u in self.paths(.33):
-                for d in (SIDES if i==2 else ((-1)**(i+1),)):
-                    self.dive((200+98*d,128),a,u,-18*d,3,20)
-        elif v==15:
-            for j in range(8):
-                a=t*1.4+j*pi/4
-                self.blade(polar(x,96,30*k,a),polar(x,96,(66+16*p)*k,a+.43),11*k)
-            self.gem(x,96,40*k,1)
-            for _,a,u in self.paths(.25): self.dive((x,96),a,u,0,2,17)
-        elif v==16:
-            for _,a,u in self.paths(.5):
-                for d in SIDES:
-                    for j in range(3):
-                        flame(a+d*(52+j*13-36*u**3),200,(76-j*15)*u,10,-d*u*26)
-        else:
-            for i,(age,a) in enumerate(self.hits):
-                if age>.2: continue
-                u=sat(1+age/.34)**2
-                y=mix(69+26*abs(i-1),191,u)
-                b=a+(i-1)*33*(1-u)
-                flame(b,y,45*k,13,(i-1)*20)
-                self.gem(b,y,21*k,3,pi/2)
-                self.blade((b-11,y-5),(b,y+18),5)
+        from fire_art import control
+        control(self,v)
 
     def ice(self,v):
         x,k,p,t=self.x,self.k,self.p,self.t

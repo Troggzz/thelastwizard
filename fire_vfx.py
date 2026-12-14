@@ -1,8 +1,9 @@
 """Fire choreography. All positions here are visual, in world pixels."""
-from math import sin, cos, pi, tau
+from math import sin, cos, pi, tau, atan2, degrees
 from presentation import FireNumber
 import pygame as pg
 import room_book
+import fire_art
 
 # Path, number of filaments, crest height, relative weight.
 PROFILES = {
@@ -51,18 +52,12 @@ def ribbon(s,x,y,d,profile,u,beat):
             points.append((round(x+dx*d),round(y+dy)))
         tx,ty=points[-1]; px,py=points[-3]
         dx,dy=tx-px,ty-py
-        scale=(2+w)/max(1,(dx*dx+dy*dy)**.5)
-        nx,ny=round(-dy*scale),round(dx*scale)
-        pg.draw.lines(s,RED,False,points,2)
-        pg.draw.polygon(s,ORANGE,[points[2],(px+nx,py+ny),(tx,ty),(px-nx,py-ny)])
-        pg.draw.lines(s,GOLD,False,points[4:],2)
-        pg.draw.line(s,WHITE,points[-2],points[-1])
-        # A hot bead elongates along the tangent and flattens just before contact.
-        stretch=sin(pi*u)**2
-        ax=(2+stretch*6)*(1 if abs(dx)>abs(dy) else .55)
-        ay=(2+stretch*6)*(1 if abs(dy)>=abs(dx) else .55)
-        pg.draw.ellipse(s,GOLD,(tx-ax,ty-ay,2*ax+1,2*ay+1))
-        pg.draw.line(s,WHITE,(tx-1,ty),(tx+1,ty))
+        # Burn through the arc with tapering, independently animated flame tips.
+        size=18+w*4
+        for z in (1,3,5):
+            px,py=points[z]
+            fire_art.fire(s,'nova',px,py,size*z/6,size*z/6,u+j*.17+z*.04)
+        fire_art.fire(s,'comet',tx-dx*.5,ty-dy*.5,size*1.8,size,u+j*.12,degrees(atan2(-dy,dx)))
 
 
 def charge(s,x,y,t,d,w):
@@ -90,15 +85,14 @@ def launch(g,s):
         spec=room_book.SPELLS.get(key)
         x=seq['x']-g.camera_x+(d*spec.offsets[i] if spec else 0)
         u=max(0,(u-.19)/.81) if not i else u
-        if u>0 and key!='FIRE_09':ribbon(s,x,185,d,profile,u**1.55,i)
+        if u>0 and not (spec and 8<=spec.variant<=17):
+            ribbon(s,x,185,d,profile,u**1.55,i)
     for p in g.projectiles:
         if p.owner=='player' and p.effect=='fire':
             age=2.5-p.life;d=1 if p.vx>0 else -1
             x,y=round(p.x-g.camera_x),round(p.y)
             if age<.1:charge(s,round(p.origin_x-g.camera_x),y,age*10,d,0)
-            for i in range(3):
-                length=min(age*145,33-i*5)
-                pg.draw.polygon(s,(RED,ORANGE,GOLD)[i],[(x,y-5+i),(x-d*length,y+3*sin(age*30+i)),(x,y+5-i)])
+            fire_art.fire(s,'comet',x-d*13,y,59,33,age,0,d<0)
 
 
 class FireFX:
@@ -159,22 +153,7 @@ class FireFX:
                     r=(26+10*w)*(1 if j%2 else .65)
                     pg.draw.polygon(s,WHITE if j%2 else GOLD,[(x-4,185),(x+cos(a)*r,185+sin(a)*r*.72),(x+4,189)])
             u=max(0,t-e['stop']*.68)
-            if u < .32:
-                k=u/.32
-                kind=e['kind']
-                spread=1.45 if kind in ('wing','rift','hook','skip') else .65 if kind in ('vent','coil','hammer') else 1
-                reach=(36+14*w)*(1-(1-k)**4)
-                size=(1-k)**1.4*(.6 if self.reduced else 1)
-                for j in range(-3,4):
-                    dx=d*(j*spread*.37+.19)
-                    h=(39+14*w)*(1-.16*abs(j))*(1+.24*sin(8*j+14*k))*size
-                    base=x+reach*dx
-                    for color,f in ((RED,1),(ORANGE,.79),(GOLD,.54),(WHITE,.28)):
-                        b=(7+3*w)*size*f
-                        tip=base+dx*h*f*.69
-                        pg.draw.polygon(s,color,[(base-b,199),(base-b+dx*h*.28,198-h*f*.4),(tip,198-h*f),(base+b,199)])
-                r=round((23+reach)*spread)
-                pg.draw.ellipse(s,ORANGE if k>.45 else GOLD,(x-r,196,2*r,8),1)
+            fire_art.burst(s,x,d,w,u,e['kind'],self.reduced)
             for j in range(11+w*6):
                 life=.24+.045*(j*7%11)
                 if u>=life:continue

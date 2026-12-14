@@ -71,23 +71,14 @@ def _impact(surface, x, age, color, size=76):
 
 
 def _firewave(surface, t):
-    fire, ember, gold = (190, 35, 23), (255, 94, 25), (255, 214, 92)
+    from fire_art import fire
+    ember, gold = (255, 94, 25), (255, 214, 92)
     for index, beat in enumerate(_BEATS["FIREWAVE"]):
-        p = _ease((t - (beat - .46)) / .46)
-        x = -146 + p * 150
-        if -160 < x < 24:
-            width = 40 + 20 * sin(p * pi)
-            points = [(x - width, 0), (x - width * .72, 19), (x - width * .64, 40),
-                      (x - width * .39, 29), (x - width * .26, 69), (x - width * .04, 45),
-                      (x + width * .12, 87), (x + width * .31, 51), (x + width * .62, 65),
-                      (x + width * .55, 32), (x + width, 0)]
-            _poly(surface, fire, *points)
-            _line(surface, ember, 5, *[(x + u * width, v * (1 - .1 * index))
-                                       for u, v in [(-1, 2), (-.62, 27), (-.25, 36), (.12, 72), (.42, 47), (.82, 50)]])
-            _line(surface, gold, 2, (x - width * .46, 4), (x - width * .17, 24),
-                  (x + width * .12, 58), (x + width * .35, 36))
-            _oval(surface, (255, 119, 28, 125), x, 10, 38, 12)
-        _impact(surface, 0, t - beat, gold, 64 + index * 7)
+        age = t-beat
+        if -.46 < age < .25:
+            u = _ease((age+.46)/.46)
+            r = (1-max(0,age)/.25)*u
+            fire(surface,'wave',54+150*u+80*max(0,age),158,143*r,106*r,t+index*.19)
     for i in range(19):
         phase = (t * 2.2 + i * .173) % 1
         x = -155 + i * 17 + 12 * sin(t * 4 + i)
