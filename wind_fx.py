@@ -12,6 +12,9 @@ GOLD = (255, 212, 87)
 TEAL = (14, 109, 123)
 AIR = (TEAL, COLOR, WHITE)
 SILK = ((27, 71, 102), (9, 162, 146), (117, 255, 192), WHITE)
+CAMPAIGN_IDS = {1, 8, 10, 12, 18, 19, 21, 22}
+DARK_AIR = (8, 52, 75)
+AUTUMN = ((220, 91, 43), (250, 177, 65), (153, 211, 84), (253, 226, 146))
 
 # Public slot 29 uses internal effect 31, after two legacy variants.
 NEW_SPELL_ID = 'WIND_29'
@@ -161,7 +164,369 @@ def curl(s, x, y, rx, ry, a, delta, w, tilt=0):
     sweep(s, AIR, points, w)
 
 
+def _local(x, y, along, across, angle, facing=1):
+    """Point in a directional basis, with an exact horizontal facing mirror."""
+    return (x+facing*(along*cos(angle)-across*sin(angle)),
+            y+along*sin(angle)+across*cos(angle))
+
+
+def _leafblade(s, x, y, length, width, angle=0, facing=1, ink=COLOR):
+    """Broad veined leaf sail used by the gliding-leaf spell."""
+    if length < 2 or width < 1:
+        return
+    steps = (0, .12, .28, .48, .68, .86, 1)
+    left = [_local(x, y, length*u, -width*sin(pi*u)**.78, angle, facing)
+            for u in steps]
+    right = [_local(x, y, length*u, width*.68*sin(pi*u)**.78, angle, facing)
+             for u in steps]
+    pg.draw.polygon(s, DARK_AIR, left+right[::-1])
+    pg.draw.polygon(s, ink, left+[right[-1], right[-2], right[-3], right[-4]])
+    spine = [_local(x, y, length*u, 0, angle, facing) for u in steps]
+    pg.draw.lines(s, WHITE, False, spine, max(1, round(width*.11)))
+    for u in (.30, .48, .66, .82):
+        root = _local(x, y, length*u, 0, angle, facing)
+        for side in (-1, 1):
+            tip = _local(x, y, length*(u-.09), side*width*.68*sin(pi*u)**.78,
+                         angle, facing)
+            pg.draw.line(s, TEAL if side < 0 else WHITE, root, tip, 1)
+
+
+def _feather(s, x, y, length, width, angle=0, facing=1, gold=False):
+    """Tapered feather with a visible shaft and cut barbs."""
+    if length < 2 or width < 1:
+        return
+    steps = (0, .16, .36, .58, .78, .93, 1)
+    left = [_local(x, y, length*u, -width*sin(pi*u)**.72, angle, facing)
+            for u in steps]
+    right = [_local(x, y, length*u, width*.62*sin(pi*u)**.72, angle, facing)
+             for u in steps]
+    fill = GOLD if gold else COLOR
+    pg.draw.polygon(s, DARK_AIR, left+right[::-1])
+    pg.draw.polygon(s, fill, left+[right[-1], right[-2], right[-3], right[-4]])
+    shaft = [_local(x, y, length*u, 0, angle, facing) for u in steps]
+    pg.draw.lines(s, WHITE, False, shaft, max(1, round(width*.12)))
+    for u in (.28, .44, .60, .76, .88):
+        root = _local(x, y, length*u, 0, angle, facing)
+        for side in (-1, 1):
+            tip = _local(x, y, length*(u-.075), side*width*.76*sin(pi*u)**.72,
+                         angle, facing)
+            pg.draw.line(s, TEAL if side < 0 else WHITE, root, tip, 1)
+
+
+def _eagle(s, x, y, scale, facing=1, flap=0):
+    """Compact eagle silhouette with a hooked beak, spread wings and talons."""
+    if scale <= 0:
+        return
+    def p(dx, dy):
+        return x+facing*dx*scale, y+dy*scale
+    for side in (-1, 1):
+        wing = [p(-12, -2), p(-4, side*11), p(-13, side*(28+flap*9)),
+                p(-2, side*(23+flap*5)), p(8, side*(34+flap*10)),
+                p(12, side*15), p(24, side*8), p(15, side*1)]
+        pg.draw.polygon(s, DARK_AIR, wing)
+        pg.draw.polygon(s, COLOR, [wing[0], wing[1], wing[2], wing[3], wing[5]])
+        for j in range(3):
+            start = p(-3+j*5, side*(13+flap*4))
+            end = p(4+j*5, side*(26+flap*8))
+            pg.draw.line(s, WHITE if j == 1 else TEAL, start, end, max(1, round(2*scale)))
+    body = [p(-24, 0), p(-10, -7), p(9, -6), p(19, -1), p(8, 6), p(-12, 7)]
+    pg.draw.polygon(s, DARK_AIR, body)
+    pg.draw.polygon(s, (18, 137, 139), [body[1], body[2], body[3], body[4], body[5]])
+    pg.draw.circle(s, WHITE, tuple(round(v) for v in p(17, -5)), max(1, round(2*scale)))
+    pg.draw.polygon(s, GOLD, [p(20, -3), p(33, 0), p(20, 2)])
+    for j in range(2):
+        base = p(4+j*6, 6)
+        pg.draw.lines(s, GOLD, False, [base, p(8+j*6, 12), p(12+j*6, 10)],
+                      max(1, round(2*scale)))
+    tail = [p(-18, -2), p(-34, -9), p(-29, 0), p(-34, 8), p(-17, 3)]
+    pg.draw.polygon(s, DARK_AIR, tail)
+    pg.draw.line(s, WHITE, p(-20, 0), p(-31, 0), max(1, round(scale)))
+
+
+def _tornado(s, x, base, scale, phase, facing=1, reduced=False):
+    """Broad cloud funnel twisting down into a narrow, leaf-filled foot."""
+    if scale <= .02:
+        return
+    height = 92*scale
+    left, right = [], []
+    for j in range(13):
+        u = j/12
+        y = base-height*(1-u)
+        width = (8+43*u)*scale
+        drift = 7*scale*sin(phase+u*tau)*u
+        center = x+facing*drift
+        left.append((center-width, y))
+        right.append((center+width, y))
+    pg.draw.polygon(s, DARK_AIR, left+right[::-1])
+    pg.draw.polygon(s, (21, 145, 151), left[2:]+right[-3::-1])
+    pg.draw.lines(s, WHITE, False, left[1::3], max(1, round(2*scale)))
+    # Two rising helixes make the funnel visibly rotate instead of reading as a cone.
+    for strand in range(1 if reduced else 2):
+        points = []
+        for j in range(37):
+            u = j/36
+            radius = (8+43*(1-u))*scale
+            center = x+facing*7*scale*sin(phase+u*tau)*u
+            a = phase+facing*(u*tau*2.35+strand*pi)
+            points.append((center+facing*radius*cos(a), base-height*u))
+        pg.draw.lines(s, WHITE if strand == 0 else (78, 232, 203), False,
+                      points, max(1, round((2 if reduced else 3)*scale)))
+    count = 3 if reduced else 6
+    for j in range(count):
+        u = (j+.5)/count
+        cy = base-height*(1-u)
+        radius = (9+41*u)*scale
+        cx = x+facing*7*scale*sin(phase+u*tau)*u
+        a = phase+facing*u*tau*2.35
+        leaf(s, cx+facing*radius*cos(a), cy, a, 8*scale, j%2==0)
+    pg.draw.ellipse(s, (10, 83, 101),
+                    (round(x-12*scale), round(base-4*scale),
+                     max(2, round(24*scale)), max(2, round(8*scale))))
+
+
+def _crescent(s, x, y, radius, angle, facing=1, width=.36):
+    """Heavy crescent blade with a hollow inner edge and bright cutting rim."""
+    if radius < 2:
+        return
+    outer, inner = [], []
+    for j in range(25):
+        a = -1.12+j*2.24/24+angle
+        outer.append((x+facing*radius*cos(a), y+radius*sin(a)))
+    inner_radius = radius*(1-width)
+    for j in range(24, -1, -1):
+        a = -1.12+j*2.24/24+angle
+        inner.append((x+facing*(inner_radius*cos(a)-radius*.27*cos(angle)),
+                      y+inner_radius*sin(a)-radius*.27*sin(angle)))
+    pg.draw.polygon(s, DARK_AIR, outer+inner)
+    pg.draw.polygon(s, (24, 171, 163), outer[2:]+inner[2:-2])
+    pg.draw.lines(s, WHITE, False, outer, max(1, round(radius*.045)))
+    tip_a = angle
+    tip = (x+facing*radius*cos(tip_a), y+radius*sin(tip_a))
+    pg.draw.circle(s, GOLD, (round(tip[0]), round(tip[1])), max(1, round(radius*.045)))
+
+
+def _fan(s, x, y, scale, facing=1, rotation=0):
+    """Open ceremonial fan with curved leaf panels, ribs and a long grip."""
+    if scale <= .02:
+        return
+    pivot = (x-facing*16*scale, y+5*scale)
+    radius = 68*scale
+    angles = [-1.16+i*2.32/12+rotation for i in range(13)]
+    tips = [(pivot[0]+facing*radius*cos(a), pivot[1]+radius*sin(a)) for a in angles]
+    pg.draw.polygon(s, DARK_AIR, [pivot]+tips)
+    panels = ((24, 158, 158), (92, 211, 150), (231, 177, 64), (24, 158, 158))
+    for j in range(12):
+        pg.draw.polygon(s, panels[j%len(panels)], [pivot, tips[j], tips[j+1]])
+        pg.draw.line(s, WHITE if j%3==0 else TEAL, pivot, tips[j+1],
+                     max(1, round(1.5*scale)))
+    pg.draw.lines(s, GOLD, False, tips, max(2, round(3*scale)))
+    grip_end = (pivot[0]-facing*25*scale, pivot[1]+8*scale)
+    pg.draw.line(s, DARK_AIR, pivot, grip_end, max(3, round(7*scale)))
+    pg.draw.line(s, GOLD, pivot, grip_end, max(1, round(2*scale)))
+    pg.draw.circle(s, WHITE, (round(pivot[0]), round(pivot[1])), max(2, round(5*scale)))
+
+
+def _tree(s, x, base, height, facing, phase, index):
+    """One stylized autumn tree with a forked trunk and clustered leaf crown."""
+    width = max(2, height*.075)
+    trunk = [(x-width, base), (x-width*.52, base-height*.45),
+             (x-width*.30, base-height), (x+width*.30, base-height),
+             (x+width*.58, base-height*.40), (x+width, base)]
+    pg.draw.polygon(s, DARK_AIR, trunk)
+    pg.draw.line(s, GOLD, (round(x), round(base-3)),
+                 (round(x-facing*2), round(base-height*.82)), max(1, round(width*.28)))
+    crown_x = x-facing*height*.10
+    crown_y = base-height*.80
+    clusters = ((-1, -.15), (0, -.36), (1, -.12), (-.55, .08), (.55, .10))
+    for j, (dx, dy) in enumerate(clusters):
+        cx = crown_x+facing*dx*height*.27
+        cy = crown_y+dy*height*.34
+        rx = height*(.20 if j != 1 else .25)
+        ry = height*(.12 if j != 1 else .15)
+        ink = AUTUMN[(j+index)%len(AUTUMN)]
+        pg.draw.ellipse(s, DARK_AIR, (round(cx-rx-2), round(cy-ry-2),
+                                      round(2*rx+4), round(2*ry+4)))
+        pg.draw.ellipse(s, ink, (round(cx-rx), round(cy-ry),
+                                 round(2*rx), round(2*ry)))
+        for leaf_i in range(4):
+            a = phase+leaf_i*tau/4+j*.7
+            leaf(s, *polar(cx, cy, a, rx*.64), a+pi/2, max(3, height*.10),
+                 (j+leaf_i)%3==0)
+
+
+def _grove(s, x, base, scale, facing, phase, reduced=False):
+    """A small stand of individually forked trees shedding autumn leaves."""
+    if scale <= .02:
+        return
+    trees = ((-32, 60, 0), (-8, 87, 1), (20, 72, 2), (42, 52, 3))
+    if reduced:
+        trees = trees[:3]
+    for dx, height, index in trees:
+        _tree(s, x+facing*dx*scale, base, height*scale, facing, phase+index*.43, index)
+    count = 4 if reduced else 9
+    for j in range(count):
+        a = phase*1.3+j*tau/count
+        radius = scale*(37+8*(j%3))
+        px = x+facing*cos(a)*radius
+        py = base-scale*(42+23*sin(a))+12*sin(phase+j)
+        leaf(s, px, py, a+phase, max(3, 8*scale), j%2==0)
+
+
+def _seed(s, x, y, size, angle, facing=1):
+    """Floating seed pod beneath a ribbed, parachute-like tuft."""
+    if size < 2:
+        return
+    def p(along, across):
+        return _local(x, y, along*size, across*size, angle, facing)
+    hub = p(-.16, 0)
+    pod = [p(.12, -.13), p(.48, -.09), p(.58, 0), p(.45, .11), p(.12, .10)]
+    pg.draw.polygon(s, DARK_AIR, pod)
+    pg.draw.polygon(s, GOLD, [pod[0], pod[1], pod[2], pod[3]])
+    pg.draw.line(s, WHITE, pod[0], pod[2], max(1, round(size*.055)))
+    for j in range(9):
+        across = (j/8-.5)*1.35
+        tip = p(-.48+abs(j-4)*.035, across)
+        pg.draw.line(s, WHITE if j%2 else COLOR, hub, tip, max(1, round(size*.035)))
+        pg.draw.circle(s, GOLD if j%3==0 else WHITE, (round(tip[0]), round(tip[1])),
+                       max(1, round(size*.045)))
+    pg.draw.line(s, TEAL, hub, p(.17, 0), max(1, round(size*.035)))
+
+
+def _campaign_charge(s, x, y, facing, u, n):
+    """Authored wind-up silhouettes for the eight campaign wind spells."""
+    if n == 1:
+        length = 26+28*u
+        _leafblade(s, x-facing*length*.46, y-5, length, 8+5*u, -.12, facing)
+        for j in range(2):
+            a = facing*(u*2.4+j*pi)
+            leaf(s, x-facing*19*cos(a), y+10*sin(a), a, 6+2*u, j==1)
+    elif n == 8:
+        _eagle(s, x, y-3, .74+.16*u, facing, sin(u*tau*.5))
+        curl(s, x-facing*17, y+15, 24+7*u, 8, -.4, 1.1, 2)
+    elif n == 10:
+        _tornado(s, x, y+24, .43+.25*u, u*tau, facing, reduced=True)
+    elif n == 12:
+        _crescent(s, x, y, 24+17*u, -.32+.18*u, facing, .40)
+        curl(s, x-facing*5, y+4, 15+8*u, 5, .4, 1.6, 2)
+    elif n == 18:
+        for j in range(3):
+            _feather(s, x-facing*(22+8*j), y+(j-1)*10, 24+12*u, 4+u,
+                     -.12+(j-1)*.18, facing, j==1)
+    elif n == 19:
+        _fan(s, x, y-1, .43+.18*u, facing, -.06+u*.12)
+    elif n == 21:
+        _grove(s, x, y+30, .48+.14*u, facing, u*2, reduced=True)
+    elif n == 22:
+        for j in range(5):
+            a = j*tau/5+u*1.8
+            sx = x+facing*cos(a)*(14+7*u)
+            sy = y+sin(a)*(13+5*u)
+            _seed(s, sx, sy, 11+3*u, -.85+a*.16, facing)
+
+
+def _campaign_travel(s, origin, x, facing, u, n, i, w):
+    """Distinct flight paths that advance from caster to the authored hitpoint."""
+    front = origin+(x-origin)*u
+    lift = sin(pi*u)
+    if n == 1:
+        length = 76+12*lift
+        _leafblade(s, front-facing*length*.52, 153-27*lift, length, 18, -.18, facing)
+        for j in range(4):
+            age = max(0, u-j*.13)
+            px = origin+(x-origin)*age-facing*(15+8*j)
+            leaf(s, px, 174+4*(j%2), facing*.2+u*2+j, 8-0.8*j, j==2)
+    elif n == 8:
+        _eagle(s, front, 155-24*lift, 1.24, facing, sin(u*tau*1.5))
+        for j in range(2):
+            cx = front-facing*(31+16*j)
+            curl(s, cx, 173-12*lift+j*7, 29+8*lift, 8, .1+u*1.4+j, 1.3, 3)
+    elif n == 10:
+        _tornado(s, front, 194, .78+.18*lift, facing*u*tau*1.4, facing)
+    elif n == 12:
+        _crescent(s, front-facing*8, 163-23*lift, 40+15*lift,
+                  -.15+facing*.22*sin(pi*u), facing, .34)
+        for j in range(2):
+            curl(s, front-facing*(20+13*j), 164-23*lift, 52+8*j, 8,
+                 .3+j*.25, 1.1, 3-j)
+    elif n == 18:
+        for j in range(3):
+            _feather(s, front-facing*(53+8*j), 164+(j-1)*13, 57-4*j,
+                     10-1.5*j, -.10+(j-1)*.10, facing, j==1)
+    elif n == 19:
+        for j in range(3):
+            curl(s, front-facing*(43+14*j), 172+j*7, 32+8*j, 8,
+                 -.1+u*1.7+j*.4, 1.1, 4-j)
+        _fan(s, front, 166-14*lift, .90, facing, -.16+.24*sin(pi*u))
+    elif n == 21:
+        _grove(s, front, 193, .68, facing, u*2.6, reduced=True)
+        for j in range(4):
+            px = front-facing*(35+12*j)
+            leaf(s, px, 152+17*j-12*lift, u*5+j, 9, j%2==0)
+    elif n == 22:
+        for j in range(7):
+            phase = j*1.7+u*tau
+            radius = 16+6*j
+            sx = front+facing*cos(phase)*radius
+            sy = 155+sin(phase)*19-j*5
+            _seed(s, sx, sy, 15-0.7*j, -1.05+.2*sin(phase), facing)
+        curl(s, front-facing*28, 181, 37, 11, u*2, facing*1.2, 3)
+
+
+def _campaign_impact(s, x, facing, t, w, n, reduced):
+    """Material-specific contact poses, retaining the spell's main silhouette."""
+    u = min(1., max(0., t/.68))
+    scale = 1-u
+    if n == 1:
+        length = 62*scale
+        _leafblade(s, x-facing*39*scale, 174+11*u, length, 17*scale,
+                   -.12+facing*.10*sin(pi*u), facing)
+        for j in range(2 if reduced else 4):
+            px = x-facing*(30+17*j)*scale
+            leaf(s, px, 188+3*(j%2), facing*.18+j*.8+t*3, 8*scale, j==2)
+        if not reduced:
+            curl(s, x-facing*25, 184, 36*scale, 7*scale, t*2, facing*1.2, 3*scale)
+    elif n == 8:
+        _eagle(s, x-facing*4, 168+16*u, .92-.28*u, facing, 1-u)
+        for side in ((-1,) if reduced else (-1, 1)):
+            curl(s, x+facing*side*21, 189, 23+12*scale, 8+4*scale,
+                 side*.3, facing*1.3, 3*scale)
+    elif n == 10:
+        _tornado(s, x, 197, .76-.35*u, facing*(.7+u*2), facing, reduced)
+    elif n == 12:
+        _crescent(s, x-facing*(9+u*18), 177, (50+15*scale)*scale,
+                  -.9+u*.55, facing, .31)
+        if not reduced:
+            _crescent(s, x+facing*18, 184, 28*scale, 1.35-u*.4, facing, .42)
+    elif n == 18:
+        count = 3 if reduced else 5
+        for j in range(count):
+            a = j*tau/count+facing*.15
+            start_x = x+facing*cos(a)*13
+            start_y = 184+sin(a)*5
+            _feather(s, start_x, start_y, (42+10*(j%2))*scale,
+                     9*scale, a, facing, j%3==0)
+    elif n == 19:
+        _fan(s, x, 181, .88-.25*u, facing, -.30+u*.24)
+        if not reduced:
+            for j in range(3):
+                curl(s, x-facing*(32+15*j), 184+j*5, 39+8*j, 7,
+                     facing*t*2+j*.5, 1.1, 3)
+    elif n == 21:
+        _grove(s, x, 201, .60-.18*u, facing, t*3, reduced)
+    elif n == 22:
+        count = 4 if reduced else 8
+        for j in range(count):
+            a = j*tau/count+t*4
+            radius = 17+scale*(28+4*(j%3))
+            sx = x+facing*cos(a)*radius
+            sy = 174+sin(a)*radius*.48-12*scale
+            _seed(s, sx, sy, (13+4*(j%2))*scale, a-pi*.55, facing)
+
+
 def charge(s, x, y, d, u, n):
+    if n in CAMPAIGN_IDS:
+        _campaign_charge(s, x, y, d, max(0., min(1., u)), n)
+        return
     for i in range(3):
         a = d*(u*3+i*tau/3)
         r = 24-16*u
@@ -171,6 +536,9 @@ def charge(s, x, y, d, u, n):
 
 def travel(s, origin, x, d, u, n, i, w):
     """One stroke per beat. The world-space kick runs separately on contact."""
+    if n in CAMPAIGN_IDS:
+        _campaign_travel(s, origin, x, d, max(0., min(1., u)), n, i, w)
+        return
     back = 1-u
     front = origin+(x-origin)*u
     lift = sin(pi*u)
@@ -315,8 +683,22 @@ def kite(s, x, t, k):
 
 def seal(s, x, y, n, t, k, p):
     if n == 1:
+        # A broad leaf sail circles the target, banking as its wind eye tightens.
+        radius = (31+12*p)*k
         for j in range(3):
-            curl(s, x, y, 29*k, 22*k, -12*t+j*tau/3, 1.7, 5*k)
+            a = -t*1.8+j*tau/3
+            cx = x+radius*cos(a)
+            cy = y+radius*.38*sin(a)
+            _leafblade(s, cx-21*cos(a), cy-8*sin(a), 45*k, 11*k,
+                       a+.25, 1, AUTUMN[j] if j==2 else COLOR)
+        pg.draw.circle(s, DARK_AIR, (round(x), round(y)), max(2, round(9*k)))
+        pg.draw.circle(s, WHITE, (round(x), round(y)), max(1, round(4*k)))
+    elif n == 10:
+        # A rotating funnel keeps its narrow foot planted on the damage mark.
+        _tornado(s, x, y+31*k, .90*k, t*2.8, 1)
+    elif n == 21:
+        # The autumn grove rises from one shared root while leaves orbit its crown.
+        _grove(s, x, y+40*k, .88*k, 1, t*1.8, reduced=False)
     elif n == 3:
         for j in range(3):
             a = j*tau/3+3*t
@@ -372,6 +754,10 @@ def impact(s, x, d, t, w, n, reduced):
             for j in range(2 if reduced else 4):
                 a = j*pi/2+d*t*7
                 leaf(s, *polar(x, 179-t*130, a, 10+130*t), a+1, 15*(1-t/.36), True)
+        return
+    if n in CAMPAIGN_IDS:
+        if t < .68:
+            _campaign_impact(s, x, d, t, w, n, reduced)
         return
     if t > .68:
         return
