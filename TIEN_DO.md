@@ -1,5 +1,14 @@
 # Tiến độ hoàn thiện
 
+## Tích hợp 16 chiêu chiến dịch · 14/12/2026
+
+- [Thư viện](THU_VIEN_NGUYEN_TO.md) có 232 tên riêng cho tám hệ. Cộng 49 phép chung là 281 chiêu trên 38 trang. Đã thử từ cả tám thẻ bằng P, B, N, V, Tab, Esc. Đã kiểm tra khóa cấp, thiếu mana, bấm dồn, thời gian hồi và sát thương từng nhịp trên bia đứng yên trong chiến dịch.
+- Đã xem khung hình 64 chiêu chiến dịch và ảnh không màu của 16 chiêu mới. Chỉnh độ cao của đầu rồng, cánh phi luân, diều, hình rắn và cá, làm lại vương miện và răng núi. Mỗi chiêu mới có kiểm tra hình bóng, điểm chạm, hai hướng và thời điểm biến mất. Cần người thật đánh giá cảm giác lực, độ rõ khi nhiều chiêu chồng nhau và âm thanh qua loa.
+- Bộ kiểm thử chạy 193 bài, 192 đạt trong lượt chung. Bài cửa sổ phòng thử thiếu đường dẫn Tk trong môi trường hạn chế đã đạt khi chạy riêng bằng camera giả lập. Sau chỉnh đầu rồng, 14 bài VFX và bài tích hợp B/N tiếp tục đạt.
+- Chuột đi qua bốn màn với Hỏa, Băng, Lôi, Thủy, về menu cấp 8 còn 322 xu. Bàn phím đi qua bốn màn với Phong, Thổ, Quang, Ám, hạ 144 quái, thử lại kết, tải bản thắng và chơi mới. Bản lưu cá nhân giữ nguyên SHA-256.
+- [Mô phỏng](CAN_BANG.md) chạy 57.600 lượt mỗi cấu hình. Chênh lệch tối đa giữa hệ là 5,5 điểm phần trăm theo cách mua, 7,5 điểm theo từng bộ đồ trong 4.634 trường hợp. Mức tăng cao nhất do mua đồ là 19 điểm.
+- [Phiếu cử chỉ](CHON_CU_CHI.md) đã sẵn sàng. Kịch bản tay cũ dừng ở màn đầu sau thay đổi ánh xạ. Chờ bộ mẫu người chơi gửi để gán và thử lại trọn chiến dịch. Chưa kiểm tra webcam thật.
+
 ## Giai đoạn 3 · 14/12/2026
 
 Đã có [phòng thử độc lập](PHONG_THU_CU_CHI.bat) với [158 thẻ trong 8 nhóm](gesture-kit/TIEN_DO.md). 182 bài kiểm thử tự động đạt, gồm phát lại 10 lượt mỗi thẻ bằng mốc giả lập. Đã thử giao diện, bài âm tính, lưu và nạp kết quả, nhập và xuất mẫu, CSV. [Nguồn dữ liệu](NGUON_DU_LIEU.md). Chờ người chơi thử webcam và chọn cử chỉ giữ lại. Chưa đóng ZIP.

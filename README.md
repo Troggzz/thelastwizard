@@ -1,4 +1,8 @@
-# PHÁP SƯ CUỐI CÙNG – Bản cập nhật cử chỉ tay bằng webcam
+# PHÁP SƯ CUỐI CÙNG · Hành trình tám nguyên tố
+
+[Chạy game](CHAY_GAME.bat) · [Thư viện 232 chiêu nguyên tố](THU_VIEN_NGUYEN_TO.md) · [Phiếu chọn cử chỉ cho lần gán sau](CHON_CU_CHI.md)
+
+**Thử 16 chiêu mới** bằng cách chọn hệ rồi nhấn **P** ngay trên thẻ. Bấm **B** hoặc **N** để tung chiêu, **V** để so sánh tám hệ. Trong chiến dịch, B mở ở cấp 5 và N ở cấp 7.
 
 [Mở phòng thử 158 cử chỉ](PHONG_THU_CU_CHI.bat) · [Hướng dẫn 8 nhóm và chấm webcam](gesture-kit/README.md) · [Nguồn dữ liệu](NGUON_DU_LIEU.md)
 
@@ -188,7 +192,7 @@ PixelFX dùng bản mã nguồn cục bộ tại E:/AI-Tools/Repos/pixelfx (gói
 
 ## Phòng tập VFX
 
-Phòng **Chung** có [49 chiêu trên sáu trang](DANH_SACH_VFX_CHIEU.md). Gọi Hồn xuất hiện trên nhiều trang và chỉ được tính một lần. [Tám phòng nguyên tố](THU_VIEN_NGUYEN_TO.md) có 216 chiêu, mỗi hệ gồm ba trang Tốc kích, Khống chế và Tuyệt kỹ. Xem [bảng gắn 136 hiệu ứng](VFX_DOI_CHIEU.md). Cả 265 chiêu đều dùng được ngay khi vào phòng tập, kể cả Gọi Hồn.
+Phòng **Chung** có [49 chiêu trên sáu trang](DANH_SACH_VFX_CHIEU.md). Gọi Hồn xuất hiện trên nhiều trang và chỉ được tính một lần. [Tám phòng nguyên tố](THU_VIEN_NGUYEN_TO.md) có 232 chiêu. Từ trang Tốc kích, bấm Tab ba lần để qua Khống chế, Tuyệt kỹ rồi tới Hành trình. Xem [bảng gắn 136 hiệu ứng](VFX_DOI_CHIEU.md). Cả 281 chiêu đều dùng được ngay khi vào phòng tập, kể cả Gọi Hồn.
 
 1. Nhấn **P** ở menu để vào phòng **Chung**. Dùng **[** và **]** để lùi hoặc tiến một phòng, hoặc nhấp vào tên phòng. Đổi phòng sẽ đặt lại sân tập và mở trang đầu của phòng đó.
 2. Nhấn **Tab** để đổi trang trong phòng hiện tại. Thử từng ô từ trái sang phải bằng **1–9** hoặc phím chữ tương ứng. Mỗi cặp dưới đây chỉ cùng một ô, chỉ cần bấm một phím.
@@ -209,7 +213,7 @@ Phòng **Chung** có [49 chiêu trên sáu trang](DANH_SACH_VFX_CHIEU.md). Gọi
 
 Trong chiến dịch, **1** và **2** vẫn dùng bình máu và bình năng lượng. Các chiêu thử nghiệm chỉ có trong phòng tập.
 
-Xem [sổ tay phòng Chung](DANH_SACH_VFX_CHIEU.md), [24 trang nguyên tố kèm mốc âm thanh](THU_VIEN_NGUYEN_TO.md) và [ảnh động tám chiêu](review/pack136.gif).
+Xem [sổ tay phòng Chung](DANH_SACH_VFX_CHIEU.md), [32 trang nguyên tố kèm mốc âm thanh](THU_VIEN_NGUYEN_TO.md) và [ảnh động tám chiêu](review/pack136.gif).
 
 ### Thử linh thú và Song Long
 
@@ -219,14 +223,14 @@ Nhấp tên linh thú để xem từng chiêu. Hai mốc thời gian tính từ 
 
 | Hệ | Linh thú | Tên tiếng Anh | Trúng / hết (giây) | Đòn đánh và hiệu lực khi trúng |
 |---|---|---|---|---|
-| Hỏa | [Hỏa Phượng Hoàng](review/beast-fire.gif) | Phoenix | 0,52 / 1,08 | Phượng hoàng trỗi dậy, bung cánh lửa hất quái ra hai phía. |
-| Băng | [Băng Sói Tuyết](review/beast-ice.gif) | Snow Wolf | 0,43 / 0,96 | Sói vồ thấp, khép hàm băng và đóng băng quái trong 1,55 giây. |
-| Lôi | [Lôi Bạch Hổ](review/beast-storm.gif) | White Tiger | 0,34 / 0,82 | Hổ bổ chéo, cào ba vệt sét khiến quái tê liệt 0,48 giây. |
-| Thủy | [Thủy Cá Voi Thần](review/beast-water.gif) | Divine Whale | 0,76 / 1,37 | Cá voi vượt sóng rồi đập xuống, đẩy quái theo hướng sóng tràn. |
-| Phong | [Phong Đại Bàng](review/beast-wind.gif) | Eagle | 0,39 / 1,06 | Đại bàng bổ nhào, cuốn quái vào lốc rồi quật xuống. Vuốt gây sát thương một lần. Quái không thể đánh khi đang bị cuốn. |
-| Thổ | [Thổ Tê Giác Cổ Đại](review/beast-earth.gif) | Ancient Rhino | 0,59 / 1,14 | Tê giác húc bật từng phiến đá, đẩy lùi và làm choáng quái 0,78 giây. |
-| Quang | [Quang Hươu Thần](review/beast-light.gif) | Celestial Stag | 0,67 / 1,26 | Hươu giậm vó gọi cột nắng phá giáp. Quái chịu thêm 25% sát thương trong 2 giây. |
-| Ám | [Ám Quạ Bóng Tối](review/beast-dark.gif) | Shadow Raven | 0,72 / 1,22 | Quạ lượn vòng rồi thu sập hố đen, kéo quái về tâm và làm choáng 0,85 giây. |
+| Hỏa | [Niết Bàn Vũ](review/beast-fire.gif) | Phoenix | 0,52 / 1,08 | Phượng hoàng trỗi dậy, bung cánh lửa hất quái ra hai phía. |
+| Băng | [Sói Gọi Mùa Đông](review/beast-ice.gif) | Snow Wolf | 0,43 / 0,96 | Sói vồ thấp, khép hàm băng và đóng băng quái trong 1,55 giây. |
+| Lôi | [Hổ Xé Tầng Mây](review/beast-storm.gif) | White Tiger | 0,34 / 0,82 | Hổ bổ chéo, cào ba vệt sét khiến quái tê liệt 0,48 giây. |
+| Thủy | [Kình Ngư Lật Biển](review/beast-water.gif) | Divine Whale | 0,76 / 1,37 | Cá voi vượt sóng rồi đập xuống, đẩy quái theo hướng sóng tràn. |
+| Phong | [Ưng Bắt Mây](review/beast-wind.gif) | Eagle | 0,39 / 1,06 | Đại bàng bổ nhào, cuốn quái vào lốc rồi quật xuống. Vuốt gây sát thương một lần. Quái không thể đánh khi đang bị cuốn. |
+| Thổ | [Tê Giác Phá Thành](review/beast-earth.gif) | Ancient Rhino | 0,59 / 1,14 | Tê giác húc bật từng phiến đá, đẩy lùi và làm choáng quái 0,78 giây. |
+| Quang | [Hươu Gõ Cửa Trời](review/beast-light.gif) | Celestial Stag | 0,67 / 1,26 | Hươu giậm vó gọi cột nắng phá giáp. Quái chịu thêm 25% sát thương trong 2 giây. |
+| Ám | [Quạ Báo Tử](review/beast-dark.gif) | Shadow Raven | 0,72 / 1,22 | Quạ lượn vòng rồi thu sập hố đen, kéo quái về tâm và làm choáng 0,85 giây. |
 
 
 ### Xác nhận nét bằng mắt hoặc ngón cái

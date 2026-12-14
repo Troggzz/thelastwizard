@@ -1,5 +1,12 @@
 # Quyết định triển khai
 
+## Chiêu chiến dịch và hiệu ứng · 14/12/2026
+
+- Giữ nguyên ba trang 01–27 của mỗi hệ. Trang Hành trình dùng Q, E, R, T, Y, C cho 01, 03, 06, 10, 14, 08. B mở chiêu 28 ở cấp 5, N mở chiêu 29 ở cấp 7. X vẫn là Gọi Hồn. Chọn P trên thẻ hệ để thử trước khi đạt cấp.
+- Dùng chuyển động, vật thể và mốc va chạm riêng cho 16 chiêu mới. Ví dụ, đàn hạc rung bốn dây, xe băng chạm ba điểm, kim long phun lửa rồi bổ xuống, tàu ma mắc cạn rồi gãy đôi. Các mốc, vị trí và bán kính nằm ở SIGNATURE_STRIKES trong balance_config.py. Chia tổng sát thương theo từng nhịp để số lần trúng không nhân sức mạnh của ô.
+- Ưu tiên hình nhận ra được giữa đám quái. Tách lớp ảnh cũ khỏi cá bay, vương miện, rắn và răng núi. Giữ tài nguyên gốc. Âm thanh 28–29 phối từ mẫu hiện có của từng hệ.
+- Theo yêu cầu mới, tạm hoãn gán cử chỉ. [Phiếu chọn](CHON_CU_CHI.md) nhóm theo tương tác, di chuyển và hành động. Tám mẫu ra chiêu đi theo ô phím để có thể đổi nguyên tố mà không đổi mẫu.
+
 ## Hành trình nguyên tố
 
 - Mỗi hệ đưa tám chiêu từ thư viện vào chiến dịch. Các phím Q, E, R, T, Y, C, B, N tương ứng tám ô trong cấu hình, X luôn là Gọi Hồn. Trong phòng tập vẫn xem được cả thư viện. Chọn lại đầu màn, giữ hệ đã chọn khi tiếp tục giữa trận.
