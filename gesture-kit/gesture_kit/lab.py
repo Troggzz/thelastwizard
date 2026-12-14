@@ -53,6 +53,7 @@ class Reader:
         self.tracker=Tracker()
         self.hint=''
         self.path=None
+        self.confidence=1.0
         self.sequence=None
         self.deadline=now+8
         self.last=None
@@ -87,6 +88,9 @@ class Reader:
         if self.detector:
             if self.mode=='left': hands=[h for h in hands if h[0][0]<.48]
             hit=self.detector.update(hands,now)
+            if hit:
+                # Số khung liên tục có đủ mốc, tối đa 8 khung.
+                self.confidence=min(self.confidence,len(self.detector.history)/8)
         else:
             data=self.tracker.update(hands,640,480)
             left=[s for s in data if s[0][0][0]<.48]
@@ -103,7 +107,7 @@ class Reader:
             self.hint=(self.hint+' · ' if self.sequence else '')+self.pen.message
             if not path: return
             self.path=path
-            hit=match(path,self.mode,self.templates,None if self.sequence else self.enabled)
+            hit=match(path,self.mode,self.templates,None if self.sequence else self.enabled, result=self)
             if not hit:
                 self.hint='Nét chưa rõ · '+self.hint
                 return
@@ -135,9 +139,54 @@ class Trial:
         hit=self.reader.update(hands,now,eyes) if now<self.reader.deadline else None
         if not hit and now<self.reader.deadline: return
         self.answers.append(hit)
-        self.feedback='Đúng' if hit==self.card['id'] else 'Sai · '+title(hit) if hit else 'Bỏ sót'
+        self.feedback='Đúng' if hit==self.card['id'] else (
+            hit if hit and hit.startswith('Sai bước') else 'Sai · '+title(hit) if hit else 'Bỏ sót')
         if not hit and self.reader.sequence:
-            self.feedback+=f' bước {self.reader.sequence.step}/2'
+            self.feedback+=f' bước {self.reader.sequence.step}/{self.reader.sequence.total}'
         self.done=len(self.answers)==10
         if not self.done: self.begin(now+2)
         return self.feedback
+
+class Events:
+    """Một nhóm hoặc một chuỗi đang chọn. Chỉ phát sự kiện đã hoàn thành."""
+    def __init__(self, key, enabled=None, samples=()):
+        self.card = CARDS[key]
+        self.samples = samples
+        self.set_enabled(enabled)
+
+    def set_enabled(self, enabled):
+        self.disabled = set() if enabled is None else CARDS.keys()-set(enabled)
+        self.reader = None
+        self.wait_release = False
+
+    def update(self, hands, now, eyes_closed=None):
+        from . import Event
+        if self.wait_release:
+            self.wait_release = bool(hands)
+            return []
+        r = self.reader
+        if r is None or (r.sequence and (r.sequence.done or now>=r.deadline)):
+            r = self.reader = Reader(self.card,now,self.disabled,self.samples)
+        # Chọn tab qua một thẻ đại diện, không bó buộc nhãn trả về của thẻ đơn.
+        if not r.sequence and r.card['id'] not in r.enabled:
+            for key in r.enabled:
+                other = CARDS[key]
+                if other['group']==self.card['group'] and other.get('mode')==r.mode:
+                    r = self.reader = Reader(other,now,self.disabled,self.samples)
+                    break
+            else:
+                return []
+        hit = r.update(hands,now,eyes_closed)
+        if hit not in CARDS:
+            if hit and r.sequence:
+                self.reader = None
+            return []
+        group = CARDS[hit]['group']
+        kind = ('pose','motion','object','pair','drawing','drawing','combo','combo')[group-1]
+        side = 'both' if group>=4 else ('left' if hands[0][0][0]<.5 else 'right')
+        if hit=='pose_then_action':
+            side = 'left' if hands[0][0][0]<.5 else 'right'
+        event = Event(hit,r.confidence,side,now,kind)
+        r.confidence = 1.0
+        self.wait_release = bool(r.sequence)
+        return [event]

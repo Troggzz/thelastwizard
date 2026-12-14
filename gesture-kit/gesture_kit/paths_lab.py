@@ -83,7 +83,7 @@ def _valid(path):
             and max(max(axis)-min(axis) for axis in zip(*path)) >= .075)
 
 
-def match(points, mode, samples=None, enabled=None):
+def match(points, mode, samples=None, enabled=None, *, result=None):
     """Nhận nét (x, y) đã xác nhận. Chỉ nạp mẫu cá nhân thuộc chế độ đang bật."""
     if not _valid(points):
         return None
@@ -107,4 +107,6 @@ def match(points, mode, samples=None, enabled=None):
         return None
     if len(scores) > 1 and scores[1][0] - scores[0][0] < .012:
         return None
+    if result is not None:
+        result.confidence = min(result.confidence, 1-scores[0][0])
     return scores[0][1]
