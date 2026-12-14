@@ -15,3 +15,7 @@
 ## 4 · 12 cử chỉ hai tay
 
 Đã kiểm thử giả lập. Chờ thử webcam thật.
+
+## 5 · 26 chữ và 10 số với chế độ riêng
+
+Đã kiểm thử giả lập. Chờ thử webcam thật.
