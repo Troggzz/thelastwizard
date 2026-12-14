@@ -30,7 +30,8 @@ COMBO_BINDINGS = {(1, 2): 'STEAM_DRAGON', (3, 4): 'PRISM_CATASTROPHE'}
 NUMBER_WINDOW = .09
 GENERAL_COUNT = len(PAGES)
 PAGES += tuple(room_book.PAGES)
-TITLES += tuple(f'{v[0].upper()}  /  {tier}' for v in room_book.SCHOOLS.values() for tier in room_book.TIERS)
+ROOM_PAGE_COUNT = len(room_book.PAGE_TITLES)
+TITLES += tuple(f'{v[0].upper()}  /  {title}' for v in room_book.SCHOOLS.values() for title in room_book.PAGE_TITLES)
 ROOMS = ('Chung',) + tuple(v[0] for v in room_book.SCHOOLS.values())
 # Caption, affinity, ink, times, damage multiplier per contact
 SPELLS = {
@@ -151,7 +152,8 @@ for _key, _spell in room_book.SPELLS.items():
         GUIDE[_key] = f'{_motion} · {_effect.lower()}'
         VFX_SEARCH[_key] = f'{_animal}, {_cue}, pixel art'
         continue
-    _form, _name, _search, _motion = (QUICK_NAMES, CONTROL_NAMES, ULTIMATE_NAMES)[_spell.tier][_key]
+    _catalog = room_book.SIGNATURE_NAMES if _key in room_book.SIGNATURE_NAMES else (QUICK_NAMES, CONTROL_NAMES, ULTIMATE_NAMES)[_spell.tier]
+    _form, _name, _search, _motion = _catalog[_key]
     SPELLS[_key] = (_form.upper(), _vn.upper(), _color, _spell.beats, _spell.power)
     NAMES[_key], ENGLISH[_key] = _name, _search
     GUIDE[_key] = f'{_motion} · {_effect.lower()}'
@@ -159,7 +161,11 @@ for _key, _spell in room_book.SPELLS.items():
 
 
 def room_index(g):
-    return 0 if g.trial_page < GENERAL_COUNT else (g.trial_page-GENERAL_COUNT)//3+1
+    return 0 if g.trial_page < GENERAL_COUNT else (g.trial_page-GENERAL_COUNT)//ROOM_PAGE_COUNT+1
+
+
+def first_page(index):
+    return GENERAL_COUNT+(index-1)*ROOM_PAGE_COUNT if index else 0
 
 
 def room_rect(i):
@@ -173,21 +179,22 @@ def current_page(g):
 def switch_room(g,index,enemy_type):
     g.preview_spells = None
     index %= len(ROOMS)
-    g.trial_page = GENERAL_COUNT+(index-1)*3 if index else 0
+    g.trial_page = first_page(index)
     if not index:
         g.lab.compare = False
     reset(g,enemy_type)
 
 
 def next_page(g):
+    g.reset_hand_input()
     clear_numbers(g)
     g.lab.reset()
     if getattr(g, 'preview_spells', None):
         g.preview_spells = None
         return
     room = room_index(g)
-    base = GENERAL_COUNT+(room-1)*3 if room else 0
-    g.trial_page = base+(g.trial_page-base+1)%(3 if room else GENERAL_COUNT)
+    base = first_page(room)
+    g.trial_page = base+(g.trial_page-base+1)%(ROOM_PAGE_COUNT if room else GENERAL_COUNT)
 
 
 def lab_command(g, key, enemy_type):
@@ -374,6 +381,7 @@ def targets(g, enemy_type):
 
 
 def reset(g, enemy_type):
+    g.reset_hand_input()
     g.presentation.fire_loop(False)
     g.fire.clear()
     g.lab.reset()

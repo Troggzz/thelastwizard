@@ -12,12 +12,15 @@ def _stem(school, phase, voice):
 
 def select(school, variant, hit=False, final=False):
     """Choose a deterministic, distinct cast/hit/finish triplet for each pattern."""
-    if school not in SCHOOLS or not 0 <= variant < 27:
+    if school not in SCHOOLS or not 0 <= variant < 29:
         raise ValueError((school, variant))
     if variant == 7 and final:
         return 'beast-' + school.lower() + '-impact'
     # Page determines the charge length. Adjacent slots rotate strike and finisher.
     cast, slot = divmod(variant, 9)
+    if variant >= 27:
+        # Alternate the two longer school voices for the campaign finishers.
+        cast = 1 + slot
     contact = (slot // 3 + slot + cast) % 3
     finish = (slot + cast) % 3
     if final:
@@ -26,8 +29,8 @@ def select(school, variant, hit=False, final=False):
 
 
 def cue(spell, hit=False, final=False):
-    if final and spell.variant == 7:
-        return select(spell.school, spell.variant, True, True)
+    if spell.variant >= 27 or (final and spell.variant == 7):
+        return select(spell.school, spell.variant, hit, final)
     phase = 'finish' if final else 'hit' if hit else 'cast'
     return f'{spell.school.lower()}-{spell.variant+1:02}-{phase}'
 

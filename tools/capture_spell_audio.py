@@ -5,8 +5,9 @@ from unittest.mock import patch
 import numpy as np
 from capture_beasts import m, training, OUT, rendered_beast, font, Image, ImageDraw
 from capture_training_gallery import prepare, total_time
+import audio_config
 
-MIX = OUT.parent/'assets'/'audio'/'mix'
+SOUND_FILES = audio_config.files(OUT.parent/'assets')
 SAMPLES = OUT/'listen'
 SAMPLES.mkdir(exist_ok=True)
 RATE = 24000
@@ -22,8 +23,11 @@ def render_audio(g, events, count):
     out = np.zeros(count*RATE//30)
     for t,name in events:
         snd = g.presentation.sounds[name]
-        with wave.open(str(MIX/(name+'.wav'))) as source:
+        with wave.open(str(SOUND_FILES[name])) as source:
             x = np.frombuffer(source.readframes(source.getnframes()),'<i2')/32768.
+            rate = source.getframerate()
+        if rate != RATE:
+            x = np.interp(np.arange(round(len(x)*RATE/rate))*rate/RATE, np.arange(len(x)), x)
         if name=='fire-loop':
             stop = next(t for t,n in events if n=='fire-impact')
             x = np.resize(x,round((stop-t)*RATE))
@@ -36,7 +40,7 @@ def record(g,key,page,record_video):
     events=[]
     def log(name):
         if name not in events_at_tick:
-            assert (MIX/(name+'.wav')).exists(),(key,name)
+            assert name in SOUND_FILES,(key,name)
             events.append((tick/60,name))
             events_at_tick.add(name)
     tick=0
@@ -102,7 +106,7 @@ def run():
                         proc.stdin.write(frame.tobytes())
             rows.append([key,training.NAMES[key],training.ENGLISH[key],training.TITLES[page],
                          [[round(t,3),n] for t,n in events]])
-        assert len(rows)==265
+        assert len(rows)==len(set(training.STANDARD) | set(training.SPELLS))
         (OUT/'audio-list.js').write_text('const clips = '+json.dumps(rows,ensure_ascii=False),encoding='utf8')
         write_wav(OUT/'spell-demo.wav',np.concatenate(audio))
         if encoder:

@@ -32,9 +32,20 @@ class SpellBookTests(unittest.TestCase):
             g.handle_mouse_click(training.room_rect(index).center)
             self.assertEqual(training.room_index(g),index)
             start = g.trial_page
-            for tier in range(3):
+            for tier in range(4):
                 page = training.PAGES[g.trial_page]
                 self.assertEqual(g.trial_page,start+tier)
+                self.assertEqual(training.room_index(g),index)
+                if tier == 3:
+                    import journey_spells as journey
+                    school = journey.SCHOOLS[index-1]
+                    self.assertEqual(page[6:], ('SOUL', f'{school}_28', f'{school}_29'))
+                    self.assertEqual(tuple(k for k in page if k != 'SOUL'),
+                                     tuple(journey.spell_id(school, i) for i in range(8)))
+                    for pos in (7, 8):
+                        g.handle_mouse_click(training.slot_rect(pos).center)
+                        self.assertEqual(g.spell_sequences[-1]['key'],page[pos])
+                        g.handle_key(pygame.K_BACKSPACE)
                 g.handle_key(pygame.K_1)
                 g.handle_key(pygame.K_2)
                 g.update(.01)
@@ -68,7 +79,7 @@ class SpellBookTests(unittest.TestCase):
         import main, room_book, room_audio, room_vfx
         g = main.Game()
         g.handle_key(pygame.K_p)
-        self.assertEqual(len(room_book.SPELLS),216)
+        self.assertEqual(len(room_book.SPELLS),232)
         for n,key in enumerate(room_book.SPELLS):
             training.reset(g,main.Enemy)
             spell=room_book.SPELLS[key]
@@ -101,7 +112,7 @@ class SpellBookTests(unittest.TestCase):
             self.assertFalse(g.spell_sequences,key)
 
     def test_every_training_slot_has_a_name_description_and_search_terms(self):
-        self.assertEqual(len(training.PAGES), 6 + 8*3)
+        self.assertEqual(len(training.PAGES), 6 + 8*4)
         self.assertEqual(len(training.TITLES), len(training.PAGES))
         self.assertTrue(all(len(page) == len(training.HOTKEYS) for page in training.PAGES))
         keys = {key for page in training.PAGES for key in page}

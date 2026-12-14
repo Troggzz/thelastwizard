@@ -51,7 +51,7 @@ class AudioSettingsTests(unittest.TestCase):
     def test_every_spell_has_decodable_audio_at_each_phase(self):
         sounds = self.game.presentation.sounds
         keys = {key for page in training.PAGES for key in page}
-        self.assertEqual(len(keys), 265)
+        self.assertEqual(len(keys), 281)
         for key in keys:
             if key in room_book.SPELLS:
                 spell = room_book.SPELLS[key]

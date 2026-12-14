@@ -1,5 +1,6 @@
 """Portable elemental room catalogue. All distances are in logical pixels."""
 from dataclasses import dataclass
+import balance_config as cfg
 
 # Vietnamese, English, primary ink, clock scale, spread, signature reaction
 SCHOOLS = {
@@ -13,6 +14,25 @@ SCHOOLS = {
     'DARK': ('Ám','Shadow',(225,110,255),1.09,.88,'Hút rồi khóa'),
 }
 TIERS = ('Tốc kích','Khống chế','Tuyệt kỹ')
+PAGE_TITLES = TIERS + ('Hành trình',)
+SIGNATURE_NAMES = {
+    'FIRE_28': ('Đèn Lồng', 'Đèn Lồng Ăn Lửa', 'Flame Eater Lantern', 'Đèn hút lửa rồi phun hai đợt lửa cuộn'),
+    'FIRE_29': ('Kim Long', 'Kim Long Giáng Thế', 'Golden Dragon Descent', 'Rồng vàng uốn mình, phun lửa rồi bổ xuống'),
+    'ICE_28': ('Đàn Hạc', 'Đàn Hạc Pha Lê', 'Crystal Harp', 'Bốn dây đàn rung, thả bốn tinh thể xuống'),
+    'ICE_29': ('Ngự Giá', 'Ngự Giá Băng Hà', 'Glacial Sleigh', 'Xe trượt chở tượng băng lướt tới rồi vỡ'),
+    'STORM_28': ('Sứa Dông', 'Sứa Dông', 'Storm Jellyfish', 'Sứa co nhịp, xúc tu phóng điện xuống đất'),
+    'STORM_29': ('Máy Sấm', 'Máy Phát Sấm', 'Thunder Dynamo', 'Máy tích điện rồi phóng ba nhịp sấm'),
+    'WATER_28': ('Chai Biển', 'Chai Nhốt Biển', 'Bottled Sea', 'Chai vỡ tung, cá lao ra cùng hai ngọn sóng'),
+    'WATER_29': ('Tàu Ma', 'Tàu Ma Mắc Cạn', 'Ghost Ship Wreck', 'Tàu ma mắc cạn, thân tàu vỡ giữa bọt sóng'),
+    'WIND_28': ('Diều Bay', 'Diều Đứt Dây', 'Breakaway Kite', 'Diều đứt dây, đảo hướng bổ xuống hai lần'),
+    'WIND_29': ('Phi Luân', 'Tứ Dực Phi Luân', 'Four Sail Vane', 'Bốn cánh căng gió xoay vút vào mục tiêu'),
+    'EARTH_28': ('Bọ Hung', 'Bọ Hung Đội Núi', 'Mountain Scarab', 'Bọ hung đội đất, hất tung từng phiến đá'),
+    'EARTH_29': ('Đứt Gãy', 'Đứt Gãy Lục Địa', 'Continental Rupture', 'Hai tầng đất gãy, trồi lên rồi sụp xuống'),
+    'LIGHT_28': ('Nhật Kế', 'Đồng Hồ Mặt Trời', 'Solar Dial', 'Bóng kim quét ba mốc sáng trên mặt đất'),
+    'LIGHT_29': ('Thánh Thư', 'Thánh Thư Khai Minh', 'Illuminated Codex', 'Sách mở bung, chữ vàng trút xuống tâm đích'),
+    'DARK_28': ('Rối Bóng', 'Nhà Hát Bóng', 'Puppet Theatre', 'Rối bóng giật mình, dây đứt hai nhịp'),
+    'DARK_29': ('Cối Nghiền', 'Cối Nghiền Ác Mộng', 'Nightmare Mill', 'Bánh răng xoay ngược chiều nuốt bóng địch'),
+}
 # Short HUD label, full Vietnamese name, English name, motion, search cue.
 BEASTS = {
     'FIRE': ('PHƯỢNG', 'Niết Bàn Vũ', 'Phoenix', 'Phượng trỗi dậy, bung quạt lửa', 'phoenix rising flame wings'),
@@ -79,7 +99,7 @@ class Spell:
 
     @property
     def tier(self):
-        return self.variant // 9
+        return min(self.variant // 9, len(TIERS)-1)
 
     def damage_scale(self, index):
         return self.power + ((1, 1, 3)[self.tier] if index == len(self.beats)-1 else 0)
@@ -101,3 +121,8 @@ for school, (_, _, _, clock, spread, _) in SCHOOLS.items():
         SPELLS[key] = Spell(school, i, hits, offsets, reach, power, round(hits[-1]+tail, 2))
         keys.append(key)
     PAGES.extend(tuple(keys[i:i+9]) for i in range(0,27,9))
+    for number in (28, 29):
+        key = f'{school}_{number}'
+        SPELLS[key] = Spell(school, number-1, *cfg.SIGNATURE_STRIKES[key])
+    campaign = tuple(f'{school}_{slot:02}' for slot in cfg.SLOT_IDS)
+    PAGES.append(campaign[:6] + ('SOUL',) + campaign[6:])

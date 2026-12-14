@@ -134,7 +134,7 @@ def draw(g,s,draw_text,font,tiny):
         for i,name in enumerate(training.ROOMS):
             rect=training.room_rect(i)
             active=training.room_index(g)==i
-            ink=training.SPELLS[training.PAGES[training.GENERAL_COUNT+3*(i-1)][0]][2] if i else mint
+            ink=training.SPELLS[training.PAGES[training.first_page(i)][0]][2] if i else mint
             pygame.draw.rect(s,ink if active else (24,37,50),rect,border_radius=2)
             draw_text(s,name,*rect.center,(10,21,31) if active else ink,tiny,True,False)
     for i,(key,label,color) in enumerate(skills):
