@@ -32,6 +32,7 @@ class ChapterStoryTests(unittest.TestCase):
         self.assertTrue(all(len(lines) == 4 for _, lines in chapter_story.BRIDGES.values()))
         self.assertTrue(all(chapter_story.SCENE < 3 for _, lines in chapter_story.BRIDGES.values()
                             for _ in lines))
+        self.assertIn('lá chắn', __import__('campaign').ENDING[0][2].lower())
         g = self.g
         before = (g.player.x, g.player.hp, g.day_time, g.campaign.remaining,
                   g.souls.cooldown)

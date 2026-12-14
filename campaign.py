@@ -76,7 +76,7 @@ SHOP_LINES = (
     'Chọn đi. Tôi trông đèn cho cậu.',
 )
 ENDING = (
-    ('TRÁI TIM NGUYÊN SƠ', 'Bốn mảnh liền lại.', 'Aetheria bừng sáng.'),
+    ('TRÁI TIM NGUYÊN SƠ', 'Bốn mảnh liền lại.', 'Lá chắn Aetheria bừng sáng.'),
     ('NGỌN ĐÈN CỦA THẦY', '“Thầy ơi, con về rồi.”', 'Cốc. Cốc. Cốc.'),
     ('HỌC TRÒ ĐẦU TIÊN', '“Thầy dạy con nhé?”', '“Vào đi. Ta học thắp đèn.”'),
 )
