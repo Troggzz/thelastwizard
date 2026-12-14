@@ -8,3 +8,5 @@
 - Bước từng khung tương ứng 1/60 giây. Đồng hồ chiêu dừng trong lúc khựng đòn. So sánh chạy chung một đồng hồ cho tám hình, chỉ hệ đang chọn điều khiển sát thương và tiếng. Nhịp sát thương ghi theo lịch chiêu, riêng cầu lửa và đồng minh lấy thời điểm va chạm thực.
 - Nhạc và tiếng giao diện tạo tại máy, các chiêu tận dụng kho âm thanh hiện có. Âm lượng mặc định 80%, dùng chung trong phiên và không ghi vào bản lưu chiến dịch. Xem audio_config.py và credits.txt.
 - Cửa sổ giữ tỉ lệ 16:9, tự vừa màn hình đến tối đa 1920 × 1080 để không mất hàng phím dưới cùng. Giữ nguyên độ phân giải nội bộ 480 × 270 và F11.
+- Mỗi cổng trong ba màn đầu dẫn sang bốn cảnh nối truyện 2,5 giây; Enter đi tiếp, Space hoặc chuột bỏ qua. Thời gian thế giới và hồi chiêu đứng yên trong đoạn này. Bản lưu đầu màn giữ vị trí cảnh để Continue không bỏ mất lời kể.
+- Giữ hình minh họa như một bảng truyện có lời nghĩ riêng; các manh mối nhẹ nhàng và cao trào xuất hiện trên đường, tránh phủ câu chuyện lên diễn biến chiến đấu.
