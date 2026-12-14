@@ -96,6 +96,9 @@ def travel(s,origin,x,d,u,n,i,w):
         for j in range(6):
             q=max(0,u-j*.037)
             soil(s,origin+(x-origin)*q,190-212*q*(1-q),12-j*2)
+    elif n == 33:
+        for j in range(8):
+            soil(s,lead-d*j*6,196-j%3*3,7-j*.8)
     elif n in (7,8,28,29,30,32):
         for j in range(7):
             if n==7:
@@ -215,6 +218,77 @@ def scarab(s,x,t,k,p):
         stone(s,x+j*(10+6*p),197-6*abs(sin(j+3*t)),9*k,7*k,j+t)
 
 
+def plate(s,x,bottom,side,phase,burst=0.0,fade=1.0):
+    """One fractured, tilted crust shelf. Local x is measured away from the cleft."""
+    def pt(u,v):
+        return (round(x+side*u),round(bottom+v))
+
+    high=phase
+    outline=[pt(2,-high),pt(24,-high*.96),pt(43,-high*.72),pt(59,-high*.67),
+             pt(74,-high*.37),pt(97,-high*.22),pt(107,2),pt(83,9),
+             pt(56,4),pt(37,11),pt(15,4),pt(3,2)]
+    pg.draw.polygon(s,INK,outline)
+    pg.draw.polygon(s,SHALE,outline[:7]+[outline[8],outline[10]])
+    pg.draw.polygon(s,CLAY,[outline[0],outline[1],outline[2],outline[3],pt(47,-high*.29),pt(28,-high*.4)])
+    pg.draw.polygon(s,OCHRE,[pt(28,-high*.4),pt(43,-high*.72),pt(59,-high*.67),pt(47,-high*.29)])
+    pg.draw.polygon(s,(118,58,48),[pt(47,-high*.29),pt(59,-high*.67),pt(74,-high*.37),pt(66,1),pt(48,0)])
+    pg.draw.polygon(s,(187,94,50),[pt(74,-high*.37),pt(97,-high*.22),pt(107,2),pt(83,9),pt(66,1)])
+    pg.draw.lines(s,GLINT,False,[outline[0],outline[1],outline[2],outline[3]],2)
+    # Irregular tilted strata follow each face instead of reading as flat bars.
+    for j in range(3):
+        v=j/4
+        path=[pt(4+v*7, -high*(1-v)+5),pt(21+v*14,-high*.91*(1-v)+3),
+              pt(40+v*9,-high*.68*(1-v)+5),pt(55+v*13,-high*.61*(1-v)+3)]
+        pg.draw.lines(s,SHALE if j%2 else OCHRE,False,path,2)
+    # Impact shards arc out of the split, then descend back to their source side.
+    for j in range(4):
+        u=(j+1)/5
+        a=side*(11+u*(66+15*burst))
+        h=bottom-high*(.44+.11*(j%2))-burst*(17+8*j)+fade*burst*burst*(22+12*j)
+        r=5+3*(j%2)
+        stone(s,x+a,h,r*fade,(r+2)*fade,side*(phase*.015+j*.73+burst))
+
+
+def faultline(s,x,t,k,p):
+    """Charge the cleft, heave apart two tectonic shelves, then settle debris."""
+    charge=min(1.0,max(0.0,t/.40))
+    ease=charge*charge*(3-2*charge)
+    post=max(0.0,min(1.0,1.0-max(0.0,t-.62)/.78))
+    force=max(0.0,min(1.0,k))*ease
+    power=force*(17*post+78*max(0.0,min(1.0,p)))
+    gap=3+force*(8+24*p)
+    bottom=197+3*(1-ease)
+    for side in (-1,1):
+        plate(s,x+side*gap,bottom,side,power,force*p,post)
+    # The exposed fault has a descending, stepped perspective rather than a beam.
+    mouth=[(round(x-gap),round(bottom-2)),(round(x-5),round(bottom-7-power*.18)),
+           (round(x-2),round(bottom+4)),(round(x+3),round(bottom+2-power*.44)),
+           (round(x+gap),round(bottom-2)),(round(x+4),round(bottom+7)),
+           (round(x-4),round(bottom+9))]
+    pg.draw.polygon(s,INK,mouth)
+    if p>.04:
+        pg.draw.circle(s,GLINT,(x,192),round(6*p))
+        seam=[(x+side*(gap-2),bottom-2) for side in (-1,1)]
+        pg.draw.lines(s,GLINT,False,seam,2)
+    # Branching cracks crawl through exposed soil and remain briefly after impact.
+    fade=max(0.0,1-max(0.0,t-.62)/.86)
+    for j in range(4):
+        side=(-1)**j
+        reach=(19+17*j)*ease*fade
+        split=[(x+side*gap,bottom-1),(x+side*(gap+reach*.38),bottom-5-2*j),
+               (x+side*(gap+reach*.58),bottom-2-j),(x+side*(gap+reach),bottom-8+2*j)]
+        pg.draw.lines(s,INK,False,split,3)
+        if p>.42 and not (j%2):
+            pg.draw.lines(s,GLINT,False,split,1)
+    if t<.95:
+        for j in range(7):
+            side=(-1)**j
+            u=(j+1)/8
+            px=x+side*(gap+u*(21+11*p))*ease
+            py=bottom-8-ease*(25+25*p)*(1-u)+max(0.0,t-.62)**2*58
+            stone(s,px,py,(4+j%3)*fade,(6+j%4)*fade,side*(u*3+t*5))
+
+
 def seal(s,x,y,n,t,k,p):
     if n==1:
         for j in range(6):
@@ -259,6 +333,8 @@ def seal(s,x,y,n,t,k,p):
         s.set_clip(clip.clip((0,0,s.get_width(),206)))
         scarab(s,x,t,k,p)
         s.set_clip(clip)
+    elif n==33:
+        faultline(s,x,t,k,p)
 
 
 def impact(s,x,d,t,w,n,reduced):
@@ -270,7 +346,7 @@ def impact(s,x,d,t,w,n,reduced):
     if n in (5,8,9,15,20):
         for j in range(4):
             soil(s,x+d*j*width*.31,197-4*j,(9-j)*k)
-    elif n in (3,7,12,14,19,28,29,30):
+    elif n in (3,7,12,14,19,28,29,30,33):
         for sign in (-1,1):
             path=[(x+width*sign*j*.23,198+sin(j*11+n)*3) for j in range(6)]
             pg.draw.lines(s,INK,False,path,4)
