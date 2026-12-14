@@ -13,6 +13,205 @@ FOAM = (153,255,237)
 ABYSS = (6,29,76)
 GOLD = (255,202,87)
 
+# These campaign keys share the material layer, but each has its own motion
+# grammar and silhouette. The slot numbers match room_book.SPELLS.
+CAMPAIGN_DESIGNS = {
+    1: 'flying_koi_wake',
+    2: 'rolling_waterwheel',
+    5: 'bubble_prison',
+    7: 'shorebreaker',
+    8: 'whale_breach_wake',
+    13: 'bouncing_pearl',
+    16: 'deep_resonance_bell',
+    18: 'three_leviathans',
+}
+
+
+def _xy(x,y,d,dx,dy):
+    return round(x+d*dx),round(y+dy)
+
+
+def _poly(s,c,x,y,d,points,width=0):
+    pg.draw.polygon(s,c,[_xy(x,y,d,px,py) for px,py in points],width)
+
+
+def _line(s,c,x,y,d,points,width=1):
+    pts=[_xy(x,y,d,px,py) for px,py in points]
+    if len(pts)>1:pg.draw.lines(s,c,False,pts,max(1,width))
+
+
+def _dot(s,c,x,y,d,dx,dy,r):
+    pg.draw.circle(s,c,_xy(x,y,d,dx,dy),max(1,round(r)))
+
+
+def _fish_mark(s,x,y,d,scale,phase):
+    """A compact koi glyph used as the readable head of the water spell."""
+    sc=scale; flap=sin(phase*tau*2)*4*sc
+    _poly(s,ABYSS,x,y,d,[(-14*sc,0),(-27*sc,-11*sc+flap),(-23*sc,0),(-28*sc,10*sc+flap),(-12*sc,5*sc),(-3*sc,7*sc),(10*sc,6*sc),(19*sc,1*sc),(22*sc,-2*sc),(12*sc,-8*sc),(-3*sc,-7*sc)])
+    _poly(s,COLOR,x,y,d,[(-13*sc,0),(-24*sc,-8*sc+flap),(-20*sc,0),(-25*sc,8*sc+flap),(-10*sc,4*sc),(1*sc,5*sc),(13*sc,3*sc),(18*sc,0),(10*sc,-6*sc),(-2*sc,-5*sc)])
+    _poly(s,WHITE,x,y,d,[(-4*sc,1*sc),(8*sc,0),(16*sc,1*sc),(11*sc,5*sc),(1*sc,5*sc)])
+    _poly(s,FOAM,x,y,d,[(0,-6*sc),(-7*sc,-16*sc),(3*sc,-11*sc),(8*sc,-6*sc)])
+    _poly(s,DEEP,x,y,d,[(1,4*sc),(-7*sc,15*sc),(3*sc,10*sc),(10*sc,5*sc)])
+    _dot(s,WHITE,x,y,d,11*sc,-4*sc,max(1,2*sc));_dot(s,ABYSS,x,y,d,12*sc,-4*sc,max(1,sc))
+
+
+def _resonance_bell(s,x,y,d,r):
+    """A flared bell of compressed water with a visible clapper and rim."""
+    outer=[(-.52*r,-.72*r),(0,-1.02*r),(.52*r,-.72*r),
+           (.46*r,-.12*r),(.72*r,.39*r),(.94*r,.66*r),
+           (.9*r,.82*r),(-.9*r,.82*r),(-.94*r,.66*r),
+           (-.72*r,.39*r),(-.46*r,-.12*r)]
+    inner=[(-.35*r,-.62*r),(0,-.83*r),(.35*r,-.62*r),
+           (.31*r,-.12*r),(.54*r,.34*r),(.72*r,.57*r),
+           (-.72*r,.57*r),(-.54*r,.34*r),(-.31*r,-.12*r)]
+    _poly(s,ABYSS,x,y,d,outer)
+    _poly(s,COLOR,x,y,d,inner)
+    _line(s,FOAM,x,y,d,[(-.35*r,-.58*r),(0,-.77*r),(.28*r,-.58*r),(.25*r,-.22*r)],max(1,round(r*.08)))
+    _line(s,FOAM,x,y,d,[(-.82*r,.72*r),(.82*r,.72*r)],max(2,round(r*.12)))
+    _line(s,DEEP,x,y,d,[(0,.18*r),(0,.74*r)],max(1,round(r*.09)))
+    _dot(s,GOLD,x,y,d,0,.74*r,max(1,r*.13))
+
+
+def _campaign_charge(s,x,y,d,u,n):
+    p=max(0.,min(1.,u));pulse=sin(pi*p);r=7+12*p
+    if n==1:  # Fish rises through a small curl of water.
+        for j in range(3):
+            rr=(13+5*j)*p
+            pg.draw.arc(s,(DEEP,COLOR,FOAM)[j],(x-rr,y-rr*.45,2*rr,rr*.9),pi*.08,pi*.92,2+j)
+        _fish_mark(s,x,y-8*p,d,.34+.12*p,p)
+    elif n==2:  # A rotating wheel builds from its hub.
+        pg.draw.circle(s,DEEP,(x,y),round(r+3),3);pg.draw.circle(s,COLOR,(x,y),round(r),2)
+        for j in range(6):
+            a=tau*j/6-p*d
+            _line(s,FOAM,x,y,d,[(cos(a)*3,sin(a)*3),(cos(a)*r,sin(a)*r)],2)
+        pg.draw.circle(s,WHITE,(x,y),2+round(2*p))
+    elif n==5:  # Three bubbles spiral into the prison.
+        for j in range(3):
+            a=tau*j/3+p*2*d;dx=cos(a)*r*.75;dy=sin(a)*r*.45
+            pg.draw.circle(s,DEEP,(round(x+dx),round(y+dy)),max(2,round(4+2*p)))
+            pg.draw.circle(s,FOAM,(round(x+dx-1),round(y+dy-1)),max(1,round(2*p)))
+    elif n==7:  # Wave crest gathers into a breaking hook.
+        _poly(s,DEEP,x,y,d,[(-r,8),( -r*.6,1),(-r*.2,-8),(r*.25,-15),(r,-11),(r*.62,-5),(r*.22,-7),(r*.05,-2),(r*.45,5),(r,10)])
+        _line(s,WHITE,x,y,d,[(-r*.32,-4),(0,-11),(r*.39,-11)],max(1,round(2+2*p)))
+    elif n==8:  # A broad whale-tail marker and submerged shoulder.
+        _poly(s,DEEP,x,y,d,[(-r,5),(-r*.2,1),(0,-5),(r*.2,1),(r,5),(r*.33,4),(r*.08,-1),(0,0),(-r*.08,-1),(-r*.33,4)])
+        pg.draw.ellipse(s,COLOR,(round(x-r*.75),round(y+2),round(1.5*r),max(2,round(r*.42))),2)
+    elif n==13:  # Pearl hops above a rippling ring.
+        pg.draw.ellipse(s,COLOR,(round(x-r),round(y+6),round(2*r),max(2,round(r*.38))),2)
+        pg.draw.circle(s,DEEP,(x,y-round(8+7*p)),round(4+3*p))
+        pg.draw.circle(s,WHITE,(x-round(1+p),y-round(9+7*p)),max(1,round(2*p)))
+    elif n==16:  # A bell-shaped water body gathers a clapper and side echoes.
+        bell=9+13*p
+        _resonance_bell(s,x,y-4*p,d,bell)
+        for side in (-1,1):
+            _line(s,FOAM,x,y,d,[(side*bell*.95,-bell*.18),(side*bell*1.25,0),(side*bell*.95,bell*.18)],max(1,round(2+2*p)))
+    elif n==18:  # Three heads emerge at staggered heights.
+        for j in range(3):
+            dx=(j-1)*r*.75;dy=-3-5*p+abs(j-1)*3
+            _fish_mark(s,x+round(dx),y+round(dy),d,.27+.08*p,p+j*.19)
+
+
+def _campaign_travel(s,origin,x,d,u,n,w):
+    v=max(0.,min(1.,u));tail=1-v;weight=1+.06*min(2,w)
+    front=origin+(x-origin)*v
+    if n==1:  # Koi flight wake: tall arc, foam curls, and fish-shaped point.
+        px=front;py=171-37*sin(pi*v)
+        span=(25+24*sin(pi*v))*weight
+        for j in range(3):
+            pts=[]
+            for k in range(18):
+                q=k/17;a=pi*(.08+.84*q)
+                pts.append((px-d*(span*(.2+q*.92)),py+10+span*.55*sin(a)+j*3))
+            fx.sweep(s,(ABYSS,DEEP,COLOR,FOAM),pts,max(1,7-j*2))
+        _fish_mark(s,px,py,d,.67+.16*sin(pi*v),v)
+        for j in range(5):_dot(s,WHITE,px,py,d,-21-j*7,9+sin(v*8+j)*4,2+j%2)
+    elif n==2:  # Rotating toothed waterwheel rolls from caster to target.
+        px=front;py=171;r=(18+5*tail)*weight;angle=-d*v*tau*1.3
+        pts=[]
+        for j in range(20):
+            a=angle+j*tau/20;rr=r*(1. if j%2==0 else .78)
+            pts.append((cos(a)*rr,sin(a)*rr))
+        _poly(s,ABYSS,px,py,d,pts);_poly(s,COLOR,px,py,d,pts,3)
+        pg.draw.circle(s,DEEP,(round(px),round(py)),round(r*.56))
+        pg.draw.circle(s,FOAM,(round(px),round(py)),round(r*.43),2)
+        for j in range(8):
+            a=angle+j*tau/8
+            _line(s,WHITE,px,py,d,[(cos(a)*r*.12,sin(a)*r*.12),(cos(a)*r*.52,sin(a)*r*.52)],2)
+        pg.draw.circle(s,GOLD,(round(px),round(py)),max(2,round(r*.13)))
+        for side in (-1,1):
+            pg.draw.arc(s,COLOR,(round(px-r*1.3),round(190-r*.28),round(r*2.6),round(r*.56)),pi if side<0 else 0,pi*2 if side<0 else pi,3)
+    elif n==5:  # Bubble prison grows around the aim point, then locks shut.
+        px=x;py=169;r=(8+32*v)*weight;settle=1-.2*v
+        pg.draw.ellipse(s,ABYSS,(round(px-r),round(py-r*.76),round(2*r),round(1.52*r)))
+        pg.draw.ellipse(s,DEEP,(round(px-r*.82),round(py-r*.66),round(1.64*r),round(1.31*r)))
+        pg.draw.ellipse(s,COLOR,(round(px-r),round(py-r*.76),round(2*r),round(1.52*r)),max(2,round(4*tail+2)))
+        pg.draw.arc(s,FOAM,(round(px-r*.73),round(py-r*.6),round(1.46*r),round(1.2*r)),pi*1.05,pi*1.88,3)
+        for j in range(6):
+            a=tau*j/6+v*tau*.35*d;bx=px+cos(a)*r*.83;by=py+sin(a)*r*.63
+            pg.draw.circle(s,FOAM,(round(bx),round(by)),max(2,round(3+tail*3)))
+            pg.draw.circle(s,WHITE,(round(bx-1),round(by-2)),max(1,round(1+tail)))
+        for j in range(3):
+            bx=px-d*(r*.45+j*7);by=py-r*(1.15+j*.16)
+            pg.draw.circle(s,COLOR,(round(bx),round(by)),max(2,round(3-j*.5)))
+    elif n==7:  # Shorebreaker is a thick curling wall, not a ribbon.
+        px=front;reach=(49+14*tail)*weight;rise=(59+12*tail)*weight;curl=7*sin(v*tau)
+        shape=[(-reach,18),(-reach*.87,-2),(-reach*.62,-rise*.52),(-reach*.29,-rise*.88),(reach*.02,-rise),(reach*.3,-rise*.88),(reach*.55,-rise*.64),(reach*.31,-rise*.62),(reach*.16,-rise*.75),(reach*.05,-rise*.52),(reach*.22,-rise*.34),(reach*.55,-rise*.2),(reach,10)]
+        _poly(s,ABYSS,px,197,d,shape)
+        inner=[(dx*.82,dy*.86+3) for dx,dy in shape]
+        _poly(s,COLOR,px,196,d,inner)
+        _poly(s,DEEP,px,197,d,[(-reach*.84,8),(-reach*.62,-rise*.48),(-reach*.28,-rise*.79),(reach*.02,-rise*.84),(reach*.24,-rise*.69),(reach*.08,-rise*.5),(-reach*.15,-rise*.43),(-reach*.38,-rise*.18)])
+        _line(s,WHITE,px,197,d,[(-reach*.65,-rise*.55),(-reach*.28,-rise*.91),(0,-rise*.98),(reach*.24,-rise*.86),(reach*.42,-rise*.69)],max(3,round(6*tail)))
+        for j in range(7):
+            a=j/6;_dot(s,FOAM,px,197,d,-reach*.3+a*reach*.7,-rise*(.78-.22*a)+curl,2+j%3)
+    elif n==8:  # Whale-breach wake spreads as two broad shoulders around the beast.
+        px=front;span=(29+62*v)*weight;lift=(16+23*sin(pi*v))*weight
+        _poly(s,ABYSS,px,190,d,[(-span,10),(-span*.86,-lift*.22),(-span*.56,-lift*.8),(-span*.2,-lift),(0,-lift*.43),(span*.2,-lift),(span*.56,-lift*.8),(span*.86,-lift*.22),(span,10),(span*.64,2),(span*.34,-lift*.31),(0,-lift*.12),(-span*.34,-lift*.31),(-span*.64,2)])
+        _poly(s,COLOR,px,189,d,[(-span*.82,3),(-span*.55,-lift*.68),(-span*.2,-lift*.83),(0,-lift*.3),(span*.2,-lift*.83),(span*.55,-lift*.68),(span*.82,3),(span*.42,-lift*.12),(0,-lift*.03),(-span*.42,-lift*.12)])
+        for side in (-1,1):
+            _line(s,FOAM,px,189,d,[(0,-lift*.28),(side*span*.3,-lift*.76),(side*span*.62,-lift*.61),(side*span*.9,-lift*.08)],max(2,round(4*tail)))
+        pg.draw.ellipse(s,DEEP,(round(px-span*.35),193,round(span*.7),9),2)
+    elif n==13:  # Pearls bounce in staggered arcs above expanding pond rings.
+        px=front;ground=193;ripple=(13+51*v)*weight
+        pg.draw.ellipse(s,ABYSS,(round(px-ripple),round(ground-ripple*.18),round(2*ripple),round(ripple*.36)),max(2,round(5*tail)))
+        pg.draw.arc(s,FOAM,(round(px-ripple*.78),round(ground-ripple*.14),round(1.56*ripple),round(ripple*.28)),pi,pi*2,2)
+        for j in range(3):
+            phase=(v*2.2+j*.34)%1
+            bx=px+d*(j-1)*19;by=ground-10-42*abs(sin(pi*phase));rr=8-j
+            pg.draw.circle(s,ABYSS,(round(bx),round(by)),rr+2)
+            pg.draw.circle(s,COLOR,(round(bx),round(by)),rr)
+            pg.draw.circle(s,FOAM,(round(bx-2),round(by-3)),max(1,rr//2))
+            pg.draw.circle(s,WHITE,(round(bx-2),round(by-3)),max(1,rr//4))
+        for j in range(5):
+            bx=px-d*(j+1)*9;by=ground-24-7*sin(v*9+j)
+            pg.draw.circle(s,FOAM,(round(bx),round(by)),2+j%2)
+    elif n==16:  # A traveling resonant bell carries its clapper through the target lane.
+        px=origin+(x-origin)*v;py=169;bell=(17+10*v)*weight
+        _resonance_bell(s,px,py,d,bell)
+        for side in (-1,1):
+            _line(s,FOAM,px,py,d,[(side*bell*.96,-bell*.26),(side*bell*1.3,0),(side*bell*.96,bell*.26)],max(2,round(4*(1-v))))
+        for j in range(4):
+            _dot(s,WHITE,px,py,d,-bell*(.4+j*.22),-bell*(.72+.08*(j%2)),max(1,2-j//2))
+    elif n==18:  # Three sea-serpents travel as braided, bobbing bodies with distinct heads.
+        for head in range(3):
+            phase=v*2.4+head*.32
+            lane=(head-1)*20
+            pts=[]
+            for j in range(19):
+                q=j/18;px=front-d*q*(37+10*head);py=169+lane+sin(q*tau*1.35-phase)*13
+                pts.append((px,py))
+            for j,(px,py) in enumerate(pts):
+                radius=(7-3*j/18)*weight
+                pg.draw.circle(s,ABYSS,(round(px),round(py)),round(radius+2))
+                pg.draw.circle(s,(DEEP,COLOR,FOAM)[head],(round(px),round(py)),max(2,round(radius)))
+                if j%3==0 and j>1:_dot(s,WHITE,px,py,1,-2,-radius*.5,1.5)
+            hx,hy=pts[0]
+            _poly(s,ABYSS,hx,hy,d,[(-5,-6),(5,-8),(15,-3),(21,0),(13,4),(3,6),(-4,3)])
+            _poly(s,(DEEP,COLOR,FOAM)[head],hx,hy,d,[(-3,-4),(6,-6),(15,-2),(19,0),(12,3),(2,4)])
+            _poly(s,WHITE,hx,hy,d,[(10,1),(18,1),(12,2)])
+            _dot(s,GOLD,hx,hy,d,7,-4,1.7);_dot(s,ABYSS,hx,hy,d,8,-4,1)
+            _poly(s,FOAM,hx,hy,d,[(-3,-5),(-9,-12),(0,-8),(3,-5)])
+            _poly(s,DEEP,hx,hy,d,[(-3,4),(-9,10),(1,7),(5,4)])
+
 
 def _splash(s,x,u,width,height):
     """A breaking fan with separate lips of foam and free-falling pearls."""
@@ -135,6 +334,9 @@ def _crown(s,x,t):
 
 
 def charge(s,x,y,d,u,n):
+    if n in CAMPAIGN_DESIGNS:
+        _campaign_charge(s,x,y,d,u,n)
+        return
     r=8+14*u
     for j in range(3):
         a=j*tau/3-u*4*d
@@ -145,6 +347,9 @@ def charge(s,x,y,d,u,n):
 
 def travel(s,origin,x,d,u,n,i,w):
     v=max(0.,min(1.,u)); tail=max(0,1-v)
+    if n in CAMPAIGN_DESIGNS:
+        _campaign_travel(s,origin,x,d,v,n,w)
+        return
     def ribbon(points,wide=8):
         pg.draw.lines(s,DEEP,False,points,wide+6)
         pg.draw.lines(s,COLOR,False,points,wide+2)
@@ -319,9 +524,86 @@ def seal(s,x,y,n,t,k,p):
             pg.draw.circle(s,FOAM,fx.polar(x,157,a,k*(28+i*4)),2+i%3,1)
 
 
+def _campaign_impact(s,x,d,t,w,n,k,reduced):
+    """Material-specific contact shapes share the existing 0.42s visual clock."""
+    fade=max(0.,k);power=1+.06*min(2,w);count=3 if reduced else 7
+    if n==1:  # The koi's dive throws a broad forked burst of spray.
+        spread=(24+38*fade)*power
+        _poly(s,ABYSS,x,194,d,[(-8,3),(spread*.28,-9),(spread,-21),(spread*.78,-5),(spread*1.14,0),(spread*.62,7),(spread,18),(spread*.27,8),(-8,5)])
+        _poly(s,COLOR,x,193,d,[(-5,2),(spread*.28,-8),(spread*.88,-17),(spread*.7,-3),(spread*.98,0),(spread*.53,6),(spread*.86,13),(spread*.22,6)])
+        for j in range(count):
+            dx=spread*(.22+j*.13);height=(13+((j*7)%19))*fade
+            _poly(s,FOAM,x,194,d,[(dx-3,0),(dx,height*-1),(dx+4,0)])
+    elif n==2:  # The waterwheel breaks into a rotating ring of heavy spokes.
+        radius=(15+28*fade)*power
+        pg.draw.ellipse(s,ABYSS,(round(x-radius),round(190-radius*.58),round(radius*2),round(radius*1.16)),max(3,round(7*fade)))
+        pg.draw.ellipse(s,FOAM,(round(x-radius*.76),round(190-radius*.44),round(radius*1.52),round(radius*.88)),max(1,round(2*fade)))
+        for j in range(count):
+            a=t*9+j*tau/count;inner=radius*.2;outer=radius*(.9 if j%2 else 1.2)
+            _line(s,COLOR,x,190,d,[(cos(a)*inner,sin(a)*inner*.55),(cos(a)*outer,sin(a)*outer*.55)],max(2,round(4*fade)))
+            _dot(s,WHITE,x,190,d,cos(a)*outer,sin(a)*outer*.55,2+fade)
+    elif n==5:  # The bubble prison implodes, releasing a ring of large bubbles.
+        radius=(14+31*fade)*power
+        pg.draw.ellipse(s,ABYSS,(round(x-radius),round(187-radius*.61),round(radius*2),round(radius*1.22)),max(3,round(8*fade)))
+        pg.draw.ellipse(s,COLOR,(round(x-radius*.72),round(187-radius*.4),round(radius*1.44),round(radius*.8)),max(2,round(4*fade)))
+        for j in range(count):
+            a=tau*j/count-t*5;bx=x+cos(a)*radius*1.1;by=187+sin(a)*radius*.62
+            r=3+2*fade
+            pg.draw.circle(s,DEEP,(round(bx),round(by)),round(r+2))
+            pg.draw.circle(s,FOAM,(round(bx),round(by)),round(r))
+            pg.draw.circle(s,WHITE,(round(bx-1),round(by-2)),max(1,round(r*.32)))
+    elif n==7:  # A flat breaker slams across the floor and fans outward.
+        span=(24+54*fade)*power;height=(11+22*fade)*power
+        _poly(s,ABYSS,x,198,d,[(-span,4),(-span*.78,-height*.25),(-span*.44,-height*.72),(0,-height),(span*.42,-height*.7),(span*.82,-height*.2),(span,4),(span*.55,1),(0,4),(-span*.52,2)])
+        _line(s,FOAM,x,198,d,[(-span*.72,-height*.31),(-span*.36,-height*.79),(0,-height*.94),(span*.42,-height*.68),(span*.73,-height*.22)],max(3,round(6*fade)))
+        for j in range(count):
+            dx=(j-(count-1)/2)*span*.27;dy=-height*(.3+.5*((j*5)%count)/count)
+            _poly(s,WHITE,x,198,d,[(dx-2,dy+5),(dx,dy-6),(dx+4,dy+3)])
+    elif n==8:  # Whale impact raises a tail-shaped crown between twin sea pillars.
+        span=(23+34*fade)*power;height=(20+26*fade)*power
+        _poly(s,ABYSS,x,197,d,[(-span,4),(-span*.72,-height*.68),(-span*.5,-height*.24),(-span*.16,-height),(0,-height*.35),(span*.16,-height),(span*.5,-height*.24),(span*.72,-height*.68),(span,4),(span*.58,0),(span*.31,-height*.22),(0,-height*.07),(-span*.31,-height*.22),(-span*.58,0)])
+        _poly(s,COLOR,x,196,d,[(-span*.8,3),(-span*.49,-height*.52),(-span*.14,-height*.79),(0,-height*.25),(span*.14,-height*.79),(span*.49,-height*.52),(span*.8,3),(span*.4,-height*.1),(0,0),(-span*.4,-height*.1)])
+        for side in (-1,1):
+            px=x+side*span*.7;_poly(s,FOAM,px,198,d,[(-4,0),(-7,-height*.8),(0,-height),(8,-height*.63),(5,0)])
+    elif n==13:  # Pearls skip away while their pond rings widen underfoot.
+        radius=(13+35*fade)*power
+        for j in range(2 if reduced else 3):
+            rr=radius*(1-j*.23)
+            pg.draw.ellipse(s,ABYSS,(round(x-rr),round(194-rr*.2),round(rr*2),round(rr*.4)),max(2,round(5*fade)))
+            pg.draw.arc(s,FOAM,(round(x-rr*.78),round(194-rr*.12),round(rr*1.56),round(rr*.24)),pi,pi*2,2)
+        for j in range(count):
+            side=-1 if j%2 else 1;px=x+side*(8+(j//2)*12)*power
+            py=190-(11+(j*9)%24)*fade;rr=3+(j%3)
+            pg.draw.circle(s,ABYSS,(round(px),round(py)),rr+2)
+            pg.draw.circle(s,(COLOR,FOAM,WHITE)[j%3],(round(px),round(py)),rr)
+            pg.draw.circle(s,WHITE,(round(px-1),round(py-1)),max(1,rr//3))
+    elif n==16:  # The bell body rings outward; full effects add more scattered droplets.
+        radius=(19+24*fade)*power;cy=180
+        pg.draw.ellipse(s,ABYSS,(round(x-radius*1.55),round(cy-radius*1.25),round(radius*3.1),round(radius*2.5)),max(3,round(6*fade)))
+        _resonance_bell(s,x,cy,d,radius)
+        for j in range(count):
+            a=tau*j/count-t*.6;px=x+cos(a)*radius*1.55;py=cy+sin(a)*radius*1.2
+            _poly(s,FOAM,px,py,d,[(-2,-4),(0,-8),(3,-3),(1,4),(-1,3)])
+    elif n==18:  # Three dragon heads snap forward from braided water coils.
+        for head in range(3 if reduced else 5):
+            side=(head-1) if count==3 else (head-2)
+            cx=x+d*(8+head*5)*fade;cy=176+side*10*fade
+            r=(9+15*fade)*power
+            for j in range(8 if reduced else 13):
+                q=j/(7 if reduced else 12);bx=cx-d*q*r*1.6;by=cy+sin(q*tau*1.4+t*8+head)*r*.55
+                pg.draw.circle(s,ABYSS,(round(bx),round(by)),max(2,round((5-2*q)*fade+2)))
+                pg.draw.circle(s,(DEEP,COLOR,FOAM)[head%3],(round(bx),round(by)),max(1,round((4-2*q)*fade+1)))
+            _poly(s,ABYSS,cx,cy,d,[(-4,-5),(5,-7),(13,-3),(18,0),(10,4),(1,5),(-4,3)])
+            _poly(s,(DEEP,COLOR,FOAM)[head%3],cx,cy,d,[(-2,-3),(6,-5),(13,-2),(16,0),(9,2),(1,3)])
+            _dot(s,WHITE,cx,cy,d,7,-3,1.5)
+
+
 def impact(s,x,d,t,w,n,reduced):
     # Small fans jet forward, then fall. Keep the main silhouette open.
     k=max(0,1-t/.42)
+    if n in CAMPAIGN_DESIGNS:
+        _campaign_impact(s,x,d,t,w,n,k,reduced)
+        return
     for j in range(5+w):
         a=(j*37+n*13)%61
         r=(9+a)*k
