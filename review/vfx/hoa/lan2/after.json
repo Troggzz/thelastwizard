@@ -1,1 +1,1 @@
-{"size": [960, 540], "frames": 440, "fps": 374.61, "p95_ms": 4.85}
+{"size": [960, 540], "samples": 440, "measurement": "two Game.update(1/120) calls plus Game.render; display present excluded", "update_render_fps": 323.65, "update_render_p95_ms": 6.49}

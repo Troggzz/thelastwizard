@@ -1,0 +1,58 @@
+{
+  "EARTH_01": [
+    12,
+    "7299cb7b4fc831ab9463211a71a231fc6dfa617018ffd796745c0a307486bc26"
+  ],
+  "EARTH_02": [
+    27,
+    "62f1b213a58fe88e95c9a5af5ab391b41031f0250080d5b8fb7479d319d86715"
+  ],
+  "EARTH_03": [
+    25,
+    "532fa19d5c67a9000e4c8aa7aa81320758589fa0bf5c3d4d41d6726b2b2d7835"
+  ],
+  "SOUL": [
+    10,
+    "54d06df7b71193ecbede9d06dca1b31704e2fdaaa1a507e10e47093f2b2e1d10"
+  ],
+  "SWORDS": [
+    52,
+    "cc50a7583f7554b1e7782ffd3843145c702ffc0b13ba1196bdd4a76cefbd94fd"
+  ],
+  "EARTH_04": [
+    18,
+    "3406d368e5dceb87277bdcefdc338c3a53770a833328c5dd15b845c24b3431cd"
+  ],
+  "EARTH_08": [
+    19,
+    "2ae63058aa8fe78d6411426ed5c44ad3d71051988998b6a685d4b0d5eb538cdd"
+  ],
+  "EARTH_14": [
+    35,
+    "9a036a6f0a928b05519f09b22f957a4a29fe66fd9a3940896a8082a69c04d176"
+  ],
+  "EARTH_16": [
+    55,
+    "33b97df4a3988ce49b4a77f36f507bf48eae8c3e47a1f536cf69edf264a3a421"
+  ],
+  "EARTH_19": [
+    27,
+    "c28058752d671c1a7b7e5b07baeeb4012c6c7a3c9f1d8b64fd30fbf496f22ac2"
+  ],
+  "EARTH_22": [
+    42,
+    "01c749b07a853f7b6df33f93772eb6cc5e0727b7e625d097549719a53fd0f73b"
+  ],
+  "EARTH_23": [
+    31,
+    "91eb8321591020a4e54142f514fcbde6d6104963babb825bbcfc7c2783b8312e"
+  ],
+  "EARTH_24": [
+    49,
+    "42a2bcf5d6642f92323c7f90b892161a6918bb4f143e9748d7001b194526bdc5"
+  ],
+  "EARTH_27": [
+    58,
+    "d8c23ea49d29d9e9eb37624e433e4ff67eda07ca5833ad24e67bc3a6666e0295"
+  ]
+}

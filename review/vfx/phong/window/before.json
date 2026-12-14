@@ -1,0 +1,50 @@
+{
+  "WIND_01": [
+    11,
+    "2f36f7b1ed83a486f3e1b0566e90f49e57a2ecfee47a3694d4ca2b2b16f48700"
+  ],
+  "WIND_08": [
+    13,
+    "09ac3609cf0e819697a736e54959c784a3a992a339552e43365280ab1b2a2b00"
+  ],
+  "WIND_10": [
+    40,
+    "3f2cf0ec0700e2519fa6193f2c8405e63b928a67e67951161a82eb88460b0b38"
+  ],
+  "SOUL": [
+    10,
+    "54d06df7b71193ecbede9d06dca1b31704e2fdaaa1a507e10e47093f2b2e1d10"
+  ],
+  "SWORDS": [
+    52,
+    "cc50a7583f7554b1e7782ffd3843145c702ffc0b13ba1196bdd4a76cefbd94fd"
+  ],
+  "WIND_12": [
+    35,
+    "87a436beab6beef94d7c091c22f3e6aff756d1e5896d240096c20df4dac78901"
+  ],
+  "WIND_18": [
+    38,
+    "0575e523f634202fa96118e9c706aeff31a73b31a43c6f814bf6f975819206f7"
+  ],
+  "WIND_19": [
+    23,
+    "64117e9ae6fee52b78be5f52c47b4cb2a8ba3ad548cc20fb8a436d9333e47f5b"
+  ],
+  "WIND_21": [
+    42,
+    "72d554e83a5c72b32453f249a46139b3c01da3dc7bfb2449951df1356171191e"
+  ],
+  "WIND_22": [
+    36,
+    "ad75afc423e436ceb16c1611fd1f2b67e1778890b4b5897c419d49ad531629b3"
+  ],
+  "WIND_23": [
+    26,
+    "aadc918d16ec5f93166430b0d1bbc9f7f73b1c845e3d31d62a4520246801e777"
+  ],
+  "WIND_27": [
+    49,
+    "7b0557604e641fcba4b688d135704817cb805713a7e53a4ed077057d3f19f75b"
+  ]
+}
