@@ -14,12 +14,12 @@ def _claw(s, dt, p, alpha):
         if not end:
             continue
         tail = _sat((dt-.035)/.26)**.76
-        x0 = 111+j*33
+        x0 = 105+j*26
         def point(u):
-            return x0 + 108*u - 20*sin(pi*u), 49+abs(j)*16+(150-abs(j)*16)*u
+            return x0 + 108*u - 20*sin(pi*u), 74+abs(j)*13+(125-abs(j)*13)*u
         edge = [point(tail+(end-tail)*i/10) for i in range(11)]
         if tail < end:
-            for width, c in ((8,(85,29,54)),(6,(255,125,17)),(3.5,(255,228,54)),(1.4,(255,255,199))):
+            for width, c in ((7,(53,22,41)),(4,(198,67,12)),(2,(255,159,31)),(.8,(255,227,125))):
                 side = [width*(1-p)**.6*(.14+sin(pi*i/10)**.63) for i in range(11)]
                 pygame.draw.polygon(s,(*c,alpha),[(x+r,y-.48*r) for (x,y),r in zip(edge,side)]+
                                     [(x-r,y+.48*r) for (x,y),r in reversed(list(zip(edge,side)))])
@@ -29,10 +29,10 @@ def _claw(s, dt, p, alpha):
         tip = x + 46*(1-(1-p)**5)
         pygame.draw.polygon(s,(56,24,35,alpha),[(x-18,186),(x+5,196),(tip,202),(x,205)])
         pygame.draw.lines(s,(255,196,39,alpha),False,[(x-16,183),(x,201),(tip,202)],2)
-        if p < .66:
+        if p < .46 and j != 0:
             flicker = 5*sin(j*8+int(dt*27))
             bolt=[(x,199),(x+15,174),(x+9,173),(x+33+flicker,138),(x+29,152),(x+50,122+flicker)]
-            for width,c in ((4,(221,97,12)),(2,(255,210,33)),(1,(255,255,201))):
+            for width,c in ((4,(105,47,28)),(2,(226,128,20)),(1,(255,217,111))):
                 pygame.draw.lines(s,(*c,alpha),False,bolt,width)
 
 
@@ -40,7 +40,7 @@ def _ice(s, dt, p, alpha):
     # Frost teeth lean in from opposing banks. The near face splits in two.
     rise = _sat((dt+.21)/.21)**2
     for sign in (-1,1):
-        for j,(height,base) in enumerate(((81,50),(111,74),(59,92))):
+        for j,(height,base) in enumerate(((56,48),(82,69),(38,82))):
             x=200+sign*(base+18*(1-rise))
             h=height*(.77*rise+.23*min(1,p*9))*(1-_sat((p-.52)*2.08)**2)
             skew=sign*(20-51*rise-(j==1)*9)
@@ -52,7 +52,7 @@ def _ice(s, dt, p, alpha):
             pygame.draw.polygon(s,(24,64,154,alpha),[left,back,tip,shoulder,right] if sign>0 else [right,back,tip,shoulder,left])
             pygame.draw.polygon(s,(64,163,243,alpha),[(x+sign*12,201),shoulder,tip,joint])
             pygame.draw.polygon(s,(151,233,255,alpha),[joint,tip,back])
-            pygame.draw.lines(s,(211,255,255,alpha),False,[back,tip,shoulder],2)
+            pygame.draw.lines(s,(148,223,255,alpha),False,[back,tip,shoulder],1)
             pygame.draw.line(s,(110,226,255,alpha),joint,(x+sign*4,200),2)
             if dt>=0:
                 u=200+sign*(base+32*p)
@@ -67,9 +67,9 @@ def _fire(s, dt, p, alpha):
         for j in range(6):
             base = 200+sign*(12+j*4)
             y = 190-j*4
-            x = 200+sign*(36+spread*(70+6*j))
-            v = 184-(28+18*j)*spread-28*p
-            for width,c in ((13,(120,17,40)),(10,(240,46,15)),(6,(255,129,20)),(2,(255,232,88))):
+            x = 200+sign*(27+spread*(54+7*j))
+            v = 193-(13+13*j)*spread-30*p-6*sin(j*2.4+p*9)
+            for width,c in ((10,(87,16,36)),(7,(192,37,18)),(4,(254,91,22)),(1,(255,181,53))):
                 r=width*spread*(1-p**2)
                 mid=base+(x-base)*.66
                 yy=y+(v-y)*.54+8
@@ -100,7 +100,7 @@ def _wave(s, dt, p, alpha):
     pygame.draw.polygon(s,(14,63,137,alpha),crest)
     pygame.draw.lines(s,(32,152,214,alpha),False,crest[:23],12)
     pygame.draw.lines(s,(67,214,246,alpha),False,crest[:27],7)
-    pygame.draw.lines(s,(199,255,255,alpha),False,crest[:32],3)
+    pygame.draw.lines(s,(137,229,246,alpha),False,crest[:32],1)
     for i,(u,v) in enumerate(rim[3:27]):
         if i%3==0:
             pygame.draw.circle(s,(206,255,255,alpha),(round(u),round(v)),3+i%4)
@@ -123,7 +123,7 @@ def draw(s,school,t,beat,hit):
     if not mark or dt < -.22 or dt >= .46 or (not hit and dt >= 0):
         return
     p = _sat(dt/.46)
-    alpha = round(255*_sat((dt+.22)/.22)**1.35*(1-_sat((p-.48)/.52)))
+    alpha = round(224*_sat((dt+.22)/.22)**1.35*(1-_sat((p-.26)/.74)))
     if alpha:
         mark(s,dt,p,alpha)
 

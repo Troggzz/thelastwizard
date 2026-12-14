@@ -126,20 +126,19 @@ def _frame(key, frame, mirror):
                 if frame < 5:
                     streak((255,123,42),x-side*w,y+w,-x*.42,-y*.6,1.4,_HOT)
     elif key == 'DRAGON':
-        # Raking talons with frosted back edges. The gouges peel forwards.
-        for i in range(3):
-            outer, inner = [], []
-            for n in range(17):
-                u = burst*.58 + (1-burst*.58)*n/16
-                x = -27 + i*10 + 57*u + 18*t - 27*u*u
-                y = -38 + i*3 + (68-i*4)*u
-                w = 6 * sin(n*tau/32) * fade
-                outer.append(at(x,y))
-                inner.append(at(x-w,y+w*.42))
-            pygame.draw.polygon(canvas,(48,169,205),outer+inner[::-1])
-            pygame.draw.lines(canvas,_ICE,False,outer,2)
-            pygame.draw.lines(canvas,(12,70,116),False,inner)
-            streak((168,249,255), 14+i*9+18*t, -9+i*11, 18*fade, 9*fade, 1.3)
+        # The jaw stays in view. Branching current escapes along the floor.
+        for side in (-1, 1):
+            reach = side*(.52+.48*burst)
+            path = [at(reach*x, y) for x,y in
+                    ((2,6),(14,9),(26,6),(22,10),(42,8),(58,2))]
+            pygame.draw.lines(canvas,(14,39,81),False,path,4)
+            pygame.draw.lines(canvas,(48,176,211),False,path,2)
+            if frame < 5:
+                pygame.draw.lines(canvas,(162,244,247),False,path[:4])
+            for i in range(3):
+                x = reach*(18+i*15)
+                y = 7-(8+i*6)*4*t*(1-t)
+                streak((35,127,173), x,y,side*(8+i)*fade,-(13-i*4)*fade,2*fade,(117,229,239))
     elif key == 'CHAINS':
         # A pair of opposed iron jaws slam in, leaving small brass filings.
         for side in (-1,1):
@@ -150,7 +149,7 @@ def _frame(key, frame, mirror):
             for i in (-1,1):
                 streak(_HOT,x+side*burst*17,i*(8+burst*9),15*side*fade,12*i*fade,2*fade)
                 streak((252,152,53),x+side*burst*23,i*6,14*side*fade,2*i,1)
-    if frame < 2 and key not in ('J', 'SWORDS'):
+    if frame < 2 and key not in ('J', 'SWORDS', 'DRAGON'):
         streak(_HOT, -9,-2, 22,4, 2)
         streak(_HOT, -2,7, 4,-17, 2)
     bounds = canvas.get_bounding_rect()

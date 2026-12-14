@@ -43,46 +43,79 @@ def _ribbon(s, points, width, color):
 
 
 def _phoenix(s, x, ground, t):
-    rise = _sat((t-.56)/.63)
-    dive = _sat(t/.55)**2.5
-    x += round(-53*(1-dive)+82*rise**2)
-    y = ground-99+round(72*dive-131*rise**2)
-    fire, amber, sun = (250,53,27), (255,150,17), (255,248,143)
-    _light(s, x, y, (255,65,5), 84)
-    # Streamers turn over the shoulders during the dive, then trail below the bird.
+    # The folded primaries overtake the shoulders on the downstroke. The wings
+    # flare at the same instant the beak hits, then carry the body back up.
+    dive = _sat(t/.55)**3
+    rise = _sat((t-.59)/.67)
+    fold = _sat((t-.24)/.26)**2
+    flare = _ease((t-.50)/.13)
+    spread = .45 + .48*_ease(t/.18) - .53*fold + .55*flare
+    spread *= 1-.23*sin(pi*rise)**2
+    x += round(-59*(1-dive)+66*rise**1.6)
+    y = ground - 103 + 78*dive - 131*rise**1.6 - 9*sin(pi*_sat(t/.55))
+    ink, wine, red = (55,12,37), (118,20,48), (202,35,35)
+    fire, amber, sun = (248,76,23), (255,158,25), (255,221,95)
+    # Three tail plumes turn under the bird, each with its own tip inertia.
     for k in (-1, 0, 1):
-        trail = [(x + k*22*u + 11*u*sin(u*7-t*10) - 24*rise*u,
-                  y + (144*rise-75)*u + 6*k*u) for u in [i/16 for i in range(17)]]
-        _ribbon(s, trail, 6, (188,17,51))
-        _ribbon(s, trail, 3, amber)
-        _ribbon(s, trail, 1, sun)
-    spread = .25+.75*_ease(t/.32)
+        trail = [(x + k*26*u + 13*u*sin(u*7-t*10+k*.4) - (14+51*rise)*u,
+                  y-5 + (151*rise-70+9*k)*u - 11*sin(u*pi)) for u in [i/16 for i in range(17)]]
+        _ribbon(s, trail, 6, ink)
+        _ribbon(s, trail, 5, red)
+        _ribbon(s, trail, 2, amber)
     for d in (-1,1):
         def wing(u, v):
-            return x + d*u*spread, y + v + (.19*sin(t*11)-.08)*u
-        # Three rows of primary and secondary feathers overlap along the elbow.
-        for layer in range(3):
-            for i in range(7):
-                u = 93 - i*6 - layer*15
-                v = -65 + i*13 - 6*layer + 5*sin(i*1.7+t*13)
-                root = wing(8+i, -3+i*2)
-                tip = wing(u, v)
-                shaft = [root, wing(u*.42,v*.29-8), wing(u*.8, v*.65+3), tip]
-                _ribbon(s, shaft, 9-layer*2, ((161,14,47), fire, amber)[layer])
-                _ribbon(s, shaft, 5-layer, (fire, amber, sun)[layer])
-                pg.draw.lines(s, (255,231,78), False, shaft[1:])
-        pg.draw.polygon(s, amber, [wing(2,14), wing(22,3), wing(39,-25),
-                                   wing(28,-17), wing(42,-39), wing(19,-28), wing(5,-12)])
-        pg.draw.polygon(s, sun, [wing(0,11),wing(23,-5),wing(29,-22),wing(17,-11),wing(24,-26),wing(0,-5)])
-    # Hooked gold beak, flame crest and a dark mask under the brow.
-    def p(color, pts):
-        pg.draw.polygon(s, color, [(x+u,y+v) for u,v in pts])
-    p((163,17,41), [(-12,-22),(0,-12),(-6,-34),(6,-20),(12,-27),(9,-12),(15,4),(8,26),(-10,5)])
-    p(amber, [(-9,-16),(2,-7),(0,-26),(9,-9),(13,4),(6,14),(-4,6)])
-    p((255,255,197), [(-5,-11),(5,-4),(8,-14),(11,6),(4,12),(-3,2)])
-    p((103,17,41), [(1,-2),(11,2),(7,6)])
-    p(sun, [(5,9),(14,5),(8,22)])
-    _star(s,x+7,y+2,2,(251,255,253))
+            lift = .18*cos(13*t-u*.012)-.44*fold+.57*flare-.31*sin(rise*2*pi)
+            return round(x+d*u*spread), round(y+v+lift*u+d*.06*u)
+
+        def shape(color, *pts):
+            pg.draw.polygon(s, color, [wing(*p) for p in pts])
+
+        # The first joint carries the leading edge. Feathers fan back from
+        # the wrist along two ranks, each divided by a dark gap at the tip.
+        shape(ink, (0,-8),(19,-21),(38,-31),(72,-39),(56,-3),(26,6),(12,12),(0,6))
+        shape(wine, (1,-7),(19,-19),(39,-30),(68,-38),(52,-6),(26,5),(10,10),(1,4))
+        for i in range(8):
+            a, b = 33-i*2.5, -23+3*i
+            h = -53+i*9.4 + 4*sin(t*16-i*.57)
+            u = 89 - i*3.7 - .62*i*i
+            curl = 9 + 2*sin(t*18-i)
+            shaft = [wing(a,b),wing(.62*u+.38*a, .60*h+.40*b+curl),wing(.84*u+.16*a,h+curl),wing(u,h)]
+            _ribbon(s, shaft, 8.2, ink)
+            _ribbon(s, shaft, 6.6, wine)
+            _ribbon(s, shaft, 5.1, red if i%3 else fire)
+            _ribbon(s, shaft, 2.3, fire if i%3 else amber)
+            pg.draw.lines(s, amber if i%3 else sun, False, shaft[1:])
+        for i in range(6):
+            a, b = 16-i*1.5, -15+i*3.4
+            u, v = 59-i*4.3, -36+i*8
+            shape(wine, (a,b-3),(u-13,v+3),(u,v),(u-9,v+11),(a,b+7))
+            shape(fire, (a,b-2),(u-15,v+5),(u-2,v+2),(u-9,v+8),(a,b+4))
+            shape(amber, (a,b),(u-15,v+7),(u-3,v+3),(u-11,v+8))
+        shape(ink, (1,-3),(18,-25),(41,-35),(29,-19),(36,-23),(22,-7),(12,5),(3,6))
+        shape(red, (2,-2),(19,-24),(38,-33),(23,-16),(32,-20),(18,-5),(11,3),(3,4))
+        shape(amber, (3,-1),(21,-24),(36,-31),(20,-15),(25,-16),(13,-5),(4,2))
+        shape(sun, (6,-4),(21,-23),(30,-28),(17,-15))
+    # A curved crest and a hooked beak in profile keep the head readable
+    # during the steep dive. The gold is reserved for the lit surfaces.
+    def p(color, *pts):
+        pg.draw.polygon(s, color, [(round(x+u),round(y+v)) for u,v in pts])
+    p(ink, (-13,-9),(-1,-18),(10,-13),(14,4),(9,14),(0,21),(-11,9))
+    p(red, (-11,-7),(0,-17),(9,-12),(12,3),(7,13),(0,17),(-9,8))
+    for i in range(3):
+        u = -24+i*11+4*sin(t*17+i)
+        v = -32-8*sin(i*2+t*6)
+        p(ink, (-12+i*5,1),(-17+i*6,-13),(u,v),(u+8,v+10),(3+i*3,-10),(7,6))
+        p(fire, (-9+i*5,0),(-14+i*6,-13),(u+1,v+2),(u+7,v+10),(2+i*3,-9),(6,5))
+        p(amber, (-9+i*5,-2),(u+3,v+6),(2+i*3,-8),(5,5))
+    p(ink, (-9,-6),(5,-10),(13,-5),(14,4),(11,14),(4,18),(-6,10),(-12,0))
+    p(amber, (-8,-5),(4,-9),(12,-5),(13,4),(8,13),(4,15),(-4,8),(-10,0))
+    p(sun, (-6,-4),(6,-7),(12,-3),(10,2),(6,9),(0,5))
+    p(wine, (-11,-8),(6,0),(13,-3),(9,6),(2,5))
+    p(ink, (0,-1),(9,2),(5,5))
+    p((255,248,183), (3,1),(8,2),(5,3))
+    p(ink, (5,10),(13,6),(17,9),(15,17),(8,23),(10,16),(6,14))
+    p(amber, (6,10),(13,7),(15,10),(14,16),(10,19),(12,14))
+    p(sun, (7,10),(13,8),(15,11),(12,12))
 
 
 def _eclipse(s, x, ground, t):
@@ -204,7 +237,8 @@ def draw(surface, key, x, y, age, facing):
     paint, color = _SPELLS[key]
     s = pg.Surface((321, 228),pg.SRCALPHA)
     cx, ground = 160, 204
-    paint(s, cx, ground, age)
+    if key != 'PHOENIX':
+        paint(s, cx, ground, age)
     age_impact = age-.55
     if age_impact>=0:
         if age_impact < .29:
@@ -223,6 +257,8 @@ def draw(surface, key, x, y, age, facing):
                 _star(s,*pos,round(4*(1-u)),(255,244,205))
             else:
                 pg.draw.line(s,color,pos,(pos[0]-dx*.05,pos[1]+6-12*u),2 if i%3 else 1)
+    if key == 'PHOENIX':
+        paint(s, cx, ground, age)
     s.set_alpha(round(255*min(_sat(age/.14),_sat((1.4-age)/.37))))
     if facing<0:
         s = pg.transform.flip(s,True,False)

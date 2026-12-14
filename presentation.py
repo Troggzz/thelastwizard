@@ -427,7 +427,8 @@ class Presentation:
         image = pygame.transform.scale(image, (width, height))
         if compression > 0:
             tint = enemy.recoil[-1]
-            image.fill(tuple(round(v * .88 * compression) for v in tint), special_flags=pygame.BLEND_RGB_ADD)
+            # A short colour accent, with enough headroom for the lit armour.
+            image.fill(tuple(round(v * .28 * compression**2) for v in tint), special_flags=pygame.BLEND_RGB_ADD)
         return image, anchor - dx, foot_anchor + lift
 
     def tick(self, dt):

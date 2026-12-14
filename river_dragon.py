@@ -7,12 +7,12 @@ STYLES = {
     'FIRE': ((96,27,40),(213,58,36),(255,155,55),(255,219,115),(255,248,160),'flame'),
     'ICE': ((29,63,119),(70,163,216),(182,244,255),(229,254,255),(62,255,240),'shard'),
     'STORM': ((54,34,119),(99,89,225),(176,186,255),(255,207,83),(255,247,133),'fork'),
-    'WATER': ((9,57,100),(17,143,178),(91,231,230),(188,252,246),(255,196,71),'fin'),
+    'WATER': ((8,40,86),(16,112,160),(64,211,210),(182,247,223),(255,167,36),'fin'),
     'WIND': ((14,83,85),(29,168,133),(148,255,184),(205,255,206),(249,253,111),'feather'),
     'EARTH': ((81,43,37),(149,86,48),(226,155,84),(255,218,143),(255,152,54),'plate'),
     'LIGHT': ((140,73,40),(228,156,50),(255,233,143),(255,255,228),(68,242,236),'crown'),
     'DARK': ((48,15,77),(95,39,148),(183,84,235),(255,116,198),(255,59,86),'hook'),
-    'STEAM': ((13,51,84),(20,132,153),(115,231,219),(255,190,98),(255,119,45),'cloud'),
+    'STEAM': ((49,23,51),(138,45,45),(251,107,38),(255,197,83),(97,249,238),'cloud'),
 }
 
 
@@ -24,24 +24,35 @@ def draw(s, school, t, beats, target=200, direction=1, scale=1., delay=0.):
     ink,white=(8,13,34),(248,255,229)
     start = (t-delay)/max(.15,beats[0]-delay)
     if start <= 0: return
-    rise = (1-(1-sat(start*1.46))**2)*(1-sat((t-beats[-1]-.17)/.56)**2)
-    if rise <= 0: return
-    strike = max(sat(1-abs(t-b+.025)/.22)**2 for b in beats)
-    charge = max(sat(1-abs(t-b+.22)/.25) for b in beats)
-    k,d = scale*rise**.7,direction
-    phase=t*(6 if kind in ('fin','cloud') else 9)+d*.8
-    length = 1.16 if kind in ('fin','feather') else .85 if kind=='plate' else 1
+    # A fixed-size animal breaks the surface snout first. The last bend only
+    # clears the water once the neck has risen. The jaw leads the follow-through.
+    def smooth(u):
+        u = sat(u)
+        return u*u*(3-2*u)
+
+    rise = 1-(1-sat(start*1.37))**2
+    dive = smooth((t-beats[-1]-.14)/.53)
+    if dive >= 1: return
+    def thrust(age):
+        return smooth((age+.155)/.165)*(1-smooth((age-.01)/.185))
+    strike = max(thrust(t-b) for b in beats)
+    charge = max(smooth((t-b+.34)/.14)*(1-smooth((t-b+.20)/.15)) for b in beats)
+    k,d = scale,direction
+    phase=t*(6 if kind in ('fin','cloud') else 9)+.8
+    length = 1.10 if kind in ('fin','feather') else .85 if kind=='plate' else 1
     base = target-d*scale*79
-    hx = base+d*k*(28-8*charge+10*strike)
-    height = 116 if kind=='plate' else 134 if kind in ('crown','feather') else 127
-    hy = 201-k*(height+5*charge-11*strike+4*sin(phase))
+    hx = base+d*k*(33-13*charge+16*strike-19*(1-rise)+29*dive)
+    height = 111 if kind=='plate' else 122 if kind in ('crown','feather') else 118
+    hy = 201+k*(74*(1-rise)-rise*(height+5*charge-15*strike+3*sin(phase))+191*dive)
     def poly(c,*pts): pygame.draw.polygon(s,c,pts)
     def line(c,w,*pts): pygame.draw.lines(s,c,False,pts,max(1,round(w*k)))
-    # A tapering ribbon follows a travelling S. Use local normals so the
-    # belly scales and fins turn smoothly through both bends.
+    # Arc the low coil toward the target and pull back through the shoulders.
+    # The vertical offset keeps the body in contact with the floor on a dive.
     def spine(u):
-        wave = length*(17*sin(2*pi*u)-34*sin(pi*u)) + 5*sin(pi*u)*sin(phase+5*u)
-        return base+(hx-base)*u+d*k*wave, 201+(hy-201)*u - 8*k*sin(pi*u)**2
+        bend = length*(26*sin(2*pi*u)-17*sin(pi*u))
+        bend += sin(pi*u)*(7*sin(phase+5*u)+11*strike*sin(4*u-2))
+        return (base+(hx-base)*u+d*k*bend,
+                hy+k*(1-u)*(height+11+5*charge-15*strike+3*sin(phase)))
     pts=[]
     for i in range(53):
         u=i/52
@@ -70,15 +81,24 @@ def draw(s, school, t, beats, target=200, direction=1, scale=1., delay=0.):
             tip=x-d*h,y-h*(1.5 if kind in ('shard','flame') else .85)
             poly(ink,p(i-3,-.6),tip,p(i+2,-.6))
             poly(gold if kind in ('flame','crown','fork') else rim,p(i-2,-.7),tip,p(i+1,-.7))
-    for a,b,c in [(-1.14,1.14,ink),(-.99,.97,deep),(-.89,.38,mid),(-.84,-.62,rim),(.48,.89,rim)]:
+    # A broken ridge, staggered scales and belly plates. Only the dorsal edges
+    # catch the light. Flat unlit gaps keep the side readable at native size.
+    for a,b,c in [(-1.13,1.13,ink),(-.99,.99,deep),(-.88,.19,mid),(.51,.9,rim)]:
         poly(c,*[p(i,a) for i in range(53)],*[p(i,b) for i in range(52,-1,-1)])
-    for i in range(3,52,2):
-        line(deep,1,p(i,.39),p(i-1,.69),p(i,.98))
-        for j in (-.61,-.18):
-            line(deep,1,p(i,j),p(i-1,j+.22),p(i,j+.43))
-            if i%4==3: line(rim,1,p(i,j),p(i-1,j+.18))
+    for i in range(3,52,3):
+        line(deep,1,p(i,.35),p(i-1,.68),p(i,.98))
+        if i%2:
+            line(gold,1,p(i-1,.58),p(i-1,.74),p(i,.84))
+        for j in range(2):
+            a = -.9+.52*j
+            z = i-j
+            poly(deep,p(z+1,a),p(z-1,a+.28),p(z,a+.57),p(z-2,a+.29))
+            if j==0 or i%2:
+                poly(rim if j==0 else mid,p(z+2,a),p(z-1,a+.19),p(z,a+.37),p(z,a+.22))
+        if kind=='cloud' and i%2:
+            line(gold,1,p(i-2,-.93),p(i,-1.02))
     # The head pitches into each breath. Antlers and whiskers trail the motion.
-    angle=.14+.34*strike-.18*charge
+    angle=.08+.42*strike-.19*charge-.38*(1-rise)+.36*dive
     ca,sa=cos(angle),sin(angle)
     muzzle = {'plate':.79, 'fin':1.20, 'feather':1.14, 'hook':.92}.get(kind,1.)
     brow = {'plate':1.26, 'flame':1.12, 'feather':.82}.get(kind,1.)
@@ -88,67 +108,110 @@ def draw(s, school, t, beats, target=200, direction=1, scale=1., delay=0.):
         return hx+d*k*(x*ca-y*sa),hy+k*(y*ca+x*sa)
     def shape(c,*a): poly(c,*(pt(*v) for v in a))
     def stroke(c,w,*a): line(c,w,*(pt(*v) for v in a))
-    for j in range(9):
-        y=-22+j*5
-        dx=-53-9*sin(phase+j*3)-(10 if kind=='feather' else 0)
-        tip=(dx,y*1.57+5*sin(phase+j))
-        shape(ink,(1,y*.65-6),(-31,y-6),tip,(-32,y+6),(-7,y+9))
-        shape(mid,(-7,y*.65-4),(-29,y-4),tip,(-28,y+2),(-5,y+7))
-        stroke(gold if kind=='flame' else rim,1.6,tip,(-29,y-4),(-6,y*.65))
-    for j in (1,0):
-        ox=15*j
-        horn={
-            'fork':[(0,-9),(-13,-30),(0,-28),(-16,-51),(-9,-47),(-26,-70)],
-            'hook':[(0,-9),(-16,-25),(-31,-47),(-19,-58),(-8,-56)],
-            'plate':[(0,-9),(-26,-21),(-47,-22),(-55,-35)],
-            'shard':[(0,-9),(-12,-36),(-17,-66)],
-            'crown':[(0,-9),(-3,-33),(6,-57)],
-            'flame':[(0,-9),(-21,-29),(-17,-41),(-33,-59)],
-            'fin':[(0,-9),(-15,-27),(-38,-40),(-50,-59)],
-            'feather':[(0,-9),(-25,-19),(-57,-30)],
-            'cloud':[(0,-9),(-12,-29),(-29,-38),(-37,-59)]}[kind]
-        horn=[(a+ox,b-j*5) for a,b in horn]
-        for i,(a,b) in enumerate(zip(horn,horn[1:])):
-            w=(12 if kind=='plate' else 8)*(1-i/len(horn))
-            stroke(ink,w+3,a,b)
-            stroke(gold,w,a,b)
-            stroke(white,1,(a[0]+1,a[1]),b)
-        if kind in ('cloud','fork','fin','crown'):
-            stroke(gold,3,horn[1],(ox-5,-44),(ox-10,-54))
-            stroke(gold,2,horn[-2],(ox-42,-40),(ox-53,-47))
+    # Locks share a root but break in different directions along the neck.
+    # A swept sail and one long crest distinguish the sea serpent from the
+    # forked antlers and fire-tipped beard of the steam spirit.
+    for j,(root,reach,tip) in enumerate(((-14,49,-35),(-9,63,-26),(-5,53,-13),
+                                       (0,69,-4),(4,56,8),(8,52,19),(11,39,32))):
+        flutter = 5*sin(phase+j*.9) + 6*strike
+        x,y = -reach-3*sin(phase*.72+j),tip+flutter
+        if kind=='fin':
+            x -= 7
+            y -= 6
+        elif kind=='cloud':
+            x += (11,2,9,7,13,11,10)[j]
+            y += (-8,-3,-4,-6,0,5,4)[j]
+        shape(ink,(-5,root-8),(-30,root-7),(x*.71,y-3),(x,y),
+              (x*.75,y+7),(-31,root+9),(-8,root+6))
+        shape(deep,(-9,root-6),(-27,root-6),(x*.73,y-1),(x+3,y),
+              (x*.68,y+6),(-23,root+6))
+        shape(mid,(-12,root-4),(-33,root-4),(x+3,y),(x*.66,y+5),(-32,root+1))
+        shape(gold if kind=='cloud' and j in (0,3,6) else rim,
+              (-17,root-3),(-32,root-5),(x+4,y),(-34,root-1))
+    if kind in ('fin','cloud'):
+        for j in (1,0):
+            offset = 16*j
+            def crest(c,*v):
+                shape(c,*[(x+offset,y-j*5) for x,y in v])
+            shade = (158,69,33) if kind=='cloud' else mid
+            if kind=='cloud':
+                crest(ink,(-4,-11),(-27,-24),(-37,-37),(-52,-45),(-60,-56),
+                      (-38,-44),(-36,-57),(-29,-40),(-20,-33),(-21,-48),(-13,-30),(5,-16))
+                crest(shade,(-5,-12),(-26,-25),(-36,-38),(-51,-46),(-57,-53),
+                      (-36,-42),(-35,-51),(-30,-39),(-18,-30),(-20,-42),(-14,-29),(3,-16))
+                crest(gold,(-6,-17),(-23,-28),(-33,-39),(-50,-47),(-55,-52),
+                      (-35,-41),(-35,-50),(-31,-39),(-17,-30),(-19,-41),(-15,-29),(1,-17))
+                crest(white,(-14,-25),(-33,-40),(-19,-31))
+            else:
+                crest(ink,(1,-10),(-17,-14),(-48,-34),(-65,-53),(-36,-39),(-32,-52),
+                      (-22,-35),(-12,-28),(-12,-40),(2,-18))
+                crest(deep,(0,-12),(-15,-15),(-47,-35),(-60,-49),(-35,-37),
+                      (-32,-48),(-23,-34),(-10,-25),(-11,-35),(0,-18))
+                crest(rim,(-4,-17),(-28,-29),(-44,-35),(-57,-47),(-33,-36),
+                      (-31,-44),(-24,-33),(-12,-24))
+                crest(gold,(-12,-24),(-33,-35),(-55,-46),(-32,-37),(-24,-34))
+    else:
+        for j in (1,0):
+            ox=15*j
+            horn={
+                'fork':[(0,-9),(-13,-30),(0,-28),(-16,-51),(-9,-47),(-26,-70)],
+                'hook':[(0,-9),(-16,-25),(-31,-47),(-19,-58),(-8,-56)],
+                'plate':[(0,-9),(-26,-21),(-47,-22),(-55,-35)],
+                'shard':[(0,-9),(-12,-36),(-17,-66)],
+                'crown':[(0,-9),(-3,-33),(6,-57)],
+                'flame':[(0,-9),(-21,-29),(-17,-41),(-33,-59)],
+                'feather':[(0,-9),(-25,-19),(-57,-30)]}[kind]
+            horn=[(a+ox,b-j*5) for a,b in horn]
+            for i,(a,b) in enumerate(zip(horn,horn[1:])):
+                w=(12 if kind=='plate' else 8)*(1-i/len(horn))
+                stroke(ink,w+3,a,b)
+                stroke(gold,w,a,b)
+                stroke(white,1,(a[0]+1,a[1]),b)
+            if kind in ('fork','crown'):
+                stroke(gold,3,horn[1],(ox-5,-44),(ox-10,-54))
+                stroke(gold,2,horn[-2],(ox-42,-40),(ox-53,-47))
     jaw=5+12*strike+5*charge
-    shape(ink,(-23,-12),(-5,-24),(13,-19),(25,-5),(44,-7),(51,-1),(49,9),(24,8),
-          (43,8+jaw),(47,5+jaw),(45,15+jaw),(21,20+jaw),(-12,15),(-24,7))
-    shape(deep,(-16,-12),(1,-21),(15,-14),(25,-2),(47,-4),(47,5),(17,4),(-10,11))
-    shape(mid,(-17,-11),(5,-18),(21,-4),(37,-3),(30,2),(10,0),(-11,9))
-    shape(rim,(-9,-17),(6,-20),(23,-5),(35,-4),(20,-2),(10,-9))
-    shape(ink,(-13,-13),(11,-9),(17,-5),(3,0),(-6,-4))
-    shape(eye,(-6,-9),(12,-6),(4,-3),(0,-4))
-    stroke(white,2,(-2,-8),(4,-6))
-    stroke(ink,1,(4,-8),(5,-3))
-    shape(white,(-24,-24),(-3,-16),(15,-10),(3,-10),(-15,-15))
-    shape(rim,(26,-3),(36,-9),(46,-8),(49,-2),(43,1),(36,-3))
-    stroke(ink,2,(39,-4),(45,-5))
-    shape((117,32,57),(5,5),(28,8),(36,10+jaw),(15,10+jaw))
-    shape(mid,(-11,9),(8,10),(26,14+jaw),(45,9+jaw),(40,15+jaw),(18,17+jaw))
-    stroke(rim,2,(4,11),(23,16+jaw),(41,13+jaw))
-    for i in range(5):
-        x=16+6*i
-        shape(white,(x,5),(x+4,5),(x+1,11+5*(i==4)))
-        shape(white,(x,12+jaw),(x+3,12+jaw),(x+3,8+jaw))
-    for i in range(4):
-        shape(deep,(-7,1+i*3),(-40+i*5,10+i*6),(-15,13+i*3),(3,7+i*3))
-        stroke(rim,1.5,(-38+i*5,10+i*6),(-15,5+i*3),(-6,2+i*3))
-    # Open whiskers run below the cheek and stream out behind the mane.
+    # Broad skull, recessed eye, hooked nose and a hinged, tusked lower jaw.
+    shape(ink,(-27,-12),(-12,-23),(4,-25),(15,-18),(23,-8),(32,-8),(39,-14),
+          (48,-11),(51,-3),(47,6),(29,6),(39,8+jaw),(46,4+jaw),(43,15+jaw),
+          (33,19+jaw),(20,20+jaw),(-13,17),(-27,6))
+    shape(deep,(-23,-11),(-12,-20),(4,-22),(20,-6),(35,-6),(43,-10),(48,-5),
+          (44,3),(23,4),(-2,11),(-18,7))
+    shape(mid,(-20,-11),(-9,-18),(5,-19),(19,-5),(34,-5),(22,1),(10,1),(-11,9))
+    shape(rim,(-9,-17),(6,-21),(22,-6),(35,-7),(21,-3),(11,-9))
+    shape(ink,(-15,-15),(9,-10),(17,-6),(3,0),(-8,-3))
+    shape(eye,(-9,-11),(10,-7),(4,-4),(-3,-5))
+    stroke(white,1.5,(-4,-9),(2,-7))
+    stroke(ink,1,(3,-9),(4,-4))
+    shape(ink,(-29,-25),(-5,-20),(15,-11),(18,-6),(3,-10),(-15,-13))
+    shape(gold,(-26,-23),(-5,-18),(14,-10),(1,-12),(-14,-15))
+    shape(rim,(22,-6),(33,-8),(39,-13),(46,-10),(49,-4),(42,0),(35,-4))
+    shape(ink,(35,-7),(40,-10),(46,-8),(40,-6))
+    shape((104,24,51),(3,5),(27,6),(35,10+jaw),(15,10+jaw))
+    shape((207,61,57),(9,8),(25,10+jaw),(35,11+jaw),(22,14+jaw))
+    shape(mid,(-11,9),(8,10),(25,14+jaw),(44,8+jaw),(40,15+jaw),(20,17+jaw))
+    stroke(rim,2,(4,11),(22,16+jaw),(39,13+jaw))
+    for x,h in ((12,5),(19,8),(25,5),(31,4),(39,12)):
+        shape(white,(x-2,4),(x+3,4),(x+2,6+h//2),(x-1,5+h))
+    for x,h in ((16,5),(24,6),(30,4),(37,9)):
+        shape(white,(x-2,12+jaw),(x+3,12+jaw),(x+2,12+jaw-h))
+    for i in range(3):
+        dx=-40+i*7+3*sin(phase+.8*i)
+        shape(ink,(-6,1+i*3),(dx,9+i*8),(-16,14+i*5),(5,6+i*3))
+        shape(mid,(-6,2+i*3),(dx+4,9+i*8),(-16,12+i*5),(1,6+i*3))
+        stroke(rim,1.5,(dx+5,9+i*8),(-16,6+i*4),(-6,3+i*3))
+    # Leading feeler clears the muzzle. The second trails the jaw, with a
+    # delayed ripple travelling down the length of each whisker.
     for j in (0,1):
         nodes=[]
-        for i in range(29):
-            u=i/28
-            x=40+7*sin(2*pi*u)-(93+16*j)*u**1.6
-            y=2+(24+j*8+jaw)*(1-(1-u)**7)+u*7*sin(phase+u*8+j)
+        for i in range(31):
+            u=i/30
+            x=42+15*sin(2*pi*u)*(1-u)-(88+17*j)*u**1.8
+            y=-2+(27+j*11+jaw)*(1-(1-u)**5)+u*10*sin(phase-8*u+2*j)
             nodes.append((x,y))
-        stroke(ink,3,*nodes)
-        stroke(gold,1.6,*nodes)
+        stroke(ink,3,*nodes[:-5])
+        stroke(gold,1.5,*nodes[:18])
+        stroke(gold,1,*nodes[17:])
     mouth=pt(37,8+jaw*.44)
     for b in beats:
         age=t-b
@@ -166,18 +229,51 @@ def draw(s, school, t, beats, target=200, direction=1, scale=1., delay=0.):
                     line(c,width,*bolt)
                 for side in (-1,1):
                     line(gold,2,bolt[3],jet(.62,side*w),jet(.65,side*w*.65),jet(1,side*w*1.5))
-            elif kind in ('feather','fin','cloud'):
+            elif kind in ('fin','cloud'):
+                # The nozzle seals just after the hit. Draw only the airborne
+                # portion during recovery so the stream can detach from the jaw.
+                if q < .01:
+                    continue
+                tail = smooth((age-.045)/.165)
+                heat = kind == 'cloud'
+                flow = (73,171,184) if heat else mid
+                foam = (179,244,229) if heat else gold
+                def bank(u,side):
+                    wave = sin(11*u-age*34)
+                    bend = (5+4*wave)*sin(u*pi)*sin(5*u+age*31)
+                    width = (3+(15 if heat else 12)*(u*q)**1.4)*(1+.22*wave)
+                    width *= 1-.84*(1-q)*u**7
+                    return jet(u,(bend*q+side*width)*k*(1-tail)**.5)
+                stations = [tail+(1-tail)*j/16 for j in range(17)]
+                for c,f in ((deep,1.1),(flow,.94),(foam,.62),(white,.23)):
+                    poly(c,*[bank(u,-f) for u in stations],
+                         *[bank(u,f) for u in reversed(stations)])
+                for side in (-1,1):
+                    for j in range(5):
+                        u = (j*.2+age*4+.065*side)%1
+                        if u < tail:
+                            continue
+                        if heat:
+                            # Billowing steam with an ember nested at each fold.
+                            tx,ty=bank(u,side*(1.12+u*.52))
+                            size=k*(3+7*u)*(1-tail)**.5*q
+                            def puff(dx,dy): return tx+dx*side*size,ty+dy*size
+                            poly(flow,puff(-1,-1),puff(.33,-.84),puff(1.12,.11),
+                                 puff(.9,.72),puff(-.2,1),puff(-1.48,.35))
+                            poly(foam,puff(-.94,-.75),puff(.15,-.69),puff(.86,.04),
+                                 puff(.3,.7),puff(-1,.61))
+                            poly(gold,puff(.42,-1.62),puff(1.4,-.22),puff(.89,.01))
+                        else:
+                            poly(gold,bank(u,side*1.06),bank(u,side*1.48),
+                                 bank(max(tail,u-.24),side*1.9))
+                            line(rim,1,bank(u,side*2.1),bank(max(tail,u-.09),side*2.9))
+            elif kind=='feather':
                 for c,width in ((deep,16),(mid,12),(white,4)):
                     line(c,width,mouth,(ex,ey))
                 for sign in (-1,1):
                     path=[jet(u,sign*(3+w*u)*sin(u*9+t*29)) for u in (i/19 for i in range(20))]
                     line(rim,5,*path)
                     line(white,1,*path)
-                    if kind=='cloud':
-                        for j in range(2,19,3):
-                            r=round(k*(3+7*j/19))
-                            pygame.draw.circle(s,(*rim,199),path[j],r)
-                            pygame.draw.circle(s,white,path[j],r,1)
             elif kind in ('plate','shard'):
                 line(gold,6,mouth,(ex,ey))
                 for j in range(11):
@@ -209,5 +305,5 @@ def draw(s, school, t, beats, target=200, direction=1, scale=1., delay=0.):
                         poly(gold if kind=='hook' else rim,jet(u,v),jet(max(0,u-.2),v*1.66),jet(u,v*.6))
     s.set_clip(old)
     for j in range(3):
-        w=max(1,round(k*(22+9*j+4*sin(phase+j))))
+        w=max(1,round(k*(22+9*j+4*sin(phase+j))*rise*(1-dive)))
         pygame.draw.ellipse(s,(*rim,160-j*26),(round(base)-w,198-j,2*w,7+j*2),1)

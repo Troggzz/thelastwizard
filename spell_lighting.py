@@ -61,20 +61,22 @@ def draw(g,s,spells):
     beast = key in room_book.SPELLS and room_book.SPELLS[key].variant == 7
     if beast:
         # Push the scenery into shadow for the impact hold, then restore it.
-        shade = 255-round(139*power)
+        shade = 255-round(91*power)
         s.fill((shade,shade,shade+round(20*power)),(0,0,480,215),special_flags=pygame.BLEND_RGB_MULT)
     else:
-        shade=255-round(55*power)
+        shade=255-round(47*power)
         s.fill((shade,shade,min(255,shade+8)),(0,0,480,215),special_flags=pygame.BLEND_RGB_MULT)
-    radius=55 if key=='J' else 136 if beast else 118
+    radius=43 if key=='J' else 99 if beast else 86
     src=_halo(color,radius)
     light=src.copy()
-    gain=round(power*202)
+    # The sprite carries its own highlights. Bounce just a little colour off
+    # the scenery, below the action, so horn and jaw silhouettes stay dark.
+    gain=round(power*(67 if beast else 83))
     light.fill((gain,)*3,special_flags=pygame.BLEND_RGB_MULT)
     if beast:
         # Pool the light along the floor, leaving room for the beast's head.
-        light=pygame.transform.scale(light,(radius*2,164))
-        s.blit(light,(cx-radius,cy-100),(0,0,2*radius,209-cy+100),special_flags=pygame.BLEND_RGB_ADD)
+        light=pygame.transform.scale(light,(radius*2,76))
+        s.blit(light,(cx-radius,cy-38),(0,0,2*radius,209-cy+38),special_flags=pygame.BLEND_RGB_ADD)
         return
     visible = pygame.Rect(0,0,2*radius,215-cy+radius)
     s.blit(light,(cx-radius,cy-radius),visible,special_flags=pygame.BLEND_RGB_ADD)

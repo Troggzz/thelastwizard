@@ -149,19 +149,19 @@ def _earth(s, t, age, power, u):
 def _light(s, t, age, power, u):
     # The reflected antler seal opens along a shaft of sunlight.
     if age >= 0:
-        for width,ink in ((48,(255,174,39,63)),(25,(255,202,70,105)),(9,(255,243,174,232))):
+        for width,ink in ((32,(255,154,25,27)),(14,(255,194,62,57)),(3,(255,222,132,149))):
             r = width*power
             pygame.draw.polygon(s,ink,[(200-r*.52,10),(200+r*.52,10),(200+r,199),(200-r,199)])
     rx = round(18+59*power)
-    gold = (255,194,62,round(240*power))
-    pale = (255,245,169,round(255*power))
+    gold = (232,144,41,round(198*power))
+    pale = (255,217,117,round(208*power))
     pygame.draw.ellipse(s,gold,(200-rx,185,2*rx,20),2)
     for j in range(12):
         a=t*2+j*tau/12
         x,y=200+rx*cos(a),195+10*sin(a)
         pygame.draw.line(s,pale,(x-2,y-2),(x+2,y+2),1)
     for d in (-1,1):
-        branch = [(200+d*x*power,195-y*power) for x,y in
+        branch = [(200+d*x*power,195-y*power*.78) for x,y in
                   [(32,0),(58,24),(79,70),(74,110),(90,146),(86,161)]]
         for b in range(1,5):
             x,y = branch[b]
@@ -171,7 +171,7 @@ def _light(s, t, age, power, u):
             pygame.draw.lines(s,pale,False,stem,1)
         pygame.draw.lines(s,(138,65,29,round(212*power)),False,branch,6)
         pygame.draw.lines(s,gold,False,branch,4)
-        pygame.draw.lines(s,pale,False,branch,1)
+        pygame.draw.lines(s,pale,False,branch[2:5],1)
         if age>=0:
             for j in range(5):
                 x,y=200+d*(27+j*17),191-((u*166+j*49)%140)

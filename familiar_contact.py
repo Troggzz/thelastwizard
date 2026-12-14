@@ -107,6 +107,9 @@ def draw(game, surface, targets):
         x = round(enemy.x+enemy.w*.5-game.camera_x+dx)
         y = round(enemy.y+enemy.h-lift-16*stretch)
         layer.fill((0,0,0,0))
+        # Keep the centre clear. Only a short, low accent follows each target,
+        # especially when four sprites are flung through the same column.
         strike(layer,school,54,50,facing,age/.235,enemy.patrol_origin*.153)
-        layer.set_alpha(round(236*min(1,(.235-age)/.15)))
-        surface.blit(layer,(x-54,y-50))
+        accent = pygame.transform.scale(layer,(68,56))
+        accent.set_alpha(round((164 if len(targets)>1 else 192)*(1-age/.235)**1.35))
+        surface.blit(accent,(x-34,y-22))

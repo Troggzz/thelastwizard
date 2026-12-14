@@ -6,3 +6,4 @@
 - Đã điều chỉnh phản ứng trúng chiêu, sửa Gọi Hồn còn đánh sau đặt lại và khôi phục cửa sổ sau F11. Bản cuối qua 89/89 kiểm tra, hai lần bật/tắt F11, qua 4 cổng và chơi lại. Đã viết BAO_CAO_SANG.md. Không còn lỗi chặn đường chơi được phát hiện.
 - Chưa nghe loa hay thử webcam thật. Tệp test đi kèm MediaPipe trong môi trường Python có lỗi cú pháp khi quét ngoài mã dự án. Thư viện nạp được và 90 tệp Python của dự án đều biên dịch được.
 - Một lần chạy thử ban đầu ghi vào bản lưu. Đã khôi phục đúng mã SHA256 và cách ly bản lưu khi kiểm tra. Không có quy trình đóng gói riêng.
+- Lượt chỉnh độ rõ. Đã lưu chuyển động gốc 21 chiêu cùng vị trí bia, bước mô phỏng 1/120 giây. Đang tách sáng nền, phản ứng trúng, dáng 8 linh thú và ba rồng. Còn ghép hình, xem lại khung trúng và chạy kiểm tra.
