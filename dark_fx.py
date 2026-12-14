@@ -49,7 +49,9 @@ def travel(s,origin,x,d,u,n,i,w):
     v=1-u
     a=origin+(x-origin)*u
     arc=sin(u*pi)
-    if n in (1,6,18,36):
+    if n==37:
+        gear(s,a,185-32*arc,13,d*u*6,7)
+    elif n in (1,6,18,36):
         pts=[]
         for j in range(17):
             q=j/16
@@ -174,10 +176,45 @@ def theatre(s,x,t,k,p):
         pg.draw.circle(s,BLOOD,(x,192),round(7*p))
 
 
+def gear(s,x,y,r,a,teeth):
+    if r<3:
+        return
+    points=[polar(x,y,a+j*tau/(4*teeth),r*(1 if j%4 in (1,2) else .76))
+            for j in range(4*teeth)]
+    pg.draw.polygon(s,INK,points)
+    pg.draw.lines(s,COLOR,True,points,2)
+    pg.draw.circle(s,SHADE,(x,y),round(.68*r))
+    for j in range(5):
+        b=a+j*tau/5
+        pts=[polar(x,y,b+i*.05,r*(.17+i*.055)) for i in range(10)]
+        brush(s,pts,.16*r)
+    pg.draw.circle(s,INK,(x,y),round(r*.31))
+    eye(s,x,y,.32*r,.85)
+
+
+def mill(s,x,t,k,p):
+    if not 0<t<1.35:
+        return
+    # The upper gear winds faster and pulls the captive shadow through the gap.
+    k*=min(1,(1.35-t)/.34)
+    gap=(58-18*p)*k
+    h=123+8*p
+    gear(s,x-gap,h-9,51*k,t*5,12)
+    gear(s,x+gap-7*k,h+6,41*k,-t*6.25,10)
+    for j in range(5):
+        b=x+(j-2)*24*k
+        pts=[(b,198),(x+(b-x)*.73,185),(x+8*sin(t*9+j),165),(x,h)]
+        brush(s,pts,9*k)
+    if p>.15:
+        pg.draw.circle(s,BLOOD,(x,192),round(10*p))
+
+
 def seal(s,x,y,n,t,k,p):
     if k<.01:
         return
-    if n==28:
+    if n==37:
+        mill(s,x,t,k,p)
+    elif n==28:
         theatre(s,x,t,k,p)
     elif n==10:
         for j in range(13):
@@ -231,6 +268,11 @@ def seal(s,x,y,n,t,k,p):
 
 
 def impact(s,x,d,t,w,n,reduced):
+    if n==37:
+        for j in range(2 if reduced else 6):
+            u=min(1,t/(.37+j*.04))
+            gear(s,x+d*(-1)**j*(18+u*62),187-(22+9*j)*sin(pi*u),10*(1-u),t*9+j,5)
+        return
     count=5+w if reduced else 11+4*w
     for j in range(count):
         u=t/(.31+.039*((j*19+n)%10))
