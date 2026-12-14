@@ -10,3 +10,4 @@
 - Cửa sổ giữ tỉ lệ 16:9, tự vừa màn hình đến tối đa 1920 × 1080 để không mất hàng phím dưới cùng. Giữ nguyên độ phân giải nội bộ 480 × 270 và F11.
 - Mỗi cổng trong ba màn đầu dẫn sang bốn cảnh nối truyện 2,5 giây; Enter đi tiếp, Space hoặc chuột bỏ qua. Thời gian thế giới và hồi chiêu đứng yên trong đoạn này. Bản lưu đầu màn giữ vị trí cảnh để Continue không bỏ mất lời kể.
 - Giữ hình minh họa như một bảng truyện có lời nghĩ riêng; các manh mối nhẹ nhàng và cao trào xuất hiện trên đường, tránh phủ câu chuyện lên diễn biến chiến đấu.
+- Tại điểm trúng, giữ tia nổ theo màu/chất liệu của hệ trong 0,105 giây với 10 cánh gọn; chỉ hai cánh trắng nhỏ. Không sửa thời điểm va chạm, hitbox, sát thương hoặc ảnh VFX chính.

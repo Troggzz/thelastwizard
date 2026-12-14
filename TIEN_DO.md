@@ -11,4 +11,7 @@
 - Đã kiểm tra Gọi Hồn 5 ô, hoạt cảnh thu hồn, hồi quái 12 giây, hồi sinh bị khóa sau khi hạ trùm, 12 điểm vào của bốn màn, mua đồ, qua cổng, bản lưu và hội thoại NPC.
 - Đã thêm 12 khung truyện minh họa nối ba lần qua màn, bốn cảnh mỗi lần, 2,5 giây/cảnh. Enter đi từng cảnh, Space/nhấp chuột bỏ qua. Thế giới và đồng hồ dừng. Tiến trình khởi đầu màn lưu đúng cảnh bị ngắt. Ba tiếng gõ dùng âm gõ hiện có.
 - Đã bổ sung lời nghĩ manh mối và cao trào riêng từng màn. Giữ đồng bộ các câu mở màn với mạch minh họa. Bài kiểm tra liên quan truyện, checkpoint, chọn màn và qua cổng: 12/12 đạt.
-- Đang hoàn thiện một lượt VFX độc lập. Còn ghép kết quả, chạy toàn bộ bài kiểm tra và chơi xuyên chiến dịch với đủ 12 cảnh, kiểm thử lần cuối rồi cập nhật báo cáo.
+- Đã hoàn tất lượt VFX độc lập: chớp va chạm ngắn và gọn hơn, giữ màu riêng từng hệ để dáng linh thú không bị lóa; giữ nguyên sheet, sát thương và hitbox.
+- Hoàn tất kiểm tra cuối: 104/104 bài test qua; biên dịch 101 tệp Python; chạy tự động từ menu qua cả bốn màn, bốn trùm, 12 cảnh truyện, ngày/đêm, chiến thắng, xem lại kết, tải bản thắng và chơi mới.
+- Lượt mô phỏng thắng ở 295,2 giây. Đội Gọi Hồn đạt cấp 5/10/15/16 và sức chứa 2/3/4/5. Không sửa bản lưu cá nhân; test dùng tệp tạm.
+- Không còn lỗi chặn đường chơi được phát hiện. Việc còn để người chơi duyệt trên máy thật: webcam, loa, cảm giác điều khiển/độ khó và giọng thu tùy chọn của NPC.
