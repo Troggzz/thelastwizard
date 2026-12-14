@@ -1,12 +1,13 @@
 """Khai báo chung cho nhận diện, hướng dẫn và phép cố định."""
 from dataclasses import dataclass
+import json
+from pathlib import Path
 from typing import Optional
 from spell_specs import MANA_COSTS, SPELL_COOLDOWNS
 
 import kit_path
 from gesture_kit import POSES, SIGNS as FINGERS
 
-STROKES = {'O':'E','Z':'Q','V':'GRAVITY','CARET':'METEOR','DOUBLE_V':'SWORDS'}
 
 @dataclass(frozen=True)
 class Action:
@@ -36,10 +37,78 @@ class Binding:
     repeat: Optional[float]     # nếu giữ tiếp, lặp lại sau bao lâu (None = một lần)
 
 
-BINDINGS: dict[str, Binding] = {
-    "four": Binding("R", "4 ngón: phép R", 0.18, 1.20),
-    "one":   Binding("Q", "1 ngón: phép Q", 0.12, 0.40),
-    "two":   Binding("SOUL", "2 ngón: Gọi Hồn", 0.30, None),
-    "three": Binding("E", "3 ngón: phép E", 0.15, 1.00),
-    "rock":  Binding("potion_mp", "Trỏ + út: bình năng lượng", 0.60, None),
+HINTS = {
+    'hold.one': 'Trỏ', 'hold.two': '2 ngón', 'hold.three': '3 ngón', 'hold.four': '4 ngón',
+    'hold.rock': 'Trỏ + út', 'draw.O': 'Vẽ O', 'draw.Z': 'Vẽ Z', 'draw.V': 'Vẽ V',
+    'draw.CARET': 'Vẽ ∧', 'draw.DOUBLE_V': 'Vẽ W', 'pair.one': '2T + 1P',
+    'pair.two': '2T + 2P', 'pair.three': '2T + 3P', 'pair.four': '2T + 4P', 'pair.rock': '2T + trỏ út',
 }
+
+
+def compile_bindings(config):
+    """Validate the complete table before exposing any controls to the game."""
+    slots = config['slots']
+    if ([s['key'] for s in slots] != list('QERXYTCBNZ') or
+            [s['action'] for s in slots] != ['Q','E','R','SOUL','SWORDS','GRAVITY','METEOR','DRAGON','CHAINS','SLOT9']):
+        raise ValueError('gesture-bindings.json: cần đủ 10 ô theo đúng thứ tự')
+    if (config['pair']['left'] != 'two' or type(config['window']) is not int or
+            type(config['hold_votes']) is not int or not 1 <= config['hold_votes'] <= config['window'] <= 60):
+        raise ValueError('gesture-bindings.json: kiểm tra tư thế ghép và số phiếu')
+    for section, fields in [('pair', ('hold', 'release')), ('navigation', ('hold', 'deadzone')),
+                            ('burst', ('min_seconds','max_seconds','max_drift')),
+                            ('menu', ('POINT','RELEASE','BACK','CONFIRM','GAP','COOLDOWN','SWIPE','RETURN')),
+                            ('hold_seconds', ('one','two','three','four','rock')),
+                            ('repeat_seconds', ('one','two','three','four','rock'))]:
+        for key in fields:
+            value = config[section][key]
+            if section == 'repeat_seconds' and value is None:
+                continue
+            if type(value) not in (int, float) or not 0 < value <= 60:
+                raise ValueError(f'Ngưỡng sai {section}.{key}')
+    if (config['navigation']['deadzone'] >= .16 or
+            config['burst']['min_seconds'] > config['burst']['max_seconds']):
+        raise ValueError('Kiểm tra vùng di chuyển và thời gian nắm tay')
+    if config['fixed_motions'] != {name: spec.key for name, spec in ACTIONS.items()}:
+        raise ValueError('gesture-bindings.json: các động tác cố định không đổi theo hệ')
+    routes = dict(config['auxiliary'])
+    labels = {'SOUL':'Gọi Hồn', 'SWORDS':'Vạn Kiếm', 'potion_mp':'Bình năng lượng',
+              'potion_hp':'Bình máu', 'attack':'Đánh thường'}
+    hints = {}
+    for slot in slots:
+        key, action, inputs = slot['key'], slot['action'], slot['inputs']
+        if not inputs or (key == 'X' and (action, inputs) != ('SOUL', ['hold.two'])) or (
+                key == 'Y' and (action, inputs) != ('SWORDS', ['draw.DOUBLE_V'])):
+            raise ValueError(f'Ô trống hoặc thay đổi ô chung {key}')
+        for route in inputs:
+            if route in routes:
+                raise ValueError(f'Cử chỉ bị trùng {route}')
+            routes[route] = action
+        labels.setdefault(action, f'Phép {key}')
+        hints[key] = HINTS[inputs[0]]
+    holds, strokes, pairs = {}, {}, {}
+    for route, action in routes.items():
+        if route not in HINTS:
+            raise ValueError(f'Cử chỉ chưa được hỗ trợ {route}')
+        kind, name = route.split('.')
+        if kind == 'hold':
+            holds[name] = Binding(action, f'{HINTS[route]} · {labels[action]}',
+                                  config['hold_seconds'][name], config['repeat_seconds'][name])
+        elif kind == 'draw':
+            strokes[name] = action
+        else:
+            pairs[name] = Binding(action, labels[action], config['pair']['hold'], None)
+    return holds, strokes, pairs, hints
+
+
+def load_config(path):
+    try:
+        config = json.loads(path.read_text(encoding='utf-8-sig'))
+        return config, compile_bindings(config), ''
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError) as exc:
+        # Keep keyboard and mouse usable if a manual edit breaks the bindings.
+        return ({'window':6, 'hold_votes':4, 'menu':{}, 'navigation':{'hold':.12, 'deadzone':.045}},
+                ({}, {}, {}, {}), f'Lỗi gesture-bindings.json · {exc}')
+
+
+CONFIG, (BINDINGS, STROKES, PAIRS, SLOT_HINTS), CONFIG_ERROR = load_config(
+    Path(__file__).with_name('gesture-bindings.json'))

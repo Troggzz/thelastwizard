@@ -5,7 +5,7 @@ from pathlib import Path
 import unittest
 
 from gesture_control import GestureController
-from hand_actions import BINDINGS, STROKES, ACTIONS
+from hand_actions import BINDINGS, STROKES, ACTIONS, PAIRS, SLOT_HINTS
 import journey_spells as journey
 from menu_hand import MenuHand
 
@@ -96,21 +96,16 @@ class SlotGestures(unittest.TestCase):
         slots = data['slots']
         self.assertEqual(''.join(s['key'] for s in slots), journey.HOTKEYS)
         self.assertEqual(tuple(s['action'] for s in slots), journey.ACTIONS)
-        self.assertEqual({s['key'] for s in slots if not s['inputs']}, set('BNZ'))
+        self.assertTrue(all(s['inputs'] and SLOT_HINTS[s['key']] for s in slots))
         inputs = [(i, s['action']) for s in slots for i in s['inputs']]
         self.assertCountEqual(inputs, [('hold.'+k,v.action) for k,v in BINDINGS.items() if v.action in journey.ACTIONS]
-                              + [('draw.'+k,v) for k,v in STROKES.items()])
+                              + [('draw.'+k,v) for k,v in STROKES.items()]
+                              + [('pair.'+k,v.action) for k,v in PAIRS.items() if v.action in journey.ACTIONS])
         self.assertEqual(data['fixed_motions'], {k:v.key for k,v in ACTIONS.items()})
-        self.assertFalse(data['runtime_loads_manifest'])
+        self.assertTrue(data['runtime_loads_manifest'])
         self.assertFalse(data['webcam_verified'])
         self.assertTrue(data['generated_data_only'])
-        self.assertEqual(data['assignment_policy']['unassigned_slots'], ['B', 'N', 'Z'])
-        self.assertTrue(data['assignment_policy']['wait_for_user_recorded_samples_before_new_slot_mapping'])
-        motion_routes = {}
-        for name, spec in ACTIONS.items():
-            motion_routes.setdefault(spec.key, []).append('motion.' + name)
-        self.assertEqual({slot['key']: slot['inputs'] + motion_routes.get(slot['action'], [])
-                          for slot in slots}, data['slot_routes'])
+        self.assertEqual(data['auxiliary'], {'hold.rock':'potion_mp', 'pair.four':'attack', 'pair.rock':'potion_hp'})
         self.assertEqual(data['hold_seconds'], {k:v.hold for k,v in BINDINGS.items()})
         self.assertEqual(data['repeat_seconds'], {k:v.repeat for k,v in BINDINGS.items()})
         self.assertEqual(data['menu'], {k:getattr(MenuHand,k) for k in data['menu']})
@@ -124,7 +119,7 @@ class SlotGestures(unittest.TestCase):
             else:
                 self.assertIsNone(s['school_slot'])
 
-    def test_campaign_qer_gestures_cast_the_selected_school_slots(self):
+    def test_campaign_gestures_cast_the_selected_school_slots(self):
         import tempfile
         from unittest.mock import patch
 
@@ -147,25 +142,34 @@ class SlotGestures(unittest.TestCase):
             controller.set_context(True)
             game.gesture = controller
             player = game.player
-            player.level = 1
+            player.level = 7
 
             for school in journey.SCHOOLS:
                 game.school = school
-                for pose, action, slot in (('one', 'Q', 0), ('three', 'E', 1),
-                                           ('four', 'R', 2)):
+                for slot, action in enumerate(journey.SLOTS):
                     controller.reset_input()
-                    event = None
-                    for frame in range(1, 13):
-                        controller.feed_frame([hand(pose)], frame * .05, 640, 480)
-                        events = controller.poll()
-                        if events:
-                            event = events[0]
-                            break
+                    pose = ('one', 'three', 'four', 'V', 'CARET', 'one', 'two', 'three')[slot]
+                    self.c = controller
+                    if slot in (3, 4):
+                        for i, (x,y) in enumerate(path(pose)):
+                            right = hand('one', .62+.18*x, .51+.18*y)
+                            self.feed(hand('open', .25), right, n=7 if i == 0 else 1)
+                        self.feed(hand('thumb', .25), right, n=8)
+                    elif slot >= 5:
+                        self.feed(hand('two', .25), hand(pose), n=15)
+                    else:
+                        player.level = 1
+                        self.feed(hand(pose), n=10)
+                    events = controller.poll()
+                    self.assertEqual(len(events), 1)
+                    event = events[0]
                     expected = journey.spell_id(school, slot)
                     with self.subTest(school=school, pose=pose, action=action):
                         self.assertIsNotNone(event, f'{pose} did not emit {action}')
                         self.assertEqual(event.action, action)
-                        self.assertEqual(event.gesture, pose)
+                        self.assertEqual(event.gesture, pose if slot < 3 else 'drawing' if slot < 5 else 'pair')
+                        if slot >= 3:
+                            player.level = 7
                         player.mp = player.max_mp
                         player.spell_cd.clear()
                         game.spell_sequences.clear()

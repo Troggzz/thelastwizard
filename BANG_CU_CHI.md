@@ -1,91 +1,78 @@
-# Bảng cử chỉ hiện có và phạm vi kiểm thử
+# Bảng cử chỉ cho Pháp Sư Cuối Cùng
 
-## Phạm vi
+**Chờ người dùng thử webcam thật.** Bật bằng G. Dùng H để ẩn hoặc hiện bảng nhắc. T và P trong công thức hai tay là nửa trái và nửa phải của ảnh xem trước sau khi lật gương. Để cổ tay cách đường giữa ít nhất 2% chiều rộng ảnh. Khi tung phép một tay, hạ tay trái khỏi khung để tránh chế độ di chuyển.
 
-- Bảng này chỉ liệt kê tư thế, nét vẽ, chuyển động cổ tay và chuỗi động tác đã có trong mã nhận dạng. `gesture-bindings.json` là manifest để kiểm tra, runtime hiện đọc `hand_actions.py` chứ không nạp manifest.
-- Mọi xác nhận trong tài liệu dựa trên dữ liệu sinh tổng hợp 21 điểm bàn tay hoặc mẫu cổ tay ghi sẵn. Chưa kiểm thử webcam thật.
-- Không tự gán cử chỉ cho B, N, Z. Các ô này chờ dữ liệu thật do người chơi cung cấp rồi mới đánh giá.
+## Chọn chiêu
 
-## Ô chiêu và đường kích hoạt đã có
+Mỗi cử chỉ chọn và tung trực tiếp một ô. Đổi hệ giữ nguyên động tác. X và Y là hai ô chung. Các mã GRAVITY, METEOR, DRAGON, CHAINS và SLOT9 chỉ đến vị trí trong hàng chiêu của hệ đã chọn. Tên phép thực tế của từng hệ có trong CHIEU_CHOT.md. Cạnh ô chưa mở, C và số chỉ cấp yêu cầu. Phòng tập Hành trình cho thử cả ô chưa mở.
 
-| Phím | Hành động runtime | Kiểu | Đầu vào hiện có | Tình trạng |
-|---|---|---|---|---|
-| Q | Q | Giữ / vẽ | `hold.one` 0,12 giây, lặp 0,40 giây; `draw.Z` | Đã kiểm thử dữ liệu sinh |
-| E | E | Giữ / vẽ / động tác | `hold.three` 0,15 giây, lặp 1 giây; `draw.O`; động tác `burst` | Đã kiểm thử dữ liệu sinh |
-| R | R | Giữ | `hold.four` 0,18 giây, lặp 1,20 giây | Đã kiểm thử dữ liệu sinh |
-| X | SOUL · Gọi Hồn | Giữ | `hold.two` 0,30 giây, một lần mỗi lần giữ | Đã kiểm thử dữ liệu sinh |
-| Y | SWORDS · Vạn Kiếm | Vẽ / động tác | `draw.DOUBLE_V`; động tác `slash` | Đã kiểm thử dữ liệu sinh |
-| T | GRAVITY | Vẽ / động tác | `draw.V`; động tác `absorb` | Đã kiểm thử dữ liệu sinh |
-| C | METEOR | Vẽ | `draw.CARET` | Đã kiểm thử dữ liệu sinh |
-| B | DRAGON | Chưa gán | — | Chờ mẫu người chơi |
-| N | CHAINS | Chưa gán | — | Chờ mẫu người chơi |
-| Z | SLOT9 | Chưa gán | — | Chờ mẫu người chơi |
+| Phím | Ô | Cấp | Cử chỉ | Mã sự kiện |
+|---|---|---:|---|---|
+| Q | Hệ 1 | 1 | Trỏ phải 0,12 giây, lặp sau 0,40 giây hoặc vẽ Z | Q |
+| E | Hệ 2 | 1 | Ba ngón phải 0,15 giây, lặp sau 1 giây hoặc vẽ O | E |
+| R | Hệ 3 | 1 | Bốn ngón phải 0,18 giây, lặp sau 1,20 giây | R |
+| X | Gọi Hồn | 1 | Hai ngón phải 0,30 giây, một lần mỗi lượt khi đủ hồn | SOUL |
+| Y | Vạn Kiếm | 1 | Vẽ W liền nét | SWORDS |
+| T | Hệ 4 | 2 | Vẽ V | GRAVITY |
+| C | Hệ 5 | 3 | Vẽ ∧ | METEOR |
+| B | Hệ 6 | 4 | 2T + 1P | DRAGON |
+| N | Hệ 7 | 5 | 2T + 2P | CHAINS |
+| Z | Hệ 8 | 7 | 2T + 3P | SLOT9 |
 
-Q/E/R/T/C/B/N/Z là ô theo hệ, theo thứ tự `SLOT_KEYS`; X và Y là hai ô chung nên `school_slot` để trống. Các đường thay thế sau cùng gọi cùng một hành động, không tạo thêm chiêu:
+- **Hai tay**. Bắt đầu bằng hai ngón trỏ và giữa ở nửa trái. Ở nửa phải, giơ trỏ cho B, trỏ và giữa cho N, thêm ngón áp út cho Z. Giữ hai tay 0,30 giây sau khi ổn định. Hạ tay phải khỏi khung ít nhất 0,20 giây để sẵn sàng lượt sau. Hạ tay trái trước vẫn khóa tay phải để tránh gọi thêm Q, X hoặc E. Giữ hai ngón trái và giơ bốn ngón phải để đánh thường. Dùng trỏ và út phải cùng hai ngón trái để uống bình máu. Trỏ và út phải đứng riêng 0,60 giây dùng bình năng lượng.
+- **Nét vẽ**. Xòe hoặc giơ bốn ngón trái và trỏ phải 0,20 giây. Vẽ bằng đầu ngón trỏ phải. Giơ ngón cái trái 0,15 giây để chốt hoặc nhắm cả hai mắt 0,40 giây sau khi camera đã thấy mắt mở. Hạ trỏ phải để mở lượt mới. Hạ ngón khi đang vẽ quá 1,20 giây để hủy. Nắm tay không chốt nét trong game. Nét vuông và tam giác là mẫu loại trừ.
 
-- Q nhận bằng giữ một ngón hoặc vẽ Z.
-- E nhận bằng giữ ba ngón, vẽ O hoặc động tác `burst`.
-- T gọi GRAVITY bằng vẽ V hoặc động tác `absorb`.
-- Y gọi SWORDS bằng vẽ DOUBLE_V hoặc động tác `slash`.
+## Tương tác và di chuyển
 
-## Tương tác trong menu, truyện và shop
+| Tình huống | Thao tác |
+|---|---|
+| Nghỉ trong menu | Nắm tay để giữ quyền điều khiển. Mất dấu tay không thay thế động tác hạ ngón. |
+| Đổi mục, chọn màn, đổi hệ, đổi món hoặc chọn chỉ số | Lướt ngang một lần, đưa về điểm đầu trước lần tiếp. Lướt khi đang chờ xác nhận sẽ hủy lựa chọn. |
+| Chọn, xác nhận, mua hoặc mặc đồ | Giơ trỏ 0,24 giây, nắm 0,12 giây, giơ trỏ lại 0,24 giây trong vòng 3 giây. Giữ trỏ liên tục chỉ tính một lần. |
+| Quay lại, đóng shop | Xòe 1 giây. Trong truyện chỉ có giữ Esc 1 giây mới bỏ qua. |
+| Truyện | Mỗi lần trỏ 0,24 giây lật một trang. Nắm 0,12 giây rồi mới lật tiếp. |
+| Tương tác, nâng cấp, rời phòng tập | Trỏ trái 0,70 giây. Gặp NPC khi có thể giao dịch, mở bảng nâng cấp khi có điểm và thương nhân chưa sẵn sàng, hoặc thoát phòng tập. |
+| Đi trái hoặc phải | Nắm trái ít nhất 0,12 giây, kéo ngang quá 4,5% chiều rộng ảnh. Về tâm hoặc thả để dừng. Giữ nắm tại tâm sẽ đứng yên. |
+| Lướt | Kéo ngang ít nhất 16%, giữ 0,18 giây, lệch dọc tối đa một nửa độ kéo ngang. Về dưới 12% để mở lại. |
+| Nhảy | Nâng cổ tay đang nắm lên hơn 14% chiều cao, về dưới 6% để mở lại. |
+| Nhặt đồ và qua cổng | Đi chạm vật phẩm hoặc tới cổng đã mở. |
 
-| Ngữ cảnh | Đầu vào nhận dạng | Kết quả |
+Menu dùng MenuHand.update trong menu_hand.py. Lượt lướt cần tối thiểu 3 mẫu trong 0,44 giây, kéo dài ít nhất 0,07 giây, dịch ngang tối thiểu 14,5% và lớn hơn hai lần độ dịch dọc. Khi đưa tay về, sai số cho phép là 5,5%. Thời gian chờ sau lệnh là 0,28 giây. Trong quầy, main.py dùng cùng tuyến menu. HandNavigation.SHOP_ACTIONS là thử nghiệm riêng cho bốn món cũ.
+
+## Sáu phép tay cố định
+
+Trong main.py, Game.apply_gesture chuyển động tác sang cast_motion, dùng hồi chiêu riêng. Đổi hệ giữ nguyên sáu phép dưới đây. Ví dụ nắm rồi xòe vẫn gọi Cầu lửa ở hệ Băng, còn giơ ba ngón sẽ ra chiêu E của Băng. Hạ tay phải khỏi khung 0,20 giây để mở lượt sau.
+
+| Tên trong mã | Tay phải | Phép |
 |---|---|---|
-| Truyện | Giữ ngón trỏ `one` 0,24 giây | Sang một trang; giữ nguyên tư thế không lật liên tiếp. Nắm tay ít nhất 0,12 giây để mở lượt tiếp. |
-| Menu, chọn hệ và shop | Giữ `one` 0,24 giây | Bắt đầu chọn mục và mở thời hạn xác nhận 3 giây. |
-| Menu, xác nhận | Nắm tay `fist` 0,12 giây rồi giữ `one` 0,24 giây trong hạn | Xác nhận một lần. Giữ trỏ liên tục không xác nhận lần hai. |
-| Menu, đổi mục | Lướt cổ tay ngang tối thiểu 0,145 theo một hướng | Chuyển đúng một mục. Lượt đưa tay về điểm xuất phát không tính là lượt ngược. |
-| Menu, quay lại | Xòe `open` đủ 1 giây, ngoài ngữ cảnh truyện | Quay lại. |
+| absorb | Xòe rồi nắm | Trọng lực |
+| burst | Nắm 0,22–0,60 giây rồi xòe. Cổ tay cách điểm đầu tối đa 0,045 trong cả lượt, kể cả khi quay về. | Cầu lửa |
+| shoot | Tạo dáng súng rồi nhấc lên | Thương sét |
+| push | Xòe rồi đẩy tới | Gió |
+| slash | Xòe rồi vẫy ngang qua lại | Mưa kiếm |
+| heal | Giơ ngón cái lên 0,42 giây | Hồi máu |
 
-`MenuHand` nhận quyền điều khiển khi game ở menu. Trong ngữ cảnh này, cử chỉ đánh, giữ chiêu và động tác chiến đấu không được phát ra. Lướt ngang trong lúc đang chờ xác nhận sẽ hủy xác nhận. Tay phải quay về gần điểm bắt đầu trước khi có thể lướt lượt mới. Mất dấu bàn tay không được tính là đã hạ ngón để xác nhận.
+## Đổi gán và kiểm tra
 
-Lượt lướt cần ít nhất 3 mẫu trong cửa sổ 0,44 giây, thời lượng ít nhất 0,07 giây, độ dịch ngang tối thiểu 0,145 và lớn hơn hai lần độ dịch dọc. Điểm quay về sai khác không quá 0,055 so với điểm xuất phát; thời gian chờ sau lệnh là 0,28 giây.
+Mở gesture-bindings.json, đổi danh sách inputs giữa hai ô hệ rồi khởi động lại. Mỗi đường vào chỉ dùng một lần. Ví dụ đổi pair.one và pair.three giữa B và Z để hoán đổi hai động tác. Hướng dẫn tự cập nhật theo phần tử đầu của inputs. Giữ nguyên key, action, school_slot, hai ô chung và fixed_motions. Nếu tệp sai cú pháp, game báo lỗi và vẫn cho dùng chuột hoặc bàn phím.
 
-Shop hiện được `main.py` đưa vào ngữ cảnh menu, nên chọn hàng và xác nhận dùng đường `MenuHand` cùng chuột/bàn phím. `HandNavigation.SHOP_ACTIONS` có ánh xạ một đến bốn ngón thành `buy_1`–`buy_4` và được kiểm thử riêng, nhưng `main.py` hiện không bật chế độ shop đó. Không coi đây là đường mua đang hoạt động trong game.
+| Mã nhận dạng đã đọc | Phạm vi đã kiểm tra |
+|---|---|
+| gesture-kit/gesture_kit/__init__.py, classify_hand, Tracker.update, HoldTrigger.update | 21 điểm, 4 phiếu ổn định trong tối đa 6 khung, sau đó tính thời gian giữ. test_slot_gestures.py và test_soul_gesture.py |
+| gesture_control.py, GestureController.feed_frame, _pair_frame và _burst_ready | Tách trạng thái menu, trái, phải, hai tay và nét vẽ. test_slot_binding.py, test_phase1_hand.py, test_menu_hand.py |
+| gesture-kit/gesture_kit/strokes.py, AirDrawing.update và recognize | Nhận hình, chống nhận nhầm, yêu cầu chốt. test_air_drawing.py còn kiểm tra lớp tương thích cũ. Game dùng Engine trực tiếp. |
+| hand_navigation.py, HandNavigation.update và _dash | Đi, lướt, nhảy và tương tác. test_campaign.NavigationTests, test_hand_interactions.py, test_slot_binding.py |
+| hand_actions.py, compile_bindings và gesture_legend.py, draw | Cấu hình, đổi gán, hiển thị cấp mở, hai ô chung. test_slot_binding.py và test_slot_gestures.py |
 
-## Di chuyển và hành động trong chiến đấu
+Ở dự án tham khảo E:/CodeGame/the-last-wizard, đã đọc web/src/game/action_gestures.js, hand_control.js qua các bài thử, npc_shop_gesture.js và bộ chọn trong web/src/gesture-kit/reader.js. Đã chạy 22/22 bài Node của selected_gestures, action_gestures và npc_shop_gesture. Bộ chọn phát lại 30 mẫu của 15 kiểu open, pinch, gun, thumb, down_thumb, hi, fist, ok, ell, rock, shoot, snap, pick, squeeze, one. Các kiểu chỉ có ở dự án tham khảo chưa được đưa vào game Python.
 
-- Tay trái nắm `fist` điều khiển di chuyển theo vị trí cổ tay. Đưa cổ tay lên đủ ngưỡng có thể nhảy; giữ lệch ngang đủ thời gian có thể lướt. Đưa tay gần lại tâm sẽ mở khóa lượt lướt kế tiếp.
-- Tay trái trỏ `one` giữ 0,70 giây để tương tác. Khi tay trái đang nắm hoặc trỏ, các đầu vào giữ chiêu và động tác từ tay phải bị khóa để tránh vừa di chuyển/tương tác vừa tung phép.
-- Tay phải giữ `rock` 0,60 giây để dùng bình năng lượng, một lần mỗi lần giữ.
+Chạy lại kiểm thử tại thư mục game, không mở camera. Các bài chiến dịch dùng bản lưu tạm.
 
-### Động tác chiến đấu cố định
+~~~powershell
+$env:SDL_VIDEODRIVER='dummy'
+$env:SDL_AUDIODRIVER='dummy'
+$env:PYTHONPATH='tests'
+.venv/Scripts/python.exe -B -X utf8 -m unittest test_slot_binding test_slot_gestures test_gesture_kit test_phase1_hand test_menu_hand test_air_drawing test_soul_gesture test_hand_interactions test_campaign.NavigationTests test_lab_hands
+~~~
 
-| Tên trong mã | Chuỗi đã nhận dạng | Hành động cuối |
-|---|---|---|
-| absorb | Xòe `open` rồi nắm `fist` | GRAVITY, ô T |
-| burst | Nắm `fist` rồi xòe `open` | E |
-| shoot | Tư thế `gun` rồi nhấc tay | STORM_SPEAR |
-| push | Xòe `open` rồi đẩy tay tới | WIND_02 |
-| slash | Xòe `open` rồi vẫy ngang | SWORDS, ô Y |
-| heal | Giơ `thumb` rồi giữ | RESTORE |
-
-Các động tác này là chuỗi chuyển động trong `hand_actions.ACTIONS`, không phải cử chỉ giữ mới. Mỗi chuỗi khóa đến khi tay phải ra khỏi vùng nhận dạng 0,20 giây để bắt đầu lượt khác.
-
-### Nét vẽ trên không
-
-- Bắt đầu bằng tay trái xòe và tay phải trỏ, giữ tư thế bắt đầu 0,20 giây. Di chuyển đầu ngón trỏ tay phải để tạo nét. Các hình đã gán là Z, O, V, CARET và DOUBLE_V.
-- Chốt bằng ngón cái trái giữ 0,15 giây hoặc nhắm cả hai mắt đủ 0,40 giây sau khi trạng thái mắt mở đã được thấy. Nắm tay đơn thuần không chốt nét.
-- Trong lúc vẽ, bộ giữ chiêu và động tác bị đặt lại. Sau khi chốt, hạ ngón trỏ tay phải hoặc đưa tay phải khỏi khung để mở lượt vẽ tiếp. Nét vuông và tam giác phủ định bị từ chối.
-
-## Ngưỡng lọc và thứ tự xử lý
-
-- MediaPipe đặt ngưỡng nhận tay 0,60, hiện diện 0,50 và bám theo 0,50 trong `gesture-kit/gesture_kit/camera.py`. Bộ giữ chiêu cần 4 phiếu trong cửa sổ 6 khung. Mẫu thử giữ tay cách nhau 0,05 giây mỗi khung.
-- Ở menu, `MenuHand` xử lý tay trước và bỏ qua đường chiến đấu. Trong chiến đấu, vẽ nét hoặc dùng tay trái để di chuyển/tương tác sẽ đặt lại nhận dạng giữ chiêu và động tác. Một động tác đã khớp giữ khóa đến khi tay phải được hạ khỏi vùng nhận dạng.
-- Nếu một hành động có nhiều đường vào, chúng là các cách gọi thay thế cho cùng một hành động. Ví dụ E nhận qua `hold.three`, `draw.O` hoặc `burst`; chúng không phải ba chiêu khác nhau. Ngữ cảnh menu, điều khiển tay trái, nét đang vẽ và khóa động tác ngăn các đường đó kích hoạt chồng lên nhau.
-- Nét vẽ được nhận khi khoảng cách tới mẫu không quá 0,20 và không gần mẫu phủ định hơn 0,02. Điểm mẫu được ghi là `1 - distance`.
-
-## Kiểm thử
-
-Các bài sau dùng dữ liệu sinh hoặc mẫu ghi sẵn, không mở webcam. Bài kiểm thử chiến đấu tích hợp dùng tệp lưu tạm riêng.
-
-```powershell
-.\.venv\Scripts\python.exe -X utf8 -m unittest discover -s tests -p test_slot_gestures.py -v
-.\.venv\Scripts\python.exe -X utf8 -m unittest discover -s tests -p test_menu_hand.py -v
-.\.venv\Scripts\python.exe -X utf8 -m unittest discover -s tests -p test_hand_interactions.py -v
-.\.venv\Scripts\python.exe -X utf8 -m unittest discover -s tests -p test_air_drawing.py -v
-.\.venv\Scripts\python.exe -X utf8 -m unittest discover -s tests -p test_phase1_hand.py -v
-```
-
-Các bài này kiểm tra bộ giữ, hình nét vẽ và mẫu phủ định, chuyển ngữ cảnh, thứ tự ưu tiên, thao tác menu, ánh xạ slot, động tác cố định và điều khiển shop riêng. Chúng không chứng minh khả năng nhận dạng webcam. Người chơi cần thử webcam thật trong điều kiện ánh sáng, khoảng cách và góc tay thực tế trước khi gán thêm B/N/Z hoặc xác nhận độ trễ và độ chính xác của các cử chỉ hiện tại.
+Đã đạt 46/46 bài Python bằng mẫu giả lập hoặc tọa độ cổ tay ghi sẵn. **Chờ người dùng thử** độ trễ webcam, độ ổn định khi hai tay ở sát đường giữa, mức nhầm khi chuyển nắm sang xòe và thao tác hạ một tay trước sau khi dùng B, N, Z.

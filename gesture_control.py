@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Optional, Sequence
 from hand_navigation import HandNavigation
 from menu_hand import MenuHand
-from hand_actions import Binding, BINDINGS, ACTIONS, STROKES
+from hand_actions import Binding, BINDINGS, ACTIONS, STROKES, CONFIG, PAIRS, CONFIG_ERROR
 from gesture_kit import Engine, HoldTrigger, HAND_CONNECTIONS, HandPose, classify_hand
 from gesture_kit.camera import Camera, cv2, IMPORT_ERROR, MODEL_NAME, MODEL_URL
 
@@ -39,7 +39,7 @@ class GestureEvent:
 
 
 class GestureTrigger(HoldTrigger):
-    def __init__(self, bindings=BINDINGS, window=6, min_votes=4):
+    def __init__(self, bindings=BINDINGS, window=CONFIG['window'], min_votes=CONFIG['hold_votes']):
         super().__init__(bindings, window, min_votes)
 
 
@@ -54,10 +54,12 @@ class GestureController:
     def __init__(self, camera_index: int = 0, model_dir: Optional[Path] = None) -> None:
         self.camera_index = camera_index
         self.model_path = (model_dir or Path(__file__).with_name("assets")) / MODEL_NAME
-        self.available = IMPORT_ERROR is None
+        self.available = IMPORT_ERROR is None and not CONFIG_ERROR
         self.state = "off"          # off | loading | running | error
         self.status = "Điều khiển cử chỉ đang tắt"
-        if not self.available:
+        if CONFIG_ERROR:
+            self.state, self.status = 'error', CONFIG_ERROR
+        elif not self.available:
             self.state = "error"
             self.status = ("Thiếu thư viện (" + (IMPORT_ERROR or "").split(":")[-1].strip()
                            + "). Chạy: python -m pip install -r requirements.txt")
@@ -78,20 +80,31 @@ class GestureController:
         self._shop_mode = False
         self._menu = None
         self._menu_hand = MenuHand()
+        for key, value in CONFIG['menu'].items():
+            if key.isupper() and hasattr(MenuHand, key):
+                setattr(self._menu_hand, key, value)
         self._menu_info = {}
         self._carry_pose = None
         self._active = False
         self._context_version = 0
         self.engine = Engine(ACTIONS, holds=BINDINGS)
         self.motion, self.nav, self.pen = self.engine.motion, HandNavigation(), self.engine.pen
-        self.trigger = self.engine.trigger
-        self.history = deque(maxlen=6)
+        self.nav.STEER_HOLD = CONFIG['navigation']['hold']
+        self.nav.DEADZONE = CONFIG['navigation']['deadzone']
+        self.trigger = self.engine.trigger = GestureTrigger()
+        self.pair_trigger = GestureTrigger(PAIRS)
+        self.history = deque(maxlen=CONFIG['window'])
         self.reset_input()
 
     def reset_input(self):
         self.engine.reset()
         self.nav.reset()
         self.trigger.reset()
+        self.pair_trigger.reset()
+        self._pair_locked = False
+        self._release_at = None
+        self._fist_at = None
+        self._progress = 0.
         self.history.clear()
         self._nav_info = {}
         self._drawing_info = {}
@@ -101,7 +114,66 @@ class GestureController:
         self._gesture = None
         self._hand = False
 
+    def _pair_frame(self, control, pose, right_visible, now):
+        # Keep the modifier latched when the left hand drops first. Otherwise
+        # releasing B/N/Z would cast Q/X/E from the remaining right hand.
+        active = control == CONFIG['pair']['left'] and not self.pen.busy
+        if self._pair_locked:
+            if right_visible:
+                self._release_at = None
+            elif self._release_at is None:
+                self._release_at = now
+            elif now - self._release_at >= CONFIG['pair']['release']:
+                self._pair_locked = False
+                self._release_at = None
+        if not active:
+            if self.pair_trigger.history and right_visible:
+                self._pair_locked = True
+            self.pair_trigger.reset()
+        if not (active or self._pair_locked) or control in ('fist', 'one') or self.pen.busy:
+            return False
+        self.motion.reset()
+        self.trigger.reset()
+        self.nav.reset()
+        self._move, self._nav_info = 0., {}
+        self._fist_at = None
+        if self.mode != 'Hai tay':
+            self.history.clear()
+        self.mode = 'Hai tay'
+        self._gesture = pose
+        self.history.append(pose)
+        self._hand = active or right_visible
+        if not self._pair_locked:
+            binding = self.pair_trigger.update(pose, now) if pose in PAIRS else None
+            if pose not in PAIRS:
+                self.pair_trigger.reset()
+            if binding:
+                self._events.append(GestureEvent(binding.action, 'pair', self._aim))
+                self._pair_locked = True
+                self.pair_trigger.reset()
+        self._progress = self.pair_trigger.progress
+        self.hint = ('Hạ tay phải để làm lượt mới' if self._pair_locked else
+                     PAIRS[pose].label if pose in PAIRS else 'Giữ 2 ngón trái, chọn bằng tay phải')
+        return True
+
+    def _burst_ready(self, pose, wrist, now):
+        # Check the full path, not just the offset at the instant of opening.
+        limits = CONFIG['burst']
+        if pose == 'fist' and self._fist_at is None:
+            self._fist_at, self._fist_origin, self._dragged = now, wrist, False
+        if self._fist_at is None:
+            return False
+        if wrist is not None and math.dist(self._fist_origin, wrist) > limits['max_drift']:
+            self._dragged = True
+        age = now - self._fist_at
+        if pose != 'fist':
+            self._fist_at = None
+        return (pose == 'open' and not self._dragged and
+                limits['min_seconds'] <= age <= limits['max_seconds'])
+
     def feed_frame(self, hands, now, width, height, version=None, *, eyes_closed=None):
+        if CONFIG_ERROR:
+            return
         with self._lock:
             if version is not None and (version != self._context_version or self._stop.is_set()): return
             if not 0 <= now-self._updated_at <= .26: self.reset_input()
@@ -128,6 +200,10 @@ class GestureController:
                 if self._carry_pose not in (control,pose): self._carry_pose=None
                 if self._carry_pose==control: control=None
                 if self._carry_pose==pose: pose=None
+            self._aim = r[1].aim if r else 0
+            if self._pair_frame(control, pose, bool(right), now):
+                return
+            burst_ready = self._burst_ready(pose, r[0][0] if r else None, now)
             events = self.engine.process(l if control else None, r if pose or (self.pen.drawing and r and not r[1].gesture) else None, now,
                                          block=control in ('fist','one'), eyes_closed=eyes_closed)
             busy = self.engine.drawing
@@ -142,8 +218,9 @@ class GestureController:
             self._gesture = current
             self._hand = bool(samples)
             self.history.append(self._gesture)
-            self._aim = r[1].aim if r else 0
+            self._progress = self.trigger.progress
             if busy or moving:
+                self._fist_at = None
                 self.motion.reset()
                 self.trigger.reset()
                 self.mode = 'Vẽ' if busy else 'Di chuyển'
@@ -154,6 +231,9 @@ class GestureController:
             self.mode = 'Hành động'
             action = next((e.name for e in events if e.kind=='motion'), None)
             self.hint = self.motion.hint
+            if action == 'burst' and not burst_ready:
+                self.hint = 'Nắm ngắn, giữ yên rồi xòe'
+                return
             if action: self._events.append(GestureEvent(action,'motion',self._aim))
             for event in events:
                 if event.kind == 'hold':
@@ -273,7 +353,7 @@ class GestureController:
     def snapshot(self) -> dict:
         with self._lock:
             return {
-                "mode":self.mode, "hint":self.hint, "confidence":self.history.count(self._gesture)/6 if self._gesture else 0.,
+                "mode":self.mode, "hint":self.hint, "confidence":self.history.count(self._gesture)/self.history.maxlen if self._gesture else 0.,
                 "state": self.state, "status": self.status, "hand": self._hand,
                 "gesture": self._gesture, "progress": self._progress,
                 "aim": self._aim, "fps": self._fps, "preview": self._preview,

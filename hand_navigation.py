@@ -2,6 +2,8 @@
 import math
 
 class HandNavigation:
+    STEER_HOLD = .12
+    DEADZONE = .045
     DASH_EDGE = .16
     DASH_RELEASE = .12
     DASH_HOLD = .18
@@ -94,8 +96,8 @@ class HandNavigation:
             self.center = tuple(wrist)
         dx, dy = wrist[0]-self.center[0], wrist[1]-self.center[1]
         result['center'] = self.center
-        if abs(dx) > .045:
-            result['move'] = math.copysign(min(1.0, (abs(dx)-.045)/(self.DASH_EDGE-.045)), dx)
+        if now - self.since >= self.STEER_HOLD and abs(dx) > self.DEADZONE:
+            result['move'] = math.copysign(min(1.0, (abs(dx)-self.DEADZONE)/(self.DASH_EDGE-self.DEADZONE)), dx)
         if dy < -.14 and self.jump_ready:
             result['action'] = 'jump'
             self.jump_ready = False
