@@ -6,6 +6,7 @@ import pygame
 import audio_config
 import actor_art
 import legacy_vfx
+import shared_fx
 import extra_spell_vfx
 from spell_specs import GRAVITY_IMPACT, SWORD_HIT_TIMES, METEOR_IMPACT, SPELL_DURATIONS
 
@@ -322,20 +323,6 @@ class Presentation:
         self.sequences=[s for s in self.sequences if s['age']<s['duration']]
 
     @staticmethod
-    def _blade(layer, tip, direction, alpha=255, length=28, variant=0):
-        """Thép tối, cạnh bạc mỏng; tránh chuôi vàng và lưỡi nhựa xanh."""
-        dx,dy=direction; nx,ny=-dy,dx; x,y=tip
-        point=lambda along,side:(round(x-dx*along+nx*side),round(y-dy*along+ny*side))
-        width=1.3+(variant%3)*.3
-        pygame.draw.polygon(layer,(24,29,44,alpha),[point(-1,0),point(7,-width-1),point(length,-width-1),point(length,width+1),point(7,width+1)])
-        pygame.draw.polygon(layer,(78,92,111,alpha),[point(0,0),point(8,-width),point(length,-width),point(length,width),point(8,width)])
-        pygame.draw.polygon(layer,(163,188,194,alpha),[point(1,0),point(length,-width),point(length,0)])
-        pygame.draw.line(layer,(225,232,221,alpha),point(1,0),point(length,-width),1)
-        pygame.draw.line(layer,(59,65,85,alpha),point(length,-3),point(length,3),2)
-        pygame.draw.line(layer,(151,172,178,alpha),point(length,-3),point(length,-1),1)
-        pygame.draw.line(layer,(39,33,46,alpha),point(length+1,0),point(length+6,0),2)
-
-    @staticmethod
     def _fissures(layer,x,y,radius,color,alpha,seed=0):
         """Vết đất nứt phân nhánh, không dùng vòng tròn trang trí."""
         for i in range(7):
@@ -345,50 +332,9 @@ class Presentation:
             pygame.draw.lines(layer,(20,19,29,round(alpha*.8)),False,points,3)
             pygame.draw.lines(layer,(*color,alpha),False,points,1)
 
-    def sword_rain(self, layer, x, y, t, facing):
-        # Paired racks close in from both edges. The last three blades converge.
-        for i, hit in enumerate(SWORD_HIT_TIMES):
-            dt=t-hit
-            if dt>.31: continue
-            side=(-1 if i%2==0 else 1)*facing
-            center=x+side*(46-6*i)
-            final=i==7
-            for j in (-1,0,1):
-                appear=.025+i*.048+(j+1)*.018
-                if t<appear: continue
-                ox=x+side*(88-11*i)+j*10
-                oy=y-84-(i%4)*11-abs(j)*7
-                tx=center+j*(13 if final else 9)
-                ty=y-9+abs(j)*3
-                dx,dy=tx-ox,ty-oy
-                length=math.hypot(dx,dy)
-                dx,dy=dx/length,dy/length
-                u=min(1,max(0,1+dt/.13))**2.5
-                px,py=ox+(tx-ox)*u,oy+(ty-oy)*u
-                fade=min(1,(t-appear)/.09,max(0,1-dt/.18))
-                size=51 if final and j==0 else 29+4*(i%3)
-                if fade>0:
-                    if u>0:
-                        tail=(px-dx*size*1.9,py-dy*size*1.9)
-                        pygame.draw.polygon(layer,(82,184,222,round(145*fade)),[(px-5,py),(px+5,py),tail])
-                        pygame.draw.line(layer,(233,253,255,round(245*fade)),tail,(px,py),2)
-                    self._blade(layer,(px,py),(dx,dy),round(255*fade),size,i)
-                    pygame.draw.line(layer,(255,222,132,round(250*fade)),(px-5-dx*size,py-dy*size),(px+5-dx*size,py-dy*size),2)
-            if dt<0: continue
-            u=dt/.31
-            alpha=round(255*(1-u)**1.5)
-            self._fissures(layer,center,y-1,55 if final else 32,(146,201,217),alpha,i)
-            for k in range(13 if final else 8):
-                angle=-2.98+2.83*((k*.618+i*.27)%1)
-                r=(7+u**.6*(32+k%4*7))*(1.4 if final else 1)
-                dx,dy=r*math.cos(angle),r*math.sin(angle)
-                px,py=center+dx,y-8+dy+u*u*21
-                pygame.draw.polygon(layer,(*( (255,218,139) if k%3 else (185,245,255)),alpha),[(px,py),(px-dx*.44-1,py-dy*.44),(px-dx*.44+1,py-dy*.44+2)])
-            if dt<.09:
-                h=(80 if final else 44)*(1-dt/.09)
-                pygame.draw.polygon(layer,(250,255,237,alpha),[(center,y-h),(center+4,y-13),(center+26,y-9),(center+3,y-6),(center,y+2),(center-4,y-6),(center-26,y-9),(center-4,y-13)])
+    sword_rain = staticmethod(shared_fx.sword_rain)
 
-    def draw_sequences(self, surface, camera):
+    def draw_sequences(self, surface, camera, reduced=False):
         if not self.sequences:return
         layer=self._layer(surface, '_sequence_layer', '_sequence_size')
         for s in self.sequences:
@@ -415,7 +361,7 @@ class Presentation:
                     self.blit_magic(layer,'dark-explosion',x,y+8,0,progress=(.52+u*3.28)/3.8)
                     self._fissures(layer,x,y-3,100,(192,165,222),round(220*(1-u)),3)
             elif key=='SWORDS':
-                self.sword_rain(layer,x,y,t,s['facing'])
+                self.sword_rain(layer,x,y,t,s['facing'],reduced)
             else:
                 if t<METEOR_IMPACT:
                     r=round(61*(.7+.3*t/METEOR_IMPACT))
@@ -583,7 +529,7 @@ class Presentation:
         for name,x,y,age,duration,facing in self.magic_active:
             if name=='lightning-strike' and any(event['key']=='Q' for event in self.legacy_active):continue
             self.blit_magic(surface,name,x-camera,y,age,facing,age/duration)
-        self.draw_sequences(surface,camera)
+        self.draw_sequences(surface,camera,reduced)
         for event in self.sequences:
             if event['key'] in ('DRAGON','CHAINS'):
                 extra_spell_vfx.draw(surface,event['key'],event['x'],event['y'],event['age'],event['facing'],camera,event['travel'])

@@ -2,6 +2,7 @@
 import math
 from dataclasses import dataclass, field
 import soul_art
+import shared_fx
 import pygame
 from spell_specs import PLAYER_REACH
 
@@ -234,18 +235,7 @@ class Souls:
         if self.seal > 0:
             t = 1-self.seal/.84
             cx = round(a.summon_x-g.camera_x)
-            r = round((43 if not slot else 21)*min(1,t*5)*min(1,(1-t)*4))
-            if r > 1:
-                for size, color in [(r,(19,102,110)),(r-2,MINT)]:
-                    if size > 1:
-                        pygame.draw.ellipse(s,color,(cx-size,199-size//4,size*2,size//2+1),1)
-                for i in range(12):
-                    angle = t*5+i*math.pi/6
-                    px = cx+round(r*math.cos(angle))
-                    py = 199+round(r*.25*math.sin(angle))
-                    height = round((1-t)*(.5+.5*math.sin(t*11+i)**2)*r*1.9)
-                    pygame.draw.polygon(s,(26,153,138),[(px-2,py),(px+2,py),(px,py-height)])
-                    pygame.draw.line(s,MINT,(px,py-height),(px,py-height+4))
+            shared_fx.summon(s, cx, t, slot, getattr(getattr(g, 'fire', None), 'reduced', False))
         if self.seal > .63:
             return
         if a.kind == 'guardian':
