@@ -1,0 +1,115 @@
+"""Generated 21-point input through the live controller. No camera or game instance."""
+import json
+import math
+from pathlib import Path
+import unittest
+
+from gesture_control import GestureController
+from hand_actions import BINDINGS, STROKES, ACTIONS
+import journey_spells as journey
+from menu_hand import MenuHand
+
+
+ROOT = Path(__file__).resolve().parents[1]
+POSES = {'one': (8,), 'two': (8, 12), 'three': (8, 12, 16), 'four': (8, 12, 16, 20),
+         'rock': (8, 20), 'open': (8, 12, 16, 20), 'fist': (), 'thumb': ()}
+
+
+def hand(pose, x=.74, y=.68):
+    points = [(x, y)] * 21
+    points[2:5] = [(x-.03, y-.04), (x-.04, y-.06), (x-.04, y-.065)]
+    if pose == 'open':
+        points[4] = (x-.15, y-.09)
+    if pose == 'thumb':
+        points[4] = (x-.04, y-.2)
+    for i, tip in enumerate((8, 12, 16, 20)):
+        px = x + (i-1)*.03
+        points[tip-3:tip+1] = [(px, y-d) for d in (.1, .13, .15, .21 if tip in POSES[pose] else .06)]
+    return points
+
+
+def path(name):
+    if name == 'O':
+        return [(.5+.5*math.cos(i*math.tau/48), .5+.5*math.sin(i*math.tau/48)) for i in range(49)]
+    vertices = {'V': [(0,0),(.5,1),(1,0)], 'CARET': [(0,1),(.5,0),(1,1)],
+                'Z': [(0,0),(1,0),(0,1),(1,1)], 'DOUBLE_V': [(0,0),(.25,1),(.5,0),(.75,1),(1,0)],
+                'square': [(0,0),(1,0),(1,1),(0,1),(0,0)]}[name]
+    return [(a+(c-a)*i/12,b+(d-b)*i/12) for (a,b),(c,d) in zip(vertices,vertices[1:]) for i in range(13)]
+
+
+class SlotGestures(unittest.TestCase):
+    def setUp(self):
+        self.c = GestureController()
+        self.c.set_context(True)
+        self.tick = 0
+
+    def feed(self, *hands, n=1):
+        for _ in range(n):
+            self.tick += 1
+            self.c.feed_frame(hands, self.tick*.05, 640, 480)
+
+    def draw(self, name):
+        for i, (x,y) in enumerate(path(name)):
+            right = hand('one', .62+.18*x, .51+.18*y)
+            self.feed(hand('open', .25), right, n=7 if i == 0 else 1)
+        self.assertEqual(self.c.poll(), [])
+        self.feed(hand('thumb', .25), right, n=8)
+        return [e.action for e in self.c.poll()]
+
+    def test_holds_and_reset(self):
+        for pose, binding in BINDINGS.items():
+            with self.subTest(pose=pose):
+                self.feed(n=7)
+                self.feed(hand(pose), n=3)
+                self.assertEqual(self.c.poll(), [])
+                self.feed(n=2)
+                self.feed(hand(pose), n=4)
+                self.assertEqual(self.c.poll(), [])
+                self.feed(hand(pose), n=math.ceil(binding.hold/.05)+1)
+                events = self.c.poll()
+                self.assertEqual([e.action for e in events], [binding.action])
+                self.assertEqual(events[0].gesture, pose)
+                self.assertGreaterEqual(self.c.snapshot()['confidence'], 4/6)
+
+    def test_strokes_and_negative(self):
+        for shape, action in STROKES.items():
+            with self.subTest(shape=shape):
+                self.feed(n=7)
+                self.assertEqual(self.draw(shape), [action])
+                self.assertGreaterEqual(self.c.pen.score, .80)
+        self.feed(n=7)
+        self.assertEqual(self.draw('square'), [])
+
+    def test_context_changes_and_control_priority(self):
+        for menu in ('menu', 'market', 'elements', 'story'):
+            self.c.set_context(False, menu=menu)
+            self.feed(hand('fist'), n=8)
+            self.feed(hand('one'), n=16)
+            self.assertEqual([e.action for e in self.c.poll()], ['story_next' if menu=='story' else 'menu_select'])
+            self.c.set_context(True)
+            self.feed(hand('one'), n=16)
+            self.feed(hand('fist', .23), hand('three'), n=25)
+            self.assertEqual(self.c.poll(), [])
+
+    def test_manifest_matches_runtime(self):
+        data = json.loads((ROOT / 'gesture-bindings.json').read_text(encoding='utf8'))
+        slots = data['slots']
+        self.assertEqual(''.join(s['key'] for s in slots), journey.HOTKEYS)
+        self.assertEqual(tuple(s['action'] for s in slots), journey.ACTIONS)
+        self.assertEqual({s['key'] for s in slots if not s['inputs']}, set('BNZ'))
+        inputs = [(i, s['action']) for s in slots for i in s['inputs']]
+        self.assertCountEqual(inputs, [('hold.'+k,v.action) for k,v in BINDINGS.items() if v.action in journey.ACTIONS]
+                              + [('draw.'+k,v) for k,v in STROKES.items()])
+        self.assertEqual(data['fixed_motions'], {k:v.key for k,v in ACTIONS.items()})
+        self.assertEqual(data['hold_seconds'], {k:v.hold for k,v in BINDINGS.items()})
+        self.assertEqual(data['repeat_seconds'], {k:v.repeat for k,v in BINDINGS.items()})
+        self.assertEqual(data['menu'], {k:getattr(MenuHand,k) for k in data['menu']})
+        self.assertEqual(data['hold_votes'], self.c.trigger.min_votes)
+        self.assertEqual(data['window'], self.c.trigger.history.maxlen)
+        for s in slots:
+            if s['action'] in journey.SLOTS:
+                idx = journey.SLOTS.index(s['action'])
+                self.assertEqual(s['school_slot'], idx+1)
+                self.assertEqual(len({journey.spell_id(school, idx) for school in journey.SCHOOLS}), 8)
+            else:
+                self.assertIsNone(s['school_slot'])

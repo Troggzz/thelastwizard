@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "title": "Pháp Sư Cuối Cùng - bảng gán cử chỉ chiến đấu",
+  "source": "Runtime bindings audited against generated 21-point hand samples",
+  "webcam_verified": false,
+  "generated_data_only": true,
+  "slots": [
+    {"key": "Q", "action": "Q", "school_slot": 1, "inputs": ["hold.one", "draw.Z"]},
+    {"key": "E", "action": "E", "school_slot": 2, "inputs": ["hold.three", "draw.O"]},
+    {"key": "R", "action": "R", "school_slot": 3, "inputs": ["hold.four"]},
+    {"key": "X", "action": "SOUL", "school_slot": null, "inputs": ["hold.two"]},
+    {"key": "Y", "action": "SWORDS", "school_slot": null, "inputs": ["draw.DOUBLE_V"]},
+    {"key": "T", "action": "GRAVITY", "school_slot": 4, "inputs": ["draw.V"]},
+    {"key": "C", "action": "METEOR", "school_slot": 5, "inputs": ["draw.CARET"]},
+    {"key": "B", "action": "DRAGON", "school_slot": 6, "inputs": []},
+    {"key": "N", "action": "CHAINS", "school_slot": 7, "inputs": []},
+    {"key": "Z", "action": "SLOT9", "school_slot": 8, "inputs": []}
+  ],
+  "auxiliary": {
+    "hold.rock": "potion_mp",
+    "draw.release": "lower right hand before the next stroke"
+  },
+  "fixed_motions": {
+    "absorb": "GRAVITY",
+    "burst": "E",
+    "shoot": "STORM_SPEAR",
+    "push": "WIND_02",
+    "slash": "SWORDS",
+    "heal": "RESTORE"
+  },
+  "hold_seconds": {
+    "four": 0.18,
+    "one": 0.12,
+    "two": 0.30,
+    "three": 0.15,
+    "rock": 0.60
+  },
+  "repeat_seconds": {
+    "four": 1.20,
+    "one": 0.40,
+    "two": null,
+    "three": 1.00,
+    "rock": null
+  },
+  "hold_votes": 4,
+  "window": 6,
+  "menu": {
+    "POINT": 0.24,
+    "RELEASE": 0.12,
+    "BACK": 1.0,
+    "CONFIRM": 3.0,
+    "GAP": 0.25,
+    "COOLDOWN": 0.28,
+    "SWIPE": 0.145,
+    "RETURN": 0.055
+  },
+  "capture_requirements": {
+    "hand_landmarker_detection": 0.60,
+    "hand_landmarker_presence": 0.50,
+    "hand_landmarker_tracking": 0.50,
+    "stable_votes": "4 of 6 frames",
+    "sample_period_seconds": 0.05
+  }
+}
