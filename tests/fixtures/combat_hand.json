@@ -1,21 +1,29 @@
 {
-  "source": "Synthetic mirrored camera frames after pose classification. Each movement sample is [wrist x, wrist y, left pose]. Each spell is [right pose, aim]. Repeat at dt while the player holds a pose.",
+  "source": "Synthetic mirrored wrist positions and poses sampled at dt. Drawings use pointer polylines normalized to the right side.",
   "dt": 0.05,
   "movement": {
-    "rest": [0.24,0.55,"open"],
-    "left": [0.09,0.55,"open"],
-    "right": [0.39,0.55,"open"],
-    "cast": [0.24,0.55,"fist"],
+    "rest": [0.24,0.55,"fist"],
+    "left": [0.09,0.55,"fist"],
+    "right": [0.39,0.55,"fist"],
+    "dash": [0.444,0.55,"fist"],
+    "jump": [0.39,0.32,"fist"],
     "interact": [0.24,0.55,"one"]
   },
+  "pairs": {
+    "attack": ["two","four"],
+    "hp": ["two","rock"]
+  },
   "spells": {
-    "rest": [null,0],
-    "attack": ["fist",0],
-    "Q": ["one",0],
-    "E": ["three",0],
-    "R": ["four",0],
-    "SOUL": ["two",0],
-    "hp": ["thumb",0],
-    "mp": ["rock",0]
+    "Q": "one",
+    "E": "three",
+    "R": "four",
+    "SOUL": "two",
+    "heal": "thumb",
+    "mp": "rock"
+  },
+  "drawings": {
+    "SWORDS": [[0.08,0.10],[0.28,0.90],[0.50,0.10],[0.72,0.90],[0.92,0.10]],
+    "GRAVITY": [[0.10,0.10],[0.50,0.90],[0.90,0.10]],
+    "METEOR": [[0.10,0.90],[0.50,0.10],[0.90,0.90]]
   }
 }

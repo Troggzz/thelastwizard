@@ -1,7 +1,7 @@
 """Play the four-stage campaign through the actual click or hand input paths.
 
 Run tools/play_pointer.py [mouse|hand]. Both modes use a new, isolated save.
-Fixtures describe normalized post-classification poses, not camera footage.
+Menu and combat clips both generate synthetic 21-point hands for recognition.
 """
 from collections import Counter
 import json
@@ -18,8 +18,8 @@ import main as m
 import element_view
 import journey_spells as spells
 import market_view
-from gesture_control import GestureController, GestureEvent, GestureTrigger
-from hand_navigation import HandNavigation
+from gesture_control import GestureController
+from hand_actions import ACTIONS
 
 
 def fixture(name):
@@ -32,15 +32,29 @@ DT = COMBAT['dt']
 assert DT == MENU['dt']
 
 
+POSES = {'one': (8,), 'two': (8, 12), 'three': (8, 12, 16), 'four': (8, 12, 16, 20),
+         'rock': (8, 20), 'open': (8, 12, 16, 20), 'fist': (), 'thumb': ()}
+
+
+def hand(pose, x=.74, y=.68):
+    points = [(x, y)] * 21
+    points[2:5] = [(x-.03, y-.04), (x-.04, y-.06), (x-.04, y-.065)]
+    if pose == 'open':
+        points[4] = (x-.15, y-.09)
+    if pose == 'thumb':
+        points[4] = (x-.04, y-.2)
+    for i, tip in enumerate((8, 12, 16, 20)):
+        px = x + (i-1)*.03
+        points[tip-3:tip+1] = [(px, y-d) for d in (.1, .13, .15, .21 if tip in POSES[pose] else .06)]
+    return points
+
+
 class Replay(GestureController):
     """Substitute only the device samples and the sensor clock."""
     def __init__(self):
         super().__init__()
         self.state = 'running'
-        self.nav = HandNavigation()
-        self.trigger = GestureTrigger()
         self.counts = Counter()
-        self.version = None
 
     @property
     def enabled(self):
@@ -51,21 +65,30 @@ class Replay(GestureController):
         return dict(super().snapshot(), move=self._move)
 
     def combat(self, walk, spell, now):
-        if self.version != self._context_version:
-            self.nav.reset()
-            self.trigger.reset()
-            self.version = self._context_version
-            walk = 'rest'  # establish neutral position before moving the wrist
-        x, y, left = COMBAT['movement']['cast' if spell == 'Q' else walk]
-        right, aim = COMBAT['spells'][spell]
-        self._nav_info = self.nav.update((x,y), left, now)
-        self._move = self._nav_info['move']
-        action = self._nav_info['action']
-        if action:
-            self._events.append(GestureEvent(action, 'navigation'))
-        binding = self.trigger.update(right, now)
-        if binding:
-            self._events.append(GestureEvent(binding.action, right, aim))
+        if spell == 'rest':
+            if walk in ('right', 'left') and self.nav.center is None:
+                walk = 'rest'  # re-center the wrist on returning to navigation
+            x, y, left = COMBAT['movement'][walk]
+            hands = [hand(left, x, y)]
+        elif self.motion.locked or self._pair_locked:
+            hands = []  # lower the hand before the next action
+        elif spell in COMBAT['pairs']:
+            left, right = COMBAT['pairs'][spell]
+            hands = [hand(left, .24), hand(right)]
+        else:
+            hands = [hand(COMBAT['spells'][spell])]
+        self.feed_frame(hands, now, 640, 480)
+
+    def draw(self, spell):
+        vertices = COMBAT['drawings'][spell]
+        for i, ((x, y), (u, v)) in enumerate(zip(vertices, vertices[1:])):
+            for j in range(5):
+                right = hand('one', .62+.18*(x+(u-x)*j/4), .51+.18*(y+(v-y)*j/4))
+                for _ in range(7 if i == j == 0 else 1):
+                    yield [hand('open', .25), right]
+        for _ in range(5):
+            yield [hand('thumb', .25), right]
+        yield []
 
     def poll(self):
         events = super().poll()
@@ -102,7 +125,7 @@ class Run:
         if self.hand:
             for count, x, y, pose in MENU['clips'][clip]:
                 for _ in range(count):
-                    self.hand.feed_menu_frame([(x,y,pose)], self.now)
+                    self.hand.feed_frame([hand(pose, x, y)], self.now, 640, 480)
                     self.tick()
         else:
             self.game.handle_mouse_click(pos)
@@ -135,6 +158,13 @@ class Run:
     def walk(self, direction, spell='rest'):
         g = self.game
         if self.hand:
+            if spell in COMBAT['drawings']:
+                for samples in self.hand.draw(spell):
+                    self.hand.feed_frame(samples, self.now, 640, 480)
+                    self.tick()
+                    if g.state != 'play':
+                        break
+                return
             self.hand.combat(direction, spell, self.now)
         else:
             if direction == 'interact':
@@ -156,6 +186,7 @@ class Run:
     def upgrade(self):
         g, p = self.game, self.game.player
         if self.hand:
+            self.walk('rest')  # release the selection pose before interacting
             for _ in range(22):
                 self.walk('interact')
                 if g.state == 'upgrade':
@@ -206,11 +237,14 @@ class Run:
             spell = 'rest'
             if p.hp <= p.max_hp-55 and p.potions_hp:
                 spell = 'hp'
+            elif (self.hand and p.hp <= p.max_hp-40 and p.mp >= ACTIONS['heal'].mana
+                    and p.spell_cd.get('hand_RESTORE', 0) <= DT):
+                spell = 'heal'
             elif g.souls.charge == m.SOUL_COST and not g.souls.ally and not g.souls.cooldown:
                 spell = 'SOUL'
             elif p.mp < 52 and p.potions_mp:
                 spell = 'mp'
-            elif abs(dx) <= 155 and dx*p.facing >= 0 and not p.attack_pending:
+            elif abs(dx) <= (178 if self.hand else 155) and dx*p.facing >= 0 and not p.attack_pending:
                 for slot in (2, 1, 0):
                     key = spells.SLOTS[slot]
                     if (p.level >= m.cfg.SLOT_LEVELS[slot] and p.mp >= m.cfg.SLOT_MP[slot]
@@ -287,6 +321,7 @@ class Run:
             print('Recognized events', dict(self.hand.counts))
             assert self.hand.counts['story_next'] and self.hand.counts['interact'] >= 4
             assert self.hand.counts['menu_back'] >= 4 and self.hand.counts['Q']
+            assert self.hand.counts['attack'] and self.hand.counts['potion_hp']
         print(f'{self.mode} victory and return to menu at {self.now:.1f}s, level {g.player.level}, {g.coins} coins')
         return self.rows
 
