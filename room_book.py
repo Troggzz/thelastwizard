@@ -125,5 +125,5 @@ for school, (_, _, _, clock, spread, _) in SCHOOLS.items():
         key = f'{school}_{number}'
         SPELLS[key] = Spell(school, number-1, *cfg.SIGNATURE_STRIKES[key])
     campaign = tuple(f'{school}_{slot:02}' for slot in cfg.SLOT_IDS[school])
-    PAGES.append(campaign + ('SOUL',))
+    PAGES.append(campaign[:3] + ('SOUL', 'SWORDS') + campaign[3:])
     PAGES.append((f'{school}_28', f'{school}_29'))

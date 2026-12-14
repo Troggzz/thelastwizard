@@ -18,32 +18,34 @@ class JourneySpellTests(unittest.TestCase):
         import room_book
         import training
 
-        self.assertEqual(journey.HOTKEYS, 'QERTYCBNZWX')
-        self.assertEqual(journey.ACTIONS, journey.SLOTS + ('SOUL',))
-        self.assertEqual(len(set(journey.ACTIONS)), 11)
-        self.assertEqual(cfg.SLOT_LEVELS, (1, 1, 1, 1, 1, 2, 3, 4, 5, 7))
+        self.assertEqual(journey.HOTKEYS, 'QERXYTCBNZ')
+        self.assertEqual(journey.SLOT_KEYS, 'QERTCBNZ')
+        self.assertEqual(journey.ACTIONS, journey.SLOTS[:3] + ('SOUL', 'SWORDS') + journey.SLOTS[3:])
+        self.assertEqual(len(set(journey.ACTIONS)), 10)
+        self.assertEqual(cfg.SLOT_LEVELS, (1, 1, 1, 2, 3, 4, 5, 7))
         for values in cfg.SLOT_MP, cfg.SLOT_CD, cfg.SLOT_POWER:
-            self.assertEqual(len(values), 10)
+            self.assertEqual(len(values), 8)
             self.assertTrue(all(v>0 for v in values))
         for index,school in enumerate(journey.SCHOOLS):
             active = cfg.SLOT_IDS[school]
             all_ids = active + cfg.RESERVE_IDS[school]
-            self.assertEqual(len(active), 10)
+            self.assertEqual(len(active), 8)
             self.assertEqual(len(set(all_ids)), len(all_ids))
             self.assertTrue(all(f'{school}_{n:02}' in room_book.SPELLS for n in all_ids))
             keys = tuple(f'{school}_{n:02}' for n in active)
             start = index * len(room_book.PAGE_TITLES)
-            self.assertEqual(room_book.PAGES[start+3], keys + ('SOUL',))
+            keys = keys[:3] + ('SOUL', 'SWORDS') + keys[3:]
+            self.assertEqual(room_book.PAGES[start+3], keys)
             self.assertEqual(room_book.PAGES[start+4], (f'{school}_28', f'{school}_29'))
             self.assertEqual(journey.rows(None, index), list(zip(
-                journey.HOTKEYS[:-1], [training.NAMES[key] for key in keys], cfg.SLOT_LEVELS,
+                journey.HOTKEYS, [training.NAMES[key] for key in keys], (1, 1, 1, 1, 1, 2, 3, 4, 5, 7),
                 strict=True)))
         shop = market.Market()
         covered = []
         for book in (item for item in cfg.ITEMS if item['group']=='book'):
             shop.equipped['book'] = book['id']
-            covered.extend(i for i in range(10) if shop.spell_bonus(i)>1)
-        self.assertEqual(sorted(covered), list(range(10)))
+            covered.extend(i for i in range(8) if shop.spell_bonus(i)>1)
+        self.assertEqual(sorted(covered), list(range(8)))
 
     def test_all_school_slots_in_campaign(self):
         import main
@@ -146,4 +148,4 @@ class JourneySpellTests(unittest.TestCase):
                     g.cast_spell(action)
                     self.assertEqual([s['key'] for s in g.spell_sequences], [key])
                     seen.add(key)
-        self.assertEqual(len(seen), 80)
+        self.assertEqual(len(seen), 64)

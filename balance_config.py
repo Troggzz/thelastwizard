@@ -105,20 +105,21 @@ def enemy_stats(kind, area):
 
 BOSS_HP = (420, 650, 880, 1110)
 BOSS_DPS_LIMIT = .115
-# Spell numbers in key order Q E R T Y C B N Z W. X is always Soul.
+# Elemental slots in key order Q E R T C B N Z. X and Y are shared.
 SLOT_IDS = {
-    'FIRE':  (1, 5, 8, 9, 7, 16, 14, 13, 12, 10),
-    'ICE':   (1, 6, 8, 10, 13, 16, 19, 23, 27, 29),
-    'STORM': (1, 2, 3, 4, 8, 10, 13, 16, 21, 26),
-    'WATER': (1, 2, 5, 7, 8, 13, 16, 18, 21, 22),
-    'WIND':  (1, 8, 10, 12, 18, 19, 21, 22, 23, 27),
-    'EARTH': (1, 2, 3, 4, 8, 14, 16, 19, 22, 23),
-    'LIGHT': (1, 2, 5, 7, 8, 15, 18, 19, 20, 23),
-    'DARK':  (2, 3, 4, 5, 8, 9, 10, 12, 13, 14),
+    'FIRE':  (1, 5, 8, 9, 7, 16, 14, 13),
+    'ICE':   (1, 6, 8, 10, 13, 16, 19, 23),
+    'STORM': (1, 2, 3, 4, 8, 10, 13, 16),
+    'WATER': (1, 2, 5, 7, 8, 13, 16, 18),
+    'WIND':  (1, 8, 10, 12, 18, 19, 21, 22),
+    'EARTH': (1, 2, 3, 4, 8, 14, 16, 19),
+    'LIGHT': (1, 2, 5, 7, 8, 15, 18, 19),
+    'DARK':  (2, 3, 4, 5, 8, 9, 10, 12),
 }
 RESERVE_IDS = {
-    'FIRE': (19, 25, 23), 'ICE': (), 'STORM': (27,), 'WATER': (25, 26, 27),
-    'WIND': (), 'EARTH': (24, 27), 'LIGHT': (27,), 'DARK': (15, 19, 23, 25, 26, 27, 24),
+    'FIRE': (12, 10, 19, 25, 23), 'ICE': (27,), 'STORM': (21, 26, 27),
+    'WATER': (21, 22, 25, 26, 27), 'WIND': (23, 27), 'EARTH': (22, 23, 24, 27),
+    'LIGHT': (20, 23, 27), 'DARK': (13, 14, 15, 19, 23, 25, 26, 27, 24),
 }
 # Hit times, ground offsets, radius, practice power per hit and visual duration.
 # Campaign power still comes from SLOT_POWER and is divided among the hits.
@@ -140,10 +141,10 @@ SIGNATURE_STRIKES = {
     'DARK_28':  ((.24, .63), (0, 0), 72, 3, 1.22),
     'DARK_29':  ((.32, .51, .75), (0, 0, 0), 77, 2, 1.35),
 }
-SLOT_LEVELS = (1, 1, 1, 1, 1, 2, 3, 4, 5, 7)
-SLOT_MP = (7, 10, 12, 14, 16, 20, 23, 26, 32, 38)
-SLOT_CD = (.68, 1.2, 1.5, 2., 2.6, 4., 4.5, 5., 6.5, 8.)
-SLOT_POWER = (1.5, 1.9, 2.3, 2.6, 3., 3.8, 4.2, 4.6, 5., 6.)
+SLOT_LEVELS = (1, 1, 1, 2, 3, 4, 5, 7)
+SLOT_MP = (7, 10, 12, 20, 23, 26, 32, 38)
+SLOT_CD = (.68, 1.2, 1.5, 4., 4.5, 5., 6.5, 8.)
+SLOT_POWER = (1.5, 1.9, 2.3, 3.8, 4.2, 4.6, 5., 6.)
 SCHOOL_POWER = (.95, .87, .85, .96, .81, .87, .94, 1.04)
 
 TIER_LEVELS = (1, 4, 6)
@@ -181,5 +182,5 @@ ITEMS = (
     _item('heart', 'Nhẫn Tim Núi', 'ring', 3, 322, max_hp=44, max_mp=-24),
     _item('primer', 'Sơ Pháp', 'book', 1, 117, slots=(0, 1), bonus=.08, max_mp=-8),
     _item('codex', 'Tam Thức', 'book', 2, 190, slots=(2, 3, 4), bonus=.12, speed=-3),
-    _item('grimoire', 'Cấm Thư', 'book', 3, 315, slots=(5, 6, 7, 8, 9), bonus=.16, max_hp=-12),
+    _item('grimoire', 'Cấm Thư', 'book', 3, 315, slots=(5, 6, 7), bonus=.16, max_hp=-12),
 )
