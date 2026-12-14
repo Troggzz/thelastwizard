@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Optional
 
 import pygame
-from campaign import Campaign, STOCK, NPCS
+from campaign import Campaign, NPCS
 from presentation import Presentation
 import melee_animation as melee
 import stage_preview
@@ -1082,6 +1082,9 @@ class Game:
         if (self.area_index and not (step or count or boss_hp) and x <= 300
                 and type(beat) is int and 0 <= beat < len(chapter_story.BRIDGES[self.area_index][1])):
             self.character_intro = chapter_story.DURATION - beat * chapter_story.SCENE
+        if count or boss_hp or x > 300:
+            # A saved fight resumes immediately, even from a pre-picker version.
+            self.needs_element = False
         self.quest_kills = clamp(count, 0, len(self.enemies))
         self.enemies = [e for e in self.enemies if e.spawn_id in living]
         enemy_respawn.restore(self, cp.get('respawns'))
@@ -1613,6 +1616,9 @@ class Game:
             self.save_progress()
             self.presentation.ui_sound('confirm')
         elif action == 'back':
+            if stage_preview.active(self):
+                stage_preview.leave(self)
+                return
             self.save_progress()
             self.state = 'lobby'
             self.lobby_selection = 1
@@ -1700,8 +1706,9 @@ class Game:
                 landed = True
         if (self.boss and not self.boss.dead and self.within_cast(self.boss.x + 21, origin)
                 and math.hypot(self.boss.x + 21 - cx, self.boss.y + 15 - cy) < radius + 12):
+            before = self.boss.hp
             self.damage_boss(damage, damage_type)
-            landed = True
+            landed |= self.boss.hp < before
         return landed
 
     def spawn_lightning_arc(self, start: tuple[float, float],
@@ -2404,7 +2411,7 @@ class Game:
         # Portal / next region.
         if self.state == 'play' and self.portal_x is not None and p.x >= self.portal_x - 7:
             if stage_preview.active(self):
-                stage_preview.leave(self)
+                stage_preview.leave(self, crossed=True)
                 return
             if self.area_index < self.bosses_defeated:
                 self.apply_boss_relic(self.area_index)
@@ -2419,9 +2426,9 @@ class Game:
                 )
                 if self.area_index == 3:
                     self.apply_map4_balance()
+                self.make_area()
                 p.hp = p.max_hp
                 p.mp = p.max_mp
-                self.make_area()
                 self.campaign.begin(self.area_index)
                 self.character_intro = chapter_story.DURATION
                 self.pages.reset()

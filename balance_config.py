@@ -5,7 +5,8 @@ ENEMY_COUNT = 36
 ENEMY_GOLD = (2, 2, 3, 3)
 BOSS_GOLD = (46, 60, 72, 88)
 CLEAR_GOLD = (34, 46, 52, 64)
-REPLAY_DIVISOR = 3  # one additional, reduced reward pool per area
+REPLAY_GOLD = (8, 10, 12, 15)  # once per completed area, after crossing the gate
+REPLAY_DIVISOR = 3  # upper bound on replay income
 ENEMY_XP = (18, 23, 28, 33)
 BOSS_XP = (180, 240, 300, 360)
 QUEST_GOALS = (8, 10, 12, 14)
@@ -39,7 +40,7 @@ SLOT_LEVELS = (1, 1, 2, 3, 4, 4, 5, 7)
 SLOT_MP = (7, 12, 16, 20, 23, 26, 32, 38)
 SLOT_CD = (.68, 1.5, 2.6, 4., 4.5, 5., 6.5, 8.)
 SLOT_POWER = (1.5, 2.3, 3., 3.8, 4.2, 4.6, 5., 6.)
-SCHOOL_POWER = (1.,) * 8
+SCHOOL_POWER = (1., 1.07, .94, .945, .90, 1.065, .98, 1.09)
 
 TIER_LEVELS = (1, 4, 6)
 GROUPS = {'potion': 'Bình', 'charm': 'Bùa', 'staff': 'Trượng', 'coat': 'Áo',
@@ -53,8 +54,8 @@ def _item(key, name, group, tier, price, *, slots=(), bonus=0., **stats):
 
 # A first clear pays 80–152 coins. The top equipment costs two to three clears.
 ITEMS = (
-    _item('hp', 'Bình Hồng Lộ', 'potion', 1, 55),
-    _item('mp', 'Bình Lam Tinh', 'potion', 1, 52),
+    _item('hp', 'Bình Hồng Lộ', 'potion', 1, 125),
+    _item('mp', 'Bình Lam Tinh', 'potion', 1, 114),
     _item('ward', 'Bùa Mai Rùa', 'charm', 1, 72, defense=1, speed=-3),
     _item('breeze', 'Bùa Lướt Mây', 'charm', 1, 65, speed=12, max_mp=-12),
     _item('vigor', 'Bùa Rễ Sâu', 'charm', 2, 88, max_hp=32, max_mp=-16),

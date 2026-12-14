@@ -114,6 +114,11 @@ class Market:
         if area not in range(len(cfg.BOSS_HP)):
             return 0
         replay = int(area in self.replays)
+        if replay:
+            if kind != 'clear' or (area, 1, 'clear', 0) in self.claims:
+                return 0
+            self.claims.add((area, 1, 'clear', 0))
+            return cfg.REPLAY_GOLD[area]
         if kind == 'enemy':
             if spawn_id not in range(cfg.ENEMY_COUNT):
                 return 0
@@ -127,10 +132,6 @@ class Market:
         if key in self.claims:
             return 0
         self.claims.add(key)
-        if replay:
-            # Fractional coins are carried across kills, including through saves.
-            n = sum(c[:3] == key[:3] for c in self.claims)
-            return n * value // cfg.REPLAY_DIVISOR - (n - 1) * value // cfg.REPLAY_DIVISOR
         return value
 
     def save(self):

@@ -5,6 +5,7 @@ import sys
 
 import pygame
 import chapter_story
+import balance_config as cfg
 
 from campaign import Campaign, CHAPTERS
 from soul_magic import Souls, GUARDIANS
@@ -15,9 +16,14 @@ BACK = pygame.Rect(386, 9, 80, 21)
 ACTIONS = (
     ('start', pygame.K_RETURN, 'ENTER', 'Đầu màn'),
     ('boss', pygame.K_b, 'B', 'Đánh trùm'),
-    ('npc', pygame.K_n, 'N', 'Gặp thương nhân'),
+    ('npc', pygame.K_n, 'N', 'Gặp NPC'),
+    ('replay', pygame.K_r, 'R', 'Chơi lại'),
 )
-BUTTONS = tuple(pygame.Rect(14 + i * 153, 213, 146, 31) for i in range(3))
+BUTTONS = tuple(pygame.Rect(14 + i * 114, 213, 110, 31) for i in range(4))
+
+
+def can_replay(g, index):
+    return (index, 0, 'clear', 0) in g.market.claims and (index, 1, 'clear', 0) not in g.market.claims
 
 
 def handle_key(g, key):
@@ -25,6 +31,7 @@ def handle_key(g, key):
         g.presentation.ui_sound('back')
         g.state = 'menu'
         return
+    g.replay_message = ''
     if pygame.K_1 <= key <= pygame.K_4:
         g.preview_index = key - pygame.K_1
     elif key in (pygame.K_LEFT, pygame.K_RIGHT, pygame.K_a, pygame.K_d):
@@ -36,6 +43,9 @@ def handle_key(g, key):
             key = pygame.K_RETURN
         for mode, shortcut, _, _ in ACTIONS:
             if key == shortcut:
+                if mode == 'replay' and not can_replay(g, g.preview_index):
+                    g.replay_message = 'Chỉ nhận thưởng một lần cho mỗi màn đã vượt trong hành trình.'
+                    return
                 g.presentation.ui_sound('confirm')
                 start(g, g.preview_index, mode)
                 break
@@ -90,12 +100,20 @@ def draw(g, surface):
              m.GOLD if chosen else m.CYAN, m.FONT_SMALL)
         text(surface, area['name'], rect.x + 11, rect.y + 27, m.WHITE, m.FONT_MED)
         text(surface, area['boss'], rect.x + 11, rect.y + 49, (212, 216, 239), m.FONT_SMALL)
-    for rect, (_, _, key, label) in zip(BUTTONS, ACTIONS):
+    ready = can_replay(g, g.preview_index)
+    for rect, (mode, _, key, label) in zip(BUTTONS, ACTIONS):
+        edge = (81, 108, 141)
+        color = m.WHITE
+        if mode == 'replay':
+            color = edge = m.GOLD if ready else (119, 130, 157)
+            if ready:
+                label += f' +{cfg.REPLAY_GOLD[g.preview_index]}'
         pygame.draw.rect(surface, (28, 39, 65), rect, border_radius=4)
-        pygame.draw.rect(surface, (81, 108, 141), rect, 1, border_radius=4)
-        text(surface, f'{key}  ·  {label}', *rect.center, m.WHITE, m.FONT, True)
-    text(surface, 'Tiến trình thử màn không ghi vào bản lưu chính.',
-         240, 256, (174, 186, 214), m.FONT_SMALL, True)
+        pygame.draw.rect(surface, edge, rect, 1, border_radius=4)
+        text(surface, f'{key}  ·  {label}', *rect.center, color, m.FONT_SMALL, True)
+    tip = ('Chơi lại từ đầu và qua cổng để nhận xu một lần. Các nút thử không ghi tiến trình.'
+           if ready else 'Ba chế độ thử không ghi tiến trình. Vượt màn chính để mở thưởng chơi lại.')
+    text(surface, getattr(g, 'replay_message', '') or tip, 240, 256, (198, 209, 235), m.FONT_SMALL, True)
 
 
 def active(g):
@@ -104,12 +122,14 @@ def active(g):
 
 def start(g, index, mode):
     """Enter one chapter with fresh stats and the previous gates' rewards."""
-    if index not in range(len(CHAPTERS)) or mode not in ('start', 'boss', 'npc'):
+    if index not in range(len(CHAPTERS)) or mode not in ('start', 'boss', 'npc', 'replay'):
         raise ValueError('Invalid chapter or checkpoint')
     if g.training:
         raise ValueError('Leave the practice room before previewing a chapter')
     if active(g):
         leave(g)
+    if mode == 'replay' and not can_replay(g, index):
+        return
     g.preview_index, g.preview_mode = index, mode
     g._stage_snapshot = (g.__dict__.copy(), random.getstate())
     # make_area clears combat lists in place. Keep the original run's objects
@@ -135,7 +155,7 @@ def start(g, index, mode):
     g.boss_relics_collected = set()
     g.map4_balance_applied = g.finished = False
     g.game_started = True
-    g.coins, g.gems, g.kills = 528, 25, 0
+    g.coins, g.gems, g.kills = (0 if mode == 'replay' else 528), 25, 0
     g.day_time = g.ending_time = g.character_intro = 0.
     g.last_save_notice = g.message_timer = g.gesture_flash_timer = 0.
     g.last_cast_key = ''
@@ -151,7 +171,7 @@ def start(g, index, mode):
     clears = index + int(mode == 'npc')
     for style in GUARDIANS[:clears]:
         g.souls.bind(style)
-    kills = 36 * (index + int(mode != 'start'))
+    kills = cfg.ENEMY_COUNT * (index + int(mode in ('boss', 'npc')))
     if kills:
         for enemy in g.enemies[:2]:
             g.souls.collect(enemy)
@@ -159,7 +179,13 @@ def start(g, index, mode):
         g.player.level = min(8, 2 + kills // 19)
     g.state = 'play'
     g.world_audio.update(g)
-    if mode == 'start':
+    if mode in ('start', 'replay'):
+        if mode == 'replay':
+            g.market.replays.add(index)
+            g.market.claims.add((index, 1, 'clear', 0))
+            g.needs_element = True
+            if not index:
+                g.state = 'elements'
         g.campaign.begin(index)
         if index:
             g.character_intro = chapter_story.DURATION
@@ -181,11 +207,14 @@ def start(g, index, mode):
         g.player.x = g.campaign.npc_x - 52
 
 
-def leave(g):
+def leave(g, *, crossed=False):
     """Return to the selector without advancing the campaign or its RNG."""
     if not active(g):
         return
     g.presentation.fire_loop(False)
+    reward = (crossed and g.preview_mode == 'replay' and g.campaign.merchant_ready
+              and g.bosses_defeated > g.area_index and g.portal_x is not None
+              and g.player.x >= g.portal_x - 7)
     state, rng = g._stage_snapshot
     for name in ('running', 'fullscreen', 'gesture_legend', 'gesture'):
         state[name] = getattr(g, name)
@@ -194,6 +223,13 @@ def leave(g):
     g.__dict__.update(state)
     g.world_audio.presentation = g.presentation
     random.setstate(rng)
+    if reward and can_replay(g, g.preview_index):
+        g.market.retry(g.preview_index)
+        gained = g.market.reward(g.preview_index, 'clear')
+        g.coins += gained
+        g.state = 'menu'  # original campaign restored, commit only its updated ledger
+        g.save_progress()
+        g.replay_message = f'Đã nhận {gained} xu. Túi hành trình có {g.coins} xu.' if g.last_save_notice > 0 else 'Không thể lưu phần thưởng.'
     g.state = 'stage_preview'
     if g.gesture:
         g.gesture.set_context(False)

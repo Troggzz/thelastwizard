@@ -15,6 +15,53 @@ import stage_preview
 
 
 class StagePreview(unittest.TestCase):
+    def test_replay_only_pays_when_crossing_a_cleared_gate_once(self):
+        folder = self.enterContext(tempfile.TemporaryDirectory(dir=ROOT))
+        path = Path(folder) / 'save.json'
+        self.enterContext(patch.object(m, 'SAVE_PATH', path))
+        g = m.Game()
+        g.start_new_game()
+        g.character_intro = 0
+        g.choose_element('confirm')
+        g.state = 'stage_preview'
+        g.handle_key(m.pygame.K_r)
+        self.assertFalse(stage_preview.active(g))
+        g.market.reward(0, 'clear')
+        g.coins = 87
+        g.state = 'menu'
+        g.save_progress()
+        saved = m.load_json()
+        g.state = 'stage_preview'
+        g.handle_key(m.pygame.K_r)
+        self.assertEqual(g.state, 'elements')
+        g.handle_key(m.pygame.K_ESCAPE)
+        self.assertFalse(stage_preview.active(g))
+        self.assertEqual(saved, m.load_json())
+        g.handle_mouse_click(stage_preview.BUTTONS[3].center)
+        g.handle_key(m.pygame.K_RETURN)
+        self.assertTrue(stage_preview.active(g))
+        self.assertEqual(g.coins, 0)
+        g.spawn_boss()
+        for _ in range(15):
+            g.time += 1
+            g.damage_boss(g.boss.max_hp)
+            if g.boss.dead:
+                break
+        g.update(g.boss.finish_duration+.1)
+        self.assertEqual(saved, m.load_json())
+        g.player.x = g.portal_x
+        g.update(.1)
+        self.assertEqual(g.state, 'stage_preview')
+        self.assertEqual(g.coins, 87 + m.cfg.REPLAY_GOLD[0])
+        fresh = m.load_json()
+        self.assertEqual(fresh['coins'], g.coins)
+        for key in saved.keys() - {'market', 'coins'}:
+            self.assertEqual(saved[key], fresh[key], key)
+        g.market.load(fresh['market'], g.player)
+        g.handle_key(m.pygame.K_r)
+        self.assertFalse(stage_preview.active(g))
+        self.assertEqual(g.market.reward(0,'clear'), 0)
+
     def test_round_trip_all_checkpoints(self):
         folder = self.enterContext(tempfile.TemporaryDirectory(dir=ROOT))
         path = Path(folder) / 'save.json'

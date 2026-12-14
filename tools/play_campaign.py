@@ -10,6 +10,13 @@ os.environ.update(SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy')
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import main as m
 import pygame as pg
+import balance_config as cfg
+import journey_spells as spells
+from market import BY_ID
+
+
+ROUTE = spells.SCHOOLS[4:]
+assert ROUTE == ('WIND', 'EARTH', 'LIGHT', 'DARK')
 
 
 def play():
@@ -28,6 +35,36 @@ def _run():
         g.handle_key(key)
         g.handle_key_up(key)
 
+    def choose(area):
+        assert g.state == 'elements' and not g.character_intro
+        before = g.player.level, g.player.xp, g.coins
+        index = spells.SCHOOLS.index(ROUTE[area])
+        press(pg.K_1 + index)
+        assert g.element_index == index
+        for _ in range(30):
+            g.update(1/120)
+        g.render()
+        press(pg.K_RETURN)
+        assert g.state == 'play' and g.school == ROUTE[area]
+        assert (g.player.level, g.player.xp, g.coins) == before
+
+    def buy(item_id):
+        item = BY_ID[item_id]
+        previous = g.coins
+        assert not g.market.blocked(item, g.player, previous, g.area_index), (item_id, previous)
+        before = getattr(g.player, 'potions_' + item_id, None)
+        number = ('hp', 'mp', 'armor', 'focus').index(item_id)
+        press(pg.K_1 + number)
+        press(pg.K_RETURN)  # immediate extra confirmation must not charge again
+        assert g.coins == previous - item['price'] >= 0, (item_id, previous, g.coins)
+        if item['group'] == 'potion':
+            assert getattr(g.player, 'potions_' + item_id) == before + 1
+        else:
+            assert g.market.equipped[item['group']] == item_id
+        for _ in range(int(cfg.BUY_DELAY * 120) + 1):
+            g.update(1/120)
+        purchases[item_id] += 1
+
     assert g.state == 'menu'
     g.render()
     press(pg.K_RETURN)
@@ -35,10 +72,14 @@ def _run():
     g.render()
     press(pg.K_RETURN)
     assert g.state == 'play' and g.character_intro > 0
+    assert g.coins == 0
     g.render()
     visited = set()
     arrivals = set()
     bosses = set()
+    choices = []
+    purchases = Counter()
+    casts = Counter()
     night = False
     last_action = -1
     reached_gate = None
@@ -47,7 +88,7 @@ def _run():
             g.update(1/120)
             if frame % 12:
                 continue
-            now = frame / 120
+            now = g.time
             held.clear()
             p = g.player
             area = g.area_index
@@ -56,6 +97,9 @@ def _run():
                 assert arrivals == {(i, j) for i in range(1, 4) for j in range(4)}
                 print(f'Rendered {len(arrivals)} chapter scenes')
                 assert len(bosses) == len(visited) == len(g.boss_relics_collected) == 4
+                assert tuple(choices) == ROUTE and set(casts) == set(ROUTE)
+                assert g.campaign.owned == {'armor', 'focus'} and purchases['mp'] > 0
+                print('Campaign casts', dict(casts), 'purchases', dict(purchases))
                 assert g.finished and len(g.completed_quests) == 4
                 assert m.load_json()['finished']
                 g.render()
@@ -88,7 +132,15 @@ def _run():
                 assert not (g.boss or g.portal_x or g.souls.ally or g.souls.charge)
                 assert g.player.level == 1 and g.player.hp == g.player.max_hp
                 assert g.day_time == 0 and not g.map4_balance_applied
-                press(pg.K_SPACE)
+                assert g.coins == 0 and g.school is None
+                for page in range(len(m.prologue.MEMORIES) + 1):
+                    assert g.character_intro > 0
+                    press(pg.K_SPACE)
+                    if page < len(m.prologue.MEMORIES):
+                        assert g.state == 'play' and g.character_intro > 0
+                        for _ in range(48):
+                            g.update(1/120)
+                choose(0)
                 held[pg.K_d] = True
                 start_x = g.player.x
                 for _ in range(30):
@@ -100,6 +152,11 @@ def _run():
                 return
             if g.state == 'gameover':
                 raise RuntimeError(f'Defeated at {now:.1f}s area={area+1} x={p.x:.1f} kills={g.kills} boss={g.boss}')
+            if g.state == 'elements':
+                assert area == len(choices)
+                choose(area)
+                choices.append(g.school)
+                continue
             if g.state == 'play' and g.character_intro > 0 and area:
                 beat = (area, m.chapter_story.beat_at(g.character_intro))
                 if beat not in arrivals:
@@ -116,17 +173,13 @@ def _run():
                     press(pg.K_f)
                     assert g.campaign.shop_open
                     if area == 0:
-                        press(pg.K_3)
-                        press(pg.K_4)
+                        buy('armor')
+                    elif area == 1:
+                        buy('focus')
                         assert g.campaign.owned == {'armor', 'focus'}
-                    before = p.potions_mp
-                    for _ in range(6):
-                        if g.coins >= 30:
-                            press(pg.K_2)
-                    assert p.potions_mp > before
-                    for _ in range(3):
-                        if g.coins >= 25:
-                            press(pg.K_1)
+                    for kind in ('mp', 'hp'):
+                        if not g.market.blocked(BY_ID[kind], p, g.coins, area):
+                            buy(kind)
                     g.render()
                     press(pg.K_ESCAPE)
                     assert not g.campaign.shop_open
@@ -141,11 +194,11 @@ def _run():
                     press(pg.K_4 if p.defense < 2 else pg.K_3)
                 assert p.skill_points == 0
                 press(pg.K_u)
-            if p.hp < p.max_hp-54 and p.potions_hp:
+            if p.hp <= p.max_hp-cfg.POTION_HP and p.potions_hp:
                 press(pg.K_1)
             if p.mp < 52 and p.potions_mp:
                 press(pg.K_2)
-            if g.souls.charge == 3 and g.souls.ally is None and not g.souls.cooldown:
+            if g.souls.charge == m.SOUL_COST and g.souls.ally is None and not g.souls.cooldown:
                 press(pg.K_x)
             if g.boss and area not in bosses:
                 bosses.add(area)
@@ -164,10 +217,17 @@ def _run():
             if dx*p.facing < 0 or g.presentation.freeze > 0:
                 continue
             if now-last_action >= .18 and not p.attack_pending:
-                for key, cost, reach in [('R',42,88),('SWORDS',38,178),('METEOR',48,175),
-                                         ('DRAGON',36,180),('CHAINS',30,175),('Q',10,185),('E',27,145)]:
-                    if abs(dx) <= reach and p.mp >= cost and p.spell_cd.get(key,0) <= 0:
+                # Save the large finishers for the boss. Regular patrols need
+                # only the early spells, which have lower mana costs.
+                for slot in (range(len(spells.SLOTS)-1, -1, -1) if g.boss else (2, 1, 0)):
+                    key = spells.SLOTS[slot]
+                    cost = cfg.SLOT_MP[slot]
+                    if (abs(dx) <= min(155, m.PLAYER_REACH) and p.level >= cfg.SLOT_LEVELS[slot]
+                            and p.mp >= cost and p.spell_cd.get(key,0) <= 0):
+                        previous = p.mp
                         press(ord(m.training.HOTKEYS[m.training.STANDARD.index(key)].lower()))
+                        assert p.mp == previous - cost and p.spell_cd[key] > 0
+                        casts[g.school] += 1
                         last_action = now
                         break
                 else:
