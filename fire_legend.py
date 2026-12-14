@@ -33,9 +33,10 @@ def _spine(x,t):
     leave=phase(t,1.,1.51)
     bones=[]
     # The head breathes from the right bank of the coil, then circles back.
-    for i,(a,b,c,h) in enumerate(((0,48,0,173),(0,78,0,147),(-43,105,-29,100),
-            (-26,126,-60,79),(35,112,-31,47),(53,139,43,58),
-            (17,156,61,91),(-15,166,54,125),(12,190,27,150),(0,198,47,164))):
+    # Fold the neck sideways below the training HUD while preserving the two bends.
+    for i,(a,b,c,h) in enumerate(((9,88,0,173),(-12,101,0,147),(-56,112,-29,100),
+            (-37,135,-60,79),(42,123,-31,68),(63,145,43,71),
+            (17,164,61,91),(-15,173,54,125),(12,190,27,150),(0,198,47,164))):
         v=phase(t,.68+i*.014,.94+i*.016)
         f=phase(t,.02+i*.011,.4+i*.012)
         osc=sin(i*1.94-t*10)*8*f
@@ -43,7 +44,7 @@ def _spine(x,t):
         dy=199+(b-199)*f+(h-b)*v
         if i<2:
             dx+=turn*(1-v)*(48 if i==0 else 16)
-            dy+=turn*(1-v)*(24 if i==0 else -28)
+            dy+=turn*(1-v)*(8 if i==0 else -20)
         bones.append((x+dx+leave*38,dy+leave*(204-dy)))
     pts=[]
     knots=[bones[0],*bones,bones[-1]]
