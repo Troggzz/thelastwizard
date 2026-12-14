@@ -50,4 +50,5 @@ def draw(s, game, text, normal, small):
         s.fill((68, 65, 90), (x, 251, 27, 2))
         if i <= beat:
             s.fill(GOLD, (x, 251, 27 if i < beat else round(27 * t / SCENE), 2))
-    text(s, 'Enter  Tiếp     ·     Space / Nhấp chuột  Bỏ qua', 335, 252, (207, 200, 187), small, True)
+    from story_pages import hint
+    hint(s, text, small, getattr(game, 'pages', None))

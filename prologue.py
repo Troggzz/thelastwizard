@@ -217,4 +217,5 @@ def draw(s, elapsed, game, text, title_font, normal, small):
         s.fill((68, 65, 90), (x, 250, 27, 2))
         if i <= scene:
             s.fill(GOLD, (x, 250, 27 if i < scene else round(27 * t / SCENE), 2))
-    text(s, 'Enter / Space / Nhấp chuột   ·   Bỏ qua', 367, 251, (207, 200, 187), small, True)
+    from story_pages import hint
+    hint(s, text, small, getattr(game, 'pages', None))

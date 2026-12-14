@@ -255,7 +255,7 @@ def _school(s,scene,t):
         _pupil(s,t)
 
 
-def draw(surface, elapsed, draw_text, font, small):
+def draw(surface, elapsed, draw_text, font, small, pages=None):
     scene=min(len(ENDING)-1, max(0,int(elapsed/SCENE)))
     t=max(0,elapsed-scene*SCENE)
     # Match the original five-second art timeline to each short story beat.
@@ -283,5 +283,6 @@ def draw(surface, elapsed, draw_text, font, small):
             continue
         draw_text(surface,line,240,217+13*i,_mix(NIGHT,CREAM,fade),small,True)
     for i in range(len(ENDING)):
-        surface.fill(GOLD if i==scene else (68,65,90),(212+20*i,253,16,2))
-    draw_text(surface,'Enter / Esc   Bỏ qua',426,250,(178,172,190),small,True)
+        surface.fill(GOLD if i==scene else (68,65,90),(20+31*i,251,27,2))
+    from story_pages import hint
+    hint(surface, draw_text, small, pages)
