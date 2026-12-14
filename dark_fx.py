@@ -584,35 +584,88 @@ def seal(s,x,y,n,t,k,p):
         eye(s,x,131,27*k,p)
 
 
+def _impact_signature(s,x,n,d,scale,fade):
+    """Short, authored debris reinforces each impact's primary silhouette."""
+    if n==2:
+        for side in (-1,1):
+            side*=d
+            pts=[(x+side*7,198),(x+side*16,205),(x+side*13,213),(x+side*32,221)]
+            pg.draw.lines(s,INK,False,pts,max(2,round(4*scale)))
+            pg.draw.lines(s,BLOOD,False,pts[1:],1)
+    elif n==3:
+        for side in (-1,1):
+            for j in range(3):
+                px=x+side*(25+6*j); py=145+24*j
+                pg.draw.polygon(s,INK,[(px,py),(px+side*(12+2*j),py-7),
+                                       (px+side*5,py+5),(px-side*3,py+9)])
+                pg.draw.line(s,BLOOD,(px,py),(px+side*(9+j),py-4),1)
+    elif n==4:
+        for j in range(8):
+            a=j*tau/8+(1-d)*pi/2
+            r=34*scale
+            px=x+cos(a)*r; py=168+sin(a)*r*.82
+            pg.draw.polygon(s,BLOOD,[(px,py),(px+cos(a)*8*scale,py+sin(a)*7*scale),
+                                      (px+cos(a+.5)*3*scale,py+sin(a+.5)*3*scale)])
+    elif n==5:
+        for j in range(3):
+            px=x+d*(26+11*j); py=185+7*j
+            pg.draw.polygon(s,BLOOD,[(px,py),(px+d*(5+2*j),py+3),
+                                      (px+d*2,py+11+2*j),(px-d*2,py+6)])
+    elif n==8:
+        for j in range(4):
+            side=d*(-1 if j%2 else 1)
+            px=x+side*(28+9*(j//2)); py=174+14*(j%2)
+            feather=[(px,py),(px+side*12,py+7),(px+side*20,py+15),
+                     (px+side*7,py+12),(px-side*3,py+5)]
+            pg.draw.polygon(s,INK,feather)
+            pg.draw.line(s,BONE,feather[0],feather[2],1)
+    elif n==9:
+        for side in (-1,1):
+            side*=d
+            for j in range(2):
+                px=x+side*(29+16*j); py=200+4*j
+                pg.draw.polygon(s,SHADE,[(px,py),(px+side*(8+2*j),py-10),
+                                         (px+side*(17+2*j),py+2),(px+side*5,py+7)])
+                pg.draw.lines(s,INK,False,[(px,py),(px+side*(8+2*j),py-10),
+                                            (px+side*(17+2*j),py+2)],2)
+    elif n==10:
+        rx=57*scale; ry=27*scale*(.6+.4*fade)
+        pg.draw.ellipse(s,BLOOD,(x-rx,167-ry,rx*2,ry*2),2)
+        pg.draw.ellipse(s,INK,(x-rx*.78,167-ry*.76,rx*1.56,ry*1.52),1)
+    else:
+        for j in range(5):
+            a=fade*tau+j*tau/5
+            radius=(37+7*(j%2))*scale
+            bx=x+cos(a)*radius; by=180+sin(a)*radius*.62
+            _hungry_bat(s,bx,by,.24*scale,d,sin(a*2),.8)
+
+
 def impact(s,x,d,t,w,n,reduced):
     if n in CAMPAIGN_IDS:
         fade=max(0,1-t/.42)
-        grow=.56+.38*fade
+        grow=.84+.36*fade
         if n==2:
-            _grave_hand(s,x,198,.83*grow,d,.76)
+            _grave_hand(s,x,198,1.05*grow,d,.76)
         elif n==3:
-            _night_rift(s,x,158,.78*grow,d*tau,.8,d)
+            _night_rift(s,x,158,.92*grow,d*tau,.8,d)
         elif n==4:
             phase=(1-d)*pi/2+d*t*8
-            _dying_sun(s,x,168,.88*grow,phase,.92,d)
+            _dying_sun(s,x,168,1.08*grow,phase,.92,d)
         elif n==5:
-            _hungry_bat(s,x,181,.94*grow,d,sin(t*18),1)
+            _hungry_bat(s,x,181,1.12*grow,d,sin(t*18),1)
         elif n==8:
-            _death_crow(s,x,180,.91*grow,d,sin(t*15))
+            _death_crow(s,x,180,1.1*grow,d,sin(t*15))
         elif n==9:
-            _otherworld_gate(s,x,200,.88*grow,.32+fade*.48,d*t*5)
+            _otherworld_gate(s,x,200,.96*grow,.32+fade*.48,d*t*5)
         elif n==10:
             phase=(1-d)*pi/2+d*t*7
-            _abyss_pupil(s,x,167,.87*grow,.35+.6*fade,d,phase)
+            _abyss_pupil(s,x,167,1.08*grow,.35+.6*fade,d,phase)
         else:
-            _bat_swarm(s,x,180,.9*grow,t*8,.45+.5*fade,d)
-        # Large shards remain part of the full presentation only. The glyph
-        # itself survives reduced-effects mode for clear combat feedback.
-        if not reduced and t<.23:
-            for j in range(5):
-                side=d*((-1)**j)
-                pg.draw.line(s,BLOOD,(x+side*(24+j*3),181+j%2*3),
-                             (x+side*(48+j*5),176+j%2*7),2)
+            _bat_swarm(s,x,180,1.12*grow,t*8,.38+.48*fade,d)
+        # The large glyph remains in reduced-effects mode. Full effects add
+        # only debris that belongs to that spell's authored material.
+        if not reduced and t<.3:
+            _impact_signature(s,x,n,d,grow,fade)
         return
     if n==37:
         for j in range(2 if reduced else 6):

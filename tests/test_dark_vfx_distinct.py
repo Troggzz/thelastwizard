@@ -129,6 +129,10 @@ class DarkVfxDistinctTests(unittest.TestCase):
             reduced = render('impact', slot, reduced=True)
             with self.subTest(slot=slot):
                 self.assertGreater(mask(reduced).count(), 35)
+                bounds = reduced.get_bounding_rect()
+                self.assertGreaterEqual(bounds.width, 55)
+                self.assertGreaterEqual(bounds.height, 70)
+                self.assertGreater(mask(full).count(), mask(reduced).count())
                 self.assertLessEqual(mask(reduced).count(), mask(full).count())
                 right = render('impact', slot, facing=1)
                 left = render('impact', slot, facing=-1)
