@@ -225,7 +225,7 @@ def _run():
                     if (abs(dx) <= min(155, m.PLAYER_REACH) and p.level >= cfg.SLOT_LEVELS[slot]
                             and p.mp >= cost and p.spell_cd.get(key,0) <= 0):
                         previous = p.mp
-                        press(ord(m.training.HOTKEYS[m.training.STANDARD.index(key)].lower()))
+                        press(ord(spells.SLOT_KEYS[slot].lower()))
                         assert p.mp == previous - cost and p.spell_cd[key] > 0
                         casts[g.school] += 1
                         last_action = now

@@ -1,13 +1,16 @@
 # Tiến độ hoàn thiện
 
+## Bộ chiêu 10 ô · 15/12/2026
+
+- Đã xếp mỗi Hành trình thành 8 chiêu riêng theo hệ và 2 chiêu chung. Q/E/R mở sẵn, X gọi hồn, Y Vạn Kiếm. T/C/B/N/Z mở lần lượt cấp 2/3/4/5/7.
+- Màn chọn, hotbar chiến dịch và phòng thử dùng cùng thứ tự. Phòng thử mở thẳng Hành trình; Tab bật Dự bị khi có, F2 mở Kho 28–29 và các trang cũ. Đã kiểm tra màn hình chọn, chiến dịch và phòng thử bằng bản lưu tạm. Không nạp hoặc sửa nội dung save.json trong phần chỉnh roster. SHA-256 quan sát lúc đầu là 1BAA7DFB0BF1FDE1453E40EE90FC070DEBC87FC8C82F54839CF3F5F304ABBCB5, khi kết thúc là 63542D2F8F8D3567196487157CDD6116E400B08622875157EF0213D4CC63E06B. Nguyên nhân khác biệt chưa rõ nên giữ nguyên tệp hiện tại, không khôi phục.
+- Mô phỏng 57.600 lượt mỗi cấu hình, 200 lượt mỗi ô, dùng bộ chiêu mới và Vạn Kiếm. Chênh giữa hệ tối đa 5 điểm phần trăm, bộ đồ tốt nhất tăng 19,5 điểm. Xem [CAN_BANG.md](CAN_BANG.md).
+- Rà soát tĩnh bao phủ 8 ID riêng mỗi hệ, cấp mở, tên, thứ tự nút, Dự bị và cặp chiêu đặc biệt. Hai lượt phát lại chiến dịch bằng chuột và bàn phím đã thắng trước khi xếp lại bộ chiêu 3+2, nên chưa xác nhận trọn chiến dịch với danh sách cuối. Theo yêu cầu, không chạy lại lượt game; chờ bạn kiểm thử.
+- Còn người chơi xem độ nặng VFX, độ dễ đọc khi nhiều hiệu ứng chồng và xác nhận tên chiêu. Phần gán cử chỉ đang chờ bộ dữ liệu người chơi.
+
 ## Tích hợp 16 chiêu chiến dịch · 14/12/2026
 
-- [Thư viện](THU_VIEN_NGUYEN_TO.md) có 232 tên riêng cho tám hệ. Cộng 49 phép chung là 281 chiêu trên 38 trang. Đã thử từ cả tám thẻ bằng P, B, N, V, Tab, Esc. Đã kiểm tra khóa cấp, thiếu mana, bấm dồn, thời gian hồi và sát thương từng nhịp trên bia đứng yên trong chiến dịch.
-- Đã xem khung hình 64 chiêu chiến dịch và ảnh không màu của 16 chiêu mới. Chỉnh độ cao của đầu rồng, cánh phi luân, diều, hình rắn và cá, làm lại vương miện và răng núi. Mỗi chiêu mới có kiểm tra hình bóng, điểm chạm, hai hướng và thời điểm biến mất. Cần người thật đánh giá cảm giác lực, độ rõ khi nhiều chiêu chồng nhau và âm thanh qua loa.
-- Bộ kiểm thử chạy 193 bài, 192 đạt trong lượt chung. Bài cửa sổ phòng thử thiếu đường dẫn Tk trong môi trường hạn chế đã đạt khi chạy riêng bằng camera giả lập. Sau chỉnh đầu rồng, 14 bài VFX và bài tích hợp B/N tiếp tục đạt.
-- Chuột đi qua bốn màn với Hỏa, Băng, Lôi, Thủy, về menu cấp 8 còn 322 xu. Bàn phím đi qua bốn màn với Phong, Thổ, Quang, Ám, hạ 144 quái, thử lại kết, tải bản thắng và chơi mới. Bản lưu cá nhân giữ nguyên SHA-256.
-- [Mô phỏng](CAN_BANG.md) chạy 57.600 lượt mỗi cấu hình. Chênh lệch tối đa giữa hệ là 5,5 điểm phần trăm theo cách mua, 7,5 điểm theo từng bộ đồ trong 4.634 trường hợp. Mức tăng cao nhất do mua đồ là 19 điểm.
-- [Phiếu cử chỉ](CHON_CU_CHI.md) đã sẵn sàng. Kịch bản tay cũ dừng ở màn đầu sau thay đổi ánh xạ. Chờ bộ mẫu người chơi gửi để gán và thử lại trọn chiến dịch. Chưa kiểm tra webcam thật.
+Nội dung giai đoạn trước được giữ bên dưới làm lịch sử. Mô tả phím và bộ chiêu ở mục này đã được thay bằng cập nhật 15/12/2026 phía trên.
 
 ## Giai đoạn 3 · 14/12/2026
 

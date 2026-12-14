@@ -95,7 +95,7 @@ def prepare(game, key, page_index):
 
 
 def render_page(game, page_index, keys):
-    cols, rows = 3, 3
+    cols, rows = 3, (len(keys)+2)//3
     board = Image.new('RGB', (cols * CARD_W, 34 + rows * CARD_H), BG)
     draw = ImageDraw.Draw(board)
     title = training.TITLES[page_index].replace('   ', '  ·  ')
@@ -118,7 +118,7 @@ def render_page(game, page_index, keys):
         draw.rounded_rectangle((x + 6, y + 4, x + CARD_W - 6, y + CARD_H - 4),
                                radius=7, fill=(16, 26, 42), outline=color, width=1)
         combo = next((f'   ·   {a}+{b}' for (a,b),v in training.COMBO_BINDINGS.items() if v==key),'')
-        draw.text((x + 13, y + 8), f'{n+1} / {training.HOTKEYS[n]}  {training.NAMES[key]} / {training.ENGLISH[key]}{combo}',
+        draw.text((x + 13, y + 8), f'{(n+1)%10} / {training.hotkeys(game)[n]}  {training.NAMES[key]} / {training.ENGLISH[key]}{combo}',
                   font=font(15, True), fill=color)
         desc = training.GUIDE[key]
         draw.text((x + 13, y + 29), desc, font=font(12), fill=(202, 215, 225))

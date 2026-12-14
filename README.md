@@ -2,7 +2,7 @@
 
 [Chạy game](CHAY_GAME.bat) · [Thư viện 232 chiêu nguyên tố](THU_VIEN_NGUYEN_TO.md) · [Phiếu chọn cử chỉ cho lần gán sau](CHON_CU_CHI.md)
 
-**Thử 16 chiêu mới** bằng cách chọn hệ rồi nhấn **P** ngay trên thẻ. Bấm **B** hoặc **N** để tung chiêu, **V** để so sánh tám hệ. Trong chiến dịch, B mở ở cấp 5 và N ở cấp 7.
+**F2** mở Kho chiêu lưu trữ, gồm 16 chiêu riêng 28–29 để xem lại. Chọn hệ ở đầu mỗi màn; cấp, xu và đồ vẫn dùng chung. Bộ 10 ô gồm 3 chiêu hệ mở sẵn, **X · Gọi Hồn**, **Y · Vạn Kiếm**, rồi 5 chiêu hệ mở ở cấp 2, 3, 4, 5 và 7. **V** so sánh cùng chiêu hệ giữa tám nguyên tố.
 
 [Mở phòng thử 158 cử chỉ](PHONG_THU_CU_CHI.bat) · [Hướng dẫn 8 nhóm và chấm webcam](gesture-kit/README.md) · [Nguồn dữ liệu](NGUON_DU_LIEU.md)
 
@@ -44,7 +44,7 @@ Nếu cần tự cài môi trường mới, làm theo các bước sau.
 
 ## Hành trình nguyên tố
 
-Chọn **Bắt đầu → Chơi mới**. Sau truyện mở màn và mỗi đoạn nối chương, dùng **← / →** hoặc nhấp thẻ để xem tám hệ. **P** mở phòng tập với đúng các chiêu trên thẻ, kể cả chiêu khóa. **Tab** chuyển sang thư viện. **Esc** trở lại màn chọn, **Enter** chốt hệ. Cấp, xu và đồ đã mua theo nhân vật.
+Chọn **Bắt đầu → Chơi mới**. Sau truyện mở màn và mỗi đoạn nối chương, dùng **← / →** hoặc nhấp thẻ để xem tám hệ. Màn chọn liệt kê điểm mạnh/yếu và cả chiêu khóa cùng cấp mở. **P** vào phòng tập với bộ 10 ô của hệ, kể cả chiêu khóa. **Enter** chốt hệ. Đầu mỗi màn có thể đổi hệ; cấp, xu và đồ đã mua theo nhân vật.
 
 Khi xem truyện, bấm một phím bất kỳ ngoài Esc, nhấp chuột hoặc giơ ngón trỏ để sang một trang. Giữ **Esc một giây** để bỏ qua. Nếu không thao tác, truyện tự chạy.
 
@@ -55,7 +55,7 @@ Bắt đầu với 0 xu. Diệt quái, hạ trùm và hoàn tất màn để nh�
 - Space / Up: nhảy
 - Nhấn Shift theo hướng di chuyển hoặc kéo hết cần trái/phải để lướt 110 px trong 0,24 giây. Lướt không tốn mana, hồi sau 0,85 giây và bảo vệ bạn trong 0,30 giây.
 - J: đánh thường bằng trượng (không tốn mana)
-- Q / E / R / T / Y / C / B / N dùng tám chiêu theo hệ đã chọn. X gọi hồn.
+- Chiêu chiến dịch dùng **Q, E, R, X (Gọi Hồn), Y (Vạn Kiếm), T, C, B, N, Z**. T, C, B, N, Z lần lượt mở ở cấp 2, 3, 4, 5, 7. Trong phòng tập, bấm 1–0 để thử nhanh ô tương ứng.
 - 1 trong chiến dịch dùng bình HP
 - 2 trong chiến dịch dùng bình MP
 - U: nâng cấp
@@ -64,7 +64,7 @@ Bắt đầu với 0 xu. Diệt quái, hạ trùm và hoàn tất màn để nh�
 - F11: toàn màn hình
 - G: bật/tắt điều khiển cử chỉ tay (webcam)
 - H: ẩn/hiện bảng hướng dẫn cử chỉ
-- P ở menu mở [phòng tập VFX](#phòng-tập-vfx). Chọn phòng bằng [ hoặc ], dùng Tab đổi trang và bấm 1–9 để thử từng ô.
+- P ở menu mở [phòng tập VFX](#phòng-tập-vfx). Dùng [ hoặc ] để đổi phòng. Tab mở/đóng Dự bị của hệ; F2 chuyển qua các trang Kho chiêu cũ. Bấm 1–0 để thử ô, rê chuột để đọc mô tả.
 
 ## Điều khiển bằng cử chỉ tay (webcam)
 Bật bằng phím **G** (trong menu, khi chơi hoặc khi tạm dừng), hoặc chạy `python main.py --gesture`.

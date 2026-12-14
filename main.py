@@ -1248,7 +1248,12 @@ class Game:
             p.level += 1
             p.xp_next = cfg.next_level_xp(p.xp_next)
             p.skill_points += cfg.POINTS_PER_LEVEL
-            self.say(f"LÊN CẤP! ĐẠT CẤP {p.level}. +1 ĐIỂM NÂNG CẤP!", 3.2)
+            message = f'Cấp {p.level}  +{cfg.POINTS_PER_LEVEL} điểm'
+            if self.school and p.level > 1 and p.level in cfg.SLOT_LEVELS:
+                slot = cfg.SLOT_LEVELS.index(p.level)
+                name = training.NAMES[journey_spells.spell_id(self.school, slot)]
+                message += f'  •  Mở {journey_spells.SLOT_KEYS[slot]} {name}'
+            self.say(message, 3.2)
 
     def apply_boss_relic(self, relic_index: int, *, silent=False) -> None:
         if relic_index in self.boss_relics_collected:
@@ -1601,10 +1606,6 @@ class Game:
         if action == 'try':
             training.enter(self, Player, Enemy, Campaign)
             training.switch_room(self, self.element_index+1, Enemy)
-            school = element_view.ORDER[self.element_index]
-            self.preview_spells = tuple(
-                'SOUL' if key == 'SOUL' else journey_spells.spell_id(school, journey_spells.SLOTS.index(key))
-                for key in training.STANDARD)
         elif action == 'confirm':
             self.school = element_view.ORDER[self.element_index]
             self.needs_element = False
@@ -1713,9 +1714,13 @@ class Game:
         action = ev.action
         if action == "attack":
             self.use_attack()
-        elif action in ("Q", "E", "R", 'GRAVITY', 'SWORDS', 'METEOR', 'SOUL','DRAGON','CHAINS'):
-            if self.training and self.trial_page and action in training.STANDARD and action != 'SOUL':
-                action = training.current_page(self)[training.STANDARD.index(action)]
+        elif action in journey_spells.ACTIONS:
+            if self.training and self.trial_page and action != 'SOUL':
+                layout = journey_spells.ACTIONS if training.is_journey(self) else training.STANDARD
+                page = training.current_page(self)
+                if action not in layout or layout.index(action) >= len(page):
+                    return
+                action = page[layout.index(action)]
             old_mp = p.mp
             self.cast_spell(action)
             resolved = journey_spells.spell_id(self.school, journey_spells.SLOTS.index(action)) if (
@@ -2523,10 +2528,19 @@ class Game:
     # ------------------------------------------------------------------
     # Input
     # ------------------------------------------------------------------
+    def spell_bindings(self):
+        if self.training:
+            keys, spells = training.hotkeys(self), training.current_page(self)
+        elif self.school:
+            keys, spells = journey_spells.HOTKEYS, journey_spells.ACTIONS
+        else:
+            keys, spells = training.HOTKEYS, training.STANDARD
+        return dict(zip(map(ord, keys.lower()), spells))
+
     def handle_key_up(self, key: int) -> None:
         self.pages.release(key)
-        if self.training and pygame.K_1 <= key <= pygame.K_9:
-            training.number_up(self, key - pygame.K_0)
+        if self.training and pygame.K_0 <= key <= pygame.K_9:
+            training.number_up(self, key - pygame.K_0 or 10)
 
     def change_volume(self, value, feedback=True):
         self.presentation.set_volume(round(value, 2))
@@ -2716,17 +2730,16 @@ class Game:
             elif self.training and key in (pygame.K_LEFTBRACKET, pygame.K_RIGHTBRACKET):
                 step = 1 if key == pygame.K_RIGHTBRACKET else -1
                 training.switch_room(self,training.room_index(self)+step,Enemy)
-            elif self.training and pygame.K_1 <= key <= pygame.K_9:
-                training.number_down(self, key - pygame.K_0)
+            elif self.training and pygame.K_0 <= key <= pygame.K_9:
+                training.number_down(self, key - pygame.K_0 or 10)
             elif self.training and key == pygame.K_BACKSPACE:
                 training.reset(self, Enemy)
             elif key in (pygame.K_LSHIFT,pygame.K_RSHIFT):
                 held = pygame.key.get_pressed()
                 direction = int(held[pygame.K_d] or held[pygame.K_RIGHT])-int(held[pygame.K_a] or held[pygame.K_LEFT])
                 self.start_dash(direction or self.player.facing)
-            elif key in map(ord,training.HOTKEYS.lower()):
-                page = training.current_page(self)
-                self.cast_spell(page[training.HOTKEYS.lower().index(chr(key))])
+            elif (spell := self.spell_bindings().get(key)):
+                self.cast_spell(spell)
             elif key == pygame.K_f:
                 self.interact_npc()
             elif key in (pygame.K_SPACE, pygame.K_UP) and self.player.on_ground:
@@ -2836,8 +2849,13 @@ class Game:
             x, y = position
             if self.campaign.near_npc(self.player.x) and abs(x+self.camera_x-self.campaign.npc_x)<24 and 135<=y<=205:
                 self.interact_npc()
-            elif 215 <= y < 257 and 8 <= x < 476:
-                self.cast_spell(training.STANDARD[(x-8)//52])
+            elif 215 <= y < 257 and (7 if self.school else 8) <= x < 476:
+                if self.school:
+                    slot = training.slot_at((x, 235), len(journey_spells.ACTIONS))
+                    if slot is not None:
+                        self.cast_spell(journey_spells.ACTIONS[slot])
+                else:
+                    self.cast_spell(training.STANDARD[(x-8)//52])
             elif y >= 257:
                 if x < 68:
                     self.use_attack()
@@ -2866,7 +2884,7 @@ class Game:
                 if training.room_rect(i).collidepoint(position):
                     training.switch_room(self,i,Enemy)
                     return
-            slot = training.slot_at(position)
+            slot = training.slot_at(position, len(training.current_page(self)))
             if slot is not None:
                 self.cast_spell(training.current_page(self)[slot])
             elif pygame.Rect(312,6,161,35).collidepoint(position):
@@ -3666,7 +3684,7 @@ class Game:
         if self.training and self.lab.compare and self.lab.key in training.room_book.SPELLS:
             TEXT_QUEUE[:] = [entry for entry in TEXT_QUEUE if not 41 <= entry[2] < 209]
             self._preview_rect = pygame.Rect(0, 0, 0, 0)
-            lab_compare.draw(surface, int(self.lab.key[-2:]), self.lab.age, self.lab.boxes,
+            lab_compare.draw(surface, training.comparison_keys(self, self.lab.key), self.lab.age, self.lab.boxes,
                              lambda t,x,y,c: draw_text(surface,t,x,y,c,FONT_TINY,shadow=False))
             return
         if self.campaign.shop_open:

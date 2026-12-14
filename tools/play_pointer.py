@@ -148,7 +148,7 @@ class Run:
             if spell != 'rest' and self.now >= self.next_click:
                 pos = {'attack':(32,263), 'hp':(165,263), 'mp':(220,263)}.get(spell)
                 if pos is None:
-                    pos = (28+52*m.training.STANDARD.index(spell),235)
+                    pos = m.training.slot_rect(spells.ACTIONS.index(spell)).center
                 g.handle_mouse_click(pos)
                 self.next_click = self.now + .2
         self.tick()

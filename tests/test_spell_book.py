@@ -31,21 +31,32 @@ class SpellBookTests(unittest.TestCase):
         for index in range(1,9):
             g.handle_mouse_click(training.room_rect(index).center)
             self.assertEqual(training.room_index(g),index)
-            start = g.trial_page
-            for tier in range(4):
-                page = training.PAGES[g.trial_page]
+            start = training.first_page(index)
+            page = training.current_page(g)
+            self.assertEqual(g.trial_page, start+3)
+            self.assertEqual(page[3:5], ('SOUL', 'SWORDS'))
+            self.assertEqual(training.hotkeys(g), 'QERXYTCBNZ')
+            for pos in range(10):
+                g.handle_key(pygame.K_0 + (pos+1)%10)
+                g.handle_key_up(pygame.K_0 + (pos+1)%10)
+                self.assertEqual(g.lab.key, page[pos])
+                g.handle_key(pygame.K_BACKSPACE)
+            g.handle_key(pygame.K_TAB)
+            reserve = training.reserve_page(g)
+            self.assertEqual(training.current_page(g), reserve)
+            for pos, key in enumerate(reserve):
+                g.handle_mouse_click(training.slot_rect(pos).center)
+                self.assertEqual(g.lab.key, key)
+            g.handle_key(pygame.K_BACKSPACE)
+            g.handle_mouse_click(training.slot_rect(len(reserve)).center)
+            self.assertIsNone(g.lab.key)
+            g.handle_key(pygame.K_TAB)
+            self.assertEqual(training.current_page(g), page)
+            g.handle_key(pygame.K_F2)
+            for tier in (0,1,2,4):
+                page = training.current_page(g)
                 self.assertEqual(g.trial_page,start+tier)
                 self.assertEqual(training.room_index(g),index)
-                if tier == 3:
-                    import journey_spells as journey
-                    school = journey.SCHOOLS[index-1]
-                    self.assertEqual(page[6:], ('SOUL', f'{school}_28', f'{school}_29'))
-                    self.assertEqual(tuple(k for k in page if k != 'SOUL'),
-                                     tuple(journey.spell_id(school, i) for i in range(8)))
-                    for pos in (7, 8):
-                        g.handle_mouse_click(training.slot_rect(pos).center)
-                        self.assertEqual(g.spell_sequences[-1]['key'],page[pos])
-                        g.handle_key(pygame.K_BACKSPACE)
                 g.handle_key(pygame.K_1)
                 g.handle_key(pygame.K_2)
                 g.update(.01)
@@ -53,6 +64,8 @@ class SpellBookTests(unittest.TestCase):
                 g.handle_key(pygame.K_BACKSPACE)
                 g.handle_key(pygame.K_TAB)
             self.assertEqual(g.trial_page,start)
+            g.handle_key(pygame.K_F2)
+            self.assertTrue(training.is_journey(g))
         g.handle_key(pygame.K_RIGHTBRACKET)
         self.assertEqual(g.trial_page,0)
         for _ in range(5):
@@ -112,9 +125,9 @@ class SpellBookTests(unittest.TestCase):
             self.assertFalse(g.spell_sequences,key)
 
     def test_every_training_slot_has_a_name_description_and_search_terms(self):
-        self.assertEqual(len(training.PAGES), 6 + 8*4)
+        self.assertEqual(len(training.PAGES), 6 + 8*5)
         self.assertEqual(len(training.TITLES), len(training.PAGES))
-        self.assertTrue(all(len(page) == len(training.HOTKEYS) for page in training.PAGES))
+        self.assertTrue(all(len(page) in (2, 9, 10) for page in training.PAGES))
         keys = {key for page in training.PAGES for key in page}
         self.assertEqual(keys - set(training.STANDARD), set(training.SPELLS))
         self.assertTrue(keys <= set(training.NAMES))

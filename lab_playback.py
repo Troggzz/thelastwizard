@@ -67,8 +67,8 @@ class Playback:
             return
         end = self.duration
         if self.compare and self.key in room_book.SPELLS:
-            suffix = self.key[-3:]
-            end = max(room_book.SPELLS[school + suffix].duration for school in room_book.SCHOOLS)
+            import training
+            end = max(training.duration(key) for key in training.comparison_keys(g, self.key))
         if self.age >= end + .26:
             g.cast_spell(self.key)
             # New sequences also advance in the current simulation step.

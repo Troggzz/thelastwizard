@@ -10,6 +10,7 @@ from spell_specs import PLAYER_REACH
 import lab_myth, lab_arcane, lab_ultimates, lab_elements, lab_nature, lab_celestial
 from elemental_book import BOOK
 import room_book, room_audio
+import balance_config as cfg
 from room_quick_names import NAMES as QUICK_NAMES
 from room_control_names import NAMES as CONTROL_NAMES
 from room_ultimates_names import NAMES as ULTIMATE_NAMES
@@ -31,6 +32,8 @@ NUMBER_WINDOW = .09
 GENERAL_COUNT = len(PAGES)
 PAGES += tuple(room_book.PAGES)
 ROOM_PAGE_COUNT = len(room_book.PAGE_TITLES)
+JOURNEY = len(room_book.TIERS)
+ARCHIVE = tuple(i for i in range(ROOM_PAGE_COUNT) if i != JOURNEY)
 TITLES += tuple(f'{v[0].upper()}  /  {title}' for v in room_book.SCHOOLS.values() for title in room_book.PAGE_TITLES)
 ROOMS = ('Chung',) + tuple(v[0] for v in room_book.SCHOOLS.values())
 # Caption, affinity, ink, times, damage multiplier per contact
@@ -172,14 +175,39 @@ def room_rect(i):
     return pygame.Rect(7+i*43,211,41,13)
 
 
+def reserve_page(g):
+    room = room_index(g)
+    if not room:
+        return ()
+    school = tuple(room_book.SCHOOLS)[room-1]
+    return tuple(f'{school}_{n:02}' for n in cfg.RESERVE_IDS[school])
+
+
 def current_page(g):
-    return getattr(g, 'preview_spells', None) or PAGES[g.trial_page]
+    return reserve_page(g) if getattr(g, 'reserve_open', False) else PAGES[g.trial_page]
+
+
+def is_journey(g):
+    room = room_index(g)
+    return bool(room and g.trial_page == first_page(room)+JOURNEY and not getattr(g, 'reserve_open', False))
+
+
+def hotkeys(g):
+    import journey_spells
+    return journey_spells.HOTKEYS if is_journey(g) else HOTKEYS[:len(current_page(g))]
+
+
+def comparison_keys(g, key):
+    if is_journey(g):
+        pos = current_page(g).index(key)
+        return tuple(PAGES[first_page(i)+JOURNEY][pos] for i in range(1, len(ROOMS)))
+    return tuple(school + key[-3:] for school in room_book.SCHOOLS)
 
 
 def switch_room(g,index,enemy_type):
-    g.preview_spells = None
+    g.reserve_open = g.archive_open = False
     index %= len(ROOMS)
-    g.trial_page = first_page(index)
+    g.trial_page = first_page(index)+JOURNEY if index else 0
     if not index:
         g.lab.compare = False
     reset(g,enemy_type)
@@ -189,12 +217,16 @@ def next_page(g):
     g.reset_hand_input()
     clear_numbers(g)
     g.lab.reset()
-    if getattr(g, 'preview_spells', None):
-        g.preview_spells = None
-        return
     room = room_index(g)
-    base = first_page(room)
-    g.trial_page = base+(g.trial_page-base+1)%(ROOM_PAGE_COUNT if room else GENERAL_COUNT)
+    if not room:
+        g.trial_page = (g.trial_page+1) % GENERAL_COUNT
+    elif g.archive_open:
+        base = first_page(room)
+        offset = ARCHIVE.index(g.trial_page-base)
+        g.trial_page = base+ARCHIVE[(offset+1) % len(ARCHIVE)]
+    elif reserve_page(g):
+        g.lab.compare = False
+        g.reserve_open = not g.reserve_open
 
 
 def lab_command(g, key, enemy_type):
@@ -218,13 +250,24 @@ def lab_command(g, key, enemy_type):
     elif key == pygame.K_f:
         g.sparring = not g.sparring
         reset(g, enemy_type)
+    elif key == pygame.K_F2 and room_index(g):
+        g.reserve_open = lab.compare = False
+        g.archive_open = not g.archive_open
+        g.trial_page = first_page(room_index(g)) + (ARCHIVE[0] if g.archive_open else JOURNEY)
+        reset(g, enemy_type)
     elif key == pygame.K_v:
+        if is_journey(g) and g.lab.key in ('SOUL', 'SWORDS'):
+            g.say('Đây là chiêu chung cho mọi hệ', 1.5)
+            return True
+        if g.reserve_open:
+            g.say('Nhấn Tab về Hành trình để so sánh', 1.5)
+            return True
         lab.compare = not lab.compare
         if lab.compare:
             if not room_index(g):
                 switch_room(g, 1, enemy_type)
             page = current_page(g)
-            g.cast_spell(lab.key if lab.key in page else page[0])
+            g.cast_spell(lab.key if lab.key in page and lab.key in room_book.SPELLS else page[0])
     else:
         return False
     return True
@@ -241,11 +284,11 @@ def duration(key):
 
 
 def slot_rect(i):
-    return pygame.Rect(7+i*43, 228, 41, 26)
+    return pygame.Rect(7+i*47, 228, 45, 26)
 
 
-def slot_at(pos):
-    for i in range(len(HOTKEYS)):
+def slot_at(pos, count):
+    for i in range(count):
         if slot_rect(i).collidepoint(pos):
             return i
     return None
@@ -257,7 +300,7 @@ def clear_numbers(g):
 
 
 def number_down(g, number):
-    if number in g.training_held:
+    if not 1 <= number <= len(current_page(g)) or number in g.training_held:
         return
     g.training_held.add(number)
     page = current_page(g)
@@ -297,7 +340,7 @@ def tooltip(g,s,text):
         return
     window=pygame.display.get_surface()
     mx,my=pygame.mouse.get_pos()
-    slot=slot_at((mx*480/window.get_width(),my*270/window.get_height()))
+    slot=slot_at((mx*480/window.get_width(),my*270/window.get_height()),len(current_page(g)))
     if slot is None:
         return
     page=current_page(g)
@@ -317,7 +360,7 @@ def tooltip(g,s,text):
     pygame.draw.rect(s,(9,18,33),(96,64,288,73),border_radius=4)
     pygame.draw.rect(s,color,(96,64,288,73),1,border_radius=4)
     affinity = SPELLS[key][1]+'   ·   ' if key in SPELLS else ''
-    text(f'{slot+1} / {HOTKEYS[slot]}  {affinity}{NAMES[key]}',104,67,color)
+    text(f'{(slot+1)%10} / {hotkeys(g)[slot]}  {affinity}{NAMES[key]}',104,67,color)
     text(ENGLISH[key],104,80,(180,207,221),True)
     text(GUIDE[key],104,92,(231,237,241),True)
     text(timing,104,103,(190,211,221),True)
@@ -329,6 +372,7 @@ def enter(g, player_type, enemy_type, campaign_type):
         return
     g._campaign_state = (g.__dict__.copy(),random.getstate())
     g.lab = Playback()
+    g.reserve_open = g.archive_open = False
     g.training, g.trial_page, g.sparring = True, 0, False
     g.player, g.campaign, g.souls = player_type(), campaign_type(), Souls()
     g.fire = fire_vfx.FireFX()

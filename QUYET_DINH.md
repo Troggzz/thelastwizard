@@ -1,21 +1,20 @@
 # Quyết định triển khai
 
-## Chiêu chiến dịch và hiệu ứng · 14/12/2026
+## Chiêu chiến dịch và hiệu ứng · 15/12/2026
 
-- Giữ nguyên ba trang 01–27 của mỗi hệ. Trang Hành trình dùng Q, E, R, T, Y, C cho 01, 03, 06, 10, 14, 08. B mở chiêu 28 ở cấp 5, N mở chiêu 29 ở cấp 7. X vẫn là Gọi Hồn. Chọn P trên thẻ hệ để thử trước khi đạt cấp.
-- Dùng chuyển động, vật thể và mốc va chạm riêng cho 16 chiêu mới. Ví dụ, đàn hạc rung bốn dây, xe băng chạm ba điểm, kim long phun lửa rồi bổ xuống, tàu ma mắc cạn rồi gãy đôi. Các mốc, vị trí và bán kính nằm ở SIGNATURE_STRIKES trong balance_config.py. Chia tổng sát thương theo từng nhịp để số lần trúng không nhân sức mạnh của ô.
-- Ưu tiên hình nhận ra được giữa đám quái. Tách lớp ảnh cũ khỏi cá bay, vương miện, rắn và răng núi. Giữ tài nguyên gốc. Âm thanh 28–29 phối từ mẫu hiện có của từng hệ.
-- Theo yêu cầu mới, tạm hoãn gán cử chỉ. [Phiếu chọn](CHON_CU_CHI.md) nhóm theo tương tác, di chuyển và hành động. Tám mẫu ra chiêu đi theo ô phím để có thể đổi nguyên tố mà không đổi mẫu.
+- Giữ lại Pygame, cốt truyện và thư viện hiện có. Không xóa các chiêu cũ. Mỗi hệ dùng 8 chiêu riêng trong Hành trình; chiêu dư đi Dự bị hoặc Kho F2. Bộ Hành trình có 10 ô tổng.
+- Cấp 1 mở ba chiêu riêng và hai chiêu chung là X · Gọi Hồn, Y · Vạn Kiếm. Năm chiêu riêng còn lại mở ở cấp 2, 3, 4, 5, 7. Phím 1–0 ánh xạ lần lượt Q, E, R, X, Y, T, C, B, N, Z. ID, cấp, mana, hồi, sát thương và hệ số nằm trong balance_config.py.
+- Thứ tự chọn chiêu giữ nguyên thứ tự đề xuất cho từng hệ. Danh sách dài hơn 8 được đưa vào Dự bị. Băng có 9 tên riêng trong danh sách; tám tên đầu được chọn cho Hành trình, Cưa Vĩnh vào Dự bị. Chiêu Ngự Giá Băng Hà ở trang đặc biệt lưu trữ, không chiếm ô hệ.
+- Thẻ chọn hệ hiển thị điểm mạnh/yếu và đủ 10 ô cùng cấp mở. P mở đúng bộ Hành trình để thử trước khi xác nhận hệ. Mỗi màn chọn lại nguyên tố nhưng cấp, tiền và đồ vẫn thuộc cùng nhân vật.
+- Thử chiêu cũ bằng F2. Tab chỉ chuyển Dự bị/Hành trình; F2 chuyển các trang thư viện cũ, không xóa nội dung.
+- Mô phỏng cân bằng dùng 200 lượt mỗi hệ, màn, trình độ và cách mua. Dãy hệ số cuối (.93, .86, .80, .94, .80, .89, .96, 1.03) đưa chênh thắng giữa hệ xuống tối đa 5,5 điểm phần trăm; bộ đồ tốt nhất tăng 19,5 điểm. Xem CAN_BANG.md và các giả định bot.
+- Theo yêu cầu, chưa gán cử chỉ mới. Chờ bộ dữ liệu do người chơi chọn rồi mới ánh xạ tương tác, di chuyển và hành động.
 
 ## Hành trình nguyên tố
 
-- Mỗi hệ đưa tám chiêu từ thư viện vào chiến dịch. Các phím Q, E, R, T, Y, C, B, N tương ứng tám ô trong cấu hình, X luôn là Gọi Hồn. Trong phòng tập vẫn xem được cả thư viện. Chọn lại đầu màn, giữ hệ đã chọn khi tiếp tục giữa trận.
-- Giữ nhịp tự chạy của phim. Mỗi thao tác chuyển đúng một trang, Esc phải giữ một giây. Thử chiêu và thử màn dùng bản sao tách khỏi tiền, trang bị và tiến độ chính.
-- Tiền gắn với mã quái trong màn. Quái hồi sinh vẫn cho kinh nghiệm. Mỗi màn có tối đa một quỹ thưởng lại giảm giá trị, không tái tạo khi tải bản lưu.
-
-- Nút thử mở bộ chiêu chiến dịch, kể cả ô chưa đủ cấp. Tab hoặc đổi phòng trở về danh mục gốc. Thử bằng P hoặc chuột. Xác nhận hai lần bằng tay ở thẻ nguyên tố luôn chốt hệ.
-- Mỗi quầy dùng chung danh mục và giá từ balance_config.py. Giữ cửa hàng trang phục ở menu chính. Bùa mới mua chỉ có hiệu lực ở màn kế, sách nâng các ô chiêu theo hệ đang chọn.
-- Kiểm tra tay bằng chuỗi tư thế và tọa độ cổ tay đã lưu trong tests/fixtures. Dữ liệu tổng hợp bắt đầu sau bước nhận dạng hình ảnh. Việc kiểm tra ánh sáng, góc máy và độ trễ nhận dạng cần webcam thật.
+- Kịch bản truyện giữ cách tiến trang và cơ chế giữ Esc hiện có.
+- Mỗi quầy dùng chung danh mục và giá từ balance_config.py. Bùa mới mua chỉ có hiệu lực ở màn kế, sách nâng các ô chiêu theo hệ đang chọn.
+- Kiểm tra đầu vào bằng chuột và bàn phím đã có dữ liệu thử. Sau khi đổi bộ chiêu 3+2, bạn sẽ tự kiểm thử trọn luồng. Webcam thật và ánh xạ cử chỉ chờ bộ dữ liệu bạn gửi.
 
 ## Các quyết định trước đó
 

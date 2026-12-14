@@ -37,7 +37,7 @@ class JourneySpellTests(unittest.TestCase):
             self.assertTrue(all(f'{school}_{n:02}' in room_book.SPELLS for n in all_ids))
             all_active.update(f'{school}_{n:02}' for n in active)
             keys = tuple(f'{school}_{n:02}' for n in active)
-            start = index * len(room_book.PAGE_TITLES)
+            start = training.GENERAL_COUNT + index * len(room_book.PAGE_TITLES)
             keys = keys[:3] + ('SOUL', 'SWORDS') + keys[3:]
             self.assertEqual(room_book.PAGES[start+3], keys)
             self.assertEqual(room_book.PAGES[start+4], (f'{school}_28', f'{school}_29'))

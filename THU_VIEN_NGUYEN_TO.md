@@ -1,53 +1,56 @@
 # Thư viện 232 chiêu nguyên tố
 
-Phòng **Chung** có [49 chiêu trên sáu trang](DANH_SACH_VFX_CHIEU.md), trong đó 16 chiêu ở trang 05–06. Gọi Hồn xuất hiện trên nhiều trang và chỉ được tính một lần. Tám phòng nguyên tố có 232 chiêu riêng, mỗi phòng có 29 chiêu. Ba trang đầu là Tốc kích, Khống chế và Tuyệt kỹ. Trang thứ tư **Hành trình** đặt sáu chiêu đã có cạnh hai chiêu mới và Gọi Hồn, đúng thứ tự khi vào trận.
+Phòng **Chung** có [49 chiêu trên sáu trang](DANH_SACH_VFX_CHIEU.md). Tám hệ có 29 chiêu riêng mỗi hệ, tổng cộng 232. Ba trang đầu giữ toàn bộ bộ sưu tập. Trang **Hành trình** chọn 8 chiêu hệ và ghép với hai chiêu chung, tổng cộng 10 ô. Trang **Chiêu đặc biệt** cất hai chiêu ký hiệu 28–29. Phần chưa chọn nằm trong Dự bị hoặc các trang Kho cũ, không bị xóa.
 
-1. Nhấn **P** ở menu để vào phòng **Chung**. Dùng **[** và **]** để lùi hoặc tiến một phòng, hoặc nhấp vào tên phòng. Đổi phòng sẽ đặt lại sân tập và mở trang đầu của phòng đó.
-2. Nhấn **Tab** để đổi trang trong phòng hiện tại. Thử từng ô từ trái sang phải bằng **1–9** hoặc phím chữ tương ứng. Mỗi cặp dưới đây chỉ cùng một ô, chỉ cần bấm một phím.
+## Phím và điều hướng
 
-   **1–Q / 2–E / 3–R / 4–T / 5–Y / 6–C / 7–X / 8–B / 9–N**
+Trong trang Hành trình, thứ tự là **Q, E, R, X, Y, T, C, B, N, Z**. Ba chiêu hệ đầu cùng Gọi Hồn và Vạn Kiếm mở ở cấp 1. Năm chiêu hệ còn lại mở lần lượt ở cấp 2, 3, 4, 5 và 7. Trong phòng tập, hàng số **1–0** thử ô tương ứng theo thứ tự trên. Chiến dịch dùng các phím chữ, còn **1/2** vẫn dùng bình HP/MP. Chiêu chung giữ cách hoạt động và yêu cầu tài nguyên của chúng.
 
-3. Rê chuột lên ô để xem tên, mô tả, nhịp trúng và từ khóa. Nhấp vào ô để tung chiêu. **F** bật hoặc tắt quái tấn công, **Backspace** đặt lại sân và **Esc** rời phòng.
+Nhấn **P** trên thẻ nguyên tố để thử bộ Hành trình trước khi chốt. Mỗi phòng nguyên tố vào thẳng trang Hành trình. **Tab** bật/tắt Dự bị nếu hệ có chiêu dự bị; **F2** mở các trang Kho cũ, tiếp tục bấm F2 để quay lại. **V** so sánh chiêu hệ cùng vị trí giữa tám hệ. **[ / ]** đổi phòng. Rê chuột lên ô để xem mô tả và nhịp trúng.
 
-**Tổ hợp tùy chọn.** Chỉ trang **06 · Hợp thể** của phòng **Chung** nhận tổ hợp. **1+2** gọi Vân Long (Steam Dragon) và **3+4** gọi Đại Phá Lăng Kính (Prism Catastrophe). Nhấn phím thứ hai trong 90 ms khi vẫn giữ phím thứ nhất. Cả hai chiêu đều có ô đơn trên trang này. Trong tám phòng nguyên tố, mọi chiêu đều dùng phím đơn.
-
-## Chọn phòng và tra mã chiêu
-
-Chọn hệ rồi nhấn **Tab** để chuyển qua bốn trang. Hai chữ số cuối của ID cho biết chiêu nằm ở trang nào. Ví dụ, **FIRE_03** là Dấu Vuốt Phượng, thuộc trang Tốc kích của Hỏa. Nhấn **3** hoặc **R** để thử.
-
-Xem [bảng đối chiếu 136 ảnh mới](VFX_DOI_CHIEU.md) cho các mã 01–07, 09 và 19–27. Ô 08 của mỗi hệ là linh thú. Các mã 10–18 thuộc trang Khống chế.
-
-| Hệ | Tác động | Tốc kích | Khống chế | Tuyệt kỹ | Hành trình |
-|---|---|---|---|---|---|
-| Hỏa / Fire | Nổ hất văng | [FIRE_01–09](#fire-1) | [FIRE_10–18](#fire-2) | [FIRE_19–27](#fire-3) | [FIRE_28–29](#fire-4) |
-| Băng / Ice | Đóng băng | [ICE_01–09](#ice-1) | [ICE_10–18](#ice-2) | [ICE_19–27](#ice-3) | [ICE_28–29](#ice-4) |
-| Lôi / Lightning | Giật tê | [STORM_01–09](#storm-1) | [STORM_10–18](#storm-2) | [STORM_19–27](#storm-3) | [STORM_28–29](#storm-4) |
-| Thủy / Water | Đẩy theo dòng | [WATER_01–09](#water-1) | [WATER_10–18](#water-2) | [WATER_19–27](#water-3) | [WATER_28–29](#water-4) |
-| Phong / Wind | Cuốn vào tâm | [WIND_01–09](#wind-1) | [WIND_10–18](#wind-2) | [WIND_19–27](#wind-3) | [WIND_28–29](#wind-4) |
-| Thổ / Earth | Làm choáng | [EARTH_01–09](#earth-1) | [EARTH_10–18](#earth-2) | [EARTH_19–27](#earth-3) | [EARTH_28–29](#earth-4) |
-| Quang / Radiant | Phá giáp | [LIGHT_01–09](#light-1) | [LIGHT_10–18](#light-2) | [LIGHT_19–27](#light-3) | [LIGHT_28–29](#light-4) |
-| Ám / Shadow | Hút rồi khóa | [DARK_01–09](#dark-1) | [DARK_10–18](#dark-2) | [DARK_19–27](#dark-3) | [DARK_28–29](#dark-4) |
+| Hệ | Tác động | Bộ sưu tập | Chiêu đặc biệt |
+|---|---|---|---|
+| Hỏa / Fire | Nổ hất văng | [01–27](#fire-1) | [28–29](#fire-4) |
+| Băng / Ice | Đóng băng | [01–27](#ice-1) | [28–29](#ice-4) |
+| Lôi / Lightning | Giật tê | [01–27](#storm-1) | [28–29](#storm-4) |
+| Thủy / Water | Đẩy theo dòng | [01–27](#water-1) | [28–29](#water-4) |
+| Phong / Wind | Cuốn vào tâm | [01–27](#wind-1) | [28–29](#wind-4) |
+| Thổ / Earth | Làm choáng | [01–27](#earth-1) | [28–29](#earth-4) |
+| Quang / Radiant | Phá giáp | [01–27](#light-1) | [28–29](#light-4) |
+| Ám / Shadow | Hút rồi khóa | [01–27](#dark-1) | [28–29](#dark-4) |
 
 ## Bộ chiêu Hành trình
 
-Tại màn chọn hệ, nhấn **P** để thử ngay bộ chiêu này. Nếu vào phòng tập từ menu chính, chọn hệ rồi nhấn **Tab** ba lần. **V** so sánh cùng chiêu ở tám hệ. **X** luôn là Gọi Hồn trên trang Hành trình. Trong phòng tập có thể thử cả chiêu chưa mở.
+Cấu hình chiêu hệ nằm trong balance_config.py. Các ID trong từng hệ có thể khác nhau, nhưng vị trí và phím luôn giống nhau. Hai chiêu chung không bị đổi theo nguyên tố.
 
-| Phím | Mã cuối | Mở ở cấp | Mana | Hồi (giây) |
-|---|---|---|---|---|
-| Q | 01 | 1 | 7 | 0,68 |
-| E | 03 | 1 | 12 | 1,5 |
-| R | 06 | 2 | 16 | 2,6 |
-| T | 10 | 3 | 20 | 4,0 |
-| Y | 14 | 4 | 23 | 4,5 |
-| C | 08 | 4 | 26 | 5,0 |
-| B | 28 | 5 | 32 | 6,5 |
-| N | 29 | 7 | 38 | 8,0 |
+| Phím | Nội dung ô | Mở ở cấp | Mana / hồn | Hồi (giây) |
+|---|---|---:|---:|---:|
+| Q | Chiêu hệ 1 | 1 | 7 | 0,68 |
+| E | Chiêu hệ 2 | 1 | 10 | 1,2 |
+| R | Chiêu hệ 3 | 1 | 12 | 1,5 |
+| X | Gọi Hồn | 1 | 3 hồn | 12 |
+| Y | Vạn Kiếm | 1 | 34 | 6 |
+| T | Chiêu hệ 4 | 2 | 20 | 4 |
+| C | Chiêu hệ 5 | 3 | 23 | 4,5 |
+| B | Chiêu hệ 6 | 4 | 26 | 5 |
+| N | Chiêu hệ 7 | 5 | 32 | 6,5 |
+| Z | Chiêu hệ 8 | 7 | 38 | 8 |
 
-## Đọc nhịp và thay âm thanh
 
-Các mốc tính bằng giây trong game kể từ lúc tung chiêu. **Trúng** ghi từng thời điểm có thể gây sát thương nếu mục tiêu nằm trong vùng đánh. **Hết** ghi thời điểm kết thúc hiệu ứng. Khi đánh trúng, tiếng va chạm phát ở các nhịp đầu và tiếng kết phát ở nhịp cuối. Dấu “—” dành cho chiêu chỉ có một nhịp.
+### Chiêu hệ đã chọn và phần dự bị
 
-Cột cuối ghi tên tệp trong `assets/audio/mix/`, lược bỏ đuôi `.wav`. Muốn thay một âm riêng, dùng tên đó làm khóa trong `OVERRIDES` của [audio_config.py](audio_config.py). Nhấn **Ctrl+F** để tìm theo mã chiêu, tên Việt, tên Anh hoặc tên âm thanh.
+Ba phím Q/E/R là ba tên đầu danh sách của bạn. X và Y luôn là hai chiêu chung. T/C/B/N/Z mở ở cấp 2/3/4/5/7. Tên hiển thị dùng dạng đầy đủ đã có trong thư viện.
+
+| Hệ | Chiêu hệ theo thứ tự phím | Cất trong Dự bị |
+|---|---|---|
+| Hỏa | **Q** Quạ Tàn Tro · **E** Pháo Hạt Than · **R** Niết Bàn Vũ · **T** Long Du Xích Diệm (Cấp 2) · **C** Tâm Nổ Đỏ (Cấp 3) · **B** Mặt Trời Non (Cấp 4) · **N** Dây Than Sống (Cấp 5) · **Z** Trận Mưa Xỉ (Cấp 7) | Cháy Lan, Lốc Tro Trời, Búa Đúc Sao, Hỏa Táng, Vầng Dương Đỏ |
+| Băng | **Q** Tâm Tuyết Kết · **E** Sen Nở Mùa Đông · **R** Sói Gọi Mùa Đông · **T** Tuyết Đổ Đèo Cao (Cấp 2) · **C** Đinh Băng Bắc Cực (Cấp 3) · **B** Tuyết Sáu Cánh (Cấp 4) · **N** Rìu Phá Núi (Cấp 5) · **Z** Mặt Hồ Đóng Băng (Cấp 7) | Cưa Vĩnh Cửu |
+| Lôi | **Q** Chớp Bậc Thang · **E** Sét Đánh Ngược · **R** Mạng Dẫn Sét · **T** Bản Án Trời (Cấp 2) · **C** Hổ Xé Tầng Mây (Cấp 3) · **B** Thiên Lôi Đứt Mạch (Cấp 4) · **N** Mắt Bão Tích Điện (Cấp 5) · **Z** Trống Mây Đen (Cấp 7) | Mưa Đinh Sét, Ba Cực Đánh Lửa, Con Thoi Bão Tố |
+| Thủy | **Q** Cá Bay Vượt Thác · **E** Bánh Xe Nước · **R** Ngục Bong Bóng · **T** Sóng Vỗ Bờ (Cấp 2) · **C** Kình Ngư Lật Biển (Cấp 3) · **B** Ngọc Trai Nảy Sóng (Cấp 4) · **N** Tiếng Vọng Đáy Hồ (Cấp 5) · **Z** Thuồng Luồng Ba Đầu (Cấp 7) | Mưa Xiên, Rạn San Hô, Hàm Cá Dữ, Ba Ngọn Sóng, Mũi Khoan Hải Lưu |
+| Phong | **Q** Lá Lượn Lưng Trời · **E** Ưng Bắt Mây · **R** Vòi Rồng Hút Lá · **T** Lưỡi Cắt Xé Mây (Cấp 2) · **C** Lông Vũ Vút Bay (Cấp 3) · **B** Quạt Chuối Thần (Cấp 4) · **N** Rừng Lá Cuối Thu (Cấp 5) · **Z** Hạt Bay Trong Gió (Cấp 7) | Chuông Gió Xa, Đuôi Công Xòe Bão |
+| Thổ | **Q** Đá Lở Sườn Dốc · **E** Nắm Đấm Đất Đỏ · **R** Răng Núi Trồi · **T** Núi Đè (Cấp 2) · **C** Tê Giác Phá Thành (Cấp 3) · **B** Hẻm Núi Khép (Cấp 4) · **N** Dư Chấn Lòng Đất (Cấp 5) · **Z** Bước Chân Khổng Lồ (Cấp 7) | Rễ Cây Trăm Tuổi, Cối Nghiền Núi, Bia Đá Trấn Yểm, Chùy Gai Phá Lũy |
+| Quang | **Q** Mũi Giáo Bình Minh · **E** Đôi Cánh Rạng Đông · **R** Bướm Mặt Trời · **T** Dấu Thập Vàng (Cấp 2) · **C** Hươu Gõ Cửa Trời (Cấp 3) · **B** Gương Soi Tâm (Cấp 4) · **N** Thiên Sứ Hạ Phàm (Cấp 5) · **Z** Cân Công Lý (Cấp 7) | Sư Tử Giữ Đền, Vầng Hào Quang, Ấn Kim Cương |
+| Ám | **Q** Bàn Tay Mồ Sâu · **E** Vết Rách Màn Đêm · **R** Mặt Trời Tắt · **T** Dơi Đói (Cấp 2) · **C** Quạ Báo Tử (Cấp 3) · **B** Cổng Bên Kia (Cấp 4) · **N** Đồng Tử Vực Sâu (Cấp 5) · **Z** Đàn Dơi Rời Hang (Cấp 7) | Lời Nguyền Ba Mắt, Bàn Tay Đòi Hồn, Hai Bờ Âm Giới, Liềm Gặt Hồn, Mắt Nuốt Hồn, Miệng Đói Vô Đáy, Nghĩa Địa Câm, Kén Rối Đoạt Hồn, Chó Trời Ăn Trăng |
 
 <a id="fire-1"></a>
 
@@ -99,14 +102,14 @@ Cột cuối ghi tên tệp trong `assets/audio/mix/`, lược bỏ đuôi `.wav
 
 <a id="fire-4"></a>
 
-## 10 · HỎA / Hành trình
+## 10 · HỎA / Chiêu đặc biệt
 
-Các ô Q, E, R, T, Y, C lần lượt dùng các mã 01, 03, 06, 10, 14, 08. Hai chiêu mới ở cuối hàng dùng âm thanh có sẵn của hệ.
+Hai chiêu 28–29 nằm ở trang Chiêu đặc biệt của Kho. Nhấn **F2**, sau đó **Tab** ba lần để mở cặp này.
 
 | ID | Ô / phím | Tên Việt — English | Động tác | Trúng (s) | Hết (s) | Tìm VFX | Âm mở / trúng / kết |
 |---|---|---|---|---|---|---|---|
-| FIRE_28 | 8 / B | Đèn Lồng Ăn Lửa — **Flame Eater Lantern** | Đèn hút lửa rồi phun hai đợt lửa cuộn · nổ hất văng | 0,42 / 0,74 | 1,28 | Flame Eater Lantern, fire impact, pixel art | `room-fire-cast-2` / `room-fire-hit-2` / `room-fire-finish-2` |
-| FIRE_29 | 9 / N | Kim Long Giáng Thế — **Golden Dragon Descent** | Rồng vàng uốn mình, phun lửa rồi bổ xuống · nổ hất văng | 0,58 / 0,94 | 1,56 | Golden Dragon Descent, fire impact, pixel art | `room-fire-cast-3` / `room-fire-hit-1` / `room-fire-finish-1` |
+| FIRE_28 | 1 / Q | Đèn Lồng Ăn Lửa — **Flame Eater Lantern** | Đèn hút lửa rồi phun hai đợt lửa cuộn · nổ hất văng | 0,42 / 0,74 | 1,28 | Flame Eater Lantern, fire impact, pixel art | `room-fire-cast-2` / `room-fire-hit-2` / `room-fire-finish-2` |
+| FIRE_29 | 2 / E | Kim Long Giáng Thế — **Golden Dragon Descent** | Rồng vàng uốn mình, phun lửa rồi bổ xuống · nổ hất văng | 0,58 / 0,94 | 1,56 | Golden Dragon Descent, fire impact, pixel art | `room-fire-cast-3` / `room-fire-hit-1` / `room-fire-finish-1` |
 
 <a id="ice-1"></a>
 
@@ -158,14 +161,14 @@ Các ô Q, E, R, T, Y, C lần lượt dùng các mã 01, 03, 06, 10, 14, 08. Ha
 
 <a id="ice-4"></a>
 
-## 14 · BĂNG / Hành trình
+## 14 · BĂNG / Chiêu đặc biệt
 
-Các ô Q, E, R, T, Y, C lần lượt dùng các mã 01, 03, 06, 10, 14, 08. Hai chiêu mới ở cuối hàng dùng âm thanh có sẵn của hệ.
+Hai chiêu 28–29 nằm ở trang Chiêu đặc biệt của Kho. Nhấn **F2**, sau đó **Tab** ba lần để mở cặp này.
 
 | ID | Ô / phím | Tên Việt — English | Động tác | Trúng (s) | Hết (s) | Tìm VFX | Âm mở / trúng / kết |
 |---|---|---|---|---|---|---|---|
-| ICE_28 | 8 / B | Đàn Hạc Pha Lê — **Crystal Harp** | Bốn dây đàn rung, thả bốn tinh thể xuống · đóng băng | 0,26 / 0,40 / 0,54 / 0,68 | 1,12 | Crystal Harp, ice impact, pixel art | `room-ice-cast-2` / `room-ice-hit-2` / `room-ice-finish-2` |
-| ICE_29 | 9 / N | Ngự Giá Băng Hà — **Glacial Sleigh** | Xe trượt chở tượng băng lướt tới rồi vỡ · đóng băng | 0,35 / 0,59 / 0,83 | 1,42 | Glacial Sleigh, ice impact, pixel art | `room-ice-cast-3` / `room-ice-hit-1` / `room-ice-finish-1` |
+| ICE_28 | 1 / Q | Đàn Hạc Pha Lê — **Crystal Harp** | Bốn dây đàn rung, thả bốn tinh thể xuống · đóng băng | 0,26 / 0,40 / 0,54 / 0,68 | 1,12 | Crystal Harp, ice impact, pixel art | `room-ice-cast-2` / `room-ice-hit-2` / `room-ice-finish-2` |
+| ICE_29 | 2 / E | Ngự Giá Băng Hà — **Glacial Sleigh** | Xe trượt chở tượng băng lướt tới rồi vỡ · đóng băng | 0,35 / 0,59 / 0,83 | 1,42 | Glacial Sleigh, ice impact, pixel art | `room-ice-cast-3` / `room-ice-hit-1` / `room-ice-finish-1` |
 
 <a id="storm-1"></a>
 
@@ -217,14 +220,14 @@ Các ô Q, E, R, T, Y, C lần lượt dùng các mã 01, 03, 06, 10, 14, 08. Ha
 
 <a id="storm-4"></a>
 
-## 18 · LÔI / Hành trình
+## 18 · LÔI / Chiêu đặc biệt
 
-Các ô Q, E, R, T, Y, C lần lượt dùng các mã 01, 03, 06, 10, 14, 08. Hai chiêu mới ở cuối hàng dùng âm thanh có sẵn của hệ.
+Hai chiêu 28–29 nằm ở trang Chiêu đặc biệt của Kho. Nhấn **F2**, sau đó **Tab** ba lần để mở cặp này.
 
 | ID | Ô / phím | Tên Việt — English | Động tác | Trúng (s) | Hết (s) | Tìm VFX | Âm mở / trúng / kết |
 |---|---|---|---|---|---|---|---|
-| STORM_28 | 8 / B | Sứa Dông — **Storm Jellyfish** | Sứa co nhịp, xúc tu phóng điện xuống đất · giật tê | 0,29 / 0,51 / 0,72 | 1,18 | Storm Jellyfish, lightning impact, pixel art | `room-storm-cast-2` / `room-storm-hit-2` / `room-storm-finish-2` |
-| STORM_29 | 9 / N | Máy Phát Sấm — **Thunder Dynamo** | Máy tích điện rồi phóng ba nhịp sấm · giật tê | 0,40 / 0,61 / 0,93 | 1,36 | Thunder Dynamo, lightning impact, pixel art | `room-storm-cast-3` / `room-storm-hit-1` / `room-storm-finish-1` |
+| STORM_28 | 1 / Q | Sứa Dông — **Storm Jellyfish** | Sứa co nhịp, xúc tu phóng điện xuống đất · giật tê | 0,29 / 0,51 / 0,72 | 1,18 | Storm Jellyfish, lightning impact, pixel art | `room-storm-cast-2` / `room-storm-hit-2` / `room-storm-finish-2` |
+| STORM_29 | 2 / E | Máy Phát Sấm — **Thunder Dynamo** | Máy tích điện rồi phóng ba nhịp sấm · giật tê | 0,40 / 0,61 / 0,93 | 1,36 | Thunder Dynamo, lightning impact, pixel art | `room-storm-cast-3` / `room-storm-hit-1` / `room-storm-finish-1` |
 
 <a id="water-1"></a>
 
@@ -276,14 +279,14 @@ Các ô Q, E, R, T, Y, C lần lượt dùng các mã 01, 03, 06, 10, 14, 08. Ha
 
 <a id="water-4"></a>
 
-## 22 · THỦY / Hành trình
+## 22 · THỦY / Chiêu đặc biệt
 
-Các ô Q, E, R, T, Y, C lần lượt dùng các mã 01, 03, 06, 10, 14, 08. Hai chiêu mới ở cuối hàng dùng âm thanh có sẵn của hệ.
+Hai chiêu 28–29 nằm ở trang Chiêu đặc biệt của Kho. Nhấn **F2**, sau đó **Tab** ba lần để mở cặp này.
 
 | ID | Ô / phím | Tên Việt — English | Động tác | Trúng (s) | Hết (s) | Tìm VFX | Âm mở / trúng / kết |
 |---|---|---|---|---|---|---|---|
-| WATER_28 | 8 / B | Chai Nhốt Biển — **Bottled Sea** | Chai vỡ tung, cá lao ra cùng hai ngọn sóng · đẩy theo dòng | 0,48 | 1,10 | Bottled Sea, water impact, pixel art | `room-water-cast-2` / — / `room-water-finish-2` |
-| WATER_29 | 9 / N | Tàu Ma Mắc Cạn — **Ghost Ship Wreck** | Tàu ma mắc cạn, thân tàu vỡ giữa bọt sóng · đẩy theo dòng | 0,62 / 0,87 | 1,48 | Ghost Ship Wreck, water impact, pixel art | `room-water-cast-3` / `room-water-hit-1` / `room-water-finish-1` |
+| WATER_28 | 1 / Q | Chai Nhốt Biển — **Bottled Sea** | Chai vỡ tung, cá lao ra cùng hai ngọn sóng · đẩy theo dòng | 0,48 | 1,10 | Bottled Sea, water impact, pixel art | `room-water-cast-2` / — / `room-water-finish-2` |
+| WATER_29 | 2 / E | Tàu Ma Mắc Cạn — **Ghost Ship Wreck** | Tàu ma mắc cạn, thân tàu vỡ giữa bọt sóng · đẩy theo dòng | 0,62 / 0,87 | 1,48 | Ghost Ship Wreck, water impact, pixel art | `room-water-cast-3` / `room-water-hit-1` / `room-water-finish-1` |
 
 <a id="wind-1"></a>
 
@@ -335,14 +338,14 @@ Các ô Q, E, R, T, Y, C lần lượt dùng các mã 01, 03, 06, 10, 14, 08. Ha
 
 <a id="wind-4"></a>
 
-## 26 · PHONG / Hành trình
+## 26 · PHONG / Chiêu đặc biệt
 
-Các ô Q, E, R, T, Y, C lần lượt dùng các mã 01, 03, 06, 10, 14, 08. Hai chiêu mới ở cuối hàng dùng âm thanh có sẵn của hệ.
+Hai chiêu 28–29 nằm ở trang Chiêu đặc biệt của Kho. Nhấn **F2**, sau đó **Tab** ba lần để mở cặp này.
 
 | ID | Ô / phím | Tên Việt — English | Động tác | Trúng (s) | Hết (s) | Tìm VFX | Âm mở / trúng / kết |
 |---|---|---|---|---|---|---|---|
-| WIND_28 | 8 / B | Diều Đứt Dây — **Breakaway Kite** | Diều đứt dây, đảo hướng bổ xuống hai lần · cuốn vào tâm | 0,36 / 0,67 | 1,26 | Breakaway Kite, wind impact, pixel art | `room-wind-cast-2` / `room-wind-hit-2` / `room-wind-finish-2` |
-| WIND_29 | 9 / N | Tứ Dực Phi Luân — **Four Sail Vane** | Bốn cánh căng gió xoay vút vào mục tiêu · cuốn vào tâm | 0,76 | 1,24 | Four Sail Vane, wind impact, pixel art | `room-wind-cast-3` / — / `room-wind-finish-1` |
+| WIND_28 | 1 / Q | Diều Đứt Dây — **Breakaway Kite** | Diều đứt dây, đảo hướng bổ xuống hai lần · cuốn vào tâm | 0,36 / 0,67 | 1,26 | Breakaway Kite, wind impact, pixel art | `room-wind-cast-2` / `room-wind-hit-2` / `room-wind-finish-2` |
+| WIND_29 | 2 / E | Tứ Dực Phi Luân — **Four Sail Vane** | Bốn cánh căng gió xoay vút vào mục tiêu · cuốn vào tâm | 0,76 | 1,24 | Four Sail Vane, wind impact, pixel art | `room-wind-cast-3` / — / `room-wind-finish-1` |
 
 <a id="earth-1"></a>
 
@@ -394,14 +397,14 @@ Các ô Q, E, R, T, Y, C lần lượt dùng các mã 01, 03, 06, 10, 14, 08. Ha
 
 <a id="earth-4"></a>
 
-## 30 · THỔ / Hành trình
+## 30 · THỔ / Chiêu đặc biệt
 
-Các ô Q, E, R, T, Y, C lần lượt dùng các mã 01, 03, 06, 10, 14, 08. Hai chiêu mới ở cuối hàng dùng âm thanh có sẵn của hệ.
+Hai chiêu 28–29 nằm ở trang Chiêu đặc biệt của Kho. Nhấn **F2**, sau đó **Tab** ba lần để mở cặp này.
 
 | ID | Ô / phím | Tên Việt — English | Động tác | Trúng (s) | Hết (s) | Tìm VFX | Âm mở / trúng / kết |
 |---|---|---|---|---|---|---|---|
-| EARTH_28 | 8 / B | Bọ Hung Đội Núi — **Mountain Scarab** | Bọ hung đội đất, hất tung từng phiến đá · làm choáng | 0,56 | 1,28 | Mountain Scarab, earth impact, pixel art | `room-earth-cast-2` / — / `room-earth-finish-2` |
-| EARTH_29 | 9 / N | Đứt Gãy Lục Địa — **Continental Rupture** | Hai tầng đất gãy, trồi lên rồi sụp xuống · làm choáng | 0,62 | 1,48 | Continental Rupture, earth impact, pixel art | `room-earth-cast-3` / — / `room-earth-finish-1` |
+| EARTH_28 | 1 / Q | Bọ Hung Đội Núi — **Mountain Scarab** | Bọ hung đội đất, hất tung từng phiến đá · làm choáng | 0,56 | 1,28 | Mountain Scarab, earth impact, pixel art | `room-earth-cast-2` / — / `room-earth-finish-2` |
+| EARTH_29 | 2 / E | Đứt Gãy Lục Địa — **Continental Rupture** | Hai tầng đất gãy, trồi lên rồi sụp xuống · làm choáng | 0,62 | 1,48 | Continental Rupture, earth impact, pixel art | `room-earth-cast-3` / — / `room-earth-finish-1` |
 
 <a id="light-1"></a>
 
@@ -453,14 +456,14 @@ Các ô Q, E, R, T, Y, C lần lượt dùng các mã 01, 03, 06, 10, 14, 08. Ha
 
 <a id="light-4"></a>
 
-## 34 · QUANG / Hành trình
+## 34 · QUANG / Chiêu đặc biệt
 
-Các ô Q, E, R, T, Y, C lần lượt dùng các mã 01, 03, 06, 10, 14, 08. Hai chiêu mới ở cuối hàng dùng âm thanh có sẵn của hệ.
+Hai chiêu 28–29 nằm ở trang Chiêu đặc biệt của Kho. Nhấn **F2**, sau đó **Tab** ba lần để mở cặp này.
 
 | ID | Ô / phím | Tên Việt — English | Động tác | Trúng (s) | Hết (s) | Tìm VFX | Âm mở / trúng / kết |
 |---|---|---|---|---|---|---|---|
-| LIGHT_28 | 8 / B | Đồng Hồ Mặt Trời — **Solar Dial** | Bóng kim quét ba mốc sáng trên mặt đất · phá giáp | 0,28 / 0,48 / 0,71 | 1,27 | Solar Dial, radiant impact, pixel art | `room-light-cast-2` / `room-light-hit-2` / `room-light-finish-2` |
-| LIGHT_29 | 9 / N | Thánh Thư Khai Minh — **Illuminated Codex** | Sách mở bung, chữ vàng trút xuống tâm đích · phá giáp | 0,42 | 1,06 | Illuminated Codex, radiant impact, pixel art | `room-light-cast-3` / — / `room-light-finish-1` |
+| LIGHT_28 | 1 / Q | Đồng Hồ Mặt Trời — **Solar Dial** | Bóng kim quét ba mốc sáng trên mặt đất · phá giáp | 0,28 / 0,48 / 0,71 | 1,27 | Solar Dial, radiant impact, pixel art | `room-light-cast-2` / `room-light-hit-2` / `room-light-finish-2` |
+| LIGHT_29 | 2 / E | Thánh Thư Khai Minh — **Illuminated Codex** | Sách mở bung, chữ vàng trút xuống tâm đích · phá giáp | 0,42 | 1,06 | Illuminated Codex, radiant impact, pixel art | `room-light-cast-3` / — / `room-light-finish-1` |
 
 <a id="dark-1"></a>
 
@@ -512,11 +515,11 @@ Các ô Q, E, R, T, Y, C lần lượt dùng các mã 01, 03, 06, 10, 14, 08. Ha
 
 <a id="dark-4"></a>
 
-## 38 · ÁM / Hành trình
+## 38 · ÁM / Chiêu đặc biệt
 
-Các ô Q, E, R, T, Y, C lần lượt dùng các mã 01, 03, 06, 10, 14, 08. Hai chiêu mới ở cuối hàng dùng âm thanh có sẵn của hệ.
+Hai chiêu 28–29 nằm ở trang Chiêu đặc biệt của Kho. Nhấn **F2**, sau đó **Tab** ba lần để mở cặp này.
 
 | ID | Ô / phím | Tên Việt — English | Động tác | Trúng (s) | Hết (s) | Tìm VFX | Âm mở / trúng / kết |
 |---|---|---|---|---|---|---|---|
-| DARK_28 | 8 / B | Nhà Hát Bóng — **Puppet Theatre** | Rối bóng giật mình, dây đứt hai nhịp · hút rồi khóa | 0,24 / 0,63 | 1,22 | Puppet Theatre, shadow impact, pixel art | `room-dark-cast-2` / `room-dark-hit-2` / `room-dark-finish-2` |
-| DARK_29 | 9 / N | Cối Nghiền Ác Mộng — **Nightmare Mill** | Bánh răng xoay ngược chiều nuốt bóng địch · hút rồi khóa | 0,32 / 0,51 / 0,75 | 1,35 | Nightmare Mill, shadow impact, pixel art | `room-dark-cast-3` / `room-dark-hit-1` / `room-dark-finish-1` |
+| DARK_28 | 1 / Q | Nhà Hát Bóng — **Puppet Theatre** | Rối bóng giật mình, dây đứt hai nhịp · hút rồi khóa | 0,24 / 0,63 | 1,22 | Puppet Theatre, shadow impact, pixel art | `room-dark-cast-2` / `room-dark-hit-2` / `room-dark-finish-2` |
+| DARK_29 | 2 / E | Cối Nghiền Ác Mộng — **Nightmare Mill** | Bánh răng xoay ngược chiều nuốt bóng địch · hút rồi khóa | 0,32 / 0,51 / 0,75 | 1,35 | Nightmare Mill, shadow impact, pixel art | `room-dark-cast-3` / `room-dark-hit-1` / `room-dark-finish-1` |

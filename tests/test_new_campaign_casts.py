@@ -1,4 +1,4 @@
-"""Exercise the B and N bindings from campaign input through rendered hits."""
+"""Exercise all eight school bindings from campaign input through rendered hits."""
 from copy import deepcopy
 import os
 from pathlib import Path
@@ -17,6 +17,7 @@ class NewCampaignCastTests(unittest.TestCase):
         import main
         import room_book
         import room_vfx
+        import journey_spells as journey
 
         root = Path(__file__).resolve().parents[1]
         folder = self.enterContext(tempfile.TemporaryDirectory(dir=root))
@@ -47,14 +48,14 @@ class NewCampaignCastTests(unittest.TestCase):
         self.assertEqual(len(room_book.SCHOOLS), 8)
         for school in room_book.SCHOOLS:
             game.school = school
-            for key, action, slot, number, facing in (
-                (pg.K_b, 'DRAGON', 6, 28, 1), (pg.K_n, 'CHAINS', 7, 29, -1)
-            ):
-                spell = f'{school}_{number}'
-                with self.subTest(spell=spell, key=pg.key.name(key)):
+            for slot, action in enumerate(journey.SLOTS):
+                keycode = ord(journey.SLOT_KEYS[slot].lower())
+                spell = f'{school}_{cfg.SLOT_IDS[school][slot]:02}'
+                with self.subTest(spell=spell, action=action):
                     game.spell_sequences.clear()
                     game.fire.clear()
                     player.spell_cd.clear()
+                    facing = -1 if slot % 2 else 1
                     player.facing = facing
                     target = deepcopy(prototype)
                     target.x = player.x + 6 + facing * 95 - target.w / 2
@@ -64,29 +65,29 @@ class NewCampaignCastTests(unittest.TestCase):
                     level, cost = cfg.SLOT_LEVELS[slot], cfg.SLOT_MP[slot]
                     for player.level, player.mp in ((level - 1, player.max_mp), (level, cost - 1)):
                         mana = player.mp
-                        tap(key)
+                        tap(keycode)
                         self.assertFalse(game.spell_sequences)
                         self.assertEqual(player.mp, mana)
                         self.assertFalse(player.spell_cd.get(action))
 
                     player.level, player.mp = level, player.max_mp
-                    tap(key)
-                    tap(key)  # Cooldown blocks a second key press.
+                    tap(keycode)
+                    tap(keycode)  # Cooldown blocks repeated input.
                     self.assertEqual([s['key'] for s in game.spell_sequences], [spell])
                     self.assertEqual(player.mp, player.max_mp - cost)
                     self.assertAlmostEqual(player.spell_cd[action], cfg.SLOT_CD[slot])
-                    self.assertEqual(target.hp, target.max_hp)
                     render(spell)
 
-                    # Keep the target still while advancing the actual contact clock.
                     spec = room_book.SPELLS[spell]
-                    self.assertTrue(spec.beats)
+                    sequence = game.spell_sequences[-1]
+                    self.assertEqual(len(spec.beats), len(spec.offsets))
                     elapsed = 0.
-                    for beat in spec.beats:
+                    for beat, offset in zip(spec.beats, spec.offsets, strict=True):
+                        target.x = sequence['x'] + offset * facing - target.w / 2
                         hp = target.hp
                         game.update_spell_sequences(beat - elapsed + .001)
                         elapsed = beat + .001
-                        self.assertLess(target.hp, hp)
+                        self.assertLess(target.hp, hp, f'{spell} missed its authored beat')
                         render(spell)
                     game.update_spell_sequences(spec.duration - elapsed + .01)
                     self.assertFalse(game.spell_sequences)

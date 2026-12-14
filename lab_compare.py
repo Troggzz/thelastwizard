@@ -5,9 +5,8 @@ import room_book
 import room_vfx
 
 
-def draw(surface, number, elapsed, boxes, text):
+def draw(surface, keys, elapsed, boxes, text):
     """Compare one slot across all eight elements, without spawning extra attacks."""
-    keys = [f'{school}_{number:02}' for school in room_book.SCHOOLS]
     end = max(room_book.SPELLS[key].duration for key in keys)
     elapsed = max(0., elapsed)
     surface.fill((7, 13, 23), (0, 41, 480, 168))
@@ -37,7 +36,7 @@ def draw(surface, number, elapsed, boxes, text):
         surface.blit(thumb, (x, y + 13))
         surface.fill((36, 51, 66), (x, y, 116, 13))
         surface.fill(ink, (x, y, 2, 13))
-        text(f'{name} {number:02}', x + 5, y, ink)
+        text(f'{name} {key[-2:]}', x + 5, y, ink)
         label = f'{index + 1}/{len(spell.beats)}    {beat:.2f}s'.replace('.', ',')
         text(label, x + 61, y, (255, 236, 155) if contact else (200, 217, 230))
         # All eight tracks use seconds on the same scale, including recovery.

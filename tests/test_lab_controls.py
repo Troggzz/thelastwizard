@@ -64,7 +64,7 @@ class LabControls(unittest.TestCase):
         g.player.mp = 0
         self.press(pg.K_3)
         self.press(pg.K_3)
-        self.assertEqual([s['key'] for s in g.spell_sequences], ['FIRE_03', 'FIRE_03'])
+        self.assertEqual([s['key'] for s in g.spell_sequences], ['FIRE_08', 'FIRE_08'])
         self.assertEqual(g.player.mp, 0)
 
     def test_pause_step_speed_targets_and_return_to_menu(self):
@@ -114,7 +114,9 @@ class LabControls(unittest.TestCase):
         self.assertTrue(g.lab.compare)
         self.assertEqual(g.lab.key, 'FIRE_01')
         self.press(pg.K_l)
-        end = max(room_book.SPELLS[school + '_01'].duration for school in room_book.SCHOOLS)
+        keys = main.training.comparison_keys(g, g.lab.key)
+        self.assertEqual(keys[-1], 'DARK_02')
+        end = max(room_book.SPELLS[key].duration for key in keys)
         for _ in range(360):
             before = g.lab.age
             g.update(1/120)
