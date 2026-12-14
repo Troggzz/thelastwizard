@@ -19,3 +19,7 @@
 ## 5 · 26 chữ và 10 số với chế độ riêng
 
 Đã kiểm thử giả lập. Chờ thử webcam thật.
+
+## 6 · 23 hình và hướng vẽ
+
+Đã kiểm thử giả lập. Chờ thử webcam thật.
