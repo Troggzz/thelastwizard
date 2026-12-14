@@ -38,7 +38,11 @@ def charge(s, x, y, d, u, n):
 def travel(s, origin, x, d, u, n, i, w):
     v, arc = 1-u, sin(pi*u)
     h = 187
-    if n == 1:
+    if n == 34:
+        for j in range(4):
+            q=max(0.,u-j*.11)
+            page(s,origin+(x-origin)*q,185-55*sin(pi*q),10-j,d*(u*4+j))
+    elif n == 1:
         for j in range(3):
             r = 17*(1-abs(3*u-j-1))
             if r > 1:
@@ -170,10 +174,50 @@ def sundial(s,x,t,k,p):
         glint(s,x,192,16*p)
 
 
+def page(s, x, y, r, a):
+    if r < 1:
+        return
+    pts = [polar(x, y, a+angle, r) for angle in (.93, pi-.93, pi+.93, tau-.93)]
+    pg.draw.polygon(s, DAY, pts)
+    pg.draw.lines(s, BRASS, True, pts, 1)
+    pg.draw.line(s, BRASS, polar(x,y,a,.33*r), polar(x,y,a,-.33*r))
+
+
+def codex(s,x,t,k,p):
+    if not 0 < t < 1.06:
+        return
+    # A stack of pages unfolds from the spine. Loose leaves lift after the strike.
+    k *= min(1,(1.06-t)/.27)
+    opening = min(1,t/.42)**2
+    h = 132-19*sin(pi*opening)-15*p
+    for side in (-1,1):
+        for j in range(4):
+            w = side*(20+40*opening-3*j)*k
+            rise = (41-30*opening+3*j)*k
+            edge = [(x+w*q/12, h-rise*q/12-k*10*sin(pi*q/12)) for q in range(13)]
+            bottom = [(a,b+49*k) for a,b in edge]
+            pg.draw.polygon(s, (NIGHT,COLOR,BRASS,DAY)[j], edge+bottom[::-1])
+            pg.draw.lines(s, COLOR if j==0 else BRASS, False, edge+bottom[::-1], 2)
+        for row in range(6):
+            a,b = edge[2]
+            c,e = edge[9-row%3]
+            pg.draw.line(s,BRASS,(a,b+(9+6*row)*k),(c,e+(11+6*row)*k),2)
+    pg.draw.line(s, COLOR, (x,h),(x,h+49*k),4)
+    glint(s,x,h+25*k,14*k,t*pi)
+    if t>.32:
+        for j in range(13):
+            u=min(1.,(t-.32)/(.36+.09*(j%4)))
+            page(s,x+(-1)**j*(21+j*8)*u,h-66*sin(u*pi)+39*u,12*(1-u)*k,j+u*4)
+    if p>.05:
+        glint(s,x,192,22*p,t*pi)
+
+
 def seal(s,x,y,n,t,k,p):
     if k < .01:
         return
-    if n == 28:
+    if n == 34:
+        codex(s,x,t,k,p)
+    elif n == 28:
         sundial(s,x,t,k,p)
     elif n == 1:
         for j in range(3):
@@ -228,6 +272,11 @@ def seal(s,x,y,n,t,k,p):
 
 
 def impact(s,x,d,t,w,n,reduced):
+    if n == 34:
+        for j in range(4 if reduced else 11):
+            u=min(1,t/(.31+.076*(j%4)))
+            page(s,x+d*(-1)**j*(11+71*u),188-(26+5*j)*sin(pi*u),8*(1-u),t*5+j)
+        return
     # Light floats upward or splits through a lens. Stars wink out independently.
     count=(4 if reduced else 8)+2*w
     for j in range(count):
