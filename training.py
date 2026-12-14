@@ -165,7 +165,12 @@ def room_rect(i):
     return pygame.Rect(7+i*43,211,41,13)
 
 
+def current_page(g):
+    return getattr(g, 'preview_spells', None) or PAGES[g.trial_page]
+
+
 def switch_room(g,index,enemy_type):
+    g.preview_spells = None
     index %= len(ROOMS)
     g.trial_page = GENERAL_COUNT+(index-1)*3 if index else 0
     if not index:
@@ -176,6 +181,9 @@ def switch_room(g,index,enemy_type):
 def next_page(g):
     clear_numbers(g)
     g.lab.reset()
+    if getattr(g, 'preview_spells', None):
+        g.preview_spells = None
+        return
     room = room_index(g)
     base = GENERAL_COUNT+(room-1)*3 if room else 0
     g.trial_page = base+(g.trial_page-base+1)%(3 if room else GENERAL_COUNT)
@@ -207,7 +215,7 @@ def lab_command(g, key, enemy_type):
         if lab.compare:
             if not room_index(g):
                 switch_room(g, 1, enemy_type)
-            page = PAGES[g.trial_page]
+            page = current_page(g)
             g.cast_spell(lab.key if lab.key in page else page[0])
     else:
         return False
@@ -244,7 +252,7 @@ def number_down(g, number):
     if number in g.training_held:
         return
     g.training_held.add(number)
-    page = PAGES[g.trial_page]
+    page = current_page(g)
     if number > 4:
         g.cast_spell(page[number-1])
         return
@@ -284,7 +292,7 @@ def tooltip(g,s,text):
     slot=slot_at((mx*480/window.get_width(),my*270/window.get_height()))
     if slot is None:
         return
-    page=PAGES[g.trial_page]
+    page=current_page(g)
     key=page[slot]
     color=SPELLS[key][2] if key in SPELLS else (247,217,156)
     if key in SPELLS:

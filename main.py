@@ -1570,6 +1570,10 @@ class Game:
         if action == 'try':
             training.enter(self, Player, Enemy, Campaign)
             training.switch_room(self, self.element_index+1, Enemy)
+            school = element_view.ORDER[self.element_index]
+            self.preview_spells = tuple(
+                'SOUL' if key == 'SOUL' else journey_spells.spell_id(school, journey_spells.SLOTS.index(key))
+                for key in training.STANDARD)
         elif action == 'confirm':
             self.school = element_view.ORDER[self.element_index]
             self.needs_element = False
@@ -1634,7 +1638,7 @@ class Game:
             self.use_attack()
         elif action in ("Q", "E", "R", 'GRAVITY', 'SWORDS', 'METEOR', 'SOUL','DRAGON','CHAINS'):
             if self.training and self.trial_page and action in training.STANDARD and action != 'SOUL':
-                action = training.PAGES[self.trial_page][training.STANDARD.index(action)]
+                action = training.current_page(self)[training.STANDARD.index(action)]
             self.cast_spell(action)
         elif action == "potion_hp":
             self.use_potion("hp")
@@ -2623,7 +2627,7 @@ class Game:
                 direction = int(held[pygame.K_d] or held[pygame.K_RIGHT])-int(held[pygame.K_a] or held[pygame.K_LEFT])
                 self.start_dash(direction or self.player.facing)
             elif key in map(ord,training.HOTKEYS.lower()):
-                page = training.PAGES[self.trial_page]
+                page = training.current_page(self)
                 self.cast_spell(page[training.HOTKEYS.lower().index(chr(key))])
             elif key == pygame.K_f:
                 self.interact_npc()
@@ -2766,7 +2770,7 @@ class Game:
                     return
             slot = training.slot_at(position)
             if slot is not None:
-                self.cast_spell(training.PAGES[self.trial_page][slot])
+                self.cast_spell(training.current_page(self)[slot])
             elif pygame.Rect(312,6,161,35).collidepoint(position):
                 self.handle_key(pygame.K_TAB)
             return

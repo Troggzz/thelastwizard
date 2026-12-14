@@ -65,7 +65,8 @@ def draw(g,s,draw_text,font,tiny):
         text(f'Đội {len(spirit.allies)}/{spirit.capacity}',126,49,mint,True)
     card((312,6,161,35))
     if g.training:
-        text('PHÒNG TẬP   /   '+training.TITLES[g.trial_page],318,10,(248,210,140))
+        title = 'Hành trình' if getattr(g, 'preview_spells', None) else training.TITLES[g.trial_page]
+        text('PHÒNG TẬP   /   '+title,318,10,(248,210,140))
         text('Tab  Đổi bộ     Backspace  Đặt lại',318,24)
         text('Miễn phí phép    ·    Không hồi chiêu',10,46,mint,True)
         card(LAB_BACK)
@@ -114,7 +115,7 @@ def draw(g,s,draw_text,font,tiny):
     elements={'Q':'LÔI','E':'HỎA','R':'HƯ VÔ','GRAVITY':'HƯ VÔ','SWORDS':'KIM','METEOR':'HỎA','SOUL':'LINH','DRAGON':'LÔI','CHAINS':'ÁM'}
     keys=training.HOTKEYS
     if g.training and g.trial_page:
-        skills=[(k,training.SPELLS[k][0],training.SPELLS[k][2]) if k!='SOUL' else skills[6] for k in training.PAGES[g.trial_page]]
+        skills=[(k,training.SPELLS[k][0],training.SPELLS[k][2]) if k!='SOUL' else skills[6] for k in training.current_page(g)]
         elements.update({k:v[1] for k,v in training.SPELLS.items()})
     top = 209 if g.training else 215
     pygame.draw.rect(s,(9,16,23),(0,top,480,270-top))
@@ -168,7 +169,7 @@ def draw(g,s,draw_text,font,tiny):
         text(format(cd,'.1f')+'s' if cd>0 else status,x+4,245,(179,198,205),True)
     if g.training:
         text('J  Trượng    Shift  Lướt    Esc  Rời phòng',10,258,(193,211,218),True)
-        footer = ('1+2  Vân Long     3+4  Đại Phá Lăng Kính' if training.PAGES[g.trial_page]==training.FUSIONS
+        footer = ('1+2  Vân Long     3+4  Đại Phá Lăng Kính' if training.current_page(g)==training.FUSIONS
                   else '1–9  Phím đơn     [  ]  Đổi phòng     Rê ô xem chiêu')
         text(footer,185,258,mint,True)
     else:

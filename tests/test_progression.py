@@ -41,6 +41,35 @@ class Progression(unittest.TestCase):
         self.assertEqual(g.school, tuple(m.training.room_book.SCHOOLS)[index])
         self.assertEqual((g.player.level, g.player.xp, g.coins), progress)
 
+    def test_preview(self):
+        import journey_spells as spells
+        g = self.g
+        g.state, g.needs_element = 'elements', True
+        g.coins = 128
+        before = g.player, g.school, g.coins, m.SAVE_PATH.read_bytes()
+        for index, school in enumerate(spells.SCHOOLS):
+            g.element_index = index
+            g.handle_mouse_click(m.element_view.TRY.center)
+            self.assertTrue(g.training)
+            g.render()
+            with patch.object(g, 'cast_spell') as cast:
+                for slot, action in enumerate(spells.SLOTS):
+                    pos = m.training.STANDARD.index(action)
+                    expected = spells.spell_id(school, slot)
+                    g.handle_key(ord(m.training.HOTKEYS[pos].lower()))
+                    cast.assert_called_with(expected)
+                    g.handle_mouse_click(m.training.slot_rect(pos).center)
+                    cast.assert_called_with(expected)
+                    g.apply_gesture(GestureEvent(action, 'test'))
+                    cast.assert_called_with(expected)
+                self.assertEqual(cast.call_count, 24)
+                g.handle_key(m.pygame.K_TAB)
+                g.handle_key(m.pygame.K_e)
+                cast.assert_called_with(m.training.PAGES[g.trial_page][1])
+            g.handle_mouse_click(m.hud_art.LAB_BACK.center)
+            self.assertEqual((g.state, g.element_index), ('elements', index))
+            self.assertEqual((g.player, g.school, g.coins, m.SAVE_PATH.read_bytes()), before)
+
     def defeat_boss(self):
         g = self.g
         g.damage_boss(9999)
