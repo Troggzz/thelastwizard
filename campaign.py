@@ -1,12 +1,6 @@
 """Truyện và thương nhân: trạng thái độc lập với cách vẽ Pygame."""
 from collections import deque
 
-STOCK = (
-    {'id':'hp','name':'BÌNH MÁU','price':25,'detail':'+1 bình hồi máu'},
-    {'id':'mp','name':'BÌNH MANA','price':30,'detail':'+1 bình năng lượng'},
-    {'id':'armor','name':'GIÁP HỘ MỆNH','price':110,'detail':'+2 phòng thủ · mua một lần'},
-    {'id':'focus','name':'BÙA CỘNG HƯỞNG','price':150,'detail':'+1 sức mạnh · mua một lần'},
-)
 NPCS = ('Lữ khách rừng xanh','Người giữ đèn','Thợ rèn xứ tuyết','Người giữ bình minh')
 MEMORIES = (
     ('ĐÊM HỘI PHÁP SƯ SỤP ĐỔ', 'Varkhan phá cả bốn phong ấn.'),
@@ -212,25 +206,10 @@ class Campaign:
                 self.talk(player_x)
         return True
 
-    def buy(self, index, player, gold):
-        if not self.shop_open or not 0 <= index < len(STOCK):
-            return gold, False
-        item = STOCK[index]
-        if item['id'] in self.owned:
-            message, ok = 'Cậu đã có món này rồi.', False
-        elif gold < item['price']:
-            message, ok = 'Cậu còn thiếu vàng. Xem món khác nhé?', False
-        else:
-            gold -= item['price']
-            if index < 2:
-                key = 'potions_hp' if index == 0 else 'potions_mp'
-                setattr(player, key, getattr(player, key)+1)
-            elif index == 2:
-                player.defense += 2
-                self.owned.add(item['id'])
-            else:
-                player.power += 1
-                self.owned.add(item['id'])
-            message, ok = 'Của cậu đây. '+item['name'].capitalize()+'!', True
-        self._counter_speech(message)
-        return gold, ok
+    def buy(self, market, index, player, gold, now):
+        if not self.shop_open:
+            return gold, False, ''
+        gold, ok, message = market.buy(index, player, gold, self.area, now)
+        if message:
+            self._counter_speech(message)
+        return gold, ok, message

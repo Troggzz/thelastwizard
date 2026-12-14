@@ -2875,12 +2875,9 @@ class Game:
             self.say('Đến gần người bán trước cổng →' if self.campaign.merchant_ready else 'Hạ thủ lĩnh để gặp người bán ở cổng.', 1.7)
 
     def buy_npc_item(self, index: int) -> None:
-        if not self.campaign.shop_open:
-            return
-        self.coins, ok, message = self.market.buy(index, self.player, self.coins, self.area_index, self.time)
+        self.coins, ok, message = self.campaign.buy(self.market, index, self.player, self.coins, self.time)
         if not message:
             return
-        self.campaign._counter_speech(message)
         self.presentation.sound('purchase' if ok else 'error')
         if ok:
             self.save_progress()

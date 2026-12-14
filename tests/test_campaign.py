@@ -6,7 +6,8 @@ from pathlib import Path
 os.environ['SDL_VIDEODRIVER'] = 'dummy'
 os.environ['SDL_AUDIODRIVER'] = 'dummy'
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from campaign import Campaign, STOCK
+from campaign import Campaign
+from market import BY_ID, ITEMS, Market
 from hand_navigation import HandNavigation
 
 class CampaignTests(unittest.TestCase):
@@ -23,21 +24,20 @@ class CampaignTests(unittest.TestCase):
 
     def test_purchase_and_unique_gear(self):
         from types import SimpleNamespace
-        p = SimpleNamespace(potions_hp=0, potions_mp=0, defense=0, power=1)
+        p = SimpleNamespace(potions_hp=0, potions_mp=0, defense=0, power=1, speed=120)
         c = Campaign()
         c.after_boss(0, 2800)
-        self.assertEqual(c.buy(0, p, 200)[0], 200)  # closed shop cannot buy
+        shop = Market()
+        armor = BY_ID['armor']
+        index = ITEMS.index(armor)
+        self.assertEqual(c.buy(shop, index, p, 200, 0), (200, False, ''))
         c.toggle_shop(c.npc_x)
-        gold, ok = c.buy(2, p, 200)
+        gold, ok, _ = c.buy(shop, index, p, 200, 1)
         self.assertTrue(ok)
-        self.assertEqual(p.defense, 2)
-        self.assertEqual(gold, 200-STOCK[2]['price'])
-        again, ok = c.buy(2, p, gold)
-        self.assertFalse(ok)
-        self.assertEqual(again, gold)
-        poor, ok = c.buy(3, p, 0)
-        self.assertFalse(ok)
-        self.assertEqual(poor, 0)
+        self.assertEqual(p.defense, armor['stats']['defense'])
+        self.assertEqual(gold, 200-armor['price'])
+        self.assertEqual(c.buy(shop, index, p, gold, 2)[:2], (gold, False))
+        self.assertEqual(c.buy(shop, ITEMS.index(BY_ID['focus']), p, 0, 3)[:2], (0, False))
 
     def test_story_is_in_scene_and_freezes_during_pause(self):
         c = Campaign()

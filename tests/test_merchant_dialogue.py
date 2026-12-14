@@ -1,6 +1,7 @@
 import unittest
 from types import SimpleNamespace
 
+from market import BY_ID, ITEMS, Market
 from campaign import Campaign, GATE_TALKS, NPCS
 
 
@@ -32,11 +33,14 @@ class GateConversation(unittest.TestCase):
         c.after_boss(1, 2800)
         self.assertTrue(c.toggle_shop(c.npc_x))
         player = SimpleNamespace(potions_hp=0)
-        self.assertEqual(c.buy(0, player, 25), (0, True))
+        shop = Market()
+        hp = BY_ID['hp']
+        index = ITEMS.index(hp)
+        self.assertEqual(c.buy(shop, index, player, hp['price'], 0)[:2], (0, True))
         self.assertEqual(player.potions_hp, 1)
         c.skip_line()
         self.assertEqual(c.current['anchor'], 'player')
-        self.assertEqual(c.buy(0, player, 0), (0, False))
+        self.assertEqual(c.buy(shop, index, player, 0, 1)[:2], (0, False))
         self.assertEqual(c.current['anchor'], 'npc')
         for expected in GATE_TALKS[1]:
             c.skip_line()
