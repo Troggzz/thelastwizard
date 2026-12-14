@@ -5,17 +5,18 @@ import training
 from spell_specs import PLAYER_REACH
 
 SCHOOLS = tuple(room_book.SCHOOLS)
-SLOTS = tuple(key for key in training.STANDARD if key != 'SOUL')
+SLOTS = ('Q', 'E', 'R', 'GRAVITY', 'SWORDS', 'METEOR', 'DRAGON', 'CHAINS', 'SLOT9', 'SLOT10')
+ACTIONS = SLOTS + ('SOUL',)
+HOTKEYS = 'QERTYCBNZWX'
 
 
 def spell_id(school, slot):
-    return f'{school}_{cfg.SLOT_IDS[slot]:02}'
+    return f'{school}_{cfg.SLOT_IDS[school][slot]:02}'
 
 
 def rows(g, index):
-    return [(training.HOTKEYS[training.STANDARD.index(action)],
-             training.NAMES[spell_id(SCHOOLS[index], slot)], cfg.SLOT_LEVELS[slot])
-            for slot, action in enumerate(SLOTS)]
+    return [(HOTKEYS[slot], training.NAMES[spell_id(SCHOOLS[index], slot)], level)
+            for slot, level in enumerate(cfg.SLOT_LEVELS)]
 
 
 def cast(g, action):

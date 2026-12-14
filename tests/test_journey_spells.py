@@ -11,6 +11,38 @@ os.environ.setdefault('SDL_AUDIODRIVER', 'dummy')
 
 
 class JourneySpellTests(unittest.TestCase):
+    def test_key_order_practice_pages_and_book_coverage(self):
+        import balance_config as cfg
+        import journey_spells as journey
+        import market
+        import room_book
+        import training
+
+        self.assertEqual(journey.HOTKEYS, 'QERTYCBNZWX')
+        self.assertEqual(journey.ACTIONS, journey.SLOTS + ('SOUL',))
+        self.assertEqual(len(set(journey.ACTIONS)), 11)
+        self.assertEqual(cfg.SLOT_LEVELS, (1, 1, 1, 1, 1, 2, 3, 4, 5, 7))
+        for values in cfg.SLOT_MP, cfg.SLOT_CD, cfg.SLOT_POWER:
+            self.assertEqual(len(values), 10)
+            self.assertTrue(all(v>0 for v in values))
+        for index,school in enumerate(journey.SCHOOLS):
+            active = cfg.SLOT_IDS[school]
+            all_ids = active + cfg.RESERVE_IDS[school]
+            self.assertEqual(len(active), 10)
+            self.assertEqual(len(set(all_ids)), len(all_ids))
+            self.assertTrue(all(f'{school}_{n:02}' in room_book.SPELLS for n in all_ids))
+            keys = tuple(f'{school}_{n:02}' for n in active)
+            self.assertEqual(room_book.PAGES[index*4+3], keys + ('SOUL',))
+            self.assertEqual(journey.rows(None, index), list(zip(
+                journey.HOTKEYS[:-1], [training.NAMES[key] for key in keys], cfg.SLOT_LEVELS,
+                strict=True)))
+        shop = market.Market()
+        covered = []
+        for book in (item for item in cfg.ITEMS if item['group']=='book'):
+            shop.equipped['book'] = book['id']
+            covered.extend(i for i in range(10) if shop.spell_bonus(i)>1)
+        self.assertEqual(sorted(covered), list(range(10)))
+
     def test_all_school_slots_in_campaign(self):
         import main
         import balance_config as cfg
@@ -37,14 +69,14 @@ class JourneySpellTests(unittest.TestCase):
         for school in journey.SCHOOLS:
             g.school = school
             for slot, action in enumerate(journey.SLOTS):
-                key = f'{school}_{cfg.SLOT_IDS[slot]:02}'
+                key = f'{school}_{cfg.SLOT_IDS[school][slot]:02}'
                 with self.subTest(school=school, action=action, spell=key):
                     spec = room_book.SPELLS[key]
                     g.spell_sequences.clear()
                     p.spell_cd.clear()
                     p.facing = -1 if slot % 2 else 1
-                    # The same blast covers both centers. Only the enemy at the
-                    # exact reach limit should take damage, even on later beats.
+                    # The outer enemy must remain unharmed even if a sweeping
+                    # attack moves its impact center beyond the reach limit.
                     inside, outside = deepcopy(prototype), deepcopy(prototype)
                     for extra, enemy in enumerate((inside, outside)):
                         enemy.x = p.x + 6 + p.facing * (PLAYER_REACH + extra) - enemy.w/2
@@ -68,6 +100,11 @@ class JourneySpellTests(unittest.TestCase):
                     p.mp = p.max_mp
                     g.cast_spell(action)
                     self.assertEqual([s['key'] for s in g.spell_sequences], [key])
+                    hits = g.spell_sequences[0]['hits']
+                    self.assertEqual(len(hits),len(spec.beats))
+                    self.assertTrue(all(damage > 0 for damage in hits))
+                    self.assertEqual(sum(hits),round(cfg.spell_damage(p.power) * cfg.SLOT_POWER[slot]
+                                                      * cfg.SCHOOL_POWER[journey.SCHOOLS.index(school)]))
                     self.assertEqual(p.mp, p.max_mp - cost)
                     self.assertAlmostEqual(p.spell_cd[action], cfg.SLOT_CD[slot])
                     g.cast_spell(action)
@@ -79,15 +116,19 @@ class JourneySpellTests(unittest.TestCase):
                     # Advance only the sequence clock so AI and knockback don't
                     # move the targets between the authored contact frames.
                     elapsed = 0.
-                    for beat in spec.beats:
+                    for beat, dx in zip(spec.beats,spec.offsets,strict=True):
                         previous = inside.hp
                         g.update_spell_sequences(beat - elapsed - .001)
                         self.assertEqual(inside.hp, previous, f'early damage at {beat}')
                         g.update_spell_sequences(.002)
                         elapsed = beat + .001
-                        self.assertLess(inside.hp, previous, f'missing contact at {beat}')
+                        if abs(dx) < spec.radius:
+                            self.assertLess(inside.hp, previous, f'missing contact at {beat}')
+                        else:
+                            self.assertEqual(inside.hp, previous, f'outside sweep at {beat}')
                         self.assertEqual(outside.hp, outside.max_hp)
                     after = inside.hp
+                    self.assertLess(after, inside.max_hp)
                     g.update_spell_sequences(spec.duration - elapsed + .01)
                     self.assertFalse(g.spell_sequences)
                     self.assertEqual(inside.hp, after)
@@ -103,4 +144,4 @@ class JourneySpellTests(unittest.TestCase):
                     g.cast_spell(action)
                     self.assertEqual([s['key'] for s in g.spell_sequences], [key])
                     seen.add(key)
-        self.assertEqual(len(seen), 64)
+        self.assertEqual(len(seen), 80)
