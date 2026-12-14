@@ -8,6 +8,15 @@ INK = {'Q':(92,173,255),'E':(253,109,41),'R':(176,66,237),'METEOR':(253,119,41),
        'SWORDS':(143,208,243),'J':(255,192,82),'SOUL':(59,250,183)}
 
 
+def _ink_for_key(key):
+    """Keep contact lighting available for any school ID, including future slots."""
+    if key in INK:
+        return INK[key]
+    school = key.split('_', 1)[0]
+    entry = room_book.SCHOOLS.get(school)
+    return entry[2] if entry else (192, 186, 224)
+
+
 @lru_cache(maxsize=40)
 def _halo(color, radius):
     light=pygame.Surface((radius*2,radius*2))
@@ -21,7 +30,7 @@ def draw(g,s,spells):
     cues=[]
     for key,x,y,age,facing in g.accents:
         strength = .28 if key=='J' else .44 if key=='SWORDS' else .85
-        cues.append((strength*(1-age/.28),x,y-10,INK[key],key))
+        cues.append((strength*(1-age/.28),x,y-10,_ink_for_key(key),key))
     for spell in g.spell_sequences:
         key = spell['key']
         if key not in spells:

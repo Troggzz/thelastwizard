@@ -13,6 +13,35 @@ class FireNumber(list):
     """Mark only numbers produced by a fire contact, preserving the HUD tuple layout."""
 
 
+class ImpactChip:
+    """Reusable, short-lived shard emitted only after confirmed damage."""
+    __slots__ = ('x', 'y', 'vx', 'vy', 'life', 'duration', 'length', 'width',
+                 'angle', 'spin', 'color', 'highlight')
+
+    def __init__(self):
+        self.x = self.y = self.vx = self.vy = 0.
+        self.life = self.duration = 0.
+        self.length, self.width = 0., 0.
+        self.angle = self.spin = 0.
+        self.color = (255, 220, 145)
+        self.highlight = False
+
+    def reset(self, x, y, vx, vy, life, length, width, angle, spin, color, highlight):
+        self.x, self.y, self.vx, self.vy = x, y, vx, vy
+        self.life = self.duration = life
+        self.length, self.width = length, width
+        self.angle, self.spin, self.color = angle, spin, color
+        self.highlight = highlight
+
+    def update(self, dt):
+        self.x += self.vx * dt
+        self.y += self.vy * dt
+        self.vy += 190 * dt
+        self.vx *= max(0., 1.-1.35*dt)
+        self.angle += self.spin * dt
+        self.life -= dt
+
+
 class Presentation:
     def __init__(self, assets):
         self.sounds = {}
@@ -22,6 +51,14 @@ class Presentation:
         self.last_sound = {}
         self.effects = []
         self.numbers = []
+        self.impact_chips = []
+        self._free_impact_chips = [ImpactChip() for _ in range(96)]
+        self.impact_kick = None
+        self._sequence_layer = None
+        self._sequence_size = None
+        self._event_layer = None
+        self._event_size = None
+        self._fireball_layer = pygame.Surface((144, 72), pygame.SRCALPHA)
         self.freeze = 0.0
         self.beast_kick = None
         self.frames = {}
@@ -181,14 +218,14 @@ class Presentation:
         color = {'Q':(90,205,255),'E':(255,125,50),'R':(130,80,255),
                  'GRAVITY':(190,110,255),'SWORDS':(90,205,255),
                  'METEOR':(255,125,50),'DRAGON':(130,225,255),'CHAINS':(210,150,95)}[key]
-        self.effects.append([x,y,.34,.34,color,key,facing])
+        self._append_bounded(self.effects, [x,y,.34,.34,color,key,facing], 50)
         self.sound(audio_config.CASTS[key])
 
     def spell_sequence(self, key, x, y, facing=1, *, travel=180):
         """Cùng mốc thời gian với sát thương; không chạy khi thế giới tạm dừng."""
         duration=SPELL_DURATIONS[key]
-        self.sequences.append({'key':key,'x':x,'y':y,'facing':facing,'age':0.,'duration':duration,'travel':travel})
-        self.sequences=self.sequences[-12:]
+        self._append_bounded(self.sequences,
+            {'key':key,'x':x,'y':y,'facing':facing,'age':0.,'duration':duration,'travel':travel}, 12)
 
     def training_sound(self, key, hit=False):
         """Give each optional training spell a sound of its own."""
@@ -199,13 +236,46 @@ class Presentation:
 
     def legacy(self,key,x,y,facing=1,source=None):
         """Phản hồi tức thì tại điểm đánh, không thay đổi luật sát thương."""
-        self.legacy_active.append({'key':key,'x':x,'y':y,'facing':facing,
-                                   'source':source,'age':0.,'duration':legacy_vfx.DURATIONS[key]})
-        self.legacy_active=self.legacy_active[-24:]
+        self._append_bounded(self.legacy_active,
+            {'key':key,'x':x,'y':y,'facing':facing, 'source':source,
+             'age':0.,'duration':legacy_vfx.DURATIONS[key]}, 24)
+
+    @staticmethod
+    def _append_bounded(queue, event, limit):
+        if len(queue) >= limit:
+            del queue[0]
+        queue.append(event)
+
+    def _emit_impact_chips(self, x, y, color, direction, heavy, reduced):
+        count = (7 if heavy else 4) if not reduced else (3 if heavy else 2)
+        for index in range(count):
+            if not self._free_impact_chips:
+                break
+            chip = self._free_impact_chips.pop()
+            speed = random.uniform(48, 104 if heavy else 82)
+            angle = -math.pi/2 + direction * random.uniform(.12, .92)
+            life = random.uniform(.18, .34 if heavy else .29)
+            chip.reset(x, y, math.cos(angle)*speed, math.sin(angle)*speed,
+                       life, random.uniform(5., 9. if heavy else 7.),
+                       random.uniform(1.4, 2.6), angle+random.uniform(-.85,.85),
+                       random.uniform(-9.,9.), color, index%3 == 0)
+            self.impact_chips.append(chip)
+
+    def _layer(self, surface, attribute, size_attribute):
+        size = surface.get_size()
+        layer = getattr(self, attribute)
+        if layer is None or getattr(self, size_attribute) != size:
+            layer = pygame.Surface(size, pygame.SRCALPHA)
+            setattr(self, attribute, layer)
+            setattr(self, size_attribute, size)
+        else:
+            layer.fill((0, 0, 0, 0))
+        return layer
 
     def draw_fireball(self,surface,x,y,age,facing=1):
         # Bề mặt nhỏ cục bộ tránh cấp phát một lớp toàn màn cho mỗi viên lửa.
-        layer=pygame.Surface((144,72),pygame.SRCALPHA)
+        layer=self._fireball_layer
+        layer.fill((0,0,0,0))
         anchor=108 if facing>0 else 36
         legacy_vfx.fireball(layer,anchor,36,age,facing)
         # Le PixelFX original apporte ses volutes de suie et paillettes animées.
@@ -320,7 +390,7 @@ class Presentation:
 
     def draw_sequences(self, surface, camera):
         if not self.sequences:return
-        layer=pygame.Surface(surface.get_size(),pygame.SRCALPHA)
+        layer=self._layer(surface, '_sequence_layer', '_sequence_size')
         for s in self.sequences:
             key,t,x,y=s['key'],s['age'],s['x']-camera,s['y']
             if key in ('DRAGON','CHAINS'):continue
@@ -395,18 +465,29 @@ class Presentation:
         surface.blit(frame,(round(x-ax),round(y-ay)))
         return True
 
-    def impact(self, x, y, damage, heavy=False, *, generic_sound=True):
-        self.effects.append([x,y,.3,.3,(255,220,145),'hit',1])
-        self.numbers.append([x,y,str(damage),.75])
-        self.freeze = max(self.freeze,.045 if heavy else .025)
+    def impact(self, x, y, damage, heavy=False, *, generic_sound=True,
+               color=(255, 220, 145), direction=1, reduced=False):
+        self._append_bounded(self.effects, [x,y,.3,.3,(255,220,145),'hit',1], 50)
+        self._append_bounded(self.numbers, [x,y,str(damage),.75], 40)
+        self._emit_impact_chips(x, y, color, 1 if direction >= 0 else -1, heavy, reduced)
+        # Preserve the authored hit-stop clock. Spell damage beats share the
+        # gameplay update loop, so longer freezes would move later contacts.
+        self.freeze = max(self.freeze, .045 if heavy else .025)
+        strength = (3.1 if heavy else 1.8) * (1 if direction >= 0 else -1)
+        if self.impact_kick is None or self.elapsed-self.impact_kick[0] >= .095:
+            self.impact_kick = (self.elapsed, strength)
+        elif abs(strength) > abs(self.impact_kick[1]):
+            self.impact_kick = (self.elapsed, strength)
         if generic_sound:
             self.sound('heavy' if heavy else 'hit')
 
     def camera_kick(self):
-        if not self.beast_kick:
+        kick = self.beast_kick or self.impact_kick
+        if not kick:
             return 0
-        start, strength = self.beast_kick
-        phase = min(1., (self.elapsed - start) / .16)
+        start, strength = kick
+        duration = .16 if self.beast_kick else .095
+        phase = min(1., max(0., (self.elapsed - start) / duration))
         # Kick in the strike direction, snap back once, then settle.
         return round(strength * math.cos(2*math.pi*phase) * (1-phase)**1.55)
 
@@ -439,21 +520,32 @@ class Presentation:
         self.elapsed += dt
         if self.beast_kick and self.elapsed - self.beast_kick[0] >= .16:
             self.beast_kick = None
+        if self.impact_kick and self.elapsed - self.impact_kick[0] >= .095:
+            self.impact_kick = None
         for event in self.legacy_active:event['age']+=dt
         self.legacy_active=[event for event in self.legacy_active if event['age']<event['duration']]
         for effect in self.magic_active:effect[3]+=dt
         self.magic_active=[e for e in self.magic_active if e[3]<e[4]]
         self.freeze = max(0,self.freeze-dt)
-        for effect in self.effects:
-            effect[2] -= dt
-        self.effects = [e for e in self.effects if e[2] > 0][-50:]
+        for index in range(len(self.effects)-1, -1, -1):
+            self.effects[index][2] -= dt
+            if self.effects[index][2] <= 0:
+                self.effects.pop(index)
         for number in self.numbers:
             number[1] -= dt*27
             if isinstance(number,FireNumber):
                 age = .75-number[3]
                 number[1] -= 11*(math.sin(min(math.pi,(age+dt)*14))-math.sin(min(math.pi,age*14)))
             number[3] -= dt
-        self.numbers = [n for n in self.numbers if n[3] > 0][-40:]
+        for index in range(len(self.numbers)-1, -1, -1):
+            if self.numbers[index][3] <= 0:
+                self.numbers.pop(index)
+        for index in range(len(self.impact_chips)-1, -1, -1):
+            chip = self.impact_chips[index]
+            chip.update(dt)
+            if chip.life <= 0:
+                self.impact_chips.pop(index)
+                self._free_impact_chips.append(chip)
 
     def enemy(self, surface, enemy, camera, area, ally=False):
         prefix = getattr(enemy,'sprite_prefix',None)
@@ -487,7 +579,7 @@ class Presentation:
         surface.blit(image, (cx-anchor, foot-ay))
         return True
 
-    def draw(self, surface, camera, text, font):
+    def draw(self, surface, camera, text, font, *, reduced=False):
         for name,x,y,age,duration,facing in self.magic_active:
             if name=='lightning-strike' and any(event['key']=='Q' for event in self.legacy_active):continue
             self.blit_magic(surface,name,x-camera,y,age,facing,age/duration)
@@ -496,8 +588,8 @@ class Presentation:
             if event['key'] in ('DRAGON','CHAINS'):
                 extra_spell_vfx.draw(surface,event['key'],event['x'],event['y'],event['age'],event['facing'],camera,event['travel'])
         layer = None
-        if self.effects or self.legacy_active:
-            layer = pygame.Surface(surface.get_size(),pygame.SRCALPHA)
+        if self.effects or self.legacy_active or self.impact_chips:
+            layer = self._layer(surface, '_event_layer', '_event_size')
         for event in self.legacy_active:
             legacy_vfx.draw(layer,event,camera)
             self.draw_legacy_material(layer,event,camera)
@@ -506,7 +598,7 @@ class Presentation:
             center = (round(x-camera),round(y))
             if center[0] < -100 or center[0] > 580:
                 continue
-            alpha=round(255*(1-progress)**1.4)
+            alpha=round((145 if reduced else 255)*(1-progress)**1.4)
             if kind == 'hit':
                 for i in range(6):
                     a=-math.pi/2+(i-2.5)*.57+math.sin(x*.1)*.3
@@ -544,6 +636,21 @@ class Presentation:
                         px=center[0]-facing*(i*8+progress*24)
                         pygame.draw.line(layer,(143,128,173,alpha),(px,center[1]+i*3-9),(px-facing*16,center[1]+i*3-9),1)
         if layer is not None:
+            for chip in self.impact_chips:
+                life_ratio=max(0.,chip.life/chip.duration)
+                alpha=round((210 if reduced else 255)*life_ratio)
+                ux,uy=math.cos(chip.angle),math.sin(chip.angle)
+                nx,ny=-uy*chip.width,ux*chip.width
+                half=chip.length*.5
+                px,py=chip.x-camera,chip.y
+                points=[(round(px-ux*half),round(py-uy*half)),
+                        (round(px+ux*half*.28+nx),round(py+uy*half*.28+ny)),
+                        (round(px+ux*half*.58),round(py+uy*half*.58)),
+                        (round(px+ux*half*.28-nx),round(py+uy*half*.28-ny))]
+                color=(255,239,187) if chip.highlight else chip.color
+                pygame.draw.polygon(layer,(*color,alpha),points)
+                if not reduced and chip.length>6:
+                    pygame.draw.line(layer,(255,250,224,alpha),points[0],points[1],1)
             surface.blit(layer,(0,0))
         for x,y,value,life in self.numbers:
             text(surface,value,int(x-camera),int(y), (255,224,150),font,True)

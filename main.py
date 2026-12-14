@@ -1304,7 +1304,10 @@ class Game:
         if self.training and allied and self.lab.key == 'SOUL':
             self.lab.record_hit(self)
         enemy.hp -= damage
-        self.presentation.impact(x, y, damage, damage >= 25, generic_sound=not beast)
+        source_x = self.player.x + 6
+        self.presentation.impact(x, y, damage, damage >= 25, generic_sound=not beast,
+                                 color=self.area['accent'], direction=1 if x >= source_x else -1,
+                                 reduced=self.fire.reduced)
         if self.training:
             # The text queue is composited after the spell layer. Fan out quick repeats.
             previous = sum(abs(px-x)<10 and life>.35 for px,_,_,life in self.presentation.numbers[:-1])
@@ -1352,7 +1355,11 @@ class Game:
             if damage <= 0:
                 return
         self.boss.hp -= damage
-        self.presentation.impact(self.boss.x+21, self.boss.y+10, damage, True)
+        impact_x = self.boss.x+21
+        self.presentation.impact(impact_x, self.boss.y+10, damage, True,
+                                 color=self.area['accent'],
+                                 direction=1 if impact_x >= self.player.x+6 else -1,
+                                 reduced=self.fire.reduced)
         self.boss.hurt_timer = .14
         self.burst(self.boss.x + 21, self.boss.y + 10, self.area["accent"], 5)
         self.shake = .10
@@ -3624,6 +3631,8 @@ class Game:
         original_camera = self.camera_x
         if self.presentation.beast_kick and self.state == 'play':
             self.camera_x += self.presentation.camera_kick()
+        elif self.presentation.impact_kick and self.state == 'play' and not self.campaign.shop_open:
+            self.camera_x += self.presentation.camera_kick()
         elif self.shake > 0 and self.state == 'play' and not self.campaign.shop_open:
             self.camera_x += math.sin(self.time*170)*min(2.5,self.shake*25)
         if self.fire.reduced:
@@ -3662,7 +3671,7 @@ class Game:
             sy = int(particle.y)
             if 0 <= sx < BASE_W and -5 < sy < BASE_H:
                 surface.fill(particle.color, (sx, sy, particle.size, particle.size))
-        self.presentation.draw(surface,self.camera_x,draw_text,FONT_SMALL)
+        self.presentation.draw(surface,self.camera_x,draw_text,FONT_SMALL,reduced=self.fire.reduced)
         training.draw(self,surface,fire_only=False)
         for key,x,y,age,facing in self.accents:
             impact_art.draw(surface,key,round(x-self.camera_x),round(y),age,facing)
