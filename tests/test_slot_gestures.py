@@ -123,3 +123,52 @@ class SlotGestures(unittest.TestCase):
                 self.assertEqual(len({journey.spell_id(school, idx) for school in journey.SCHOOLS}), 8)
             else:
                 self.assertIsNone(s['school_slot'])
+
+    def test_campaign_qer_gestures_cast_the_selected_school_slots(self):
+        import tempfile
+        from unittest.mock import patch
+
+        import balance_config as cfg
+        import main
+        import journey_spells as journey
+
+        folder = tempfile.TemporaryDirectory(dir=ROOT)
+        self.addCleanup(folder.cleanup)
+        with patch.object(main, 'SAVE_PATH', Path(folder.name) / 'save.json'):
+            game = main.Game()
+            game.start_new_game()
+            game.character_intro = 0.
+            game.finish_pages()
+            game.choose_element('confirm')
+            self.assertEqual(game.state, 'play')
+
+            controller = GestureController()
+            self.addCleanup(controller.stop)
+            controller.set_context(True)
+            game.gesture = controller
+            player = game.player
+            player.level = 1
+
+            for school in journey.SCHOOLS:
+                game.school = school
+                for pose, action, slot in (('one', 'Q', 0), ('three', 'E', 1),
+                                           ('four', 'R', 2)):
+                    controller.reset_input()
+                    event = None
+                    for frame in range(1, 13):
+                        controller.feed_frame([hand(pose)], frame * .05, 640, 480)
+                        events = controller.poll()
+                        if events:
+                            event = events[0]
+                            break
+                    expected = journey.spell_id(school, slot)
+                    with self.subTest(school=school, pose=pose, action=action):
+                        self.assertIsNotNone(event, f'{pose} did not emit {action}')
+                        self.assertEqual(event.action, action)
+                        self.assertEqual(event.gesture, pose)
+                        player.mp = player.max_mp
+                        player.spell_cd.clear()
+                        game.spell_sequences.clear()
+                        game.apply_gesture(event)
+                        self.assertEqual([row['key'] for row in game.spell_sequences],
+                                         [expected])
