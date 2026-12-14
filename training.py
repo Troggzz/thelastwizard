@@ -446,6 +446,7 @@ def room_hit(g,s,spell,i):
     power = spell.damage_scale(i)
     struck = [e for e in g.enemies if not e.dead and math.hypot(e.x+6-cx,e.y+7-188)<spell.radius]
     beast = spell.variant == 7
+    s['confirmed'] = bool(struck)
     g.area_damage(cx,188,spell.radius,s['damage']*power,beast=beast)
     for index, e in enumerate(struck):
         if beast:
@@ -607,7 +608,8 @@ def draw(g,surface):
         key = s['key']
         if key in SPELLS:
             args = (surface,key,round(s['x']-g.camera_x),s['y'],s['age'],s['facing'])
-            if key in room_book.SPELLS and room_book.SPELLS[key].variant == 7:
-                renderer(key).draw(*args, beast_hit=s.get('beast_hit',False))
+            if key in room_book.SPELLS:
+                renderer(key).draw(*args, beast_hit=s.get('beast_hit',False),
+                                   confirmed=s.get('confirmed',False))
             else:
                 renderer(key).draw(*args)

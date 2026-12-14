@@ -7,6 +7,7 @@ from pathlib import Path
 import pygame
 import room_book as book
 import familiar_marks, spirit_marks
+import fire_dragon_detail
 import room_matter, room_spirit, room_quick, room_control, room_ultimates
 
 WHITE = (255,251,219)
@@ -20,10 +21,15 @@ _ACTIVE_SPRITE_SLOTS = {*range(1,8), 9, *range(19,28)}
 
 
 @lru_cache(maxsize=32)
+def _sheet(key):
+    return pygame.image.load(str(_VFX_PATH / f'{key}.png'))
+
+
+@lru_cache(maxsize=32)
 def frames(key):
     """Cache a small working set. The original animation stays pixel sharp."""
     try:
-        sheet = pygame.image.load(str(_VFX_PATH / f'{key}.png'))
+        sheet = _sheet(key)
         if sheet.get_size() != (384, 192) or not sheet.get_masks()[3]:
             return None
         ax, floor = _VFX_ANCHORS[key]
@@ -64,7 +70,46 @@ def pose(spell, age):
     return (2 if elapsed < .06 else 3) if len(beats)==2 else 2+round(phase*2), dx, elapsed
 
 
-def _draw_sprite(layer, key, spell, t):
+def _motion(key, spell, t, elapsed):
+    """Uniform zoom and travel relative to the planted contact point."""
+    school = spell.school
+    if elapsed < 0:
+        u = t/spell.beats[0]
+        lift = sin(u*tau*.5)
+        # Keep the casting mark still until the main shape starts to grow.
+        scale = .78 + .22*u - .08*sin(u*tau)
+        if spell.variant in (0,4):
+            arc = dict(STORM=24, WATER=13, DARK=4, EARTH=8).get(school,8)
+            return scale, 0, -arc*lift
+        if spell.variant in (3,18,23):
+            return scale, 0, -22*lift*u
+        return scale, 0, 0
+    i = bisect_right(spell.beats,t)-1
+    if i+1 < len(spell.beats):
+        u = elapsed/(spell.beats[i+1]-spell.beats[i])
+        arc = sin(u*tau*.5)
+        if key == 'FIRE_09':
+            # The rising pose has its tail 36 px above the next cell's foot.
+            # Carry that lift into the crest and accelerate back into the bite.
+            return 1+.16*arc, -13*arc, -24*arc
+        if spell.variant == 19:
+            return 1+.1*arc, 0, -17*arc
+        if spell.variant in (4,8,20,23):
+            return 1-.12*arc, 0, -19*arc
+        return 1-.11*arc, 0, -5*arc
+    u = elapsed/(spell.duration-spell.beats[-1])
+    # Elastic overshoot then a slower release, with the floor held fixed.
+    kick = min(1.,elapsed/.14)
+    scale = 1+.105*sin(kick*tau*.5)-.17*u
+    drift = max(0.,(u-.22)/.78)
+    if school in ('FIRE','WIND','LIGHT'):
+        return scale, 9*drift, -21*drift
+    if school == 'DARK':
+        return scale-.24*drift, 0, -11*drift
+    return scale, 0, 0
+
+
+def _draw_sprite(layer, key, spell, t, confirmed):
     if spell.variant+1 not in _ACTIVE_SPRITE_SLOTS or key not in _VFX_ANCHORS:
         return False
     data = frames(key)
@@ -73,17 +118,29 @@ def _draw_sprite(layer, key, spell, t):
     cells, ax, floor = data
     index, dx, elapsed = pose(spell, t)
     x = 200+round(dx)
+    scale, sx, sy = _motion(key,spell,t,elapsed)
     image = cells[index]
-    # Keep the original motion between cells, compensating for the travel of
-    # the horizontal shots. The whole layer is mirrored only once by draw().
-    if spell.variant in (0,4) and index < 5:
+    if spell.variant in (0,4) and index < 4:
         ax = image.get_bounding_rect().centerx
-    layer.blit(image, (x-ax, 204-floor))
-    if 0 <= elapsed < .085:
+    if key == 'FIRE_09' and index in (2,3):
+        # Stabilise the tail as the head changes direction above the enemy.
+        floor = image.get_bounding_rect().bottom
+    size = round(image.get_width()*scale)
+    if size != image.get_width():
+        # Sample the original cell exactly once. Scaling an already enlarged
+        # frame again causes a crawling edge on the thinnest sprite lines.
+        scale = size/image.get_width()
+        tile = _sheet(key).subsurface((index%4*96,index//4*96,96,96))
+        image = pygame.transform.scale(tile,(size,size))
+    rect = image.get_rect(topleft=(x+round(sx-ax*scale), 204+round(sy-floor*scale)))
+    layer.blit(image, rect)
+    if key == 'FIRE_09':
+        fire_dragon_detail.draw(layer,index,rect,t)
+    if confirmed and 0 <= elapsed < .085:
         ink = book.SCHOOLS[spell.school][2]
         r = round((1-elapsed/.085)*(6+spell.tier*2))
         pygame.draw.polygon(layer,ink,[(x-r,192),(x,192-r),(x+r,192),(x,194)])
-        pygame.draw.line(layer,WHITE,(x-r//2,192),(x+r//2,192))
+        pygame.draw.line(layer,tuple((c+255)//2 for c in ink),(x-r//2,192),(x+r//2,192))
     return True
 
 
@@ -152,7 +209,7 @@ def contact(s, x, age, radius, color, tier, final, school, variant=None):
                             [(px-size,py),(px+size,py-size),(px-dx*.05,py+size*2)])
 
 
-def draw(surface,key,x,y,t,facing,beast_hit=True):
+def draw(surface,key,x,y,t,facing,beast_hit=True,confirmed=True):
     spell = book.SPELLS[key]
     if not 0 <= t < spell.duration or not -200 < x < surface.get_width()+200:
         return
@@ -170,7 +227,7 @@ def draw(surface,key,x,y,t,facing,beast_hit=True):
     art = (room_quick,room_control,room_ultimates)[spell.tier]
     # Place spray, ice and dust behind the animal so its face stays legible.
     args = (layer,school,spell.variant,t,spell.beats,spell.offsets,color,paint)
-    sprite_active = _draw_sprite(layer, key, spell, t)
+    sprite_active = _draw_sprite(layer, key, spell, t, confirmed)
     if spell.variant == 7:
         marks = familiar_marks if school in ('FIRE','ICE','STORM','WATER') else spirit_marks
         marks.draw(layer,school,t,spell.beats[0],beast_hit)

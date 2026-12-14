@@ -36,6 +36,8 @@ def draw(g,s,spells):
         wx = spell['x']
         if key in room_book.SPELLS:
             spec = room_book.SPELLS[key]
+            if elapsed >= 0 and not spell.get('confirmed'):
+                continue
             if spec.variant == 7:
                 # The combat resolver sets this flag only on a successful strike.
                 if not spell.get('beast_hit') or not 0 <= elapsed < .21:
