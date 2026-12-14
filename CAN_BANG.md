@@ -15,7 +15,12 @@ Mốc trước là phương án thử nghiệm với hệ số sát thương b�
 | 3 | 13.5 → 2.5 | 14.0 | 24.5 → 17.5 | 872 → 352 | 4.23–38.62 | 8.28–39.60 |
 | 4 | 17.0 → 4.0 | 9.0 | 31.5 → 19.0 | 12830 → 4264 | 3.16–25.55 | 8.28–26.12 |
 
-Độ chênh là giá trị lớn nhất khi giữ nguyên màn, trình độ và chiến lược mua. Khoảng thời gian tính cả trường hợp giả định người chơi đánh tiếp sau khi cạn máu để phát hiện boss quá lâu.
+Khi giữ nguyên từng bộ đồ trong toàn bộ 4,634 trường hợp sau chỉnh, chênh lệch lớn nhất giữa các hệ là 6.0 điểm phần trăm.
+
+Độ chênh trong bảng là giá trị lớn nhất khi giữ nguyên màn, trình độ và chiến lược mua. Khoảng thời gian tính cả trường hợp giả định người chơi đánh tiếp sau khi cạn máu để phát hiện boss quá lâu.
+
+Khi thử trực tiếp trong game với mỗi đòn bằng toàn bộ máu tối đa của boss và cách nhau 0,1 giây, thời gian hạ boss ở bốn màn lần lượt là 7.7, 7.7, 7.7, 7.7 giây.
+
 ## Tỉ lệ thắng theo hệ (%)
 
 Mỗi ô là trung bình có trọng số bằng nhau của ba trình độ và ba cách mua, theo thứ tự trước → sau.

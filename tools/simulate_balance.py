@@ -53,16 +53,20 @@ def measure():
             mobs = g.coins-start
             g.spawn_boss()
             pre_boss = p.level
+            boss_start = g.time
             for _ in range(300):
                 g.damage_boss(g.boss.max_hp)
                 if g.boss.dead:
                     break
                 g.time += .1
             assert g.boss.dead and g.quest_completed
+            burst_seconds = g.time - boss_start
+            assert 7 < burst_seconds < 30, (stage, burst_seconds)
             income = g.coins-start
             assert income == mobs + cfg.BOSS_GOLD[stage] + cfg.CLEAR_GOLD[stage]
             stages.append(dict(waves=waves, level=p.level, boss_level=pre_boss,
-                               income=income, mobs=mobs, power=p.power, hp=p.max_hp, mp=p.max_mp))
+                               burst_seconds=burst_seconds, income=income, mobs=mobs,
+                               power=p.power, hp=p.max_hp, mp=p.max_mp))
             g.apply_boss_relic(stage, silent=True)
             if stage + 1 < len(game.AREAS):
                 p.power += cfg.AREA_POWER[stage + 1]
@@ -265,7 +269,10 @@ def cohort(a, stage, samples, loadout, baseline=False):
     # Phase two begins at 48% HP. Extra poison and burn ticks are approximated.
     hits = receive(boss_time-.35, cfg.BOSS_DAMAGE[a], (1-cfg.BOSS_PHASE_THRESHOLD)*1.9+cfg.BOSS_PHASE_THRESHOLD*1.3, exposure/sec, armor)
     if a in (1, 3):
-        hits += np.floor(hits/np.maximum(1, 10+3*a-2*armor)) * np.maximum(1, (4 if a==1 else 5)-2*armor)
+        protection = cfg.DEFENSE_REDUCTION * armor
+        tick = cfg.POISON_DAMAGE if a == 1 else cfg.BURN_DAMAGE
+        landed = np.rint(hits / np.maximum(1, cfg.BOSS_DAMAGE[a] - protection))
+        hits += landed * np.maximum(1, tick - protection)
     return health>hits, boss_time
 
 def evaluate(stages, samples, baseline, writer, exhaustive=True):
@@ -278,11 +285,14 @@ def evaluate(stages, samples, baseline, writer, exhaustive=True):
         gap = np.ptp(rates, axis=1)
         best = (0., (), 0, 0)
         solo = best
+        outfit_gap = 0.
         groups = list(loadouts(stages, a)) if exhaustive else [()]
         for b in range(0, len(groups), 16):
             batch = groups[b:b+16]
             outcomes, _ = cohort(a, stage, samples, [[modifiers(keys)] for keys in batch], baseline)
-            delta = outcomes.mean(-1)*100-rates[0]
+            outfit_rates = outcomes.mean(-1)*100
+            outfit_gap = max(outfit_gap, np.ptp(outfit_rates, axis=1).max())
+            delta = outfit_rates-rates[0]
             for keys, gains in zip(batch, delta):
                 school, profile = np.unravel_index(gains.argmax(), gains.shape)
                 entry = (float(gains.max()), keys, int(school), int(profile))
@@ -297,9 +307,9 @@ def evaluate(stages, samples, baseline, writer, exhaustive=True):
                                      samples, int(win[i,j,k].sum()), round(rates[i,j,k],3),
                                      round(t.min(),2), round(np.median(t),2), round(t.max(),2)])
         result.append(dict(rates=rates, gap=gap.max(), low=seconds.min(), high=seconds.max(),
-                           best=best, solo=solo, outfits=len(groups)))
+                           best=best, solo=solo, outfits=len(groups), outfit_gap=outfit_gap))
         print('Before' if baseline else 'After', a+1, f'gap={gap.max():.1f}pp',
-              f'outfits={len(groups)}', f'max={best[0]:.1f}pp', best[1], flush=True)
+              f'outfits={len(groups)} gap={outfit_gap:.1f}pp', f'max={best[0]:.1f}pp', best[1], flush=True)
     return result
 
 
@@ -327,8 +337,12 @@ def report(stages, samples, before, after):
         rows.append(f'| {i} | {x["gap"]:.1f} → {y["gap"]:.1f} | {y["solo"][0]:.1f} | '
                     f'{x["best"][0]:.1f} → {y["best"][0]:.1f} | {x["outfits"]} → {y["outfits"]} | '
                     f'{x["low"]:.2f}–{x["high"]:.2f} | {y["low"]:.2f}–{y["high"]:.2f} |')
-    rows.extend(['', 'Độ chênh là giá trị lớn nhất khi giữ nguyên màn, trình độ và chiến lược mua. '
+    rows.extend(['', f'Khi giữ nguyên từng bộ đồ trong toàn bộ {sum(x["outfits"] for x in after):,} trường hợp sau chỉnh, '
+                 f'chênh lệch lớn nhất giữa các hệ là {max(x["outfit_gap"] for x in after):.1f} điểm phần trăm.', '',
+                 'Độ chênh trong bảng là giá trị lớn nhất khi giữ nguyên màn, trình độ và chiến lược mua. '
                  'Khoảng thời gian tính cả trường hợp giả định người chơi đánh tiếp sau khi cạn máu để phát hiện boss quá lâu.', '',
+                 'Khi thử trực tiếp trong game với mỗi đòn bằng toàn bộ máu tối đa của boss và cách nhau 0,1 giây, '
+                 'thời gian hạ boss ở bốn màn lần lượt là ' + ', '.join(f'{s["burst_seconds"]:.1f}' for s in stages) + ' giây.', '',
                  '## Tỉ lệ thắng theo hệ (%)', '',
                  'Mỗi ô là trung bình có trọng số bằng nhau của ba trình độ và ba cách mua, theo thứ tự trước → sau.', '',
                  '| Hệ | Hệ số sau | Màn 1 | Màn 2 | Màn 3 | Màn 4 |', '|---|---:|---:|---:|---:|---:|'])
@@ -396,7 +410,9 @@ def main(samples, quick):
         (ROOT/'tools'/'balance_cells.csv').write_text(output.getvalue(), encoding='utf-8', newline='\n')
         report(stages, samples, before, after)
     for data in after:
-        assert data['gap'] <= 10+1e-8 and data['best'][0] <= 20+1e-8
+        assert max(data['gap'], data['outfit_gap']) <= 10+1e-8
+        assert data['best'][0] <= 20+1e-8
+        assert (data['rates'][1:] - data['rates'][0]).max() <= 20+1e-8
         assert data['rates'][0, :, 1].min() > 0
         assert 7 < data['low'] <= data['high'] < 120
     assert all(d['rates'][0,:,1].mean() < d['rates'][1,:,1].mean() for d in after[1:])
