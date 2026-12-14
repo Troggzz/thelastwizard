@@ -380,7 +380,7 @@ class FireFX:
         w = (profile[-1] if profile else spell_fx.weight(key)) if final else 0
         event=self.pool[self.cursor];self.cursor=(self.cursor+1)%len(self.pool)
         self.frame=None
-        self.hold=(.045,.060,.083)[w]
+        self.hold=(.060,.075,.090)[w]
         event.update(key=key,kind=profile[0] if profile else None,x=x,d=d,w=w,age=0.,stop=self.hold)
         p=g.presentation
         p.beast_kick=(p.elapsed,d*(2+2*w))

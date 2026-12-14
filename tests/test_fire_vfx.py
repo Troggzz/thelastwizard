@@ -89,7 +89,11 @@ class FireTest(unittest.TestCase):
         for i in range(80):
             fx.hit(game, 'FIRE_27', i, 1, 0)
         self.assertEqual(len(fx.pool), 24)
-        self.assertAlmostEqual(fx.hold, .083)
+        self.assertAlmostEqual(fx.hold, .090)
+        for key, seconds in (('FIRE_01', .060), ('FIRE_09', .075), ('FIRE_08', .090)):
+            fx.hit(game, key, 120, 1, 0)
+            self.assertAlmostEqual(fx.hold, seconds)
+            self.assertAlmostEqual(fx.pool[fx.cursor - 1]['stop'], seconds)
         fx.tick(.8)
         self.assertFalse(any(fx.pool))
         self.assertEqual(fx.hold, 0)
