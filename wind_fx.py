@@ -2,6 +2,7 @@
 from math import cos, sin, pi, tau
 import pygame as pg
 from fx_brush import sweep, polar
+from balance_config import SIGNATURE_STRIKES
 
 SCHOOL = 'WIND'
 EXTRAS = ('TEMPEST', 'GALE_REAPERS')
@@ -17,6 +18,8 @@ NEW_SPELL_ID = 'WIND_29'
 NEW_SPELL_NAME = 'Tứ Dực Phi Luân'
 NEW_SPELL_DURATION = 1.24
 NEW_SPELL_BEATS = (.76,)
+KITE_OFFSETS = SIGNATURE_STRIKES['WIND_28'][1]
+SAIL_REACH = 88
 
 
 def _petal(surface, x, y, angle, reach, breadth, palette, bend):
@@ -42,19 +45,21 @@ def _petal(surface, x, y, angle, reach, breadth, palette, bend):
     pg.draw.polygon(surface, palette[0], points)
     side = [points[0], spine[3], spine[6], spine[9], points[12], points[13], points[18], points[25]]
     pg.draw.polygon(surface, palette[1], side)
+    pg.draw.lines(surface, COLOR, True, points, max(1, round(breadth*.09)))
     pg.draw.lines(surface, palette[2], False, spine[1:], max(1, round(breadth*.14)))
 
 
 def _wheel(surface, x, y, angle, scale, reduced=False):
     """A rotating four-sail vane; each blade curves into its own silhouette."""
-    blades = ((0, 1.00, 1.00), (1, .79, .78), (2, 1.12, .68), (3, .86, .89))
+    blades = ((0, 1.00, 1.00), (1, .94, .86), (2, .86, .89), (3, .94, .86))
     for j, reach, width in blades:
         a = angle+j*pi*.5
-        palette = ((14, 87, 96), (20, 151, 139), (134, 255, 213))
+        palette = ((11, 92, 117), (12, 197, 154), WHITE)
         if j == 2:
             palette = ((18, 88, 120), (27, 169, 178), WHITE)
-        _petal(surface, x, y, a, scale*reach*2.35, scale*width*.63, palette,
-               scale*(.49 if j % 2 else -.68))
+        _petal(surface, x, y, a, scale*reach*2.4, scale*width*.72, palette, -scale*.56)
+        if scale > 20 and not reduced:
+            curl(surface, x, y, scale*reach*2.4, scale*reach*2.4, a, -.86, 3)
     pg.draw.circle(surface, (12, 64, 93), (round(x), round(y)), max(3, round(.48*scale)))
     pg.draw.circle(surface, GOLD, (round(x), round(y)), max(2, round(.31*scale)))
     pg.draw.circle(surface, WHITE, (round(x-.1*scale), round(y-.1*scale)), max(1, round(.16*scale)))
@@ -83,7 +88,7 @@ def draw_new_spell(surface, source, target, age, facing, reduced=False):
         u = age/.18
         # The vane unfolds while a pair of leaves circle a tightening eye.
         scale = .2+.8*(u*u*(3-2*u))
-        _wheel(surface, sx, sy-10*sin(pi*u), age*10*facing,
+        _wheel(surface, sx, sy-10*sin(pi*u), pi/2+facing*(u-1)*pi,
                17*scale, reduced)
         if not reduced:
             for j in range(2):
@@ -91,23 +96,24 @@ def draw_new_spell(surface, source, target, age, facing, reduced=False):
                 leaf(surface, sx+27*cos(a), sy-9+15*sin(a), a+1, 5+4*u)
         return
 
+    # The leading tip touches the floor. Keep the hub above the crowd.
+    hub_y = ty-SAIL_REACH
+    full = SAIL_REACH/2.4
     if age < .76:
         u = (age-.18)/.58
-        # Flight makes a visible figure-eight, then tightens into the marker.
-        ease = u*u*(3-2*u)
-        x = sx+(tx-sx)*ease
-        y = sy+(ty-sy)*ease+facing*40*sin(tau*u)*sin(pi*u)
-        rotation = facing*(age*17+2.3*sin(tau*u))
-        scale = 1+0.12*sin(pi*u)
-        _wheel(surface, x, y, rotation, 19*scale, reduced)
+        def path(v):
+            q = v*v*(3-2*v)
+            return sx+(tx-sx)*q, sy+(hub_y-sy)*q+17*sin(tau*v)*sin(pi*v)
+        x, y = path(u)
+        rotation = pi/2 + facing*(2*tau*(u-1) - .5*sin(tau*u))
+        scale = 17+(full-17)*sin(pi*u*.5)
+        _wheel(surface, x, y, rotation, scale, reduced)
         if u > .2:
             count = 2 if reduced else 4
             for j in range(count):
                 lag = .11+.075*j
                 past = max(0., u-lag)
-                q = past*past*(3-2*past)
-                px = sx+(tx-sx)*q
-                py = sy+(ty-sy)*q+facing*40*sin(tau*past)*sin(pi*past)
+                px, py = path(past)
                 leaf(surface, px, py+9+j*3, rotation+j*2,
                      max(2, 5-j*.6)*(1-.2*past), j%3 == 0)
         return
@@ -115,20 +121,22 @@ def draw_new_spell(surface, source, target, age, facing, reduced=False):
     residue = age-.76
     u = min(1., residue/.48)
     # Contact briefly folds the four sails, then throws their leaves upward.
-    if residue < .095:
-        k = 1-residue/.095
-        _wheel(surface, tx, ty, facing*age*20, (13+13*k), reduced)
+    if residue < .21:
+        fold = max(0., (residue-.045)/.165)
+        _wheel(surface, tx, hub_y-27*fold, pi/2+facing*fold*3.3, full*(1-fold**2), reduced)
+        if residue < .045:
+            pg.draw.circle(surface, WHITE, (round(tx), round(ty)), 3)
         if not reduced:
-            pg.draw.circle(surface, WHITE, (round(tx), round(ty)), max(1, round(12*k)), 1)
-    if residue < (.32 if reduced else .48):
-        count = 3 if reduced else 7
+            pg.draw.circle(surface, WHITE, (round(tx), round(ty)), max(1, round(12*(1-fold))), 1)
+    if residue < .48:
+        count = 7 if reduced else 13
         for j in range(count):
-            a = tau*j/count+facing*residue*3
-            radial = 10+residue*(47+7*(j%3))
-            rise = residue*(70+12*(j%4))
+            a = tau*j/count+facing*residue*4
+            radial = 10+u*(80+12*(j%3))
+            rise = (1-(1-u)**3)*(96+12*(j%4))
             px = tx+cos(a)*radial
-            py = ty-sin(a)*radial*.5-rise+9*(residue/.48)**2
-            leaf(surface, px, py, a+residue*7, max(1, 8*(1-u)), j%3==0)
+            py = ty-sin(a)*radial*.28-rise+12*u*u
+            leaf(surface, px, py, a+residue*7, max(1, 14*(1-u)), j%3==0)
         if not reduced and residue < .28:
             curl(surface, tx, ty+7, 20+residue*100, 9+residue*26,
                  facing*residue*8, facing*2.5, 4*(1-residue/.28), -12)
@@ -350,7 +358,10 @@ def seal(s, x, y, n, t, k, p):
             pg.draw.circle(s, GOLD, tip, round(5*k))
             pg.draw.circle(s, TEAL, tip, round(3*k))
     elif n == 28:
-        kite(s, x, t, k)
+        # The room passes the centre, not an interpolated impact position.
+        u = max(0., min(1., (t-.36)/.31))
+        a, b = KITE_OFFSETS
+        kite(s, x+a+(b-a)*u*u*(3-2*u), t, 1.18*k)
     elif n == 31:
         draw_new_spell(s, (x-115, 140), (x, 192), t, 1, reduced=True)
 

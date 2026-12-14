@@ -1,6 +1,7 @@
 import unittest
 import pygame as pg
 import wind_fx
+import room_vfx
 
 
 class WindLegend(unittest.TestCase):
@@ -23,8 +24,24 @@ class WindLegend(unittest.TestCase):
     def test_kite_and_wheel(self):
         for slot, x, t in [(28, 232, .36), (28, 178, .67), (31, 200, .76)]:
             s = pg.Surface((401, 244), pg.SRCALPHA)
-            wind_fx.seal(s, x, 172, slot, t, 1, 1)
+            wind_fx.seal(s, 200, 172, slot, t, 1, 1)
             self.assertGreater(s.get_at((x, 192)).a, 0)
             for reduced in (False, True):
                 for facing in (1, -1):
                     wind_fx.impact(s, x, facing, .14, 2, slot, reduced)
+
+    def test_sails_clear_enemies_and_kite_dives_at_both_markers(self):
+        for facing in (-1, 1):
+            for t, offset in ((.36, 32), (.67, -22)):
+                s = pg.Surface((401, 244), pg.SRCALPHA)
+                room_vfx.draw(s, 'WIND_28', 200, 204, t, facing, confirmed=False)
+                self.assertTrue(s.get_at((200+facing*offset, 192)).a)
+            for t in (.72, .76, .80):
+                s = pg.Surface((401, 244), pg.SRCALPHA)
+                room_vfx.draw(s, 'WIND_29', 200, 204, t, facing, confirmed=False)
+                visible = s.subsurface((0, 0, 401, 153))
+                self.assertGreater(visible.get_bounding_rect().width, 125)
+                self.assertGreater(pg.mask.from_surface(visible).count(), 3500)
+            s.fill((0, 0, 0, 0))
+            room_vfx.draw(s, 'WIND_29', 200, 204, 1.05, facing)
+            self.assertLess(s.get_bounding_rect().top, 100)
