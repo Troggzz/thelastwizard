@@ -3,7 +3,7 @@ import pygame
 import stage_preview
 import training
 import day_cycle
-from spell_specs import SPELL_COSTS
+from spell_specs import MANA_COSTS
 
 def lab_buttons(g):
     lab = g.lab
@@ -111,7 +111,7 @@ def draw(g,s,draw_text,font,tiny):
     top = 209 if g.training else 215
     pygame.draw.rect(s,(9,16,23),(0,top,480,270-top))
     pygame.draw.line(s,(79,94,103),(0,top),(480,top))
-    costs={'Q':10,'E':27,'R':42,**SPELL_COSTS}
+    costs=MANA_COSTS
     if g.training:
         for i,name in enumerate(training.ROOMS):
             rect=training.room_rect(i)

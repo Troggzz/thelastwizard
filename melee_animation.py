@@ -3,6 +3,7 @@ import math
 import pygame
 
 DURATION = .30
+COOLDOWN = .46
 CONTACT = .085
 _bodies = {}
 

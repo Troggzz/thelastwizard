@@ -35,7 +35,7 @@ import spell_lighting
 import familiar_contact
 from soul_magic import Souls, COST as SOUL_COST
 from spell_specs import (PLAYER_REACH, BOSS_REACH, GRAVITY_IMPACT, SWORD_HIT_TIMES, METEOR_IMPACT,
-                         SPELL_DURATIONS, SPELL_COSTS, SPELL_COOLDOWNS)
+                         SPELL_DURATIONS, SPELL_COSTS, SPELL_COOLDOWNS, MANA_COSTS, DRAGON_REFUND)
 
 try:  # Điều khiển bằng cử chỉ tay là tính năng tùy chọn.
     from gesture_control import BINDINGS as GESTURE_BINDINGS, GestureController
@@ -1366,7 +1366,7 @@ class Game:
         if self.training and key in training.SPELLS:
             training.cast(self,key)
             return
-        costs = {"Q": 10, "E": 27, "R": 42, **SPELL_COSTS}
+        costs = MANA_COSTS
         cooldowns = {"Q": .65, "E": 1.7, "R": 6.5, **SPELL_COOLDOWNS}
         if key not in costs:return
         if not self.training and (p.spell_cd.get(key,0) > 0 or p.mp < costs[key]):
@@ -1503,7 +1503,12 @@ class Game:
             elif key in ('DRAGON','CHAINS') and spell['next_hit']==0 and age >= (.65 if key=='DRAGON' else .45):
                 spell['next_hit']=1
                 self.accent(key,cx,cy,spell['facing'])
-                self.area_damage(cx,cy,65,damage*(3 if key=='DRAGON' else 2),origin=origin)
+                landed = self.area_damage(cx,cy,65,damage*(3 if key=='DRAGON' else 2),origin=origin)
+                if landed and key == 'DRAGON':
+                    self.presentation.freeze = max(self.presentation.freeze, .078)
+                    self.presentation.beast_kick = (self.presentation.elapsed, 5 * spell['facing'])
+                    if not self.training:
+                        self.player.mp = min(self.player.max_mp, self.player.mp + DRAGON_REFUND)
                 if key=='CHAINS':
                     for enemy in self.enemies:
                         if (not enemy.dead and self.within_cast(enemy.x+enemy.w/2, origin)
@@ -1567,15 +1572,19 @@ class Game:
         return origin is None or abs(x-origin) <= PLAYER_REACH
 
     def area_damage(self, cx: float, cy: float, radius: float, damage: int,
-                    damage_type: str = "", *, beast=False, origin=None) -> None:
+                    damage_type: str = "", *, beast=False, origin=None) -> bool:
+        landed = False
         for enemy in self.enemies:
             x = enemy.x + (6 if origin is None else enemy.w/2)
             if (not enemy.dead and self.within_cast(x, origin)
                     and math.hypot(x - cx, enemy.y + 7 - cy) < radius):
                 self.damage_enemy(enemy, damage, x, enemy.y + 7, beast=beast)
+                landed = True
         if (self.boss and not self.boss.dead and self.within_cast(self.boss.x + 21, origin)
                 and math.hypot(self.boss.x + 21 - cx, self.boss.y + 15 - cy) < radius + 12):
             self.damage_boss(damage, damage_type)
+            landed = True
+        return landed
 
     def spawn_lightning_arc(self, start: tuple[float, float],
                             end: tuple[float, float]) -> None:
@@ -1651,7 +1660,7 @@ class Game:
             return
         self.character_intro = 0.0
         self.cast_pose = 0.0
-        p.attack_cd = melee.DURATION
+        p.attack_cd = melee.COOLDOWN
         self.campaign.intro_safe = False
         p.attack_anim = melee.DURATION
         p.attack_facing = p.facing
@@ -1683,8 +1692,8 @@ class Game:
             if in_front and in_range and abs(enemy_y - hit_y) <= 25:
                 self.damage_enemy(enemy, 6 + p.power * 1, enemy_x, enemy_y)
                 self.accent('J',enemy_x,enemy_y,p.attack_facing)
-                enemy.knockback_vx = p.attack_facing * 105
-                enemy.knockback = .20
+                enemy.knockback_vx = p.attack_facing * 58
+                enemy.knockback = .10
 
         if self.boss and not self.boss.dead:
             boss_x = self.boss.x + 21
