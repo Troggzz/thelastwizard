@@ -124,7 +124,7 @@ def _run():
                     assert not g.campaign.shop_open
                     visited.add(area)
                     reached_gate = None
-                    print(f'Gate {area+1} at {now:.1f}s; kills={g.quest_kills} hp={p.hp} mana={int(p.mp)} level={p.level}', flush=True)
+                    print(f'Gate {area+1} at {now:.1f}s; kills={g.quest_kills} hp={p.hp} mana={int(p.mp)} level={p.level} soul={g.souls.level} xp={g.souls.xp} slots={g.souls.capacity}', flush=True)
                 held[pg.K_d] = True
                 continue
             if p.skill_points:
@@ -137,12 +137,15 @@ def _run():
                 press(pg.K_1)
             if p.mp < 52 and p.potions_mp:
                 press(pg.K_2)
-            if g.souls.charge == 3 and g.souls.ally is None:
+            if g.souls.charge == 3 and g.souls.ally is None and not g.souls.cooldown:
                 press(pg.K_x)
             if g.boss and area not in bosses:
                 bosses.add(area)
                 g.render()
-            foes = [e.x+e.w/2 for e in g.enemies if not e.dead]
+            # Keep advancing past cleared camps. Fight a returning patrol if
+            # it closes to melee range, but don't backtrack across the map.
+            foes = [e.x+e.w/2 for e in g.enemies if not e.dead and
+                    (not getattr(e, 'respawned', False) or e.x+e.w/2 >= p.x-35)]
             if g.boss and not g.boss.dead:
                 foes.append(g.boss.x+21)
             dx = min((x-p.x-6 for x in foes), key=abs, default=500)

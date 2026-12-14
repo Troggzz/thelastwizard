@@ -53,10 +53,11 @@ def draw(g,s,draw_text,font,tiny):
             pygame.draw.line(s,tuple(min(255,c+45) for c in color),(63,y),(63+round(94*max(0,min(1,value/total))),y))
             text(str(int(value))+'/'+str(total),91,y-2,(255,255,255),True)
         card((7,47,157,15))
-        text(f'HỒN {spirit.charge}/3',12,49,mint)
+        text(f'HỒN Lv{spirit.level}',11,49,mint)
         for i in range(3):
-            pygame.draw.rect(s,mint if spirit.charge>i else (44,75,80),(53+i*11,52,9,5))
-        text(f'{spirit.percent}%  '+(f'XP {spirit.kills%8}/8' if spirit.percent<100 else 'TỐI ĐA'),91,49,mint)
+            pygame.draw.rect(s,mint if spirit.charge>i else (44,75,80),(56+i*8,52,6,5))
+        text(spirit.progress,84,49,mint,True)
+        text(f'Đội {len(spirit.allies)}/{spirit.capacity}',126,49,mint,True)
     card((312,6,161,35))
     if g.training:
         text('PHÒNG TẬP   /   '+training.TITLES[g.trial_page],318,10,(248,210,140))
@@ -94,7 +95,7 @@ def draw(g,s,draw_text,font,tiny):
         elif g.portal_x is not None:
             objective = 'Gặp người bán trước cổng →' if g.campaign.merchant_ready else 'Qua cổng →'
         elif g.boss:
-            objective = 'Đã hạ thủ lĩnh' if g.boss.dead else 'Hạ thủ lĩnh để mở cổng'
+            objective = 'Đang thu hồn thủ lĩnh…' if g.boss.dead else 'Hạ thủ lĩnh để mở cổng'
         elif g.quest_completed:
             objective = 'Tìm thủ lĩnh ở cuối đường →'
         else:
@@ -143,6 +144,7 @@ def draw(g,s,draw_text,font,tiny):
         cd=p.spell_cd.get(key,0)
         status = str(costs.get(key,0))+' MP'
         if key=='SOUL':
+            cd = spirit.cooldown
             status = 'SẴN SÀNG' if spirit.charge==3 else f'{spirit.charge}/3 hồn'
         text(format(cd,'.1f')+'s' if cd>0 else status,x+4,245,(179,198,205),True)
     controls = 'J  Trượng    Shift  Lướt    Esc  Rời phòng' if g.training else f'A/D  Đi    J  Trượng    Shift  Lướt    1  Máu ×{p.potions_hp}    2  Mana ×{p.potions_mp}'

@@ -52,8 +52,8 @@ def draw(g,s,spells):
             if index < len(times)-1:
                 power *= .7
         cues.append((power,wx,188 if spell.get('beast_hit') else 165,color,key))
-    if g.souls.seal:
-        cues.append((.76*max(0,1-abs(g.souls.seal-.51)/.32),g.souls.origin,174,INK['SOUL'],'SOUL'))
+    if g.souls.seal and g.souls.ally:
+        cues.append((.76*max(0,1-abs(g.souls.seal-.51)/.32),g.souls.ally.summon_x,174,INK['SOUL'],'SOUL'))
     if not cues:
         return
     power,wx,y,color,key = max(cues,key=lambda cue:cue[0])

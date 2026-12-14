@@ -6,7 +6,7 @@ import sys
 import pygame
 
 from campaign import Campaign, CHAPTERS
-from soul_magic import Souls
+from soul_magic import Souls, GUARDIANS
 
 
 CARDS = tuple(pygame.Rect(14 + i % 2 * 230, 40 + i // 2 * 83, 222, 76) for i in range(4))
@@ -140,6 +140,16 @@ def start(g, index, mode):
         g.apply_map4_balance()
     g.player.hp, g.player.mp = g.player.max_hp, g.player.max_mp
     g.make_area()
+    # Reproduce an ordinary run up to the selected checkpoint, in the copy only.
+    clears = index + int(mode == 'npc')
+    for style in GUARDIANS[:clears]:
+        g.souls.bind(style)
+    kills = 36 * (index + int(mode != 'start'))
+    if kills:
+        for enemy in g.enemies[:2]:
+            g.souls.collect(enemy)
+        g.souls.kills, g.souls.charge = kills - 2*clears, 3
+        g.player.level = min(8, 2 + kills // 19)
     g.state = 'play'
     g.world_audio.update(g)
     if mode == 'start':

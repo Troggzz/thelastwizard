@@ -34,6 +34,8 @@ import impact_art
 import spell_lighting
 import familiar_contact
 from soul_magic import Souls, COST as SOUL_COST
+import soul_art
+import enemy_respawn
 from spell_specs import (PLAYER_REACH, BOSS_REACH, GRAVITY_IMPACT, SWORD_HIT_TIMES, METEOR_IMPACT,
                          SPELL_DURATIONS, SPELL_COSTS, SPELL_COOLDOWNS, MANA_COSTS, DRAGON_REFUND)
 
@@ -983,6 +985,10 @@ class Game:
             self.campaign.owned = set(data.get('merchant_equipment', [])) & {'armor', 'focus'}
             self.gems = int(data.get("gems", 0))
             self.bosses_defeated = int(clamp(data.get("bosses_defeated", 0), 0, 4))
+            # Pre-party saves only knew the number of gates already cleared.
+            for area in AREAS[:self.bosses_defeated]:
+                self.souls.bind(area['boss_style'])
+            self.souls.guardians = [a['boss_style'] for a in AREAS[:self.bosses_defeated]]
             # Old four-boss saves were still allowed to shop at the final gate.
             self.finished = self.bosses_defeated == len(AREAS) and bool(data.get('finished', False))
             self.day_time = day_cycle.normalize(data.get('day_time', 0.))
@@ -1050,6 +1056,7 @@ class Game:
         self.camera_x = clamp(x - BASE_W*.42, 0, self.world_w - BASE_W)
         self.quest_kills = clamp(count, 0, len(self.enemies))
         self.enemies = [e for e in self.enemies if e.spawn_id in living]
+        enemy_respawn.restore(self, cp.get('respawns'))
         for e in self.enemies:
             pos, hp = living[e.spawn_id]
             e.x = clamp(pos, 0, self.world_w-e.w)
@@ -1073,6 +1080,7 @@ class Game:
         if self.bosses_defeated <= self.area_index and p.hp > 0:
             checkpoint = dict(area=self.area_index, x=p.x, quest=self.quest_kills,
                               step=self.campaign.story_step,
+                              respawns=enemy_respawn.save(self),
                               living=[(e.spawn_id, e.x, e.hp) for e in self.enemies if not e.dead],
                               boss_hp=self.boss.hp if self.boss and not self.boss.dead else 0)
         saved = save_json({
@@ -1118,8 +1126,9 @@ class Game:
         self.accents.clear()
         self.player.dash_cd = 0.
         self.souls.seal = 0.
-        if self.souls.ally:
-            self.souls.ally.x = 175
+        for slot, ally in enumerate(self.souls.allies):
+            ally.x = 157 - slot * 38
+            ally.attack_anim = 0.
         self.player.dash_time = 0.
         self.player.dash_echo = 0.
         self.world_w = 2800
@@ -1179,6 +1188,7 @@ class Game:
             enemy.patrol_phase = random.random() * math.tau
             enemy.attack_cooldown = random.uniform(.2, .65)
             self.enemies.append(enemy)
+        enemy_respawn.reset(self)
 
     def say(self, text: str, duration: float = 2.8) -> None:
         self.message = text
@@ -1290,7 +1300,7 @@ class Game:
         self.shake = max(self.shake, .08 if damage >= 25 else .045)
         enemy.hurt_timer = .18
         enemy.hp_visible = 1.8
-        enemy.knockback = .16
+        enemy.knockback = .04 if allied else .16
         enemy.knockback_vx = (1 if enemy.x + enemy.w / 2 >= self.player.x + 6 else -1) * 62
         self.burst(x, y, (250, 227, 155), 7)
         self.burst(x, y, self.area["accent"], 3)
@@ -1298,9 +1308,11 @@ class Game:
             enemy.dead = True
             enemy.death_timer = .85
             if not allied:
+                previous_slots = self.souls.capacity
                 self.souls.collect(enemy)
             if self.training:
                 return
+            enemy_respawn.schedule(self, enemy)
             self.coins += random.randint(3, 8)
             self.kills += 1
             self.quest_kills += 1
@@ -1310,6 +1322,8 @@ class Game:
                 self.loot_drops.append(LootDrop(enemy.x + enemy.w / 2, enemy.y + 5, kind))
             self.burst(enemy.x + enemy.w / 2, enemy.y + 7, self.area["accent"], 18)
             self.complete_map_quest()
+            if not allied and self.souls.capacity > previous_slots:
+                self.say(f'Gọi Hồn cấp {self.souls.level}  ·  Mở ô thứ {self.souls.capacity}!', 2.5)
 
     def damage_boss(self, damage: int, damage_type: str = "") -> None:
         if not self.boss or self.boss.dead:
@@ -1326,6 +1340,16 @@ class Game:
             self.spell_sequences.clear()
             self.presentation.clear_sequences()
             self.boss.finish_timer = self.boss.finish_duration
+            enemy_respawn.clear(self)
+            self.souls.bind(self.boss.style)
+            self.campaign.current = None
+            self.campaign.queue.clear()
+            p = self.player
+            p.facing = 1 if self.boss.x+21 >= p.x+6 else -1
+            p.attack_anim = p.dash_echo = p.dash_time = p.vx = 0.
+            p.attack_pending = False
+            self.cast_pose, self.last_cast_key = .55, 'SOUL'
+            self.accents.clear()
             self.bosses_defeated = max(self.bosses_defeated, self.area_index + 1)
             self.gems += 1
             self.coins += 100 + self.area_index * 50
@@ -1341,7 +1365,7 @@ class Game:
             self.portal_x = None
             self.state = "boss_finish"
             self.world_audio.cue('seal')
-            self.say(f"ĐÃ ĐÁNH BẠI! NHẬN {self.area['gem']}!", 4)
+            self.say(f"Đã thu hồn {self.area['boss']}  ·  X gọi đồng minh", 4)
             finish_colors = {
                 "roots": (113, 220, 111), "poison": (154, 226, 73),
                 "ice": (104, 221, 255), "fire": (255, 104, 52),
@@ -1966,7 +1990,11 @@ class Game:
             self.boss_hazards.clear()
             self.projectiles.clear()
             if self.boss:
-                self.boss.finish_timer = max(0.0, self.boss.finish_timer - dt)
+                before = self.boss.finish_timer
+                self.boss.finish_timer = max(0.0, before - dt)
+                self.cast_pose = min(.55, self.boss.finish_timer)
+                if before > self.boss.finish_duration*.16 >= self.boss.finish_timer:
+                    self.presentation.sound('soul')
                 if self.boss.finish_timer <= 0:
                     self.open_rest_area()
             return
@@ -2054,6 +2082,8 @@ class Game:
         # AI state machine: patrol, detect, chase, wind-up, attack and recover.
         if self.campaign.intro_safe:
             return
+        if not self.training:
+            enemy_respawn.tick(self, dt)
         darkness = 0. if self.training else day_cycle.night_strength(self.day_time)
         for e in self.enemies:
             old_x = e.x
@@ -2082,15 +2112,19 @@ class Game:
                     e.knockback = max(0., e.knockback - dt)
                     e.knockback_vx *= max(0., 1. - 7. * dt)
                 continue
-            ally = self.souls.ally
-            aim_ally = ally and self.souls.seal <= .5 and abs(ally.x-e.x) < abs(p.x-e.x)
+            ex = e.x + e.w/2
+            ally = min(self.souls.allies, key=lambda a: abs(a.x+a.w/2-ex), default=None)
+            aim_ally = ally and self.souls.seal <= .5 and abs(ally.x+ally.w/2-ex) < abs(p.x+6-ex)
             target = ally if aim_ally else p
-            dx = (target.x + 6) - (e.x + e.w / 2)
+            dx = target.x + (ally.w/2 if aim_ally else 6) - ex
             distance = abs(dx)
             vertical_close = abs((target.y + 11) - (e.y + e.h / 2)) < 30
             if previous_attack <= 0 and e.knockback <= 0 and abs(dx)>1:
                 e.direction = 1 if dx > 0 else -1
             detect_range = 205 if e.kind in ("goblin", "skeleton", "demon") else 165
+            if getattr(e, 'respawned', False):
+                # A patrol returning behind the party guards its camp until approached.
+                detect_range = 65
             attack_range = 24 if e.kind in ("slime", "bat") else 30
             ranged_skeleton = self.area_index == 1 and e.kind == "skeleton"
             if e.knockback > 0:
@@ -2123,7 +2157,7 @@ class Game:
                         origin_x=e.x+e.w/2, reach=150))
                 elif distance < attack_range+8 and vertical_close:
                     if aim_ally:
-                        self.souls.hurt(self,strike)
+                        self.souls.hurt(self, strike, ally)
                     else:
                         self.hit_player(strike)
             e.x = clamp(e.x, 0, self.world_w - e.w)
@@ -2233,11 +2267,11 @@ class Game:
                         self.presentation.legacy('FIRE_HIT',proj.x,proj.y,1 if proj.vx>=0 else -1)
                         self.presentation.sound('fire-impact')
             else:
-                a = self.souls.ally
-                if (a and self.souls.seal <= .5
-                        and (proj.origin_x is None or abs(a.x+a.w/2-proj.origin_x)<=proj.reach)
-                        and math.hypot(proj.x-a.x-a.w/2,proj.y-a.y-a.h/2) < proj.radius+8):
-                    self.souls.hurt(self,proj.damage)
+                hit = next((a for a in self.souls.allies if self.souls.seal <= .5
+                            and (proj.origin_x is None or abs(a.x+a.w/2-proj.origin_x)<=proj.reach)
+                            and math.hypot(proj.x-a.x-a.w/2,proj.y-a.y-a.h/2) < proj.radius+8), None)
+                if hit:
+                    self.souls.hurt(self, proj.damage, hit)
                     proj.life = 0
                     continue
                 distance = math.hypot(proj.x - (p.x + 6), proj.y - (p.y + 10))
@@ -2633,6 +2667,8 @@ class Game:
 
     def open_rest_area(self, resumed=False) -> None:
         """Keep the merchant and any unclaimed relic at the cleared gate."""
+        enemy_respawn.clear(self)
+        self.cast_pose = 0.
         self.boss_spawned = True
         self.player.poison_timer = self.player.burn_timer = self.player.slow_timer = 0.
         self.player.attack_pending = False
@@ -2720,7 +2756,7 @@ class Game:
         npc_sx = int(c.npc_x-self.camera_x)
         if c.intro_time > 0 and c.story_step == 0:
             draw_text(surface,'ELANDOR · HỌC TRÒ CUỐI CÙNG' if self.area_index == 0 else f'CHƯƠNG {self.area_index+1}',158,79,GOLD,FONT_SMALL)
-        if c.current:
+        if c.current and self.state != 'boss_finish':
             anchor = c.current['anchor']
             challenge = anchor == 'boss' and self.boss is not None and not self.boss.dead
             if anchor == 'npc':
@@ -3390,6 +3426,8 @@ class Game:
             for enemy in recoiling:
                 self.draw_enemy(surface, enemy)
             familiar_contact.draw(self, surface, recoiling)
+        if self.state == 'boss_finish' and self.boss:
+            soul_art.draw_capture(self, surface, self.boss, 1-self.boss.finish_timer/self.boss.finish_duration)
         self.draw_hud(surface)
         self.camera_x = original_camera
         if self.training and self.lab.compare and self.lab.key in training.room_book.SPELLS:

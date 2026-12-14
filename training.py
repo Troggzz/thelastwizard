@@ -73,7 +73,7 @@ GUIDE = {
     'R':'Nổ ngay phía trước, bán kính 70', 'GRAVITY':'Hút trong tầm 145 rồi nổ ở 1,65 giây',
     'SWORDS':'8 đợt xuyên trong bán kính 68 từ 0,55 giây', 'METEOR':'Rơi sau 0,85 giây, bán kính 90',
     'DRAGON':'Lôi long lao tới 125, trúng sau 0,65 giây', 'CHAINS':'Trói 1 giây trong bán kính 65',
-    'SOUL':'Gọi hồn ngay để thử. Trong chiến dịch cần hạ ba quái.',
+    'SOUL':'Chiến dịch: 3 hồn, hồi 12s. Cấp 5/10/15/16 mở thêm ô.',
     'KRAKEN':'2 cú đập xúc tu tại 0,60 và 0,96 giây',
     'SCARAB':'Bọ thần bung cánh, đòn xuyên giáp ở 0,76 giây',
     'WOLF':'Linh lang lao vồ hai nhịp tại 0,48 và 0,81 giây',
