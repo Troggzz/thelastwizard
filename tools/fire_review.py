@@ -1,5 +1,6 @@
 """Run 'before' at 957a310 then 'after' on the same machine. No live save."""
 import os, sys, time, random, tempfile, json, zlib, copy, statistics
+from math import ceil
 from pathlib import Path
 from unittest.mock import patch
 os.environ.update(SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy')
@@ -14,6 +15,46 @@ OUT=ROOT/'review/vfx/hoa/lan2'
 CACHE=ROOT/'review/fire_v1'
 SIZE=(352,168)
 TITLE='HỎA'
+SAMPLE_COUNT=8
+
+
+def sample_frame_indices(frame_count,hits,count=SAMPLE_COUNT):
+    """Pick eight ordered, unique frames while keeping hit frames visible."""
+    if count < 2 or frame_count < count:
+        raise ValueError(f'need at least {count} captured frames, got {frame_count}')
+    last=frame_count-1
+    impacts=sorted({max(0,min(last,int(i))) for i in hits})
+    impact_budget=max(0,count-2)
+    if impact_budget==0:
+        impacts=[]
+    elif len(impacts)>impact_budget:
+        positions=[round(i*(len(impacts)-1)/(impact_budget-1))
+                   for i in range(impact_budget)] if impact_budget>1 else [len(impacts)//2]
+        impacts=[impacts[i] for i in positions]
+    selected={0,last,*impacts}
+    while len(selected)<count:
+        candidates=(i for i in range(frame_count) if i not in selected)
+        selected.add(max(candidates,key=lambda i:(min(abs(i-j) for j in selected),-i)))
+    return tuple(sorted(selected))
+
+
+def summarize_update_render(samples,size):
+    """Report the measured simulation-plus-render loop, excluding display present."""
+    if not samples:
+        raise ValueError('at least one update/render sample is required')
+    ordered=sorted(samples)
+    p95=ordered[min(len(ordered)-1,ceil(.95*len(ordered))-1)]
+    return {
+        'size':size, 'samples':len(ordered),
+        'measurement':'two Game.update(1/120) calls plus Game.render; display present excluded',
+        'update_render_fps':round(1/statistics.mean(ordered),2),
+        'update_render_p95_ms':round(p95*1000,2),
+    }
+
+
+def require_same_trace(actual,expected,key):
+    if actual!=expected:
+        raise AssertionError(f'gameplay trace changed for {key}')
 
 def prepare(g,key):
     random.seed(381)
@@ -36,7 +77,7 @@ def measure(g):
             t=time.perf_counter()
             g.update(1/120);g.update(1/120);g.render()
             if i>=10:times.append(time.perf_counter()-t)
-    return dict(size=m.WINDOW.get_size(),frames=len(times),fps=round(1/statistics.mean(times),2),p95_ms=round(sorted(times)[int(.95*len(times))]*1000,2))
+    return summarize_update_render(times,m.WINDOW.get_size())
 
 def capture(g,key):
     prepare(g,key)
@@ -54,11 +95,18 @@ def capture(g,key):
             x=max(0,min(128,round(g.player.x-g.camera_x)-64))
             frames.append(pg.image.tobytes(m.CANVAS.subsurface((x,41,*SIZE)),'RGB'))
             if not g.spell_sequences and not g.projectiles and hits and len(frames)>hits[-1]+25:break
-    assert hits,key
+    if not hits:
+        raise AssertionError(f'no confirmed gameplay hit while capturing {key}')
     return frames,hits,json.dumps(trace,sort_keys=True)
 
 def run(mode,keys):
-    OUT.mkdir(parents=True,exist_ok=True);CACHE.mkdir(exist_ok=True)
+    if mode not in ('before','after'):
+        raise ValueError("mode must be 'before' or 'after'")
+    OUT.mkdir(parents=True,exist_ok=True)
+    if mode=='before':
+        CACHE.mkdir(exist_ok=True)
+    elif not CACHE.exists():
+        raise FileNotFoundError(f'missing comparison baseline directory: {CACHE}')
     with tempfile.TemporaryDirectory(dir=ROOT) as tmp,patch.object(m,'SAVE_PATH',Path(tmp)/'save.json'):
         g=m.Game();g.handle_key(pg.K_p);g.presentation.muted=True
         m.WINDOW=pg.display.set_mode((960,540))
@@ -70,9 +118,10 @@ def run(mode,keys):
             if mode=='before':
                 path.write_bytes(zlib.compress(b''.join(frames),1));path.with_suffix('.json').write_text(trace)
             else:
-                assert trace==path.with_suffix('.json').read_text(),key
+                require_same_trace(trace,path.with_suffix('.json').read_text(),key)
                 old=zlib.decompress(path.read_bytes());n=SIZE[0]*SIZE[1]*3
-                assert len(old)==n*len(frames)
+                if len(old)!=n*len(frames):
+                    raise ValueError(f'baseline frame count changed for {key}')
                 export(key,frames,[old[i:i+n] for i in range(0,len(old),n)],hits)
             print(key,len(frames),hits,flush=True)
 
@@ -80,19 +129,27 @@ def font(size):
     return ImageFont.truetype('C:/Windows/Fonts/arialbd.ttf',size)
 
 
+def fitting_font(draw,text,max_width,size=14,minimum=10):
+    for current in range(size,minimum-1,-1):
+        candidate=font(current)
+        if draw.textlength(text,font=candidate)<=max_width:
+            return candidate
+    return font(minimum)
+
+
 def export(key,frames,old,hits):
     w,h=SIZE; ink='#ffbf62'; bg='#111421';f=font(15)
-    a,b=hits[0],hits[-1]
-    indices=[min(2,a),max(0,a-3),a,b if b>a else b+2,b+5,b+10,b+17] if a else [0,1,2,4,7,12,19]
+    if len(frames)!=len(old):
+        raise ValueError('before and after captures must have matching frame counts')
+    indices=sample_frame_indices(len(frames),hits)
     # Omit the lab controls on both sides without obscuring the action.
     def clean(raw):
         pic=Image.frombytes('RGB',SIZE,raw)
         return pic
-    strip=Image.new('RGB',(7*(w+3),2*h+82),bg);pen=ImageDraw.Draw(strip)
+    strip=Image.new('RGB',(SAMPLE_COUNT*(w+3),2*h+82),bg);pen=ImageDraw.Draw(strip)
     pen.text((9,5),key+'    /    '+tr.NAMES[key]+'     •     Hàng trên  CŨ      /      Hàng dưới  MỚI',ink,font(21))
-    labels=('Vận','Tung','Trúng','Dồn lực','Bật lùi','Dư âm','Tan') if a else ('Trúng ngay','Ngưng','Bật lùi','Tỏa','Rơi','Dư âm','Tan')
-    for j,(label,i) in enumerate(zip(labels,indices)):
-        x=j*(w+3);pen.text((x+9,38),f'{label}    {round((i+1)*1000/30)} ms','white',f)
+    for j,i in enumerate(indices):
+        x=j*(w+3);pen.text((x+9,38),f'Khung {j+1}    {round((i+1)*1000/30)} ms','white',f)
         for row,src in enumerate((old,frames)):
             strip.paste(clean(src[i]),(x,65+row*(h+4)))
     strip.save(OUT/(key+'.png'))
@@ -102,18 +159,39 @@ def export(key,frames,old,hits):
     for l,r in zip(old,frames):
         pair=base.copy();pair.paste(clean(l),(0,30));pair.paste(clean(r),(w+4,30))
         clip.append(pair.quantize(192,method=Image.Quantize.FASTOCTREE,dither=Image.Dither.NONE))
-    clip[0].save(OUT/(key+'.gif'),save_all=True,append_images=clip[1:],loop=0,optimize=False,duration=[30,30,40]*(len(clip)//3+1))
+    clip[0].save(OUT/(key+'.gif'),save_all=True,append_images=clip[1:],loop=0,
+                 optimize=False,duration=[30]*len(clip))
 
 
 def board():
-    img=Image.new('RGB',(4*356,((len(KEYS)+3)//4)*201+52),'#111421');pen=ImageDraw.Draw(img)
-    pen.text((10,8),''+TITLE+f'     /     {len(KEYS)} CHIÊU                                         KHUNG VA CHẠM     •     BẢN MỚI','#ffbe61',font(24))
+    columns,card_w,card_h=4,356,128
+    img=Image.new('RGB',(columns*card_w,((len(KEYS)+columns-1)//columns)*card_h+52),'#111421');pen=ImageDraw.Draw(img)
+    pen.text((10,8),TITLE+f'     /     {len(KEYS)} CHIÊU     /     8 MỐC THỜI GIAN     •     BẢN MỚI','#ffbe61',font(24))
     for i,key in enumerate(KEYS):
-        x=i%4*356;y=i//4*201+52
-        pen.text((x+7,y),key+'   '+tr.NAMES[key],'#ffe6c6',font(15))
-        with Image.open(OUT/(key+'.png')) as strip:img.paste(strip.crop((710,237,1062,405)),(x,y+24))
+        x=i%columns*card_w;y=i//columns*card_h+52
+        name=key+'   '+tr.NAMES[key]
+        pen.text((x+7,y+2),name,'#ffe6c6',
+                 fitting_font(pen,name,card_w-14,14,10))
+        with Image.open(OUT/(key+'.png')) as strip:
+            expected=(SAMPLE_COUNT*(SIZE[0]+3),2*SIZE[1]+82)
+            if strip.size!=expected:
+                raise ValueError(f'{key} review strip has size {strip.size}, expected {expected}')
+            for frame in range(SAMPLE_COUNT):
+                sx=frame*(SIZE[0]+3)
+                sy=65+SIZE[1]+4
+                crop=strip.crop((sx,sy,sx+SIZE[0],sy+SIZE[1]))
+                crop=crop.resize((84,40),Image.Resampling.LANCZOS)
+                tx=x+6+(frame%4)*86;ty=y+21+(frame//4)*51
+                img.paste(crop,(tx,ty))
+                pen.text((tx+2,ty+1),f'{frame+1:02}',(255,255,255),font(10))
     img.save(OUT/'TONG_HOP.png')
-    img.thumbnail((950,1260));img.save(CACHE/'thumb.png')
+    thumb=img.copy();thumb.thumbnail((1200,1500),Image.Resampling.LANCZOS)
+    thumb.save(OUT/'TONG_HOP_thumb.png')
 
-if __name__=='__main__':run(sys.argv[1],sys.argv[2:] or KEYS)
-if __name__=="__main__" and sys.argv[1]=="after" and len(sys.argv)==2:board()
+if __name__=='__main__':
+    if len(sys.argv)<2:
+        raise SystemExit('Usage: python tools/fire_review.py before|after [SPELL ...]')
+    mode=sys.argv[1]
+    run(mode,sys.argv[2:] or KEYS)
+    if mode=='after' and len(sys.argv)==2:
+        board()
