@@ -2,6 +2,7 @@
 from math import sin,cos,pi,tau
 import pygame as pg
 import fx_brush as fx
+import room_book
 
 SCHOOL = 'WATER'
 EXTRAS = 'TIDAL KRAKEN LEVIATHAN VOID_TORRENT STEAM_DRAGON'.split()
@@ -9,6 +10,128 @@ COLOR = (42,204,250)
 WHITE = (225,255,247)
 DEEP = (9,74,148)
 FOAM = (153,255,237)
+ABYSS = (6,29,76)
+GOLD = (255,202,87)
+
+
+def _splash(s,x,u,width,height):
+    """A breaking fan with separate lips of foam and free-falling pearls."""
+    if not 0 <= u < 1:
+        return
+    spread = 1-(1-u)**3
+    for side in (-1,1):
+        for j in range(3):
+            r = width*(.48+.26*j)*(.34+spread*.66)
+            h = height*(1-.2*j)*max(0,1-u*1.55)*(.57+.55*sin(pi*spread))
+            if h<2:
+                continue
+            lip=[]
+            for step in range(15):
+                f=step/14
+                lip.append((x+side*r*(.12+.88*f),198-h*(1-(1-f)**2)*(.85+.15*sin(9*f+j))))
+            fx.sweep(s,(DEEP,COLOR,FOAM,WHITE),lip,8*(1-u))
+            pg.draw.circle(s,WHITE,lip[-1],max(1,round(3*(1-u))))
+        for j in range(13):
+            a=(j*7+side*3)%13/13
+            f=min(1,u+.13*(j%4))
+            px=x+side*width*(.08+f*(.32+a))
+            py=197-height*(.36+.82*((j*3)%13)/13)*4*f*(1-f)
+            r=round((2+j%4)*(1-f))
+            if r:
+                pg.draw.circle(s,COLOR,(px,py),r+1)
+                pg.draw.circle(s,WHITE,(px-1,py-1),r)
+
+
+def _flying_fish(s,x,t):
+    hit,=room_book.SPELLS['WATER_01'].beats
+    u=min(1,t/hit)
+    age=t-hit
+    # A single wake curls forward over the diving fish.
+    if 0 <= age < .43:
+        wave=age/.43
+        for j in range(3):
+            radius=(19+44*wave)*(1-.23*j)
+            pts=[]
+            for step in range(23):
+                f=step/22
+                a=f*(pi*1.04+wave)
+                pts.append((x-17+wave*55+radius*sin(a),197-radius*(1-cos(a))*(1-wave)))
+            fx.sweep(s,(DEEP,COLOR,FOAM,WHITE),pts,(7-j)*(1-wave))
+            for px,py in pts[12::3]:
+                pg.draw.circle(s,FOAM,(px+wave*19,py-6*j),max(1,round((4-j)*(1-wave))))
+    if age>.15:
+        return
+    # Rise out of the water, bank, then turn the nose into the contact point.
+    angle=-.86*cos(pi*u)+max(0,age)*2
+    k=(.42+.58*min(1,t/.14))*max(0,1-max(0,age)/.15)
+    y=179-49*sin(pi*u)+min(17,max(0,age)*170)
+    x-=14*u-100*max(0,age)
+    ca,sa=k*cos(angle),k*sin(angle)
+    def pt(dx,dy):
+        return x+dx*ca-dy*sa,y+dx*sa+dy*ca
+    def shape(c,*points):
+        pg.draw.polygon(s,c,[pt(*p) for p in points])
+    flap=5*sin(t*48)
+    for j in range(13):
+        px,py=pt(-25-j*3,flap+sin(j*2+t*25)*8)
+        pg.draw.circle(s,WHITE if j%2 else COLOR,(px,py+j*.65),1+j%3,1)
+    # Forked caudal fin, sail, countershaded belly and large paired flying fins.
+    shape(ABYSS,(-13,0),(-43,-18+flap),(-37,flap),(-45,17+flap))
+    shape(COLOR,(-17,0),(-40,-14+flap),(-34,flap),(-41,13+flap))
+    shape(FOAM,(-21,0),(-38,-11+flap),(-32,flap),(-39,9+flap))
+    shape(DEEP,(9,-7),(-13,-21),(-8,-14),(-24,-15),(-13,-4))
+    shape(COLOR,(6,-8),(-10,-18),(-6,-12),(-20,-14),(-13,-6))
+    shape(ABYSS,(-28,0),(-13,-10),(6,-14),(18,-11),(29,-3),(27,5),(14,12),(-4,11),(-15,7))
+    shape(COLOR,(-25,0),(-12,-8),(6,-12),(17,-9),(27,-2),(25,4),(12,10),(-3,9))
+    shape(DEEP,(-24,0),(-9,-8),(8,-10),(17,-8),(8,-6),(-10,-2))
+    shape(WHITE,(-20,1),(2,2),(20,0),(26,2),(13,9),(-2,8))
+    shape(GOLD,(8,0),(-12,2),(-23,0),(-10,-2))
+    shape(DEEP,(7,0),(-8,12),(-26,18+flap),(-15,5))
+    shape(FOAM,(5,1),(-11,12),(-23,15+flap),(-13,5))
+    for c,r in ((WHITE,6),(ABYSS,4),(GOLD,2)):
+        pg.draw.circle(s,c,pt(16,-4),round(r*k))
+    pg.draw.circle(s,WHITE,pt(17,-6),round(k))
+    pg.draw.line(s,DEEP,pt(22,3),pt(27,1),1)
+
+
+def _crown(s,x,t):
+    first,last=room_book.SPELLS['WATER_06'].beats
+    final=t>=last
+    age=t-(last if final else first)
+    _splash(s,x,age/.46,92 if final else 71,103 if final else 70)
+    burst=min(1,age/.21) if final else 0
+    if burst>=1:
+        return
+    lift=sin(pi*min(1,t/first)) if t<first else sin(pi*min(1,(t-first)/(last-first)))
+    k=min(1,t/.24)*(1+.12*lift-.65*burst)
+    base=186-26*lift+11*burst
+    # A scalloped band joins the five curling peaks. The pearls separate at impact.
+    def pt(dx,h):
+        return x+k*dx,base-k*h
+    def poly(c,*pts):
+        pg.draw.polygon(s,c,[pt(*p) for p in pts])
+    peaks=((-49,52),(-24,59),(0,74),(24,59),(49,52))
+    rim=[(-36,6),peaks[0],(-34,30),peaks[1],(-13,34),peaks[2],(13,34),peaks[3],(34,30),peaks[4],(36,6),(0,0)]
+    poly(DEEP,*rim)
+    pg.draw.lines(s,ABYSS,True,[pt(*p) for p in rim],5)
+    pg.draw.lines(s,FOAM,False,[pt(*p) for p in rim[:-1]],3)
+    for dx,h in peaks:
+        foot=dx*.64
+        poly(COLOR,(dx,h-4),(foot-9,10),(foot,16),(foot+10,11))
+        poly(WHITE,(dx,h-4),(foot-5,22),(foot,27))
+        center=pt(dx*(1+burst*3),h+burst*87)
+        for c,r in ((ABYSS,6),(GOLD,5),(WHITE,3)):
+            pg.draw.circle(s,c,center,max(1,round(r*k)))
+    for offset in (2,15):
+        band=[pt(q,offset+6*(q/36)**2) for q in range(-36,37,4)]
+        pg.draw.lines(s,ABYSS,False,band,6)
+        pg.draw.lines(s,GOLD,False,band,3)
+    for dx in (-26,-16,16,26):
+        pg.draw.circle(s,WHITE,pt(dx,9+6*(dx/36)**2),max(1,round(2*k)))
+    for c,w,h in ((ABYSS,13,19),(GOLD,11,17),((187,35,89),8,13)):
+        poly(c,(-w,15),(0,15+h),(w,15),(0,15-h))
+    poly((255,93,106),(-7,15),(0,27),(6,16),(0,10))
+    poly(WHITE,(-5,17),(0,24),(-1,17))
 
 
 def charge(s,x,y,d,u,n):
@@ -26,11 +149,9 @@ def travel(s,origin,x,d,u,n,i,w):
         pg.draw.lines(s,DEEP,False,points,wide+6)
         pg.draw.lines(s,COLOR,False,points,wide+2)
         pg.draw.lines(s,WHITE,False,points,max(1,wide//3))
-    if n==1:
-        px=origin+(x-origin)*v
-        pts=[(px-d*j*8,186+sin(j*.42-v*5)*6) for j in range(12)]
-        ribbon(pts,5)
-        pg.draw.polygon(s,FOAM,[(px+12*d,185),(px-7*d,176),(px-4*d,195)])
+    if n in (1,6):
+        # The foreground pass handles flight and the breaking crest.
+        return
     elif n==2:
         a=v*pi*1.4
         pts=[(x+d*(30*cos(a+j*.27)-25),183+33*sin(a+j*.27)) for j in range(16)]
@@ -56,11 +177,6 @@ def travel(s,origin,x,d,u,n,i,w):
             pg.draw.circle(s,DEEP,(round(px),round(py)),r+2)
             pg.draw.circle(s,COLOR,(round(px),round(py)),r)
             pg.draw.arc(s,WHITE,(px-r,py-r,2*r,2*r),pi,pi*1.8,2)
-    elif n==6:
-        for side in (-1,1):
-            h=90*v
-            pts=[(x+side*j*7,193-j*h/11) for j in range(12)]
-            ribbon(pts,4)
     elif n==7:
         px=origin+(x-origin)*v
         for j in range(3):
@@ -185,12 +301,9 @@ def seal(s,x,y,n,t,k,p):
             fx.sweep(s,[(6,64,127),DEEP,COLOR,FOAM],pts,10*k)
         pg.draw.circle(s,WHITE,(round(x),185),round(5*k))
     elif n==6:
-        for j in range(7):
-            a=pi*(1+j/6)
-            b=x+cos(a)*49*k
-            h=189+sin(a)*(29+(j%2)*18)*k
-            pg.draw.circle(s,FOAM,(b,h),round(4*k))
-            fx.sweep(s,(DEEP,COLOR,FOAM),[(b, h),(x+cos(a)*39, h+13*k),(x,196)],5*k)
+        _crown(s,x,t)
+    elif n==1:
+        _flying_fish(s,x,t)
     elif n==3:
         for j in range(3):
             pts=[(x-34+j*22+sin(i*.25+t*9)*17,195-i*3) for i in range(26)]
