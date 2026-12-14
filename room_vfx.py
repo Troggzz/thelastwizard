@@ -108,6 +108,9 @@ def _motion(key, spell, t, elapsed):
 
 
 def _draw_sprite(layer, key, spell, t, confirmed):
+    # These effects animate the entire subject, including its silhouette.
+    if key in ('WATER_01', 'WATER_06', 'DARK_01', 'EARTH_03'):
+        return False
     if key == 'FIRE_09':
         fire_dragon_detail.draw_reference(layer, t, spell.beats)
         index, _, elapsed = pose(spell, t)
@@ -251,7 +254,7 @@ def draw(surface,key,x,y,t,facing,beast_hit=True,confirmed=True):
         if spell.variant == 27 and school in spell_fx.LEGENDS:
             signature_fx.draw(layer,school,center,seal_y,t,k,pulse)
         else:
-            dx = pose(spell,t)[1] if spell.variant < 27 else 0
+            dx = pose(spell,t)[1] if spell.variant < 27 and key != 'EARTH_03' else 0
             material[0].seal(layer,center+dx,seal_y,material[1],t,k,pulse)
     if spell.variant == 7:
         marks = familiar_marks if school in ('FIRE','ICE','STORM','WATER') else spirit_marks
