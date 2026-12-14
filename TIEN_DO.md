@@ -1,5 +1,14 @@
 # Tiến độ hoàn thiện
 
+## VFX và rà soát cử chỉ · 15/12/2026
+
+- Đã đóng mốc lõi VFX va chạm ở commit `6864473`. Mảnh văng có hướng, tái sử dụng qua pool, lớp vẽ được giữ lại; giảm hiệu ứng vẫn không thay đổi hit-stop 0,025/0,045 giây. Bảy test lõi và va chạm đạt.
+- Đã ghi chẩn đoán renderer, alpha, kích thước sprite, thứ tự phủ và phần chưa thể xác minh khi chơi thật trong [VFX_CHAN_DOAN.md](VFX_CHAN_DOAN.md), commit `4b64ff1`.
+- Đã rà đường cử chỉ hiện có và cập nhật [BANG_CU_CHI.md](BANG_CU_CHI.md), `gesture-bindings.json`, cùng kiểm tra manifest, commit `555a689`. Năm nhóm dữ liệu tổng hợp đạt 22 test. Chưa mở webcam. B/N/Z còn chờ mẫu người chơi. Manifest ghi rõ runtime chưa nạp cấu hình này.
+- Hai lượt VFX đang chạy riêng cho Hỏa (`fire_vfx.py`) và Băng (`ice_fx.py`), không sửa dữ liệu chiến đấu hoặc tệp dùng chung. Các hệ còn lại sẽ được chia theo lượt do môi trường hiện cho phép tối đa ba agent ngoài điều phối chạy đồng thời.
+- Trong `review/vfx`, hiện có bảng trước/sau cho bảy hệ. Ám mới có `before.json`; bộ ảnh sau và dải khung chưa đủ tám hệ. Chưa tuyên bố hoàn tất phần ảnh hoặc đo FPS cho lượt chỉnh hiện tại.
+- `save.json` chưa được chỉnh trong lượt này. SHA-256 đang là `63542D2F8F8D3567196487157CDD6116E400B08622875157EF0213D4CC63E06B`.
+
 ## Bộ chiêu 10 ô · 15/12/2026
 
 - Đã xếp mỗi Hành trình thành 8 chiêu riêng theo hệ và 2 chiêu chung. Q/E/R mở sẵn, X gọi hồn, Y Vạn Kiếm. T/C/B/N/Z mở lần lượt cấp 2/3/4/5/7.

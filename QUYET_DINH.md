@@ -11,6 +11,12 @@
 - Mô phỏng cân bằng dùng 200 lượt mỗi hệ, màn, trình độ và cách mua. Dãy hệ số cuối (.93, .86, .80, .94, .80, .89, .96, 1.03) đưa chênh thắng giữa hệ xuống tối đa 5,5 điểm phần trăm; bộ đồ tốt nhất tăng 19,5 điểm. Xem CAN_BANG.md và các giả định bot.
 - Theo yêu cầu, chưa gán cử chỉ mới. Chờ bộ dữ liệu do người chơi chọn rồi mới ánh xạ tương tác, di chuyển và hành động.
 
+## VFX và cử chỉ · 15/12/2026
+
+- Phần va chạm chỉ thêm phản hồi hình ảnh; giữ hit-stop ở 0,025 giây cho đòn thường và 0,045 giây cho đòn mạnh vì đồng hồ này cùng chạy với lịch trúng chiêu. Không sửa sát thương, hitbox hoặc thời điểm trúng.
+- Chỉ cập nhật tài liệu và manifest cho những đường cử chỉ đang được mã nhận dạng và dữ liệu tổng hợp kiểm tra. Không bật manifest trong runtime và chưa tự gán B/N/Z. Người chơi đã nói sẽ gửi dữ liệu cử chỉ sau; ép ánh xạ vào thao tác hiện chưa có mẫu có thể gây nhầm với di chuyển hoặc cast. Sau khi có mẫu, gán theo loại chiêu và vị trí ô, rồi thêm test xung đột.
+- Đợt VFX nguyên tố được chia theo từng tệp riêng của hệ. Nếu cần đổi lịch, vùng trúng hoặc thứ tự vẽ dùng chung thì dừng ở điều phối để rà soát, không để agent hệ tự sửa tệp dùng chung.
+
 ## Hành trình nguyên tố
 
 - Kịch bản truyện giữ cách tiến trang và cơ chế giữ Esc hiện có.
