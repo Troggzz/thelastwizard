@@ -2080,7 +2080,8 @@ class Game:
         if thought and thought['anchor'] in ('npc','boss'):
             anchor_x = self.campaign.npc_x if thought['anchor']=='npc' else (self.boss.x+15 if self.boss else self.campaign.npc_x-100)
             visible_thought = -25 <= anchor_x-self.camera_x <= BASE_W+25
-        self.campaign.tick(dt, paused=not active or not visible_thought)
+        obscured = bool(self.spell_sequences) and not self.campaign.merchant_ready
+        self.campaign.tick(dt, paused=not active or not visible_thought or obscured)
         self.presentation.tick(dt if active else 0)
         self.message_timer = max(0, self.message_timer - dt)
         if self.last_save_notice < 0:
@@ -2581,6 +2582,9 @@ class Game:
         if key == pygame.K_h and self.state in ("play", "pause"):
             self.gesture_legend = not self.gesture_legend
             return
+        if self.state in ('menu', 'lobby', 'shop') and key in (pygame.K_LEFT, pygame.K_RIGHT, pygame.K_UP, pygame.K_DOWN):
+            self._slide_start = self.time
+            self._slide_dir = -1 if key in (pygame.K_LEFT, pygame.K_UP) else 1
         if self.state == "menu":
             if key in (pygame.K_LEFT, pygame.K_RIGHT, pygame.K_UP, pygame.K_DOWN):
                 self.menu_index = (self.menu_index + (-1 if key in (pygame.K_LEFT, pygame.K_UP) else 1)) % 4
@@ -2957,6 +2961,8 @@ class Game:
     def draw_campaign(self, surface) -> None:
         c = self.campaign
         npc_sx = int(c.npc_x-self.camera_x)
+        if self.spell_sequences and not c.merchant_ready:
+            return
         if c.intro_time > 0 and c.story_step == 0:
             draw_text(surface,'ELANDOR · HỌC TRÒ CUỐI CÙNG' if self.area_index == 0 else f'CHƯƠNG {self.area_index+1}',158,79,GOLD,FONT_SMALL)
         if c.current and self.state != 'boss_finish':
@@ -3625,6 +3631,12 @@ class Game:
             return
         self.draw_campaign(surface)
 
+    def menu_card(self, rect, index, selection):
+        t = min(1., max(0., (self.time - getattr(self, '_slide_start', -1.))/.22))
+        slide = getattr(self, '_slide_dir', 0) * (1-t)**3
+        focus = 1-abs(slide) if index == selection else 0.
+        return rect.inflate(round(6*focus), round(3*focus)).move(round(11*slide), -round(2*focus))
+
     def draw_menu(self, surface: pygame.Surface) -> None:
         self.draw_background(surface)
         # Decorative central mage.
@@ -3637,16 +3649,15 @@ class Game:
         draw_text(surface, "PHÁP SƯ", 240, 62, (205, 160, 255), FONT_TITLE, True)
         draw_text(surface, "CUỐI CÙNG", 240, 89, GOLD, FONT_BIG, True)
         draw_text(surface, "HÀNH TRÌNH KHÔI PHỤC AETHERIA", 240, 108, WHITE, FONT_SMALL, True)
-        panel(surface, TRAIN_RECT, (17, 50, 60, 245), (81, 179, 177), 1)
-        draw_text(surface, "P  ·  PHÒNG TẬP", *TRAIN_RECT.center, CYAN, FONT_MED, True)
-        panel(surface, STAGE_RECT, (29, 38, 72, 245), (143, 154, 224), 1)
-        draw_text(surface, "T  ·  THỬ MÀN", *STAGE_RECT.center, (208, 213, 255), FONT_MED, True)
-        panel(surface, MAIN_START_RECT, (42, 30, 75, 248), GOLD, 2)
-        draw_text(surface, "BẮT ĐẦU CHƠI", 240, 166, GOLD, FONT_MED, True)
-        panel(surface, MAIN_SHOP_RECT, (24, 31, 59, 248), (123, 108, 182), 1)
-        draw_text(surface, f"CỬA HÀNG TRANG PHỤC  |  {self.coins} VÀNG", 240, 202, WHITE, FONT_SMALL, True)
-        focus = (MAIN_START_RECT, TRAIN_RECT, STAGE_RECT, MAIN_SHOP_RECT)[self.menu_index]
-        pygame.draw.rect(surface, GOLD, focus.inflate(5, 5), 1, border_radius=4)
+        for i, (rect, label) in enumerate((
+                (MAIN_START_RECT, 'BẮT ĐẦU CHƠI'), (TRAIN_RECT, 'P  ·  PHÒNG TẬP'),
+                (STAGE_RECT, 'T  ·  THỬ MÀN'), (MAIN_SHOP_RECT, f'TRANG PHỤC    ·    {self.coins} XU'))):
+            rect = self.menu_card(rect, i, self.menu_index)
+            selected = i == self.menu_index
+            ink = GOLD if selected else (137, 219, 222) if i == 1 else (204, 210, 238)
+            panel(surface, rect, (49, 34, 77, 250) if selected else (20, 29, 57, 245),
+                  ink if selected else (100, 115, 162), 2 if selected else 1)
+            draw_text(surface, label, *rect.center, ink, FONT_MED if selected else FONT, True)
         gesture_on = self.gesture is not None and self.gesture.enabled
         draw_text(surface, "G - ĐIỀU KHIỂN CỬ CHỈ: " + ("ĐANG BẬT" if gesture_on else "ĐANG TẮT"),
                   240, 226, GREEN if gesture_on else CYAN, FONT_SMALL, True)
@@ -3663,6 +3674,7 @@ class Game:
         draw_text(surface, f"SỐ VÀNG: {self.coins}", 240, 43, CYAN, FONT_SMALL, True)
 
         for index, (skin_id, rect) in enumerate(zip(SKIN_IDS, SHOP_CARD_RECTS)):
+            rect = self.menu_card(rect, index, self.shop_selection)
             skin = PLAYER_SKINS[skin_id]
             owned = skin_id in self.unlocked_skins
             equipped = skin_id == self.equipped_skin
@@ -3734,6 +3746,7 @@ class Game:
         for index, (rect, label) in enumerate((
                 (new_game_rect, "BẮT ĐẦU HÀNH TRÌNH"),
                 (continue_rect, "TIẾP TỤC TIẾN TRÌNH ĐÃ LƯU"))):
+            rect = self.menu_card(rect, index, self.lobby_selection)
             disabled = index == 1 and not self.has_saved_game
             border = (255, 207, 92) if index == self.lobby_selection else (123, 108, 182)
             fill = (35, 29, 67, 245) if not disabled else (18, 19, 34, 220)

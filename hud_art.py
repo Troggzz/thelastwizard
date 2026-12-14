@@ -159,7 +159,7 @@ def draw(g,s,draw_text,font,tiny):
             color = (134, 142, 158)
         x=8+i*52;card((x,221,48,34))
         pygame.draw.line(s,color,(x+3,223),(x+44,223),2)
-        text(keys[i],x+4,226,color);text(elements[key],x+15,226,color,True);text(label,x+4,236,color,True)
+        text(keys[i],x+4,226,color);text(elements[key],x+15,226,color,True);draw_text(s,label.title(),x+24,241,color,tiny,True,False)
         cd=p.spell_cd.get(key,0)
         status = f'Khóa C{levels[key]}' if locked else str(costs.get(key,0))+' MP'
         if key=='SOUL':

@@ -2,7 +2,10 @@
 
 ## Hành trình nguyên tố · feature/element-journey
 
-- Đã rà luồng chơi, dữ liệu 8 hệ, phòng tập, bản lưu và NPC. Đang ghép bộ chọn hệ, cử chỉ menu và sổ thưởng theo quái. Cần chạy lại hành trình bằng chuột, dữ liệu tay và mô phỏng cân bằng. Chưa có kết quả cuối.
+- Đã ghép 8 hệ, 64 chiêu, 4 chương, chọn hệ và thử chiêu, menu tay, NPC, cửa hàng và sổ thưởng. Đã qua bốn cổng bằng chuột, dữ liệu cử chỉ và bàn phím với bản lưu riêng. Đã sửa lỗi bấm cổng dừng thiếu một bước và tiếp tục giữa trận lại phải chọn hệ.
+- Đã chạy 57.600 lượt mỗi cấu hình và quét 4.634 bộ đồ theo ngân sách. Mức chênh giữa hệ cao nhất sau chỉnh là 5,5 điểm phần trăm. Đang chuẩn hóa các chỉ số nhân vật, kiểm tra giao diện và chạy lại các kiểm tra tích hợp.
+
+## Các đợt trước
 
 - Đã khảo sát mã, tài liệu và tài nguyên. Tạo mốc ban đầu trong Git và nhánh finish/playable-campaign. Đã mở ảnh, đối chiếu 136 ID và tách 136 sheet vào assets/vfx/elemental. Mỗi sheet có 8 ô không trống. Đã đồng bộ tên.
 - Đã chạy qua 4 trùm, 4 quầy, xem lại kết, đọc bản lưu hoàn thành rồi chơi lại. Đã thêm Enter để qua từng câu. Đã chạy riêng 03 cả tám hệ, sửa sai lệch điểm trúng rồi mới gắn đủ 136 ảnh. Ba kiểm tra về 1.088 khung, tâm, hướng và nhịp trúng đã qua. Xem VFX_DOI_CHIEU.md.

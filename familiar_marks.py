@@ -61,25 +61,24 @@ def _ice(s, dt, p, alpha):
 
 
 def _fire(s, dt, p, alpha):
-    # Flight feathers open in a fan. Each separates into a rising ember.
-    spread = .65*_sat((dt+.18)/.18)**2+.35*(1-(1-p)**6)
-    for sign in (-1,1):
-        for j in range(6):
-            base = 200+sign*(12+j*4)
-            y = 190-j*4
-            x = 200+sign*(27+spread*(54+7*j))
-            v = 193-(13+13*j)*spread-30*p-6*sin(j*2.4+p*9)
-            for width,c in ((10,(87,16,36)),(7,(192,37,18)),(4,(254,91,22)),(1,(255,181,53))):
-                r=width*spread*(1-p**2)
-                mid=base+(x-base)*.66
-                yy=y+(v-y)*.54+8
-                pygame.draw.polygon(s,(*c,alpha),[(base,y),(mid-sign*r*.54,yy-r),
-                    (x-sign*14,v+19-r*.5),(x,v),(x-sign*6,v+23),(mid+sign*r,yy+r)])
-            if dt>=0:
-                u=x-sign*(16+j*4)+sign*22*sin(6*p+j)
-                h=v-14-43*p
-                pygame.draw.polygon(s,(255,93,16,alpha),[(u,h),(u+sign*3,h+9),(u-sign*7,h+22),(u-4*sign,h+7)])
-                pygame.draw.line(s,(255,218,64,alpha),(u,h+5),(u-sign*6,h+19),2)
+    # A ground-hugging burst breaks into curved sparks, below the real wings.
+    heat = _sat((dt+.22)/.22)
+    radius = 8+round(21*heat+78*(1-(1-p)**4))
+    for side in (-1,1):
+        for j in range(5):
+            reach = radius*(1-.105*j)
+            x = 200+side*reach
+            h = (5+9*(j%3)+13*p)*heat
+            y = 201-5*(j%2)-h*4*p*(1-p)
+            base = (x-side*reach*.38, y+1)
+            tip = (x+side*5, y-h*.53)
+            for w,c in ((6,(109,18,34)),(4,(247,63,13)),(2,(255,202,50))):
+                pygame.draw.polygon(s,(*c,alpha),[base,(x-side*6,y-w),tip,(x,y+1)])
+            if dt >= 0:
+                u = 200+side*(12+12*j+32*p)
+                v = 193-(24+11*j)*4*p*(1-p)+7*sin(j+12*p)
+                pygame.draw.line(s,(255,125,22,alpha),(u,v),(u-side*5,v+8),2)
+                pygame.draw.line(s,(255,225,94,alpha),(u,v),(u-side*2,v+3))
 
 
 def _wave(s, dt, p, alpha):
