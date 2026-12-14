@@ -47,6 +47,22 @@ GATE_LINES = (
     'Bé khăn đỏ hỏi bao giờ lớp mở lại.',
     'Đèn bên cửa lớp vẫn còn dầu đấy.',
 )
+# The player may have missed the greeting while collecting the relic.
+# Each exchange also makes sense on its own when replayed at the counter.
+GATE_TALKS = (
+    ('Ba tiếng gõ dưới rễ cây… là ai vậy?',
+     'Lũ trẻ đấy. Gõ lại ba tiếng, chúng sẽ mở cửa.',
+     'Cốc, cốc, cốc. Hồi bé tôi cũng gõ thế.'),
+    ('Đứa bé quàng khăn đỏ qua đèo chưa?',
+     'Rồi. Con bé quay lại thắp đèn cho người đi sau.',
+     'Vậy tôi sẽ theo ánh đèn ấy.'),
+    ('Bác còn giữ chìa khóa lớp học không?',
+     'Đây. Tôi rèn thêm một chiếc cho bé khăn đỏ.',
+     'Nhờ bác nhắn em ấy giữ chỗ cho tôi.'),
+    ('Thầy tôi có dặn gì trước khi đi không?',
+     'Ông ấy bảo để đèn sáng. Có đứa hay về muộn.',
+     'Lần này, để tôi chờ lũ trẻ.'),
+)
 SHOP_LINES = (
     'Xuống hầm nhớ mang theo bình máu.',
     'Qua đèo à? Cài bùa vào áo đi.',
@@ -65,6 +81,7 @@ class Campaign:
         self.current = None
         self.remaining = 0.0
         self.merchant_ready = False
+        self.greeted = False
         self.shop_open = False
         self.npc_x = 0
         self.area = 0
@@ -74,11 +91,11 @@ class Campaign:
         self.title = ''
         self.intro_safe = False
 
-    def speak(self, text, speaker='Elandor', anchor='player', replace=False):
+    def speak(self, text, speaker='Elandor', anchor='player', replace=False, *, exchange=False):
         if replace:
             self.queue.clear()
             self.current = None
-        self.queue.append({'text':text,'speaker':speaker,'anchor':anchor})
+        self.queue.append({'text':text,'speaker':speaker,'anchor':anchor,'exchange':exchange})
         if self.current is None:
             self._advance()
 
@@ -102,6 +119,7 @@ class Campaign:
         self.queue.clear()
         self.current = None
         self.merchant_ready = self.shop_open = False
+        self.greeted = False
         self.title = CHAPTERS[area][0]
         self.intro_time = 2.5
         self.intro_safe = True
@@ -119,7 +137,12 @@ class Campaign:
 
     def on_progress(self, area, player_x, world_w, boss_active=False):
         """Trigger each encounter at most once, even if the player doubles back."""
-        if self.merchant_ready or self.shop_open:
+        if self.merchant_ready:
+            if not self.greeted and not self.shop_open and self.near_npc(player_x):
+                # Let the boss finish speaking before the merchant answers.
+                self.talk(player_x)
+            return
+        if self.shop_open:
             return
         if self.area != area:
             self.area = area
@@ -137,6 +160,7 @@ class Campaign:
         self.intro_safe = False
         self.intro_time = 0.
         self.merchant_ready = True
+        self.greeted = False
         self.shop_open = False
         self.npc_x = world_w-185
         if not resumed:
@@ -149,13 +173,31 @@ class Campaign:
     def near_npc(self, player_x):
         return self.merchant_ready and abs(player_x-self.npc_x) < 90
 
+    def talk(self, player_x):
+        """Queue a conversation without locking movement or pausing purchases."""
+        if not self.near_npc(player_x):
+            return False
+        self.greeted = True
+        question, answer, reply = GATE_TALKS[self.area]
+        self.speak(question, exchange=True)
+        self.speak(answer, NPCS[self.area], 'npc', exchange=True)
+        self.speak(reply, exchange=True)
+        return True
+
+    def _counter_speech(self, text):
+        # Resolve the most recent purchase immediately, then resume the story.
+        pending = [line for line in (self.current, *self.queue) if line and line.get('exchange')]
+        self.speak(text, NPCS[self.area], 'npc', replace=True)
+        self.queue.extend(pending)
+
     def toggle_shop(self, player_x):
         if not self.near_npc(player_x):
             return False
         self.shop_open = not self.shop_open
         if self.shop_open:
-            self.speak(SHOP_LINES[self.area],
-                       NPCS[self.area], 'npc', replace=True)
+            self._counter_speech(SHOP_LINES[self.area])
+            if not self.greeted:
+                self.talk(player_x)
         return True
 
     def buy(self, index, player, gold):
@@ -178,5 +220,5 @@ class Campaign:
                 player.power += 1
                 self.owned.add(item['id'])
             message, ok = 'Của cậu đây. '+item['name'].capitalize()+'!', True
-        self.speak(message, NPCS[self.area], 'npc', replace=True)
+        self._counter_speech(message)
         return gold, ok

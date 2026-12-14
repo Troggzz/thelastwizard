@@ -18,6 +18,7 @@ import pygame
 from campaign import Campaign, STOCK, NPCS
 from presentation import Presentation
 import melee_animation as melee
+import stage_preview
 import world_art
 import day_cycle
 from world_audio import WorldAudio
@@ -205,7 +206,8 @@ PLAYER_SKINS = {
     "fire": {"name": "HỎA NGUYÊN", "price": 240, "tint": (255, 175, 145, 255)},
 }
 SKIN_IDS = list(PLAYER_SKINS)
-TRAIN_RECT = pygame.Rect(135, 115, 210, 27)
+TRAIN_RECT = pygame.Rect(102, 115, 134, 27)
+STAGE_RECT = pygame.Rect(244, 115, 134, 27)
 MAIN_START_RECT = pygame.Rect(135, 151, 210, 30)
 MAIN_SHOP_RECT = pygame.Rect(135, 188, 210, 28)
 SHOP_CARD_RECTS = [
@@ -767,6 +769,8 @@ class Game:
         self.accents = []
         self.running = True
         self.state = "menu"
+        self.preview_index = 0
+        self.preview_mode = 'start'
         self.lobby_selection = 0
         self.has_saved_game = False
         self.game_started = False
@@ -1062,7 +1066,7 @@ class Game:
             self.boss.hp = min(boss_hp, self.boss.max_hp)
 
     def save_progress(self, mark_saved: bool = True) -> None:
-        if self.training or self.state == 'gameover':
+        if self.training or self.state in ('gameover','stage_preview') or stage_preview.active(self):
             return
         p = self.player
         checkpoint = None
@@ -1229,7 +1233,7 @@ class Game:
             p.skill_points += 1
             self.say(f"LÊN CẤP! ĐẠT CẤP {p.level}. +1 ĐIỂM NÂNG CẤP!", 3.2)
 
-    def apply_boss_relic(self, relic_index: int) -> None:
+    def apply_boss_relic(self, relic_index: int, *, silent=False) -> None:
         if relic_index in self.boss_relics_collected:
             return
         relic = BOSS_RELICS[relic_index]
@@ -1241,6 +1245,8 @@ class Game:
         p.mp = min(p.max_mp, p.mp + int(bonuses["max_mp"]))
         p.power += int(bonuses["power"])
         self.boss_relics_collected.add(relic_index)
+        if silent:
+            return
         self.world_audio.cue('relic')
         self.save_progress()
         self.say(
@@ -2241,6 +2247,9 @@ class Game:
 
         # Portal / next region.
         if self.state == 'play' and self.portal_x is not None and p.x >= self.portal_x - 7:
+            if stage_preview.active(self):
+                stage_preview.leave(self)
+                return
             if self.area_index < self.bosses_defeated:
                 self.apply_boss_relic(self.area_index)
             if self.area_index < 3:
@@ -2323,18 +2332,19 @@ class Game:
             self.world_audio.update(self)
             self.presentation.ui_sound('confirm')
             return
-        if self.state in ('lobby','shop','menu','pause','victory','gameover') or self.campaign.shop_open:
+        if self.state in ('lobby','shop','menu','pause','victory','gameover','stage_preview') or self.campaign.shop_open:
             if key in (pygame.K_ESCAPE, pygame.K_BACKSPACE):
                 self.presentation.ui_sound('back')
-            elif key in (pygame.K_RETURN, pygame.K_SPACE, pygame.K_c, pygame.K_p, pygame.K_s) or pygame.K_1 <= key <= pygame.K_4:
+            elif key in (pygame.K_RETURN, pygame.K_SPACE, pygame.K_c, pygame.K_p, pygame.K_s, pygame.K_t, pygame.K_n, pygame.K_b) or pygame.K_1 <= key <= pygame.K_4:
                 self.presentation.ui_sound('confirm')
             elif key in (pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT, pygame.K_w, pygame.K_a, pygame.K_d):
                 self.presentation.ui_sound('move')
         if self.state=='play' and getattr(self,'character_intro',0)>0:
             self.character_intro=0.
             return
-        if (self.state == 'play' and not self.training and not self.campaign.shop_open
-                and key in (pygame.K_RETURN, pygame.K_KP_ENTER) and self.campaign.skip_line()):
+        if (self.state == 'play' and not self.training
+                and key in (pygame.K_RETURN, pygame.K_KP_ENTER)
+                and (self.campaign.skip_line() or self.campaign.talk(self.player.x))):
             return
         if self.state == 'play' and self.campaign.shop_open:
             if key in (pygame.K_ESCAPE, pygame.K_f, pygame.K_BACKSPACE):
@@ -2362,6 +2372,16 @@ class Game:
                 self.fullscreen = False
                 WINDOW = pygame.display.set_mode((WINDOW_W, WINDOW_H))
             return
+        if self.state == 'stage_preview':
+            stage_preview.handle_key(self, key)
+            return
+        if stage_preview.active(self):
+            if key == pygame.K_ESCAPE and self.state in ('play', 'boss_finish', 'gameover', 'pause'):
+                stage_preview.leave(self)
+                return
+            if self.state == 'gameover' and key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+                stage_preview.start(self, self.preview_index, self.preview_mode)
+                return
         if key == pygame.K_g and self.state in ("menu", "lobby", "play", "pause"):
             self.toggle_gesture()
             return
@@ -2371,6 +2391,8 @@ class Game:
         if self.state == "menu":
             if key == pygame.K_p:
                 training.enter(self,Player,Enemy,Campaign)
+            elif key == pygame.K_t:
+                self.state = 'stage_preview'
             elif key in (pygame.K_RETURN, pygame.K_SPACE):
                 self.lobby_selection = 0
                 self.state = "lobby"
@@ -2502,6 +2524,9 @@ class Game:
             self.say("CHƯA CÓ TIẾN TRÌNH ĐỂ TIẾP TỤC", 1.8)
 
     def handle_mouse_click(self, position: tuple[int, int]) -> None:
+        if self.state == 'stage_preview':
+            stage_preview.handle_mouse(self, position)
+            return
         if self.state in ('menu','pause') and pygame.Rect(102,247,276,20).collidepoint(position):
             x = position[0]
             if 200 <= x <= 320:
@@ -2551,6 +2576,8 @@ class Game:
         if self.state == "menu":
             if TRAIN_RECT.collidepoint(position):
                 training.enter(self,Player,Enemy,Campaign)
+            elif STAGE_RECT.collidepoint(position):
+                self.state = 'stage_preview'
             elif MAIN_START_RECT.collidepoint(position):
                 self.lobby_selection = 0
                 self.state = "lobby"
@@ -2718,7 +2745,7 @@ class Game:
                 hint = 'Xòe tay để chọn món tiếp theo' if nav.get('needs_release') else 'Giữ 1–4 ngón để mua'
                 hint += '    ·    Ngón cái để đóng'
             else:
-                hint = 'Bấm vào món hoặc nhấn 1–4 để mua    ·    F / Esc để đóng'
+                hint = 'Enter trò chuyện    ·    1–4 mua    ·    F / Esc đóng'
             draw_text(surface,f'{self.coins} vàng    ·    {hint}',240,207,GOLD,FONT_TINY,True)
 
     # ------------------------------------------------------------------
@@ -3379,7 +3406,9 @@ class Game:
         draw_text(surface, "CUỐI CÙNG", 240, 89, GOLD, FONT_BIG, True)
         draw_text(surface, "HÀNH TRÌNH KHÔI PHỤC AETHERIA", 240, 108, WHITE, FONT_SMALL, True)
         panel(surface, TRAIN_RECT, (17, 50, 60, 245), (81, 179, 177), 1)
-        draw_text(surface, "P  ·  PHÒNG TẬP PHÉP", 240, 129, CYAN, FONT_MED, True)
+        draw_text(surface, "P  ·  PHÒNG TẬP", *TRAIN_RECT.center, CYAN, FONT_MED, True)
+        panel(surface, STAGE_RECT, (29, 38, 72, 245), (143, 154, 224), 1)
+        draw_text(surface, "T  ·  THỬ MÀN", *STAGE_RECT.center, (208, 213, 255), FONT_MED, True)
         panel(surface, MAIN_START_RECT, (42, 30, 75, 248), GOLD, 2)
         draw_text(surface, "BẮT ĐẦU CHƠI", 240, 166, GOLD, FONT_MED, True)
         panel(surface, MAIN_SHOP_RECT, (24, 31, 59, 248), (123, 108, 182), 1)
@@ -3569,7 +3598,8 @@ class Game:
         draw_text(surface, "PHÁP SƯ ĐÃ THẤT BẠI", 240, 103, RED, FONT_TITLE, True)
         draw_text(surface, "Đừng bỏ cuộc. Hãy thử lại một lần nữa!", 240, 131, WHITE, FONT, True)
         draw_text(surface, "ENTER - THỬ LẠI KHU VỰC", 240, 159, GOLD, FONT_MED, True)
-        draw_text(surface, "ESC - VỀ MENU", 240, 179, WHITE, FONT_SMALL, True)
+        back = 'ESC - CHỌN LẠI MÀN' if stage_preview.active(self) else 'ESC - VỀ MENU'
+        draw_text(surface, back, 240, 179, WHITE, FONT_SMALL, True)
 
     def draw_victory(self, surface: pygame.Surface) -> None:
         self.draw_background(surface)
@@ -3594,6 +3624,8 @@ class Game:
         CANVAS.fill(DARK)
         if self.state == "menu":
             self.draw_menu(CANVAS)
+        elif self.state == 'stage_preview':
+            stage_preview.draw(self, CANVAS)
         elif self.state == "shop":
             self.draw_shop(CANVAS)
         elif self.state == "map_intro":

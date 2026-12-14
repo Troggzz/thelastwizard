@@ -1,5 +1,6 @@
 """Compact pixel HUD with a quiet center playfield."""
 import pygame
+import stage_preview
 import training
 import day_cycle
 from spell_specs import SPELL_COSTS
@@ -87,9 +88,9 @@ def draw(g,s,draw_text,font,tiny):
         if g.campaign.shop_open:
             objective = '1–4  Mua đồ   ·   Esc  Đóng quầy'
         elif g.campaign.near_npc(p.x):
-            objective = 'F  Mở quầy   ·   Qua cổng →'
+            objective = 'Enter  Nói   ·   F  Quầy   ·   Cổng →'
             if g.gesture and g.gesture.enabled:
-                objective = 'F / Giữ 1 ngón   ·   Qua cổng →'
+                objective = 'Enter  Nói   ·   F / Giữ 1 ngón'
         elif g.portal_x is not None:
             objective = 'Gặp người bán trước cổng →' if g.campaign.merchant_ready else 'Qua cổng →'
         elif g.boss:
@@ -149,6 +150,8 @@ def draw(g,s,draw_text,font,tiny):
     footer=('1+2  Vân Long     3+4  Đại Phá Lăng Kính' if g.training and training.PAGES[g.trial_page]==training.FUSIONS else
             '1–9  Phím đơn     [  ]  Đổi phòng     Rê ô xem chiêu' if g.training else
             f'U  Nâng cấp +{p.skill_points}' if p.skill_points else 'F  Tương tác   Esc  Dừng' if p.dash_cd<=0 else f'Lướt  {p.dash_cd:.1f}s')
+    if stage_preview.active(g):
+        footer = 'Thử màn   ·   Esc  Chọn lại'
     text(footer,185 if g.training else 262,258,mint,True)
     if g.message_timer>0 and not g.campaign.shop_open and g.campaign.current is None:
         text(g.message,12,202,(235,207,146),True)
