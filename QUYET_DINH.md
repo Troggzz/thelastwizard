@@ -2,9 +2,10 @@
 
 ## Chiêu chiến dịch và hiệu ứng · 15/12/2026
 
-- Giữ lại Pygame, cốt truyện và thư viện hiện có. Không xóa các chiêu cũ. Mỗi hệ dùng 8 chiêu riêng trong Hành trình; chiêu dư đi Dự bị hoặc Kho F2. Bộ Hành trình có 10 ô tổng.
-- Cấp 1 mở ba chiêu riêng và hai chiêu chung là X · Gọi Hồn, Y · Vạn Kiếm. Năm chiêu riêng còn lại mở ở cấp 2, 3, 4, 5, 7. Phím 1–0 ánh xạ lần lượt Q, E, R, X, Y, T, C, B, N, Z. ID, cấp, mana, hồi, sát thương và hệ số nằm trong balance_config.py.
-- Thứ tự chọn chiêu giữ nguyên thứ tự đề xuất cho từng hệ. Danh sách dài hơn 8 được đưa vào Dự bị. Băng có 9 tên riêng trong danh sách; tám tên đầu được chọn cho Hành trình, Cưa Vĩnh vào Dự bị. Chiêu Ngự Giá Băng Hà ở trang đặc biệt lưu trữ, không chiếm ô hệ.
+- Giữ lại Pygame, cốt truyện và thư viện hiện có. Không xóa các chiêu cũ. Mỗi hệ dùng 8 chiêu riêng trong Hành trình; chiêu dư đi Dự bị hoặc Kho F2. Bộ Hành trình có 10 ô tổng. Bảng ID, tên, loại và cấp của cả 80 ô nằm trong [CHIEU_CHOT.md](CHIEU_CHOT.md).
+- Ở cấp 1, mỗi hệ mở đúng ba chiêu riêng Q/E/R và hai chiêu chung X · Gọi Hồn (SOUL), Y · Vạn Kiếm (SWORDS). Hai ô chung giữ cùng ID, tên và cách dùng ở cả tám hệ. Năm chiêu riêng còn lại mở ở cấp 2, 3, 4, 5, 7 theo phím T/C/B/N/Z. Phím 1–0 ánh xạ lần lượt Q, E, R, X, Y, T, C, B, N, Z. ID, cấp, mana, hồi, sát thương và hệ số nằm trong balance_config.py.
+- Thứ tự chọn chiêu giữ nguyên thứ tự đề xuất cho từng hệ. Danh sách dài hơn 8 được đưa vào Dự bị. Với Băng, tám chiêu hệ chọn theo roster là ICE_01, ICE_06, ICE_08, ICE_10, ICE_13, ICE_16, ICE_19, ICE_23. ICE_27 Cưa Vĩnh Cửu ở Dự bị. ICE_29 Ngự Giá Băng Hà được giữ ở trang Chiêu đặc biệt.
+- Đối chiếu tên và ID giữa roster trong THU_VIEN_NGUYEN_TO.md, CHIEU_CHOT.md và cấu hình hiện tại không còn mục nào chưa khớp hoặc chưa xác định. Mỗi hệ có đúng 8 ID riêng đang dùng, hai ID chung lặp lại như nhau ở mọi hệ, danh sách dự bị tách khỏi trang Chiêu đặc biệt.
 - Thẻ chọn hệ hiển thị điểm mạnh/yếu và đủ 10 ô cùng cấp mở. P mở đúng bộ Hành trình để thử trước khi xác nhận hệ. Mỗi màn chọn lại nguyên tố nhưng cấp, tiền và đồ vẫn thuộc cùng nhân vật.
 - Thử chiêu cũ bằng F2. Tab chỉ chuyển Dự bị/Hành trình; F2 chuyển các trang thư viện cũ, không xóa nội dung.
 - Mô phỏng cân bằng dùng 200 lượt mỗi hệ, màn, trình độ và cách mua. Dãy hệ số cuối (.93, .86, .80, .94, .80, .89, .96, 1.03) đưa chênh thắng giữa hệ xuống tối đa 5,5 điểm phần trăm; bộ đồ tốt nhất tăng 19,5 điểm. Xem CAN_BANG.md và các giả định bot.
