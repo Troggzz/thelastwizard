@@ -71,19 +71,20 @@ def seal(s,x,y,n,t,k,p):
     split=max(0,t-.87)
     drift=123*max(0,1-t/.62)**2
     bottom=197-44*sin(min(1,t/.62)*pi)+split*134
-    for side in (-1,1):
-        a=-.21+.43*roll+side*split*2.2
-        _wreck(s,x-drift+side*split*93,bottom,a,k,t,side)
-    for side in (-1,1):
-        for j in range(2):
+    for j in range(2):
+        for side in (-1,1):
+            if j:
+                a=-.21+.43*roll+side*split*2.2
+                _wreck(s,x-drift+side*split*93,bottom,a,k,t,side)
             pts=[]
             for i in range(21):
                 u=i/20
                 a=(u-.38)*4.9
-                r=(1-.76*u)*(41+31*p)*(1-j*.28)*k
-                cx=x-drift+side*(64+split*120-j*38)
+                r=(1-.76*u)*(41+31*p)*(1-j*.56)*k
+                cx=x-drift+side*(80+split*120-j*19)
                 pts.append((cx+side*r*cos(a),188-r*(1+sin(a))+j*6))
-            sweep(s,(DEEP,COLOR,FOAM,WHITE),pts,16*k)
+            sweep(s,(DEEP,COLOR,FOAM,WHITE),pts,(16-j*7)*k)
+    for side in (-1,1):
         for i in range(31):
             a=x-drift+side*(i*k*4+split*102)
             b=194+4*sin(i*.52+t*18)
