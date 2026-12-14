@@ -64,6 +64,33 @@ FPS = 60
 SAVE_PATH = Path(__file__).with_name("save.json")
 TITLE = "PHÁP SƯ CUỐI CÙNG"
 
+
+def effect_settings():
+    path = SAVE_PATH.with_name('settings.json')
+    try:
+        data = json.loads(path.read_text(encoding='utf-8-sig'))
+        return data if isinstance(data, dict) else None
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError):
+        return None
+
+
+def persist_effects(reduced):
+    data = effect_settings()
+    if data is None:
+        return False
+    data['reduced_effects'] = reduced
+    path = SAVE_PATH.with_name('settings.json')
+    temp = path.with_suffix('.json.tmp')
+    try:
+        temp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')
+        temp.replace(path)
+        return True
+    except OSError:
+        return False
+
+
 pygame.init()
 pygame.display.set_caption(TITLE)
 
@@ -773,6 +800,7 @@ class Game:
         self.market_index = self.element_index = self.menu_index = self.upgrade_index = 0
         self.school = None
         self.fire = fire_vfx.FireFX()
+        self.fire.reduced = (effect_settings() or {}).get('reduced_effects') is True
         self.pages = story_pages.Pages()
         self.walk_target = None
         self.needs_element = False
@@ -2577,7 +2605,10 @@ class Game:
             return
         if key == pygame.K_F8:
             self.fire.reduced = not self.fire.reduced
-            self.say('Giảm rung và chớp' if self.fire.reduced else 'Hiệu ứng đầy đủ', 1.5)
+            status = 'Giảm rung và chớp' if self.fire.reduced else 'Hiệu ứng đầy đủ'
+            if not persist_effects(self.fire.reduced):
+                status += ' · chỉ phiên này'
+            self.say(status, 1.5)
             return
         if self.state == 'elements' and key not in (pygame.K_F11, pygame.K_g):
             if key in (pygame.K_LEFT, pygame.K_a, pygame.K_RIGHT, pygame.K_d):
