@@ -6,6 +6,7 @@ The simulation does not write player settings or campaign data.
 import argparse
 import csv
 import itertools
+from functools import lru_cache
 import os
 from pathlib import Path
 import random
@@ -21,8 +22,10 @@ import balance_config as cfg
 import journey_spells as spells
 from market import Market, BY_ID, ITEMS
 from room_book import SPELLS, SCHOOLS
+from spell_specs import SWORD_HIT_TIMES, SPELL_COSTS, SPELL_COOLDOWNS
 
 SEED = 731912
+SWORD_SCALE = .55  # Game.update_spell_sequences applies ceil(damage * .55) per beat.
 PROFILES = ('Yếu', 'Trung bình', 'Giỏi')
 BUY = ('Không mua', 'Ngẫu nhiên', 'Dồn trượng')
 FIELDS = ('max_hp', 'max_mp', 'power', 'defense', 'speed', 'potions_hp', 'potions_mp')
@@ -154,7 +157,7 @@ def loadouts(stages, a):
 
 def modifiers(keys):
     out = dict.fromkeys(FIELDS, 0)
-    bonuses = [1.] * len(cfg.SLOT_IDS)
+    bonuses = [1.] * len(spells.SLOTS)
     for key in keys:
         item = BY_ID[key]
         if item['group'] == 'potion':
@@ -164,6 +167,32 @@ def modifiers(keys):
         for slot in item['slots']:
             bonuses[slot] += item['bonus']
     return [*out.values(), *bonuses]
+
+
+@lru_cache(maxsize=1)
+def contacts():
+    """Sample the actual hit circles on a line of three targets and a single boss."""
+    columns = []
+    spacing = np.arange(15, 101)[:, None]
+    x = np.arange(3) * spacing
+    for school in SCHOOLS:
+        group = []
+        for i in range(len(spells.SLOTS)):
+            spell = SPELLS[spells.spell_id(school, i)]
+            offsets = np.array(spell.offsets)
+            weights = np.array([spell.damage_scale(j) for j in range(len(spell.beats))])
+            # The nearest enemy is at 80 px. Distances here are relative to that enemy.
+            mob = (np.abs(x[..., None]-offsets) < spell.radius) & (x[..., None]+80 <= game.PLAYER_REACH)
+            targets = mob.sum(axis=1).mean(axis=0)
+            # In Game.area_damage the boss at y=174 has 12 px extra reach and a 1 px y offset.
+            boss = np.hypot(offsets, 1) < spell.radius + 12
+            assert len(offsets) == len(weights) and boss.any() and mob[:, 0].any(), (school, i)
+            group.append([(np.average(hits, weights=weights), np.average(spell.beats, weights=weights*hits))
+                          for hits in (targets, boss)])
+        columns.append(group)
+    # Common sword rain is fixed at (122, 200). Ordinary targets stand at y=190.
+    swords = (np.hypot(x+80-122, 10) < 68) & (x+80 <= game.PLAYER_REACH)
+    return np.asarray(columns)[None, :, None, None, :, :, :], (swords.sum(axis=1).mean(), 1.)
 
 
 def cohort(a, stage, samples, loadout, baseline=False):
@@ -180,13 +209,7 @@ def cohort(a, stage, samples, loadout, baseline=False):
     exposure = profile(.56, .39, .24)*np.exp(-.45*execution)
     frequency = profile(1., 1.42, 1.85)
     school = np.arange(len(SCHOOLS))[None, :, None, None]
-    def array(seq):
-        return np.array(seq)[None, :, None, None, :]
-    library = [[SPELLS[spells.spell_id(s, i)] for i in range(8)] for s in SCHOOLS]
-    # Chance of a secondary target in an encounter with 52px average spacing.
-    radius = array([[s.radius for s in group] for group in library])
-    delay = array([[np.average(s.beats, weights=[s.damage_scale(i) for i in range(len(s.beats))])
-                    for s in group] for group in library])
+    impacts, sword_contacts = contacts()
     multiplier = np.array(cfg.SCHOOL_POWER)[school]
     stats = np.array(loadout, dtype=float)[:, None, None, :, :]
     life, mana, power, defense, speed, healing, energy = np.moveaxis(stats[..., :7], -1, 0)
@@ -205,7 +228,7 @@ def cohort(a, stage, samples, loadout, baseline=False):
     slots = np.array(cfg.SLOT_LEVELS)
     regen = cfg.MP_REGEN
     # Distribution of casting opportunities from priorities and CD caps.
-    def combat(level, boss=False):
+    def combat(level, boss=False, souls_ready=True):
         nonlocal magic
         points = (level-1)*cfg.POINTS_PER_LEVEL
         armor = np.minimum(2, points)
@@ -214,16 +237,22 @@ def cohort(a, stage, samples, loadout, baseline=False):
         attack = cfg.spell_damage(strength)
         ready = (slots <= level) / np.array(cfg.SLOT_CD)
         weight = ready * np.array(cfg.SLOT_POWER)**.65
-        rates = np.minimum(ready, frequency[..., None]*weight/weight.sum())
-        spend = (rates*cfg.SLOT_MP).sum(-1)
+        # Shared sword rain has its own cooldown, mana cost and damage independent of school or books.
+        sword_ready = 1 / SPELL_COOLDOWNS['SWORDS']
+        sword_weight = sword_ready * (SWORD_SCALE * len(SWORD_HIT_TIMES))**.65
+        pace = frequency/(weight.sum() + sword_weight)
+        rates = np.minimum(ready, pace[..., None]*weight)
+        swords = np.minimum(sword_ready, pace*sword_weight)
+        spend = (rates*cfg.SLOT_MP).sum(-1) + swords*SPELL_COSTS['SWORDS']
         full = np.rint(attack[..., None]*np.array(cfg.SLOT_POWER)*stats[..., 7:]*multiplier[..., None])
-        # The stationary boss is centred. All eight chosen spell patterns cover it.
-        neighbors = 1 if boss else 1 + np.clip((radius-15)/85, 0., 1.2)
-        dps = (rates*full*neighbors).sum(-1)*accuracy
-        lag = (rates*delay).sum(-1)/rates.sum(-1)
+        neighbors = impacts[..., int(boss), 0]
+        delay = impacts[..., int(boss), 1]
+        sword_damage = np.ceil(attack*SWORD_SCALE)*len(SWORD_HIT_TIMES)*sword_contacts[int(boss)]
+        dps = ((rates*full*neighbors).sum(-1) + swords*sword_damage)*accuracy
+        lag = ((rates*delay).sum(-1) + swords*np.mean(SWORD_HIT_TIMES))/(rates.sum(-1) + swords)
         staff = cfg.staff_damage(strength)*accuracy/float(game.melee.COOLDOWN)
         ally = (np.ceil(attack/2) + min(3, 1+(level-1)//4))*count/(1.05+.13*(count-1))
-        ally = ally*profile(.18, .39, .58)
+        ally = ally*profile(.18, .39, .58)*souls_ready
         def fight(hp, limit):
             # Cast to depletion, then use J with the remaining regenerated spells.
             full_time = magic/np.maximum(spend-regen, .01)
@@ -244,7 +273,7 @@ def cohort(a, stage, samples, loadout, baseline=False):
         return np.maximum(1, np.rint(hit)-cfg.DEFENSE_REDUCTION*protection)*landed
 
     for i, (level, hp, dmg, speed_e, size) in enumerate(stage['waves']):
-        fight, spend, armor, sec = combat(level)
+        fight, spend, armor, sec = combat(level, souls_ready=(a > 0 or i*3 >= game.SOUL_COST))
         t = fight(hp, 0.) * (.85+.30*noise())
         travel = 195/(base.speed*sec)
         clock = clock+t+travel
@@ -315,10 +344,15 @@ def evaluate(stages, samples, baseline, writer, exhaustive=True):
 
 def report(stages, samples, before, after):
     names = [school[0] for school in SCHOOLS.values()]
+    unlocks = ', '.join(str(level) for level in cfg.SLOT_LEVELS if level > 1)
+    initial = cfg.SLOT_LEVELS.count(1)
     count = samples * 8 * 4 * 3 * 3
     total = sum(s['income'] for s in stages)
     rows = [
         '# Cân bằng hành trình nguyên tố', '',
+        f'Mỗi hệ có {len(spells.SLOTS)} chiêu riêng và 2 chiêu chung. Cấp 1 có {initial} chiêu hệ, Gọi Hồn (X) và Vạn Kiếm (Y). '
+        f'Các cấp {unlocks} mở thêm một chiêu hệ mỗi cấp. '
+        'Bot chỉ dùng các chiêu đã mở ở đầu từng nhóm quái và khi gặp boss. Cả hai lần đo đều dùng cùng danh sách chiêu mới.', '',
         f'Mỗi cấu hình có {count:,} lượt mô phỏng. Mỗi ô gồm {samples} lượt cùng hệ, màn, trình độ và cách mua. '
         f'Độ lệch lớn nhất giữa tám hệ sau chỉnh là {max(r["gap"] for r in after):.1f} điểm phần trăm. '
         f'Bộ đồ có lợi nhất tăng {max(r["best"][0] for r in after):.1f} điểm so với không mua trong cùng tình huống.', '',
@@ -341,8 +375,9 @@ def report(stages, samples, before, after):
                  f'chênh lệch lớn nhất giữa các hệ là {max(x["outfit_gap"] for x in after):.1f} điểm phần trăm.', '',
                  'Độ chênh trong bảng là giá trị lớn nhất khi giữ nguyên màn, trình độ và chiến lược mua. '
                  'Khoảng thời gian tính cả trường hợp giả định người chơi đánh tiếp sau khi cạn máu để phát hiện boss quá lâu.', '',
-                 'Khi thử trực tiếp trong game với mỗi đòn bằng toàn bộ máu tối đa của boss và cách nhau 0,1 giây, '
-                 'thời gian hạ boss ở bốn màn lần lượt là ' + ', '.join(f'{s["burst_seconds"]:.1f}' for s in stages) + ' giây.', '',
+                 'Probe không đồ họa gọi cơ chế sát thương boss mỗi 0,1 giây với đòn bằng toàn bộ máu boss để xác nhận chặn sát thương cực đại. '
+                 'Bốn mốc thời gian kiểm tra lần lượt là ' + ', '.join(f'{s["burst_seconds"]:.1f}' for s in stages) + ' giây. '
+                 'Đây không phải thời gian hạ boss trong một lượt chơi thực tế.', '',
                  '## Tỉ lệ thắng theo hệ (%)', '',
                  'Mỗi ô là trung bình có trọng số bằng nhau của ba trình độ và ba cách mua, theo thứ tự trước → sau.', '',
                  '| Hệ | Hệ số sau | Màn 1 | Màn 2 | Màn 3 | Màn 4 |', '|---|---:|---:|---:|---:|---:|'])
@@ -361,8 +396,7 @@ def report(stages, samples, before, after):
             rows.append(f'| {i} | {label} | '+' | '.join(values)+' |')
     rows.extend(['', '## Thu nhập và bộ đồ mạnh nhất', '',
                  'Đo trực tiếp bằng cách khởi tạo màn và gọi cơ chế hạ từng quái, boss, nhận thưởng và nhặt di vật trong game. '
-                 'Phép đo này tách khỏi tệp lưu. Bảng ghi mức dọn sạch, không tính quái hồi sinh. '
-                 'Lượt đi bằng chuột của nhóm tích hợp thu được đúng bốn mức này.', '',
+                 'Phép đo này tách khỏi tệp lưu. Bảng ghi mức dọn sạch, không tính quái hồi sinh.', '',
                  '| Màn | Cấp cuối | Quái | Boss | Hoàn thành | Tổng xu | Quỹ chơi lại | Bộ tăng nhiều nhất so với tay không |',
                  '|---|---:|---:|---:|---:|---:|---:|---|'])
     for a, (stage, data) in enumerate(zip(stages, after)):
@@ -380,7 +414,14 @@ def report(stages, samples, before, after):
                  'Kết quả là xác suất qua từng màn khi đã đến đó, không nhân thành xác suất hoàn thành chiến dịch.',
                  '- Mô phỏng 12 nhóm ba quái với HP, tốc độ, sát thương, cấp mở chiêu và số xu đo trong game. '
                  'Ưu tiên hai điểm phòng thủ đầu, sau đó tăng sức mạnh. Thời gian tung chiêu dựa trên hồi chiêu và trung bình mốc trúng có trọng số sát thương. '
-                 'Bán kính quyết định số mục tiêu phụ ước tính. Khi hết mana, dùng đòn J kết hợp chiêu hồi đủ 3 mana/giây. Gọi Hồn được ước lượng theo sức mạnh và số ô đầu màn.',
+                 f'Khi hết mana, dùng đòn J xen kẽ chiêu nhờ hồi {cfg.MP_REGEN:g} mana/giây.',
+                 f'- Gọi Hồn chỉ góp sát thương sau khi thu {game.SOUL_COST} hồn đầu tiên. Sức mạnh và số ô đầu màn quyết định sát thương ước tính. '
+                 f'Vạn Kiếm có {len(SWORD_HIT_TIMES)} nhịp, tốn {SPELL_COSTS["SWORDS"]} mana, hồi sau {SPELL_COOLDOWNS["SWORDS"]:g} giây. '
+                 'Hệ số nguyên tố và sách chỉ tăng sát thương chiêu riêng.',
+                 '- Mỗi nhóm đứng thẳng hàng, quái đầu cách 80 px, khoảng cách giữa hai quái kế tiếp phân bố đều từ 15 đến 100 px. '
+                 f'Bot tính số mục tiêu trúng từng nhịp theo độ lệch tâm, bán kính chiêu và tầm đánh {game.PLAYER_REACH:g} px. '
+                 'Với boss đứng yên, tâm lệch dọc 1 px và bán kính trúng tăng 12 px. Nhịp nào vượt ra ngoài vùng trúng không đóng góp sát thương. '
+                 'Mô hình dùng tỉ trọng sát thương từng nhịp và bỏ qua sai số làm tròn giữa các nhịp.',
                  '- Ba trình độ có độ chính xác cơ sở 61/76/88%, nhịp tung 1/1,42/1,85 chiêu mỗi giây, xác suất trúng đòn cơ sở 56/39/24%. '
                  'Biến thiên kỹ năng chung tác động cả né và ngắm. Hiệu suất dùng bình máu 62/83/95%, mana 65/83/95%. '
                  'Nội suy sát thương theo đêm và hai pha boss, giản lược thiêu đốt, độc, khống chế và vị trí thật của quái.',
