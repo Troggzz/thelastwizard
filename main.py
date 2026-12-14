@@ -39,6 +39,7 @@ from hand_actions import ACTIONS, POSES
 import market_view
 import element_view
 import journey_spells
+import gesture_legend
 import lab_compare
 from lab_playback import Playback
 import impact_art
@@ -3612,17 +3613,12 @@ class Game:
             return
         info = self.gesture.snapshot()
         if self.gesture_legend:
-            panel(surface, pygame.Rect(309,62,167,81), (7,10,33,225), (132,118,186),1)
-            draw_text(surface,'TRÁI NẮM ĐỂ ĐI    ·    PHẢI RA PHÉP',314,65,GOLD,FONT_TINY)
-            for i, spec in enumerate(ACTIONS.values()):
-                draw_text(surface,spec.guide,314,76+i*9,WHITE,FONT_TINY)
-                draw_text(surface,spec.name,414,76+i*9,CYAN,FONT_TINY)
-            draw_text(surface,'Chốt nét · Nhắm mắt / cái trái',314,131,GOLD,FONT_TINY)
+            gesture_legend.draw(self, surface, draw_text, FONT_TINY, panel)
         if info['state']=='running':
             self._preview_rect = pygame.Rect(392,144,84,63)
 
     def draw_hand_status(self):
-        if not self.gesture:
+        if not self.gesture or not self.gesture_legend:
             return
         info = self.gesture.snapshot()
         if info['state']=='off':

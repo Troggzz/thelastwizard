@@ -40,35 +40,32 @@ Có thể dùng một tư thế điều khiển cổ tay cho D01–D06. Khi th�
 
 ## 3. Hành động chiến đấu
 
-Chọn **8 mẫu cho 8 ô nguyên tố**. Mỗi mẫu theo một phím và tự đổi chiêu khi đổi hệ. X là Gọi Hồn dùng chung. Trong phòng tập có thể thử các ô trước cấp mở. Mỗi chiêu mạnh chỉ tung một lần cho mỗi lần làm động tác.
+Thanh chiêu chiến dịch có **10 ô** giống nhau ở cả tám hệ. Tám ô hệ lần lượt là Q, E, R, T, C, B, N, Z; X luôn là **Gọi Hồn**, Y luôn là **Vạn Kiếm**. Ở cấp 1 mở Q/E/R cùng hai ô chung X/Y. Các ô hệ còn lại mở ở cấp 2/3/4/5/7. Phím số 1–0 lần lượt chọn Q, E, R, X, Y, T, C, B, N, Z.
 
-| Mã | Phím | Tác dụng | Mẫu bạn chọn và tay sử dụng |
+Cột “đường cử chỉ đã thử” chỉ ghi nhận dạng hiện có đã chạy bằng dữ liệu tổng hợp. Đây là đường đang có trong mã, chưa phải mẫu bạn đã chọn. Hãy điền mẫu muốn dùng ở cột cuối. B/N/Z có cách ghép hai tay để thử trước. Giữ 0,30 giây, hạ tay phải 0,20 giây để nhả. Webcam thật **chờ người dùng thử**.
+
+| Mã | Phím | Ô và cấp mở | Đường cử chỉ đã thử | Mẫu bạn chọn và tay sử dụng |
+|---|---|---|---|---|
+| A01 | J | Đánh thường bằng trượng | 2 ngón trái + 4 ngón phải | |
+| A02 | 1 / Q | Ô 1, chiêu hệ, cấp 1 | hold.one 0,12 giây hoặc draw.Z | |
+| A03 | 2 / E | Ô 2, chiêu hệ, cấp 1 | hold.three 0,15 giây hoặc draw.O | |
+| A04 | 3 / R | Ô 3, chiêu hệ, cấp 1 | hold.four 0,18 giây | |
+| A05 | 4 / X | Ô chung, Gọi Hồn, cấp 1 | hold.two 0,30 giây; cần đủ 3 hồn | |
+| A06 | 5 / Y | Ô chung, Vạn Kiếm, cấp 1 | draw.DOUBLE_V (W) | |
+| A07 | 6 / T | Ô 4, chiêu hệ, cấp 2 | draw.V | |
+| A08 | 7 / C | Ô 5, chiêu hệ, cấp 3 | draw.CARET | |
+| A09 | 8 / B | Ô 6, chiêu hệ, cấp 4 | 2 ngón trái + 1 ngón phải | |
+| A10 | 9 / N | Ô 7, chiêu hệ, cấp 5 | 2 ngón trái + 2 ngón phải | |
+| A11 | 0 / Z | Ô 8, chiêu hệ, cấp 7 | 2 ngón trái + 3 ngón phải | |
+
+Mỗi mẫu ô hệ sẽ gọi chiêu đúng vị trí đó của hệ đang chọn. X và Y giữ cùng ID và cùng thao tác ở mọi hệ. Các tên chiêu trong phiếu phiên bản cũ đã bỏ; danh sách đúng nằm trong [CHIEU_CHOT.md](CHIEU_CHOT.md).
+
+### Bình và phép phụ
+
+| Mã | Tác dụng | Đường cử chỉ đã thử | Mẫu bạn chọn và tay sử dụng |
 |---|---|---|---|
-| A01 | J | Đánh thường bằng trượng. Ghi rõ có muốn giữ để đánh lặp | |
-| A02 | Q | Ô 1, cấp 1, chiêu dùng thường xuyên | |
-| A03 | E | Ô 2, cấp 1 | |
-| A04 | R | Ô 3, cấp 2 | |
-| A05 | T | Ô 4, cấp 3 | |
-| A06 | Y | Ô 5, cấp 4 | |
-| A07 | C | Ô 6, cấp 4, linh thú | |
-| A08 | B | Ô 7, cấp 5, chiêu 28 | |
-| A09 | N | Ô 8, cấp 7, chiêu 29 | |
-| A10 | X | Gọi Hồn khi tích đủ 3 hồn | |
-| A11 | 1 | Dùng một bình máu, giữ không uống tiếp | |
-| A12 | 2 | Dùng một bình năng lượng, giữ không uống tiếp | |
-
-### Chiêu ở B và N để bạn chọn động tác
-
-| Hệ | B | N |
-|---|---|---|
-| Hỏa | Đèn Lồng Ăn Lửa | Kim Long Giáng Thế |
-| Băng | Đàn Hạc Pha Lê | Ngự Giá Băng Hà |
-| Lôi | Sứa Dông | Máy Phát Sấm |
-| Thủy | Chai Nhốt Biển | Tàu Ma Mắc Cạn |
-| Phong | Diều Đứt Dây | Tứ Dực Phi Luân |
-| Thổ | Bọ Hung Đội Núi | Đứt Gãy Lục Địa |
-| Quang | Đồng Hồ Mặt Trời | Thánh Thư Khai Minh |
-| Ám | Nhà Hát Bóng | Cối Nghiền Ác Mộng |
+| A12 | Dùng một bình năng lượng, không lặp khi giữ | hold.rock 0,60 giây | |
+| A13 ☆ | Dùng một bình máu | 2 ngón trái + trỏ và út phải | |
 
 ### Tùy chọn trong phòng tập và bộ phép tay cũ
 
@@ -79,11 +76,11 @@ Chọn **8 mẫu cho 8 ô nguyên tố**. Mỗi mẫu theo một phím và tự 
 | M16 ☆ | Đặt lại bia (Backspace) | Một lần | |
 | M17 ☆ | So sánh 8 hệ (V) | Bật hoặc tắt | |
 | M18 ☆ | Dừng hoặc chạy hoạt ảnh (P) | Dùng lại M10 | |
-| A13 ☆ | Trọng lực | Phép tay cố định | |
-| A14 ☆ | Cầu lửa | Phép tay cố định | |
-| A15 ☆ | Thương sét | Phép tay cố định | |
-| A16 ☆ | Gió | Phép tay cố định | |
-| A17 ☆ | Mưa kiếm | Phép tay cố định | |
-| A18 ☆ | Hồi máu bằng mana | Phân biệt với bình máu A11 | |
+| A14 ☆ | Trọng lực | Phép tay cố định | |
+| A15 ☆ | Cầu lửa | Phép tay cố định | |
+| A16 ☆ | Thương sét | Phép tay cố định | |
+| A17 ☆ | Gió | Phép tay cố định | |
+| A18 ☆ | Mưa kiếm | Phép tay cố định | |
+| A19 ☆ | Khôi phục máu bằng mana | Phép tay cố định, không phải bình máu | |
 
 Nếu muốn giữ chế độ vẽ, ghi thêm cách **bắt đầu, giữ nét, chốt nét và hủy nét**. Với mỗi mẫu khó, ghi số lần đúng trên 10 lượt, động tác hay nhận nhầm và cách trở về nghỉ. Thử thêm một lượt giữ nguyên tay sau khi mua và một lượt trả tay sau khi lướt để kiểm tra kích hoạt lặp.
