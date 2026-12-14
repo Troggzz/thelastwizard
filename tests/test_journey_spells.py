@@ -37,10 +37,12 @@ class JourneySpellTests(unittest.TestCase):
             self.assertTrue(all(f'{school}_{n:02}' in room_book.SPELLS for n in all_ids))
             all_active.update(f'{school}_{n:02}' for n in active)
             keys = tuple(f'{school}_{n:02}' for n in active)
-            start = training.GENERAL_COUNT + index * len(room_book.PAGE_TITLES)
+            start = index * len(room_book.PAGE_TITLES)
             keys = keys[:3] + ('SOUL', 'SWORDS') + keys[3:]
-            self.assertEqual(room_book.PAGES[start+3], keys)
-            self.assertEqual(room_book.PAGES[start+4], (f'{school}_28', f'{school}_29'))
+            campaign_page = start + room_book.PAGE_TITLES.index('Hành trình')
+            special_page = start + room_book.PAGE_TITLES.index('Chiêu đặc biệt')
+            self.assertEqual(room_book.PAGES[campaign_page], keys)
+            self.assertEqual(room_book.PAGES[special_page], (f'{school}_28', f'{school}_29'))
             self.assertEqual(journey.rows(None, index), list(zip(
                 journey.HOTKEYS, [training.NAMES[key] for key in keys], (1, 1, 1, 1, 1, 2, 3, 4, 5, 7),
                 strict=True)))
@@ -52,6 +54,33 @@ class JourneySpellTests(unittest.TestCase):
         self.assertEqual(sorted(covered), list(range(8)))
         self.assertEqual(len(all_active), 64)
         self.assertNotIn(29, cfg.RESERVE_IDS['ICE'])
+
+    def test_campaign_page_indices_and_unlock_levels(self):
+        import balance_config as cfg
+        import journey_spells as journey
+        import room_book
+
+        shared_starting_levels = (1, 1, 1, 1, 1)
+        elemental_unlock_levels = cfg.SLOT_LEVELS[3:]
+        expected_unlock_levels = shared_starting_levels + elemental_unlock_levels
+        self.assertEqual(elemental_unlock_levels, (2, 3, 4, 5, 7))
+
+        for index, school in enumerate(journey.SCHOOLS):
+            with self.subTest(school=school):
+                active = tuple(f'{school}_{spell_id:02}'
+                               for spell_id in cfg.SLOT_IDS[school])
+                expected_page = active[:3] + ('SOUL', 'SWORDS') + active[3:]
+                page_index = (index * len(room_book.PAGE_TITLES)
+                              + room_book.PAGE_TITLES.index('Hành trình'))
+                self.assertEqual(room_book.PAGES[page_index], expected_page)
+
+                rows = journey.rows(None, index)
+                self.assertEqual(tuple(level for _, _, level in rows),
+                                 expected_unlock_levels)
+                self.assertEqual(tuple(level for _, _, level in rows[:5]),
+                                 shared_starting_levels)
+                self.assertEqual(tuple(level for _, _, level in rows[5:]),
+                                 elemental_unlock_levels)
 
     def test_all_school_slots_in_campaign(self):
         import main
