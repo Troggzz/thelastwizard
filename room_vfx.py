@@ -9,7 +9,7 @@ import room_book as book
 import familiar_marks, spirit_marks
 import fire_dragon_detail
 import elemental_contact
-import spell_fx
+import spell_fx, signature_fx
 import room_matter, room_spirit, room_quick, room_control, room_ultimates
 
 WHITE = (255,251,219)
@@ -218,25 +218,28 @@ def contact(s, x, age, radius, color, tier, final, school, variant=None):
 
 def draw(surface,key,x,y,t,facing,beast_hit=True,confirmed=True):
     spell = book.SPELLS[key]
-    if not 0 <= t < spell.duration or not -200 < x < surface.get_width()+200:
+    # Leave space for the incoming carriage and breakers beyond the usual frame.
+    center = 240 if key in ('ICE_29','WATER_29') else 200
+    if not 0 <= t < spell.duration or not -center < x < surface.get_width()+center:
         return
     school = spell.school
     color = book.SCHOOLS[school][2]
     paint = (room_matter if school in ('FIRE','ICE','STORM','WATER') else room_spirit).paint
-    layer = pygame.Surface((401,244),pygame.SRCALPHA)
+    height = 288 if key in ('WATER_28','WATER_29') else 244
+    layer = pygame.Surface((center*2+1,height),pygame.SRCALPHA)
     # Each marker is a warning for the next real impact, not a decorative target.
     for i, (beat,dx) in enumerate(zip(spell.beats,spell.offsets)):
         wait = beat-t
         if spell.variant != 7 and 0 < wait <= .42:
             r = round(spell.radius*(1+wait*.65))
-            pygame.draw.ellipse(layer, (*color,round(200-300*wait)),(200+dx-r,198,2*r,9),1)
+            pygame.draw.ellipse(layer, (*color,round(200-300*wait)),(center+dx-r,198,2*r,9),1)
             break
     art = (room_quick,room_control,room_ultimates)[spell.tier]
     # Place spray, ice and dust behind the animal so its face stays legible.
     args = (layer,school,spell.variant,t,spell.beats,spell.offsets,color,paint)
-    sprite_active = _draw_sprite(layer, key, spell, t, confirmed)
+    sprite_active = spell.variant < 27 and _draw_sprite(layer, key, spell, t, confirmed)
     material = spell_fx.BY_KEY.get(key)
-    signature = material and spell.variant+1 in (1,3,6,10,14,20,27)
+    signature = material and spell.variant+1 in (1,3,6,10,14,20,27,28,29)
     if signature:
         i = bisect_right(spell.beats,t)
         prev = spell.beats[i-1] if i else 0
@@ -244,8 +247,12 @@ def draw(surface,key,x,y,t,facing,beast_hit=True,confirmed=True):
         u = (t-prev)/(end-prev)
         k = min(1,t/.22) * (1-u**2 if i==len(spell.beats) else 1)
         pulse = max(0,1-min(abs(t-beat) for beat in spell.beats)/.23)**2
-        _, dx, _ = pose(spell,t)
-        material[0].seal(layer,200+dx,172-24*sin(tau*.5*u),spell.variant+1,t,k,pulse)
+        seal_y = 172-24*sin(tau*.5*u)
+        if spell.variant == 27 and school in spell_fx.LEGENDS:
+            signature_fx.draw(layer,school,center,seal_y,t,k,pulse)
+        else:
+            dx = pose(spell,t)[1] if spell.variant < 27 else 0
+            material[0].seal(layer,center+dx,seal_y,material[1],t,k,pulse)
     if spell.variant == 7:
         marks = familiar_marks if school in ('FIRE','ICE','STORM','WATER') else spirit_marks
         marks.draw(layer,school,t,spell.beats[0],beast_hit)
@@ -259,7 +266,7 @@ def draw(surface,key,x,y,t,facing,beast_hit=True,confirmed=True):
         art.draw(*args, beast_hit=beast_hit)
     elif signature and not sprite_active:
         if confirmed and i and t-prev < .08:
-            pygame.draw.circle(layer,WHITE,(200+spell.offsets[i-1],192),4)
+            pygame.draw.circle(layer,WHITE,(center+spell.offsets[i-1],192),4)
     elif not sprite_active:
         art.draw(*args)
         if school == 'FIRE':
@@ -277,4 +284,4 @@ def draw(surface,key,x,y,t,facing,beast_hit=True,confirmed=True):
         layer = pygame.transform.flip(layer,True,False)
     fade = .12 if key == 'WIND_08' and beast_hit else .34
     layer.set_alpha(round(255*min(1,t/.055,(spell.duration-t)/fade)))
-    surface.blit(layer,(round(x)-200,round(y)-204))
+    surface.blit(layer,(round(x)-center,round(y)-204))

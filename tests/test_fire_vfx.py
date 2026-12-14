@@ -31,4 +31,7 @@ class FireTest(unittest.TestCase):
     def test_scope(self):
         self.assertEqual(len(fire_vfx.PROFILES), 34)
         for key in room_vfx.book.SPELLS:
-            self.assertEqual(key in fire_vfx.PROFILES, key.startswith('FIRE_'))
+            if room_vfx.book.SPELLS[key].variant < 27:
+                self.assertEqual(key in fire_vfx.PROFILES, key.startswith('FIRE_'))
+            else:
+                self.assertTrue(fire_vfx.active(key), key)

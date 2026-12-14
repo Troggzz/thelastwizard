@@ -27,7 +27,7 @@ def sweep(s,colors,points,width):
     for i, (x,y) in enumerate(points):
         a,b = points[max(0,i-1)],points[min(len(points)-1,i+1)]
         dx,dy = b[0]-a[0],b[1]-a[1]
-        f = width*sin(pi*i/(len(points)-1))**.78/max(.001,(dx*dx+dy*dy)**.5)
+        f = width*max(0.,sin(pi*i/(len(points)-1)))**.78/max(.001,(dx*dx+dy*dy)**.5)
         normals.append((-dy*f,dx*f))
     for color,lo,hi in zip(colors,(-1,-.55,.25,.60),(1,.96,.91,.83)):
         left = [(x+dx*lo,y+dy*lo) for (x,y),(dx,dy) in zip(points,normals)]
