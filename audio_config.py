@@ -1,8 +1,17 @@
 """Sound bank paths relative to assets/. Later folders override earlier ones."""
 from dataclasses import dataclass
+from campaign import GATE_LINES, GATE_TALKS, NPCS, SHOP_LINES
 
 BANK = 'audio'
 MIX = 'audio/mix'
+VOICES = 'audio/voices'
+# Only the merchant's middle line in each exchange is a recorded reply.
+GATE_VOICES = {
+    (area, npc, text): f'gate-{area+1:02}-{kind}'
+    for area, npc in enumerate(NPCS)
+    for kind, text in (('greeting', GATE_LINES[area]), ('reply', GATE_TALKS[area][1]),
+                       ('shop', SHOP_LINES[area]))
+}
 # Set a cue to an alternative file under assets/ without editing game logic.
 OVERRIDES = {}  # e.g. {'storm': 'audio/my-lightning.wav'}
 UI = {'move': 'ui-move', 'confirm': 'ui-confirm', 'back': 'ui-back', 'error': 'error'}

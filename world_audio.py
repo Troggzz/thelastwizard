@@ -4,7 +4,7 @@ from math import sqrt
 import pygame
 
 from day_cycle import night_strength
-from audio_config import BEDS, SCORE
+from audio_config import BEDS, SCORE, GATE_VOICES, VOICES
 
 
 class WorldAudio:
@@ -14,8 +14,49 @@ class WorldAudio:
         self.current_cue = None
         self.scene = None
         self.track = None
+        self._voice = None
+        self._voiced_line = None
+
+    def _stop_voice(self):
+        if self._voice is not None and pygame.mixer.get_init():
+            self._voice.stop()
+        self._voice = None
+
+    def _gate_voice(self, game):
+        campaign = game.campaign
+        line = campaign.current
+        # Match the merchant bubble's camera limits on the 480 px game canvas.
+        if (game.state != 'play' or game.character_intro > 0 or not campaign.merchant_ready
+                or not line or line['anchor'] != 'npc' or campaign.area != game.area_index
+                or not -25 <= int(campaign.npc_x - game.camera_x) <= 505):
+            self._stop_voice()
+            return
+        if line is self._voiced_line:
+            if self._voice is not None:
+                self._voice.set_volume(self.presentation.volume * .85)
+            return
+        self._stop_voice()
+        # Keep the object even if playback ends early, is muted, or is paused.
+        self._voiced_line = line
+        stem = GATE_VOICES.get((campaign.area, line['speaker'], line['text']))
+        if not stem or self.presentation.volume <= 0:
+            return
+        folder = game.asset_dir / VOICES
+        for suffix in ('.wav', '.ogg'):
+            path = folder / (stem + suffix)
+            if not path.is_file():
+                continue
+            try:
+                sound = pygame.mixer.Sound(str(path))
+            except (pygame.error, OSError):
+                continue  # An unusable optional take must never interrupt the campaign.
+            sound.set_volume(self.presentation.volume * .85)
+            sound.play(maxtime=max(1, int(campaign.remaining * 1000)))
+            self._voice = sound
+            break
 
     def stop(self):
+        self._stop_voice()
         if pygame.mixer.get_init():
             if self.track:
                 pygame.mixer.Channel(4).stop()
@@ -83,3 +124,4 @@ class WorldAudio:
             self.layers[1].set_volume(level*.8*sqrt(mix))
         elif scene in ('menu', 'lobby', 'victory'):
             self.music('home')
+        self._gate_voice(game)
