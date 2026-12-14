@@ -3,7 +3,10 @@
 ## Hành trình nguyên tố · feature/element-journey
 
 - Đã ghép 8 hệ, 64 chiêu, 4 chương, chọn hệ và thử chiêu, menu tay, NPC, cửa hàng và sổ thưởng. Đã qua bốn cổng bằng chuột, dữ liệu cử chỉ và bàn phím với bản lưu riêng. Đã sửa lỗi bấm cổng dừng thiếu một bước và tiếp tục giữa trận lại phải chọn hệ.
-- Đã chạy 57.600 lượt mỗi cấu hình và quét 4.634 bộ đồ theo ngân sách. Mức chênh giữa hệ cao nhất sau chỉnh là 5,5 điểm phần trăm. Đang chuẩn hóa các chỉ số nhân vật, kiểm tra giao diện và chạy lại các kiểm tra tích hợp.
+- Đã khớp bộ thử với 64 chiêu chiến dịch, sửa lướt trong lúc chờ xác nhận, hiển thị bùa và sách khi mua lại, thống nhất giá và giao dịch NPC. Đã xem ảnh chọn hệ, phòng tập và quầy hàng.
+- Chạy 130/130 kiểm tra thành công. Sau khi hợp nhất giao dịch, chạy lại 24/24 kiểm tra liên quan và cả hai chiến dịch bằng tools/play_pointer.py. Không thấy lỗi console. Bản lưu cá nhân giữ nguyên SHA-256.
+- Hai lượt chuột và tay đều qua bốn cổng, mua bốn bình, trở về menu ở cấp 8 với 322 xu. Thu lần lượt 152, 178, 232, 260 xu. Từ đòn trúng đầu đến khi hạ boss mất 9,4–14 giây. Cử chỉ dùng dữ liệu tổng hợp đã lưu, chưa thử camera thật.
+- Đã chạy 57.600 trận mỗi cấu hình trước và sau. Chênh hệ tối đa 5,5 điểm phần trăm theo chiến lược mua và 6 điểm theo từng bộ trong 4.634 trường hợp. Mức tăng cao nhất 19 điểm. Xem [báo cáo](CAN_BANG.md) để biết giả định, kết quả theo màn và nội dung cần chơi thử.
 
 ## Các đợt trước
 

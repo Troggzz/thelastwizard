@@ -6,6 +6,12 @@
 - Giữ nhịp tự chạy của phim. Mỗi thao tác chuyển đúng một trang, Esc phải giữ một giây. Thử chiêu và thử màn dùng bản sao tách khỏi tiền, trang bị và tiến độ chính.
 - Tiền gắn với mã quái trong màn. Quái hồi sinh vẫn cho kinh nghiệm. Mỗi màn có tối đa một quỹ thưởng lại giảm giá trị, không tái tạo khi tải bản lưu.
 
+- Nút thử mở bộ chiêu chiến dịch, kể cả ô chưa đủ cấp. Tab hoặc đổi phòng trở về danh mục gốc. Thử bằng P hoặc chuột. Xác nhận hai lần bằng tay ở thẻ nguyên tố luôn chốt hệ.
+- Mỗi quầy dùng chung danh mục và giá từ balance_config.py. Giữ cửa hàng trang phục ở menu chính. Bùa mới mua chỉ có hiệu lực ở màn kế, sách nâng các ô chiêu theo hệ đang chọn.
+- Kiểm tra tay bằng chuỗi tư thế và tọa độ cổ tay đã lưu trong tests/fixtures. Dữ liệu tổng hợp bắt đầu sau bước nhận dạng hình ảnh. Việc kiểm tra ánh sáng, góc máy và độ trễ nhận dạng cần webcam thật.
+
+## Các quyết định trước đó
+
 - Thư mục chứa main.py là gốc dự án. Ban đầu chưa có Git nên đã lưu mốc cục bộ trên main và tạo nhánh finish/playable-campaign. Bỏ qua môi trường Python, bộ nhớ đệm, bản lưu cá nhân và các ảnh kiểm tra cũ. Không đẩy lên mạng.
 - Giữ chiến dịch Pygame và bộ chiêu chính. Phòng tập dùng tám hệ trong room_book, giữ nguyên thời gian, sát thương và vùng trúng. Tệp ZIP và thiết kế nằm ở D:/download, chỉ đọc. Chọn các sheet chứa đủ tám khung, tránh nhân đôi dung lượng bằng các ảnh lẻ trùng khớp. Không chạy mã trong ZIP.
 - Không phụ thuộc mạng. Chạy game tự động với màn hình và âm thanh giả lập, tách đường dẫn lưu khỏi save.json. Chỉ kiểm tra webcam bằng dữ liệu mô phỏng.
@@ -14,6 +20,6 @@
 - Bước từng khung tương ứng 1/60 giây. Đồng hồ chiêu dừng trong lúc khựng đòn. So sánh chạy chung một đồng hồ cho tám hình, chỉ hệ đang chọn điều khiển sát thương và tiếng. Nhịp sát thương ghi theo lịch chiêu, riêng cầu lửa và đồng minh lấy thời điểm va chạm thực.
 - Nhạc và tiếng giao diện tạo tại máy, các chiêu tận dụng kho âm thanh hiện có. Âm lượng mặc định 80%, dùng chung trong phiên và không ghi vào bản lưu chiến dịch. Xem audio_config.py và credits.txt.
 - Cửa sổ giữ tỉ lệ 16:9, tự vừa màn hình đến tối đa 1920 × 1080 để không mất hàng phím dưới cùng. Giữ nguyên độ phân giải nội bộ 480 × 270 và F11.
-- Mỗi cổng trong ba màn đầu dẫn sang bốn cảnh nối truyện 2,5 giây; Enter đi tiếp, Space hoặc chuột bỏ qua. Thời gian thế giới và hồi chiêu đứng yên trong đoạn này. Bản lưu đầu màn giữ vị trí cảnh để Continue không bỏ mất lời kể.
+- Mỗi cổng trong ba màn đầu dẫn sang bốn cảnh nối truyện 2,5 giây; Phím hoặc chuột đi tiếp một cảnh. Giữ Esc một giây để bỏ qua. Thời gian thế giới và hồi chiêu đứng yên trong đoạn này. Bản lưu đầu màn giữ vị trí cảnh để Continue không bỏ mất lời kể.
 - Giữ hình minh họa như một bảng truyện có lời nghĩ riêng; các manh mối nhẹ nhàng và cao trào xuất hiện trên đường, tránh phủ câu chuyện lên diễn biến chiến đấu.
 - Tại điểm trúng, giữ tia nổ theo màu/chất liệu của hệ trong 0,105 giây với 10 cánh gọn; chỉ hai cánh trắng nhỏ. Không sửa thời điểm va chạm, hitbox, sát thương hoặc ảnh VFX chính.

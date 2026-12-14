@@ -3,7 +3,7 @@
 [Tài liệu âm thanh các chiêu chung: mô tả, mốc thời gian và thời lượng](AM_THAN_CHIEU_THUC.md).
 [Sổ tay VFX phòng Chung, pha hoạt ảnh, thời điểm trúng và từ khóa tiếng Anh](DANH_SACH_VFX_CHIEU.md).
 
-### Tên tiếng Anh và từ khóa tìm âm thanh, VFX
+### Tên tiếng Anh và từ khóa tìm âm thanh, VFX trong phòng Chung
 
 Đây là tên mô tả để tìm tư liệu, không phải tên gói âm thanh đã tải:
 
@@ -34,13 +34,20 @@ Nếu cần tự cài môi trường mới, làm theo các bước sau.
    ```
    Hoặc bấm đúp `CHAY_GAME_CU_CHI.bat` để tự cài thư viện và bật sẵn webcam.
 
+## Hành trình nguyên tố
+
+Chọn **Bắt đầu → Chơi mới**. Sau truyện mở màn và mỗi đoạn nối chương, dùng **← / →** hoặc nhấp thẻ để xem tám hệ. **P** mở phòng tập với đúng các chiêu trên thẻ, kể cả chiêu khóa. **Tab** chuyển sang thư viện. **Esc** trở lại màn chọn, **Enter** chốt hệ. Cấp, xu và đồ đã mua theo nhân vật.
+
+Khi xem truyện, bấm một phím bất kỳ ngoài Esc, nhấp chuột hoặc giơ ngón trỏ để sang một trang. Giữ **Esc một giây** để bỏ qua. Nếu không thao tác, truyện tự chạy.
+
+Bắt đầu với 0 xu. Diệt quái, hạ trùm và hoàn tất màn để nhận xu. Gặp thương nhân trước cổng, bấm **F** hoặc nhấp vào NPC. Chọn nhóm hàng hoặc dùng **← / →**, rồi **Enter** để mua hoặc trang bị. **Esc** rời quầy. Có 24 món, tối đa tám bình mỗi loại và một bùa tạm cho màn kế. Trang bị cùng loại thay thế nhau. Xem [kết quả cân bằng](CAN_BANG.md).
+
 ## Điều khiển
 - A / D hoặc phím mũi tên: di chuyển
 - Space / Up: nhảy
 - Nhấn Shift theo hướng di chuyển hoặc kéo hết cần trái/phải để lướt 110 px trong 0,24 giây. Lướt không tốn mana, hồi sau 0,85 giây và bảo vệ bạn trong 0,30 giây.
 - J: đánh thường bằng trượng (không tốn mana)
-- Q / E / R: phép thuật
-- Q: lôi sét bắn trúng mục tiêu, lan sang tối đa ba quái gần đó và gây sát thương lan
+- Q / E / R / T / Y / C / B / N dùng tám chiêu theo hệ đã chọn. X gọi hồn.
 - 1 trong chiến dịch dùng bình HP
 - 2 trong chiến dịch dùng bình MP
 - U: nâng cấp
@@ -57,16 +64,14 @@ Dùng **tay ở nửa trái ảnh webcam** để di chuyển/tương tác, **tay
 
 - Tay điều khiển: xòe tay để đặt tâm cần; dịch cổ tay trái/phải để đi, về tâm để đứng, nâng lên để nhảy (hạ về tâm trước lần nhảy tiếp). Mất tay thì dừng; đưa tay lại để đặt tâm mới.
 - Đến gần NPC trước cổng sau boss: giữ **1 ngón trỏ khoảng 0,7 giây** để mở shop (hoặc F).
-- Shop mở: **xòe tay để nhả cử chỉ**, rồi giữ 1/2/3/4 ngón để mua ô tương ứng. Bốn ngón là trỏ–giữa–áp út–út, khép ngón cái; xòe cả năm là thả chọn. Mỗi lần giữ chỉ mua một lần.
-- Giơ ngón cái hoặc trỏ+út để đóng shop; có thể dùng Esc/F. Phím 1–4 hoặc bấm chuột vào ô cũng mua được.
-- Shop bán bình máu 25 vàng, bình mana 30 vàng, giáp +2 phòng thủ 110 vàng, bùa +1 sức mạnh 150 vàng. Giáp/bùa mua một lần toàn hành trình, lưu cùng tiến trình.
+- Trong menu, màn chọn hệ và quầy, nắm tay để nghỉ. Lướt ngang một lần để chuyển một mục rồi đưa tay về giữa. Giơ trỏ để chọn, hạ ngón rồi giơ lại trong ba giây để xác nhận. Lướt đi để hủy lựa chọn. Xòe bàn tay liên tục một giây để quay lại. Vòng tròn báo thời gian giữ.
 - M: bật/tắt tiếng. Âm Kenney CC0 và giấy phép nằm trong `assets/audio/`.
 
 ### Chiến dịch và hình ảnh
 
-Khi chọn **Chơi mới**, bạn sẽ thấy [ba ký ức và phần giới thiệu Elandor](review/campaign-opening.png). Mỗi cảnh dài **2,5 giây**, tổng cộng 10 giây. Nhấn **Enter**, **Space** hoặc nhấp chuột để bỏ qua. Trong [bốn màn](COT_TRUYEN.md), suy nghĩ và lời thoại hiện trên đầu nhân vật lúc vào vùng, giữa đường, khi gặp trùm và sau trận. Thương nhân chờ trước cổng, có thể đi tiếp mà không mua đồ.
+Khi chọn **Chơi mới**, bạn sẽ thấy [ba ký ức và phần giới thiệu Elandor](review/campaign-opening.png). Mỗi cảnh dài **2,5 giây**, tổng cộng 10 giây. Giữ **Esc** một giây để bỏ qua. Trong [bốn màn](COT_TRUYEN.md), suy nghĩ và lời thoại hiện trên đầu nhân vật lúc vào vùng, giữa đường, khi gặp trùm và sau trận. Thương nhân chờ trước cổng, có thể đi tiếp mà không mua đồ.
 
-Một [vòng ngày đêm](review/environment-depth.png) dài **180 giây chơi**, bắt đầu lúc 06:00. Từ 18:00, quái thường mạnh dần theo độ tối. Từ 20:24 đến 03:36, sát thương tăng 25% và tốc độ đuổi tăng 15%. Sau đó mức tăng giảm dần về 0 lúc 06:00. Cạnh đồng hồ có năm vạch báo mức tăng. Đồng hồ dừng trong phần mở đầu, khi mở quầy hoặc tạm dừng và được lưu cùng tiến trình. Phòng tập giữ ánh trăng cố định. Sau cổng thứ tư, [ba cảnh kết](review/campaign-finale.png) kéo dài 2,5 giây mỗi cảnh, tổng cộng 7,5 giây. Dùng **Enter / Esc** để bỏ qua và **R** ở màn hình chiến thắng để xem lại.
+Một [vòng ngày đêm](review/environment-depth.png) dài **180 giây chơi**, bắt đầu lúc 06:00. Từ 18:00, quái thường mạnh dần theo độ tối. Từ 20:24 đến 03:36, sát thương tăng 25% và tốc độ đuổi tăng 15%. Sau đó mức tăng giảm dần về 0 lúc 06:00. Cạnh đồng hồ có năm vạch báo mức tăng. Đồng hồ dừng trong phần mở đầu, khi mở quầy hoặc tạm dừng và được lưu cùng tiến trình. Phòng tập giữ ánh trăng cố định. Sau cổng thứ tư, [ba cảnh kết](review/campaign-finale.png) kéo dài 2,5 giây mỗi cảnh, tổng cộng 7,5 giây. Giữ **Esc** một giây để bỏ qua và **R** ở màn hình chiến thắng để xem lại.
 
 Mỗi màn có 36 quái với [ba tạo hình khác nhau](review/area-enemy-lineup.png). Xem [chuyển động của quái cả bốn màn](review/monsters-four.gif).
 
@@ -126,16 +131,16 @@ python -m pip install -r requirements.txt
 - **Pháo Đài Ma Vương:** thành trì đen, tháp nhọn, dung nham và tàn lửa.
 - Có sảnh chuẩn bị trước khi vào game: xem pháp sư, cấp độ, tinh thạch, khu vực/boss hiện tại; chọn bắt đầu mới hoặc tiếp tục tiến trình đã lưu bằng bàn phím hay chuột.
 - Màn hình chính có nút bắt đầu để chọn game mới/tiếp tục và cửa hàng dùng vàng mua, trang bị skin; skin và số vàng được lưu riêng mà không tự bật lựa chọn tiếp tục nếu chưa có tiến trình game.
-- Hoạt ảnh phép được phân biệt rõ: Q là tia sét xanh ngoằn ngoèo và các tia lan; E có đạn lửa và vụ nổ khi trúng mục tiêu; R tạo hố xoáy tím đậm với các quỹ đạo năng lượng. Các chiêu mới có giai đoạn chuẩn bị, ra đòn và tan biến; sát thương xảy ra ở thời điểm va chạm, với vùng tác dụng theo vị trí đã chọn khi tung chiêu.
+- Trong phòng Chung, hoạt ảnh phép được phân biệt rõ: Q là tia sét xanh ngoằn ngoèo và các tia lan; E có đạn lửa và vụ nổ khi trúng mục tiêu; R tạo hố xoáy tím đậm với các quỹ đạo năng lượng. Các chiêu mới có giai đoạn chuẩn bị, ra đòn và tan biến; sát thương xảy ra ở thời điểm va chạm, với vùng tác dụng theo vị trí đã chọn khi tung chiêu.
 - Cốt truyện diễn ra tại Aetheria: Elandor, học trò cuối cùng của Hội Pháp Sư Cổ Đại, thu thập bốn mảnh phong ấn để khôi phục Trái Tim Nguyên Sơ và ngăn Ma Vương Varkhan. Mỗi màn có thêm manh mối trên đường, cao trào riêng khi chạm trán trùm, lời sau trận và hội thoại ở cổng.
-- Khi qua ba cổng đầu, xem bốn cảnh truyện nối màn; mỗi cảnh 2,5 giây. Enter chuyển từng cảnh. Space hoặc nhấp chuột bỏ qua. Chọn **T → 2/3/4 → Enter** từ menu để thử nhanh màn II–IV cùng phần truyện đến màn đó. Cảnh đang xem được lưu cùng checkpoint.
+- Khi qua ba cổng đầu, xem bốn cảnh truyện nối màn; mỗi cảnh 2,5 giây. Enter, Space và chuột chuyển từng cảnh. Chọn **T → 2/3/4 → Enter** từ menu để thử nhanh màn II–IV cùng phần truyện đến màn đó. Cảnh đang xem được lưu cùng checkpoint.
 - Ba mạch truyện nối tiếp nhau: tiếng gõ dưới rễ dẫn vào hầm, khăn đỏ và ngọn đèn dẫn qua đèo, chìa khóa lớp học hé lộ Varkhan là học trò của người thầy. Lựa chọn của Varkhan làm màn cuối xung đột với lời thề bảo vệ ngôi làng.
-- Mỗi map có một nhiệm vụ hạ quái: lần lượt 8, 10, 12 và 14 quái. Hoàn thành nhận vàng, kinh nghiệm, 3 bình máu và 3 bình mana; thông báo hiển thị số bình nhận được. Tiến độ đã nhận thưởng được lưu. Quái thường vẫn có 65% cơ hội rơi bình máu hoặc mana.
-- Map dài hơn (2.800 đơn vị) với 36 quái; quái có thêm 40% máu, di chuyển và truy đuổi nhanh hơn, đồng thời ra đòn nhanh hơn (hồi đòn 0,82 giây; quái băng và quỷ 1 giây). Đánh thường gây 10 + 2 sát thương mỗi điểm sức mạnh (đánh boss: 8 + 2), hồi đòn trong 0,30 giây. Quái được tăng sát thương cơ bản thêm 4, riêng quái map 2 giảm 3 sát thương mỗi đòn; phép lửa E vẫn gây thêm 50% sát thương lên boss băng.
-- Khi qua map mới, nhân vật được hồi đầy máu và mana. Vào map 2–3 nhận thêm 1 sức mạnh; vào map 4 nhận thêm 6 sức mạnh và 30 máu tối đa để cân bằng độ khó cuối game. Quái thường có 65% cơ hội rơi bình máu hoặc mana; bình được tự động dùng khi HP dưới 45% hoặc MP dưới 20%, nếu chưa cần hồi thì cất vào túi đồ (phím 1/2 để dùng sau).
+- Mỗi map có một nhiệm vụ hạ quái: lần lượt 8, 10, 12 và 14 quái. Hoàn thành nhận kinh nghiệm, một bình máu và một bình mana. Thông báo hiển thị số bình nhận được. Tiến độ đã nhận thưởng được lưu. Quái thường vẫn có 12% cơ hội rơi bình máu hoặc mana.
+- Mỗi màn dài 2.800 đơn vị với 36 quái. Các chỉ số chiến dịch nằm trong [balance_config.py](balance_config.py).
+- Khi qua map mới, nhân vật được hồi đầy máu và mana. Vào map 2–3 nhận thêm 1 sức mạnh; vào map 4 nhận thêm 6 sức mạnh và 30 máu tối đa để cân bằng độ khó cuối game. Quái thường có 12% cơ hội rơi bình máu hoặc mana; bình được tự động dùng khi HP dưới 45% hoặc MP dưới 20%, nếu chưa cần hồi thì cất vào túi đồ (phím 1/2 để dùng sau).
 - Tên khu vực trên minimap đã đồng bộ với tên chương.
 - Bản đồ được vẽ trực tiếp bằng Pygame, không cần bốn file background riêng.
-- Đòn đánh thường J có vùng đánh theo hướng nhân vật, tầm đánh gần, hiệu ứng cung phép màu tím, sát thương 10 + 2 mỗi điểm sức mạnh, hồi chiêu 0,30 giây và không tiêu hao mana.
+- Đòn J đánh gần theo hướng nhân vật và không tiêu hao mana.
 - Quái trúng đòn bị đẩy lùi nhẹ.
 - Nếu thiếu ảnh nhân vật/quái trong thư mục `assets`, game dùng sprite pixel-art dự phòng để vẫn có thể khởi động.
 
@@ -148,7 +153,7 @@ Chọn **Chơi mới** để xem lại đêm Hội Pháp Sư sụp đổ. Chọn
 Thương nhân dùng hình riêng có mũ tròn, râu, tạp dề, ba lô và đèn. Phép dùng hoạt ảnh PixelFX nhiều khung; giấy phép MIT ở assets/magic. Âm phép mới được tạo cục bộ, mỗi hệ có tiếng riêng.
 
 Hai tay theo hai nửa khung hình webcam đã lật gương:
-- Trái: xòe tay và dịch cổ tay để di chuyển, nâng để nhảy; giữ 1 ngón gần NPC để mở shop, xòe tay rồi giữ 1–4 ngón mua từng ô, ngón cái đóng.
+- Tay trái điều khiển di chuyển và nhảy. Gần NPC, giữ ngón trỏ để vào quầy rồi dùng cử chỉ menu như trên.
 - Phải: tư thế 1–4 ngón dùng phép cũ. Muốn vẽ: trỏ tay phải và xòe tay trái 0,2 giây; vẽ bằng đầu ngón trỏ phải, nắm tay trái để xác nhận. Khi vẽ, cần di chuyển tạm dừng. Mất theo dõi tay quá 0,2 giây sẽ hủy nét.
 - Ký hiệu: O lửa, Z sét, V hút địch, W ngàn kiếm, ^ thiên thạch. Dùng tay điều khiển kéo hết cần để lướt. Không dừng bút để xác nhận.
 - Phím mới: T Hắc Động Tụ Địch (hút địch rồi nổ co), Y Vạn Kiếm Quy Tông (triệu hồi kiếm và đâm liên tiếp), C Thiên Thạch (báo vùng rơi rồi va chạm). Lướt được kích hoạt khi kéo hết cần theo hướng, không còn là dịch chuyển bằng V.
