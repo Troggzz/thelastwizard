@@ -193,16 +193,20 @@ def contact(s, x, age, radius, color, tier, final, school, variant=None):
                     pts = [(px+side*13*bend*sin(a+u*.19),200-h*u*.12) for u in range(10)]
                     pygame.draw.lines(s,ink,False,pts,3 if school=='WATER' else 1)
                     pygame.draw.circle(s,ink,pts[-1],max(1,round(fade*3)))
-    if age < .125:
-        pulse = 1-age/.125
-        for i in range(14):
-            a = i*tau/14+.09
-            length = (29+(i*37)%47)*weight*pulse
+    if age < .105:
+        # Keep the hit-confirm flash short so it reads as a contact point,
+        # not a white fog over the creature's silhouette.
+        pulse = 1-age/.105
+        flash = tuple(min(255, c+75) for c in color)
+        for i in range(10):
+            a = i*tau/10+.09
+            length = (21+(i*29)%35)*weight*pulse
             dx,dy = cos(a),sin(a)
             tip = (x+length*dx,191+length*dy*(.2 if dy>0 else 1.))
-            pygame.draw.polygon(s,WHITE if i%3==0 else color,
-                                [(x+dy*6,191-dx*6),tip,(x-dy*6,191+dx*6)])
-        pygame.draw.circle(s,WHITE,(x,191),round(13*weight*pulse))
+            ink = WHITE if i in (0,5) else flash if i%2 else color
+            pygame.draw.polygon(s,ink,
+                                [(x+dy*5,191-dx*5),tip,(x-dy*5,191+dx*5)])
+        pygame.draw.circle(s,flash,(x,191),round(9*weight*pulse))
     for i in range(12+4*tier):
         u = age/.46
         dx = ((i*53)%133-66)*weight
