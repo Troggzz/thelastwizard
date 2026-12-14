@@ -101,6 +101,16 @@ class SlotGestures(unittest.TestCase):
         self.assertCountEqual(inputs, [('hold.'+k,v.action) for k,v in BINDINGS.items() if v.action in journey.ACTIONS]
                               + [('draw.'+k,v) for k,v in STROKES.items()])
         self.assertEqual(data['fixed_motions'], {k:v.key for k,v in ACTIONS.items()})
+        self.assertFalse(data['runtime_loads_manifest'])
+        self.assertFalse(data['webcam_verified'])
+        self.assertTrue(data['generated_data_only'])
+        self.assertEqual(data['assignment_policy']['unassigned_slots'], ['B', 'N', 'Z'])
+        self.assertTrue(data['assignment_policy']['wait_for_user_recorded_samples_before_new_slot_mapping'])
+        motion_routes = {}
+        for name, spec in ACTIONS.items():
+            motion_routes.setdefault(spec.key, []).append('motion.' + name)
+        self.assertEqual({slot['key']: slot['inputs'] + motion_routes.get(slot['action'], [])
+                          for slot in slots}, data['slot_routes'])
         self.assertEqual(data['hold_seconds'], {k:v.hold for k,v in BINDINGS.items()})
         self.assertEqual(data['repeat_seconds'], {k:v.repeat for k,v in BINDINGS.items()})
         self.assertEqual(data['menu'], {k:getattr(MenuHand,k) for k in data['menu']})

@@ -1,9 +1,15 @@
 {
   "schema_version": 1,
-  "title": "Pháp Sư Cuối Cùng - bảng gán cử chỉ chiến đấu",
-  "source": "Runtime bindings audited against generated 21-point hand samples",
+  "title": "Pháp Sư Cuối Cùng - manifest đường vào cử chỉ hiện có",
+  "source": "Bindings from hand_actions.py cross-checked with synthetic 21-point hand and wrist samples",
+  "runtime_loads_manifest": false,
   "webcam_verified": false,
   "generated_data_only": true,
+  "assignment_policy": {
+    "binding_sources": ["hand_actions.BINDINGS", "hand_actions.STROKES", "hand_actions.ACTIONS"],
+    "unassigned_slots": ["B", "N", "Z"],
+    "wait_for_user_recorded_samples_before_new_slot_mapping": true
+  },
   "slots": [
     {"key": "Q", "action": "Q", "school_slot": 1, "inputs": ["hold.one", "draw.Z"]},
     {"key": "E", "action": "E", "school_slot": 2, "inputs": ["hold.three", "draw.O"]},
@@ -19,6 +25,18 @@
   "auxiliary": {
     "hold.rock": "potion_mp",
     "draw.release": "lower right hand before the next stroke"
+  },
+  "slot_routes": {
+    "Q": ["hold.one", "draw.Z"],
+    "E": ["hold.three", "draw.O", "motion.burst"],
+    "R": ["hold.four"],
+    "X": ["hold.two"],
+    "Y": ["draw.DOUBLE_V", "motion.slash"],
+    "T": ["draw.V", "motion.absorb"],
+    "C": ["draw.CARET"],
+    "B": [],
+    "N": [],
+    "Z": []
   },
   "fixed_motions": {
     "absorb": "GRAVITY",
@@ -54,6 +72,22 @@
     "SWIPE": 0.145,
     "RETURN": 0.055
   },
+  "menu_actions": {
+    "story_next": "one pose for POINT in story context; one event per raised-index hold",
+    "menu_select": "one pose for POINT; starts a CONFIRM deadline",
+    "menu_confirm": "fist for RELEASE, then one pose for POINT before the pending deadline",
+    "menu_back": "open pose for BACK outside story context",
+    "menu_left_right": "at least 3 samples within 0.44 seconds; duration at least 0.07 seconds; horizontal displacement at least SWIPE and greater than twice vertical displacement; one menu step; return to departure point before another swipe",
+    "swipe_cancels_pending_confirmation": true
+  },
+  "conflict_resolution": {
+    "menu_context": "MenuHand owns input; combat hold and motion actions are suppressed",
+    "left_hand": "fist steers and one interacts; either blocks right-hand spell holds and motions",
+    "drawing": "active stroke owns the frame and resets holds/motions; explicit confirmation is required",
+    "motion_rearm": "a fixed motion locks until the right hand is absent for 0.20 seconds",
+    "slot_aliases": "multiple recognized routes for a slot are alternatives to the same action"
+  },
+  "market_runtime_route": "main.py uses MenuHand select/confirm and swipe handling for the market. HandNavigation.SHOP_ACTIONS is tested directly but is not activated as the live shop context.",
   "capture_requirements": {
     "hand_landmarker_detection": 0.60,
     "hand_landmarker_presence": 0.50,
