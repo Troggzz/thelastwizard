@@ -2,6 +2,7 @@
 from math import cos, sin, pi, tau
 import pygame as pg
 from fx_brush import flecks
+from room_book import SPELLS
 
 SCHOOL = 'EARTH'
 EXTRAS = 'QUAKE GROUNDBREAK STONE_TITAN GLACIER_BREAK'.split()
@@ -289,14 +290,58 @@ def faultline(s,x,t,k,p):
             stone(s,px,py,(4+j%3)*fade,(6+j%4)*fade,side*(u*3+t*5))
 
 
+def mountain_teeth(s,x,t):
+    # Keep each fault rooted at its own hit point while the next one rises.
+    spell = SPELLS['EARTH_03']
+    for i,(beat,offset) in enumerate(zip(spell.beats,spell.offsets)):
+        age = t-beat
+        if not -.23 < age < .52:
+            continue
+        b = x+offset
+        height = (78,107,90)[i]
+        lean = (-24,-6,27)[i]
+        rise = min(1,1+age/.23)**2
+        fall = max(0,(age-.18)/.34)**2
+        h = height*(rise-fall)
+        if h<2:
+            continue
+
+        def pt(u,v):
+            return b+u+lean*v*(rise-fall),201-v*h
+
+        # Broken ledges wrap around a darker side face. The three peaks
+        # vary in height, slope and the positions of their fault seams.
+        split = (.46,.58,.39)[i]
+        rim = [pt(*uv) for uv in ((-25,0),(-20,.32),(-13,.39),(-17,split+.05),
+               (-9,.76),(-7,.94),(2,1),(13,.71),(10,split),(18,split-.06),
+               (15,.27),(26,.14),(24,0))]
+        spine = [rim[6],pt(-1,.81),pt(5,split+.07),pt(1,split),pt(8,.36),pt(2,.22),pt(11,0)]
+        pg.draw.polygon(s,SHALE,rim)
+        pg.draw.polygon(s,CLAY,rim[:6]+spine)
+        pg.draw.polygon(s,OCHRE,rim[3:6]+spine[:3])
+        pg.draw.polygon(s,COLOR,[rim[4],rim[5],rim[6],spine[1]])
+        pg.draw.lines(s,INK,True,rim,2)
+        pg.draw.lines(s,GLINT,False,rim[3:7],2)
+        pg.draw.lines(s,INK,False,spine,2)
+        for path in ([rim[3],pt(-6,split-.06),spine[3],rim[9]],
+                     [rim[1],pt(-8,.24),pt(-2,.28),spine[5],rim[10]]):
+            pg.draw.lines(s,INK,False,path,4)
+            pg.draw.lines(s,GLINT if abs(age)<.09 else COLOR,False,path,2)
+        if age>-.06:
+            for j in range(6):
+                u = (age+.06)/(.31+.03*j)
+                if u<1:
+                    a = b+(-1)**j*(11+u*(41+5*j))
+                    y = 196-4*u*(1-u)*(49+(j*29+i*7)%53)
+                    stone(s,a,y,(5+j%3)*(1-u),6*(1-u),j+9*u)
+
+
 def seal(s,x,y,n,t,k,p):
     if n==1:
         for j in range(6):
             soil(s,x-11*j,195-11*abs(sin(t*9+j)),(10-j)*k)
     elif n==3:
-        for j in range(-1,2):
-            h=(14+13*p+9*sin(j+8*t))*k
-            stone(s,x+j*14,199-h*.76,10*k,h,j*.32)
+        mountain_teeth(s,x,t)
     elif n==6:
         for j in range(-3,4):
             r=(11+5*(j%2))*k

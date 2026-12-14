@@ -2,6 +2,7 @@
 from math import cos, sin, pi, tau
 import pygame as pg
 from fx_brush import polar, sweep
+from room_book import SPELLS
 
 SCHOOL = 'DARK'
 EXTRAS = 'R GRAVITY CHAINS ECLIPSE SHADOWRIFT UMBRAL_GRASP ECLIPSE_DIVE VOID_TORRENT'.split()
@@ -209,6 +210,56 @@ def mill(s,x,t,k,p):
         pg.draw.circle(s,BLOOD,(x,192),round(10*p))
 
 
+def serpent(s,x,t,k,p):
+    # The neck rears back before the bite, then dives back into the floor.
+    age = t - SPELLS['DARK_01'].beats[0]
+    gape = .15 + .85*max(0, 1-abs(age+.044)/.19)
+    lift = k*(1-max(0,age-.12)*1.7)
+    hx = x-(20-20*p)*k
+    hy = 197-(85+8*sin(16*t)-22*p)*lift
+    pitch = .12+.64*p
+    dx,dy = k*cos(pitch),k*sin(pitch)
+    hinge_x,hinge_y = hx-15*dx,hy-15*dy
+    neck = []
+    for j in range(25):
+        q = j/24
+        sway = (18*sin(q*tau+.65)+6*sin(15*t+5*q))*sin(pi*q)
+        neck.append((hinge_x+(sway-50*q**4)*k, hinge_y+(197-hinge_y)*q))
+    brush(s,neck,14*k)
+    for j in range(3,21,2):
+        a,b = neck[j]
+        r = 8*k*sin(pi*j/24)
+        pg.draw.polygon(s,BONE if (j+int(t*27))%7<2 else COLOR,
+                        [(a-r,b-3),(a,b),(a+r,b-3),(a,b+3)])
+
+    def pt(a,b):
+        return hx+a*dx-b*dy,hy+a*dy+b*dx
+
+    def shape(ink,points,edge=None):
+        rim = [pt(a,b) for a,b in points]
+        pg.draw.polygon(s,ink,rim)
+        if edge:
+            pg.draw.lines(s,edge,True,rim,2)
+
+    # Hinged jaw, hooked fangs, split tongue and a narrow slit pupil.
+    jaw = 7+16*gape
+    shape(INK,[(-18,-2),(4,5),(18,jaw-5),(21,jaw),(-4,jaw-4),(-19,8)],COLOR)
+    shape(BLOOD,[(-11,1),(12,jaw-4),(-4,jaw-8)])
+    if gape>.35:
+        pg.draw.lines(s,BLOOD,False,[pt(5,9),pt(25,10),pt(31,8),pt(37,11)],2)
+        pg.draw.line(s,BLOOD,pt(31,8),pt(37,5))
+    shape(INK,[(-23,6),(-27,-13),(-15,-18),(3,-16),(12,-10),(24,-8),
+               (26,0),(21,5),(5,3),(-7,1),(-15,8)],COLOR)
+    shape(SHADE,[(-24,-12),(-15,-16),(4,-14),(12,-8),(22,-6),(23,-2),(-9,-6)])
+    shape(BONE,[(-21,-13),(-12,-17),(2,-15),(-13,-13)])
+    shape(BLOOD,[(-14,-11),(4,-7),(1,0),(-8,-2)])
+    shape((255,243,161),[(-10,-9),(2,-6),(-1,-2),(-6,-3)])
+    pg.draw.line(s,INK,pt(-3,-7),pt(-4,-2),2)
+    pg.draw.line(s,BONE,pt(17,-4),pt(20,-5),2)
+    for a in (10,21):
+        shape((255,245,251),[(a-4,3),(a+2,3),(a,8+4*gape),(a-6,6+12*gape)])
+
+
 def seal(s,x,y,n,t,k,p):
     if k<.01:
         return
@@ -241,8 +292,7 @@ def seal(s,x,y,n,t,k,p):
         pg.draw.ellipse(s,INK,(x-34*k,190-57*k,68*k,63*k))
         eye(s,x,190-27*k,23*k,p)
     elif n==1:
-        brush(s,[(x-j*4,184+9*sin(t*19+j*.37)) for j in range(18)],9*k)
-        eye(s,x,181,11*k,1)
+        serpent(s,x,t,k,p)
     elif n==3:
         for j in range(3):
             a=x+(j-1)*37*k
