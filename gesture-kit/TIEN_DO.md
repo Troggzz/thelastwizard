@@ -11,3 +11,7 @@
 ## 3 · 9 tương tác vật thể
 
 Đã kiểm thử giả lập. Chờ thử webcam thật.
+
+## 4 · 12 cử chỉ hai tay
+
+Đã kiểm thử giả lập. Chờ thử webcam thật.
