@@ -123,10 +123,29 @@ def _details(market, item, player):
     if group == 'charm':
         label = 'Dùng trong màn kế tiếp' if not market.pending else 'Đã chọn   ' + BY_ID[market.pending]['name']
     if group == 'book':
-        slots = ' / '.join(str(i + 1) for i in item['slots'])
-        label += f"    ·    Chiêu {slots}  +{item['bonus']:.0%}"
-    differences = market.compare(item)
+        def bonus(book, sign):
+            slots = '/'.join(str(i + 1) for i in book['slots'])
+            return f"{slots} {sign}{book['bonus']:.0%}"
+        label += '   ·   Chiêu '
+        if old and old != item:
+            label += bonus(old, '-') + '   →   '
+        label += bonus(item, '+')
+    # The current charm always expires at the gate, even if renewed.
+    differences = item['stats'] if group == 'charm' else market.compare(item)
     return label, '     '.join(f'{LABELS[k]} {v:+}' for k, v in differences.items()) or 'Chỉ số giữ nguyên'
+
+
+def _action(market, item, player, area):
+    if player.level < item['level']:
+        return f"Khoá  ·  Cấp {item['level']}"
+    if item['group'] == 'charm':
+        if area == len(cfg.BOSS_HP) - 1:
+            return 'Hết hành trình'
+        if market.pending:
+            return 'Đã chọn bùa'
+    elif market.equipped.get(item['group']) == item['id']:
+        return 'Đang dùng'
+    return 'Trang bị' if item['id'] in market.owned else f"Mua  ·  {item['price']} xu"
 
 
 def draw(surface, g):
@@ -172,7 +191,7 @@ def draw(surface, g):
         x = card.centerx
         key = item['id']
         locked = player.level < item['level']
-        equipped = market.equipped.get(item['group']) == key
+        equipped = item['group'] != 'charm' and market.equipped.get(item['group']) == key
         owned = key in market.owned
         _box(surface, card, PANEL if offset else (42, 47, 67), EDGE if offset else GOLD)
         size = 24 if offset else 34
@@ -182,6 +201,8 @@ def draw(surface, g):
         surface.blit(icon, (x - size // 2, card.y + 5))
         text(item['name'], x, card.bottom - 33, MUTED if locked else WHITE, m.FONT_TINY if offset else m.FONT_SMALL)
         state = 'Đang dùng' if equipped else ('Đã có' if owned else f"{item['price']} xu")
+        if market.pending == key:
+            state = 'Đã chọn'
         text(state, x, card.bottom - 20, MINT if owned else GOLD)
         text(('Khoá  ·  ' if locked else '') + f"Cấp {item['level']}", x, card.bottom - 8, PINK if locked else MUTED, m.FONT_TINY)
     for rect, direction in ((LEFT, -1), (RIGHT, 1)):
@@ -192,11 +213,7 @@ def draw(surface, g):
     text(label, 20, 184, MUTED, m.FONT_SMALL, False)
     text(delta, 20, 201, WHITE, m.FONT, False)
     blocked = market.blocked(selected, player, g.coins, area)
-    action = 'Trang bị' if selected['id'] in market.owned else f"Mua  ·  {selected['price']} xu"
-    if market.equipped.get(selected['group']) == selected['id']:
-        action = 'Đang dùng'
-    elif player.level < selected['level']:
-        action = 'Khoá  ·  Cấp ' + str(selected['level'])
+    action = _action(market, selected, player, area)
     _box(surface, BUY, (41, 44, 61) if blocked else (29, 78, 72), EDGE if blocked else MINT)
     text(action, *BUY.center, MUTED if blocked else MINT, m.FONT)
     text('←  →   Chọn món      ·      Enter   Mua / trang bị      ·      Esc   Rời quầy', 240, 237, MUTED)

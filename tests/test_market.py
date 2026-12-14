@@ -83,6 +83,28 @@ class MarketTests(unittest.TestCase):
         self.assertEqual(self.player.power, 1)
         self.assertFalse(self.buy('ward', 3, area=3)[1])
 
+    def test_renewing_expiring_charm_shows_price_and_full_next_area_effect(self):
+        import market_view as view
+        self.assertTrue(self.buy('ward', 0)[1])
+        self.market.begin(1, self.player)
+        item = BY_ID['ward']
+        label, delta = view._details(self.market, item, self.player)
+        self.assertIn('Giáp +1', delta)
+        self.assertIn('Tốc độ -3', delta)
+        self.assertIn(str(item['price']), view._action(self.market, item, self.player, 1))
+        self.assertTrue(self.buy('ward', 1, area=1)[1])
+        self.assertIn('Đã chọn', view._action(self.market, item, self.player, 1))
+        self.market.begin(2, self.player)
+        self.assertEqual(self.player.defense, 1)
+
+    def test_book_preview_shows_bonus_lost_and_gained(self):
+        import market_view as view
+        self.assertTrue(self.buy('primer', 0)[1])
+        label, delta = view._details(self.market, BY_ID['codex'], self.player)
+        self.assertIn('1/2 -8%', label)
+        self.assertIn('3/4/5 +12%', label)
+        self.assertIn('Mana +8', delta)
+
     def test_book_replaces_previous_spell_bonus(self):
         self.assertTrue(self.buy('primer', 0)[1])
         self.assertGreater(self.market.spell_bonus(0), 1)
