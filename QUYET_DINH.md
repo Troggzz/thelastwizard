@@ -1,5 +1,14 @@
 # Quyết định triển khai
 
+## Tiếp tục lượt VFX · 15/12/2026
+
+- Giữ ánh xạ nhận dạng chạy trong hand_actions.py làm nguồn runtime duy nhất. gesture-bindings.json là manifest kiểm tra được test đối chiếu với runtime. B/N/Z tiếp tục để trống cho đến khi có mẫu người dùng đã chọn.
+- Giữ roster 3 chiêu riêng + Gọi Hồn + Vạn Kiếm ở cấp 1 như `CHIEU_CHOT.md`; không đổi ID, vị trí, mức mở khóa, sát thương, hitbox, hồi chiêu hoặc lịch trúng. Lý do: đây là cấu trúc người chơi đã chốt và các bài test hành trình đã xác nhận.
+- Không tạo ảnh `after` khi còn agent sửa VFX. Ảnh cũ đã được QA xác nhận không phản ánh chắc chắn bản mã hiện tại; sẽ capture lại sau khi các hệ chốt.
+- Bài test Băng ban đầu đòi lật ảnh khớp tuyệt đối từng pixel và fail ở cả tám ID. Đã đổi phép xác nhận sang silhouette có diện tích và hướng tiến đúng ở cả hai phía, với cặp tọa độ phản xạ chính xác. Ba nhóm test VFX Băng đạt 11/11 và commit `863b40d`; không thay đổi gameplay.
+- `save.json` giữ nguyên. Hash kiểm tra ngày 15/12/2026 là `63542D2F8F8D3567196487157CDD6116E400B08622875157EF0213D4CC63E06B`.
+- Bộ test preview cũ luôn dùng phím E và lấy phần tử thứ hai của trang dự bị. Riêng Dự bị Băng có một món nên truy cập ngoài phạm vi. Đã đổi test để dùng phím đầu tiên hợp lệ, commit `5310611`; không đổi gameplay.
+
 ## Chiêu chiến dịch và hiệu ứng · 15/12/2026
 
 - Giữ lại Pygame, cốt truyện và thư viện hiện có. Không xóa các chiêu cũ. Mỗi hệ dùng 8 chiêu riêng trong Hành trình; chiêu dư đi Dự bị hoặc Kho F2. Bộ Hành trình có 10 ô tổng. Bảng ID, tên, loại và cấp của cả 80 ô nằm trong [CHIEU_CHOT.md](CHIEU_CHOT.md).

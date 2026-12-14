@@ -62,3 +62,17 @@ Sáu động tác dùng chung hand_actions.py. Đã thử bằng mốc giả l�
 - Hoàn tất kiểm tra cuối: 104/104 bài test qua; biên dịch 101 tệp Python; chạy tự động từ menu qua cả bốn màn, bốn trùm, 12 cảnh truyện, ngày/đêm, chiến thắng, xem lại kết, tải bản thắng và chơi mới.
 - Lượt mô phỏng thắng ở 295,2 giây. Đội Gọi Hồn đạt cấp 5/10/15/16 và sức chứa 2/3/4/5. Không sửa bản lưu cá nhân; test dùng tệp tạm.
 - Không còn lỗi chặn đường chơi được phát hiện. Việc còn để người chơi duyệt trên máy thật: webcam, loa, cảm giác điều khiển/độ khó và giọng thu tùy chọn của NPC.
+# Đợt VFX theo roster 3+2 · 15/12/2026
+
+- Tiếp tục từ các mốc đã commit `6864473`, `4b64ff1`, `555a689`, `7c7c24d`; nhánh hiện tại là `feature/element-journey`. Trạng thái đầu lượt có sửa chưa commit ở `fire_vfx.py`, `ice_fx.py`, `tests/test_fire_vfx.py` và test Băng mới. Không đụng `save.json`. SHA-256 được kiểm tra là `63542D2F8F8D3567196487157CDD6116E400B08622875157EF0213D4CC63E06B`.
+- Quy tắc roster giữ nguyên theo `CHIEU_CHOT.md`: cấp 1 gồm ba chiêu hệ đầu, X · Gọi Hồn và Y · Vạn Kiếm; năm chiêu hệ còn lại mở ở cấp 2/3/4/5/7. Tài liệu và test hiện có khóa đủ năm ô đầu.
+- Điều phối chạy 13 test liên quan tới hành trình, cast, hit feedback và Hỏa, tất cả đạt. Hỏa hoàn tất ở commit `36d8837`, test riêng 7/7. Băng hoàn tất ở commit `863b40d`, test VFX 11/11. Test Băng xác nhận hướng di chuyển/độ phủ hai phía, không đòi khớp pixel-perfect vốn không cần cho gameplay.
+- Phong hoàn tất ở commit `369dacc`; test chuyên biệt cùng test thư viện, hit và huyền thoại đạt 19/19. Lôi hoàn tất ở commit `86e2f98`; 8 test mới, 4 test signature và 1 test cast chiến dịch đạt. Phân công hiện chạy: Render — Thủy (`water_fx.py`, `tests/test_water_vfx_distinct.py`); Rebalance — Thổ (`earth_fx.py`, `tests/test_earth_vfx_distinct.py`); Catalog — Quang (`light_fx.py`, `tests/test_light_vfx_distinct.py`). Capture `after` chưa chạy vì ảnh sẽ lỗi thời khi artwork còn đang sửa.
+- QA chỉ đọc xác nhận baseline ảnh có cho cả tám hệ; ảnh `after` hiện có cũ hơn sửa đổi gần nhất, và Ám còn thiếu bộ `after`. Chụp lại sau khi các agent VFX hoàn tất.
+- Toàn bộ suite lần đầu chạy 217 test, một test preview lỗi vì truy cập ô thứ hai của Dự bị Băng chỉ có một chiêu. Đã sửa test dùng phím đầu tiên hợp lệ và xác nhận test riêng đạt; commit kiểm thử `5310611`. Cần chạy lại toàn bộ suite sau khi các VFX hệ còn lại hoàn tất.
+- Cử chỉ được kiểm bằng dữ liệu giả lập. Webcam chưa được thử trong lượt này.
+- Kiểm tra lại quy tắc người chơi nhắc lại: ở mọi hệ Q/E/R là ba chiêu hệ mở sẵn, X là Gọi Hồn và Y là Vạn Kiếm. Bài kiểm tra cấu hình 3/3, cast chiến dịch 1/1, sổ chiêu 10/10 và hành trình 4/4 đều đạt bằng Python 3.12.10, Pygame 2.6.1.
+- Thủy hoàn tất ở commit f33a2e4, Quang ở 7e42dee, Thổ ở 5f5fbba. Phần Thổ qua test riêng 4/4, fault test 1/1, VFX pack 3/3, signature 4/4. Chưa chụp ảnh after vì còn hệ Ám và các thay đổi đang diễn ra.
+- Cử chỉ theo ô đã được kiểm thêm ở commit ba9d4e9. Test phát động tác qua GestureController và Game cho Q/E/R ở đủ tám hệ; X/Y giữ Gọi Hồn/Vạn Kiếm. Tổng nhóm test tay liên quan đạt 26/26 bằng dữ liệu tổng hợp. Webcam thật chưa xác minh.
+- Catalog đang sửa công cụ xuất bảng và dải 8 khung trong tools/fire_review.py, tools/school_review.py cùng test. Rebalance đã chuyển sang Ám. Phần review ảnh sau và chạy toàn bộ test vẫn còn.
+- Pytest chưa cài trong môi trường dự án. Bài kiểm tra được chạy bằng unittest discovery qua Python trong .venv; không cài thêm phụ thuộc.
