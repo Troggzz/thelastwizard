@@ -54,7 +54,9 @@ class MenuHand:
                 self.waiting = None
                 self.ready_at = max(self.ready_at, now + .14)
             return None
-        if now < self.ready_at:
+        # A swipe can cancel a selection even during the point cooldown.
+        # Otherwise only the return stroke might be seen and reverse direction.
+        if now < self.ready_at and not self.deadline:
             return None
         self.history.append((now, wrist))
         while self.history and now-self.history[0][0] > .44:
@@ -97,16 +99,16 @@ class MenuHand:
         if pose != self.raw:
             self.raw, self.since = pose, now
         held_for = now-self.since
+        if pose == 'fist' and held_for >= self.RELEASE:
+            self.held = None
         if not story:
             movement = self._swipe(self.owner, now)
             if movement or (self.waiting and pose != 'open'):
-                self.since = now
+                if pose != 'fist':
+                    self.since = now
                 return self._info(now, story, movement)
-        if self.held:
-            if pose == 'fist' and held_for >= self.RELEASE:
-                self.held = None
-            elif pose != 'open' or self.held == 'open':
-                return self._info(now, story)
+        if self.held and (pose != 'open' or self.held == 'open'):
+            return self._info(now, story)
         if now < self.ready_at:
             return self._info(now, story)
         action, progress = None, 0.
@@ -127,6 +129,8 @@ class MenuHand:
             self.ready_at = now + self.COOLDOWN
             self.held = pose
             self.history.clear()
+            if action == 'menu_select':
+                self.history.append((now, self.owner))
         return self._info(now, story, action, progress)
 
 

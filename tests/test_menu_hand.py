@@ -99,3 +99,30 @@ class MenuHandTests(unittest.TestCase):
         self.assertEqual(self.play('point'), ['menu_select'])
         self.controller.reset_menu()
         self.assertEqual(self.play('point'), ['menu_select'])
+
+    def test_swipe_immediately_after_selection_cancels_and_ignores_return(self):
+        self.frames(6, [(.45,.55,'one')])
+        self.assertEqual(self.events(), ['menu_select'])
+        for x in (.49, .55, .61, .66):
+            self.frames(1, [(x,.55,'fist')])
+        info = self.frames(7, [(.66,.55,'fist')])
+        self.assertFalse(info['pending'])
+        for x in (.61, .54, .49, .45):
+            self.frames(1, [(x,.55,'fist')])
+        self.frames(9, [(.45,.55,'fist')])
+        self.assertEqual(self.events(), ['menu_right'])
+        self.assertEqual(self.play('point'), ['menu_select'])
+
+    def test_open_swipe_and_return_are_not_a_stationary_back_hold(self):
+        self.frames(14, [(.45,.55,'open')])
+        for x in (.49, .55, .61, .66, .61, .54, .49, .45):
+            self.frames(1, [(x,.55,'open')])
+        self.frames(5, [(.45,.55,'open')])
+        self.assertEqual(self.events(), ['menu_right'])
+
+    def test_lowered_finger_during_swipe_counts_as_release(self):
+        self.assertEqual(self.play('point'), ['menu_select'])
+        for x in (.49, .55, .61, .66, .66, .61, .54, .49):
+            self.frames(1, [(x,.55,'fist')])
+        self.frames(9, [(.45,.55,'one')])
+        self.assertEqual(self.events(), ['menu_right', 'menu_select'])
