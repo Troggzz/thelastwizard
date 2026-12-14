@@ -8,6 +8,7 @@ import pygame
 import room_book as book
 import familiar_marks, spirit_marks
 import fire_dragon_detail
+import elemental_contact
 import room_matter, room_spirit, room_quick, room_control, room_ultimates
 
 WHITE = (255,251,219)
@@ -133,6 +134,9 @@ def _draw_sprite(layer, key, spell, t, confirmed):
         tile = _sheet(key).subsurface((index%4*96,index//4*96,96,96))
         image = pygame.transform.scale(tile,(size,size))
     rect = image.get_rect(topleft=(x+round(sx-ax*scale), 204+round(sy-floor*scale)))
+    if confirmed and elapsed >= 0:
+        hit = bisect_right(spell.beats,t)-1
+        elemental_contact.draw(layer, 200+spell.offsets[hit], elapsed, spell, hit==len(spell.beats)-1)
     layer.blit(image, rect)
     if key == 'FIRE_09':
         fire_dragon_detail.draw(layer,index,rect,t)

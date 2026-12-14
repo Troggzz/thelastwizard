@@ -33,15 +33,53 @@ _GOLD = (255, 163, 44)
 _IVORY = (255, 223, 135)
 
 
+def _phase(t, start, end):
+    return max(0., min(1., (t-start)/(end-start)))
+
+
+def _talon_wake(layer, xy, x, y, t, sweep):
+    # The arcs narrow towards their trailing ends. Keep them under the jaw.
+    for j in (-1, 0, 1):
+        tip_x = x+7-abs(j)*2
+        tip_y = y+3*j
+        edge, back = [], []
+        for i in range(9):
+            u = i/8
+            px = tip_x-(17+j*3)*u*u*sweep
+            py = tip_y-(17+j*3)*u*sweep
+            edge.append(xy(px,py))
+            back.append(xy(px-(1+2*sin(u*3.14))*sweep,py+1))
+        pygame.draw.polygon(layer, _RED, edge+back[::-1])
+        pygame.draw.lines(layer, _GOLD, False, edge[:6])
+        for k in (0, 1):
+            age = (t*6+j*.3+k*.5)%1
+            p = xy(tip_x-(9+j*2)*age,tip_y-(14+9*k)*age)
+            pygame.draw.line(layer, _COAL if k else _GOLD,p,(p[0]-1,p[1]-2))
+
+
 def draw(layer, index, rect, t):
     if not 0 <= index < len(_POSES):
         return
     ex, ey, angle, size, arm = _POSES[index]
     k = rect.width / 96
     unit = size*k
-    # The muzzle tips down just ahead of the diving frame. The horns follow it.
+    # Coil the head and wrist back together, then let the claws lead the bite.
+    sweep = 0.
     if index == 3:
-        angle += .42 * max(0., min(1., (t-.56)/.16))**2
+        coil = sin(3.14159*_phase(t,.50,.69))
+        lunge = _phase(t,.59,.72)**2
+        ex += 5*lunge-4*coil
+        ey += 6*lunge-2*coil
+        angle += .54*lunge-.14*coil
+        arm = (arm[0], (63-3*coil,33+3*lunge), (74-6*coil+5*lunge,30-5*coil+13*lunge))
+        sweep = _phase(t,.65,.72)
+    elif index == 4:
+        snap = 1-(1-_phase(t,.72,.81))**3
+        ex += 4*snap
+        ey += 3*snap
+        angle -= .23*snap
+        arm = (arm[0], (65+3*snap,62), (75+7*snap,63+6*snap))
+        sweep = 1-_phase(t,.75,.835)**2
     ca, sa = cos(angle), sin(angle)
 
     def xy(x, y):
@@ -67,6 +105,21 @@ def draw(layer, index, rect, t):
             pygame.draw.polygon(layer, _RED, [xy(*a),xy(x-dy*r*.74-dx*.35, y+dx*r*.74-dy*.35),xy(*b)])
             pygame.draw.line(layer, _COAL, xy(*a),tip)
             pygame.draw.line(layer, _WINE, xy(*a),xy(*b),max(1,round(unit)))
+            # Overlapping plates on the cool edge leave the hot core visible.
+            inner = xy(x+dx*.36+dy*.55, y+dy*.36-dx*.55)
+            point = xy(x+dx*.95+dy*.34, y+dy*.95-dx*.34)
+            pygame.draw.polygon(layer,_WINE,[xy(*a),inner,point,xy(*b)])
+            pygame.draw.polygon(layer,_RED,[xy(*a),inner,point])
+            pygame.draw.line(layer,_GOLD if sin(33*t+i*1.4)>.46 else _COAL,inner,point)
+            if index in (2,3,4) and i%2 == 0:
+                # Each scale sheds one coal into the slipstream.
+                u = (t*3.8+i*.23)%1
+                tx = tip[0]-round((8+2*i)*k*u)
+                ty = tip[1]-round((12+4*sin(i))*k*u*u)
+                pygame.draw.line(layer,_COAL if u>.4 else _GOLD,(tx,ty),
+                                 (tx+round(4*(1-u)),ty+round(3*(1-u))))
+        if sweep>.1:
+            _talon_wake(layer,xy,*arm[-1],t,sweep)
         # A bent near elbow with three hooked claws breaks the smooth body arc.
         joints = [xy(*p) for p in arm]
         for color, width in ((_INK, 6), (_RED, 4), (_GOLD, 1)):
@@ -89,6 +142,12 @@ def draw(layer, index, rect, t):
 
     # Fire mane streaming behind the skull. The long tips lift out of phase.
     flick = 2*sin(31*t)
+    if index in (2,3,4):
+        for i in range(5):
+            u = (4.1*t+i*.213)%1
+            x = -12-24*u
+            y = -2+5*sin(i*2.4+u*3)-8*u
+            fill(_COAL if u>.35 else _GOLD,(x,y),(x+6*(1-u),y+2),(x+3*(1-u),y+2))
     fill(_INK, (-3,-5),(-17,-10),(-12,-5),(-24,-5+flick),(-13,1),
          (-21,5),(-13,4),(-17,11),(-6,7),(0,3))
     fill(_RED, (-3,-4),(-13,-8),(-8,-3),(-21,-4+flick),(-10,1),
@@ -107,9 +166,9 @@ def draw(layer, index, rect, t):
         line(_GOLD, (dx-1,dy-5),(dx-3,dy-10))
 
     # Dark negative space between the teeth opens wide, then snaps shut.
-    gap = (5,6,8,11,10,5)[index]
+    gap = (5,6,8,11,12,5)[index]
     if index == 4:
-        gap -= 6*min(1.,max(0.,(t-.72)/.095))
+        gap -= 8*_phase(t,.72,.78)
     fill(_INK, (-7,0),(-2,-5),(5,-2),(10,-2),(14,-4),(18,-2),(17,3),
          (13,4),(8,3),(12,gap),(16,gap-2),(15,gap+2),(5,gap+4),(-5,7))
     fill(_WINE, (0,4),(6,3),(12,gap+1),(6,gap+1))

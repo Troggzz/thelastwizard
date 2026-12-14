@@ -31,7 +31,9 @@ def _wyrm(layer, x, y, t, facing, travel):
     c, s = math.cos(angle), math.sin(angle)
     scale = .57 + .43*reveal
     start = min(travel*.3, 26)
-    nose = start + (travel-start)*(.85*q + .15*q**6)
+    # Coil just before the dive and spend the final tenth of a second lunging.
+    snap = max(0., (q-.79)/.21)
+    nose = start + (travel-start)*(.83*q + .17*snap**2 - .072*math.sin(dive*math.pi))
     hx = x + facing*(nose - 29*c*scale - 13*recoil)
     hy = y - 29*s*scale - (28*reveal*(1-q)+69*math.sin(math.pi*q)**.87) - 17*recoil
 
@@ -86,6 +88,26 @@ def _wyrm(layer, x, y, t, facing, travel):
         arc = [band(idx+i, -1.3-.77*math.sin(math.pi*i/6)-.23*math.sin(i*8+j)) for i in range(7)]
         _line(layer, blue, arc, 3)
         _line(layer, light, arc)
+
+    # Articulated forelegs. The back talons stay curled until the head dives.
+    for far, joint in ((True, 15), (False, 9)):
+        sx, sy = band(joint,.46)
+        extension = dive**2 * (1-recoil)
+        def paw(dx, dy):
+            return sx+facing*scale*dx,sy+scale*dy
+        elbow = paw(-13 if far else -6, 15)
+        palm = paw((-8 if far else 9)+extension*17, 23+extension*8-6*recoil)
+        arm = [(sx,sy),elbow,palm]
+        _line(layer,ink,arm,9)
+        _line(layer,navy if far else blue,arm,6)
+        _line(layer,jade if far else ice,arm,2)
+        for finger in range(3):
+            spread = (finger-1)*(5+3*extension)
+            knuckle = palm[0]+facing*(8+spread),palm[1]+3-spread*.5
+            claw = knuckle[0]+facing*(2+spread*.2), knuckle[1]+6+extension*3
+            _line(layer,ink,[palm,knuckle,claw],4)
+            _line(layer,gold,[palm,knuckle],2)
+            _line(layer,ivory,[knuckle,claw],1)
 
     # Uneven swept mane. Hair and barbels lag behind the skull rotation.
     for i, (length, spread) in enumerate(((41,-22),(49,-13),(43,-4),(53,2),(45,12),(36,19),(30,23))):

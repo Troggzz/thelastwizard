@@ -38,12 +38,24 @@ def draw(s, school, t, beats, target=200, direction=1, scale=1., delay=0.):
     strike = max(thrust(t-b) for b in beats)
     charge = max(smooth((t-b+.34)/.14)*(1-smooth((t-b+.20)/.15)) for b in beats)
     k,d = scale,direction
+    river = kind in ('fin','cloud')
+    if river:
+        # The last breath compresses the neck further. Release the shoulders
+        # a beat behind the jaw before recoiling into the next wind-up.
+        strike = max(smooth((t-b+.135)/.135)*(1-smooth((t-b-.012)/.13))
+                     for b in beats)
+        recoil = max(smooth((t-b-.015)/.07)*(1-smooth((t-b-.085)/.11))
+                     for b in beats)
+        charge *= 1.25
     phase=t*(6 if kind in ('fin','cloud') else 9)+.8
     length = 1.10 if kind in ('fin','feather') else .85 if kind=='plate' else 1
     base = target-d*scale*79
     hx = base+d*k*(33-13*charge+16*strike-19*(1-rise)+29*dive)
     height = 111 if kind=='plate' else 122 if kind in ('crown','feather') else 118
     hy = 201+k*(74*(1-rise)-rise*(height+5*charge-15*strike+3*sin(phase))+191*dive)
+    if river:
+        hx += d*k*(5*strike-9*recoil)
+        hy -= k*(5*charge+7*recoil)
     def poly(c,*pts): pygame.draw.polygon(s,c,pts)
     def line(c,w,*pts): pygame.draw.lines(s,c,False,pts,max(1,round(w*k)))
     # Arc the low coil toward the target and pull back through the shoulders.
@@ -67,6 +79,38 @@ def draw(s, school, t, beats, target=200, direction=1, scale=1., delay=0.):
         return x+nx*r*a,y+ny*r*a
     old=s.get_clip()
     s.set_clip(old.clip((0,0,s.get_width(),205)))
+    def foreleg(near):
+        # Two staggered shoulders bracket the S bend. The wrist reaches ahead
+        # of the elbow and each curved claw opens as the breath releases.
+        ax,ay=p(34 if near else 33,-.42 if near else .64)
+        side = -1 if near else 1
+        reach = strike*8 - charge*4 - recoil*5
+        size = k*(1 if near else .84)
+        def joint(x,y):
+            return ax+d*side*size*x, ay+size*y
+        def panel(c,*pairs):
+            poly(c,*(joint(*xy) for xy in pairs))
+        elbow = 24+reach*.46
+        wx = (29 if near else 40)+reach
+        wy = 24 + 9*strike - 7*charge + (3 if near else -1) + 2*sin(phase+side)
+        panel(ink,(-6,-8),(8,-8),(elbow+8,4),(wx+5,wy+1),(wx-6,wy+6),
+              (elbow-7,15),(7,12),(-5,6))
+        panel(deep,(-4,-6),(8,-6),(elbow+6,5),(wx+3,wy),(wx-5,wy+3),
+              (elbow-5,13),(7,10),(-3,5))
+        panel(mid,(0,-5),(9,-5),(elbow+4,6),(wx+2,wy-4),(wx-3,wy-2),
+              (elbow-3,9),(4,4))
+        panel(rim if near else mid,(3,-5),(10,-5),(elbow+4,6),(elbow,6),(8,-2))
+        panel(ink,(elbow-4,7),(elbow+3,12),(elbow+11,2),(elbow+5,15))
+        panel(rim,(elbow-1,10),(elbow+4,13),(elbow+8,7),(elbow+5,14))
+        for j in (-1,0,1):
+            x=wx+j*(6+2*strike)
+            y=wy+(4 if j==0 else 0)
+            panel(ink,(wx-6,wy-4),(x-4,y+3),(x-2,y+10),(x-8,y+15),
+                  (x+2,y+12),(x+4,y+4),(wx+5,wy-4))
+            panel(mid,(wx-4,wy-3),(x-2,y+5),(x+3,y+6),(wx+3,wy-3))
+            panel(gold,(x-2,y+6),(x+2,y+6),(x+1,y+11),(x-6,y+14),(x,y+10))
+    if river:
+        foreleg(False)
     for i in range(4,51,3):
         x,y=p(i,-.82)
         h=(11+5*sin(i*3+phase))*k*(.35+i/64)
@@ -97,6 +141,8 @@ def draw(s, school, t, beats, target=200, direction=1, scale=1., delay=0.):
                 poly(rim if j==0 else mid,p(z+2,a),p(z-1,a+.19),p(z,a+.37),p(z,a+.22))
         if kind=='cloud' and i%2:
             line(gold,1,p(i-2,-.93),p(i,-1.02))
+    if river:
+        foreleg(True)
     # The head pitches into each breath. Antlers and whiskers trail the motion.
     angle=.08+.42*strike-.19*charge-.38*(1-rise)+.36*dive
     ca,sa=cos(angle),sin(angle)
@@ -236,16 +282,16 @@ def draw(s, school, t, beats, target=200, direction=1, scale=1., delay=0.):
                     continue
                 tail = smooth((age-.045)/.165)
                 heat = kind == 'cloud'
-                flow = (73,171,184) if heat else mid
-                foam = (179,244,229) if heat else gold
+                flow = (141,63,48) if heat else mid
+                foam = (247,151,68) if heat else rim
                 def bank(u,side):
                     wave = sin(11*u-age*34)
                     bend = (5+4*wave)*sin(u*pi)*sin(5*u+age*31)
-                    width = (3+(15 if heat else 12)*(u*q)**1.4)*(1+.22*wave)
+                    width = (3+(17 if heat else 14)*(u*q)**1.4)*(1+.22*wave)
                     width *= 1-.84*(1-q)*u**7
                     return jet(u,(bend*q+side*width)*k*(1-tail)**.5)
                 stations = [tail+(1-tail)*j/16 for j in range(17)]
-                for c,f in ((deep,1.1),(flow,.94),(foam,.62),(white,.23)):
+                for c,f in ((deep,1.1),(flow,.94),(foam,.62),(gold,.34),(white,.13)):
                     poly(c,*[bank(u,-f) for u in stations],
                          *[bank(u,f) for u in reversed(stations)])
                 for side in (-1,1):
@@ -255,18 +301,31 @@ def draw(s, school, t, beats, target=200, direction=1, scale=1., delay=0.):
                             continue
                         if heat:
                             # Billowing steam with an ember nested at each fold.
-                            tx,ty=bank(u,side*(1.12+u*.52))
+                            tx,ty=bank(u,side*(.97+u*.34))
                             size=k*(3+7*u)*(1-tail)**.5*q
                             def puff(dx,dy): return tx+dx*side*size,ty+dy*size
-                            poly(flow,puff(-1,-1),puff(.33,-.84),puff(1.12,.11),
-                                 puff(.9,.72),puff(-.2,1),puff(-1.48,.35))
-                            poly(foam,puff(-.94,-.75),puff(.15,-.69),puff(.86,.04),
-                                 puff(.3,.7),puff(-1,.61))
+                            poly((47,98,121),puff(-.9,-1),puff(.33,-.84),puff(1.12,.11),
+                                 puff(.9,.72),puff(-.2,1),puff(-1.25,.35))
+                            poly((121,210,200),puff(-.94,-.75),puff(.15,-.69),puff(.86,.04),
+                                 puff(.3,.7),puff(-.62,.35),puff(.12,.14),puff(-.54,-.1))
+                            poly((199,241,217),puff(-.94,-.75),puff(.15,-.69),puff(.86,.04),
+                                 puff(.04,-.29),puff(-.63,-.34))
                             poly(gold,puff(.42,-1.62),puff(1.4,-.22),puff(.89,.01))
                         else:
                             poly(gold,bank(u,side*1.06),bank(u,side*1.48),
                                  bank(max(tail,u-.24),side*1.9))
                             line(rim,1,bank(u,side*2.1),bank(max(tail,u-.09),side*2.9))
+                    if not heat and age >= 0:
+                        # The breaker curls back against the outgoing stream.
+                        u = smooth(age/.21)
+                        reach = k*(9+47*u)*(1-u**6)
+                        lift = k*(18+90*u)*(1-u)
+                        def curl(a,h): return target+side*reach*a,192-h*lift
+                        poly(deep,curl(0,0),curl(.58,.48),curl(.88,1.1),curl(1.4,1.25),
+                             curl(1.18,.98),curl(1,.42),curl(.98,.1),curl(.65,0))
+                        poly(rim,curl(.27,.1),curl(.65,.48),curl(.9,1.08),curl(1.36,1.23),
+                             curl(1.05,.87),curl(.92,.36))
+                        line(gold,1,curl(.58,.48),curl(.88,1.1),curl(1.4,1.25),curl(1.58,1))
             elif kind=='feather':
                 for c,width in ((deep,16),(mid,12),(white,4)):
                     line(c,width,mouth,(ex,ey))
