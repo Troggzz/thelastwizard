@@ -317,6 +317,9 @@ def _band(surface, layer, camera, factor, y=0):
         surface.blit(layer, (width-offset, y))
 
 
+_ACADEMY = {}
+
+
 def draw_backdrop(surface, area, camera, time, day_time=None):
     """Draw a 480x270 biome. The academy (4) keeps steady moonlight for VFX tests."""
     area = max(0, min(4, int(area)))
@@ -324,31 +327,39 @@ def draw_backdrop(surface, area, camera, time, day_time=None):
     if day_time is not None and area != 4:
         time = day_time
     phase,night,sunset,dawn = day_cycle.light(time) if area!=4 else (0.,1.,0.,0.)
-    surface.blit(day, (0, 0))
-    moon.set_alpha(round(255*night))
-    surface.blit(moon, (0, 0))
-    if area!=4:
-        if sunset or dawn:
-            sky_color=(251,102,56) if sunset else (255,178,137)
-            shade.fill(sky_color)
-            shade.set_alpha(round(145*sunset+105*dawn))
-            surface.blit(shade,(0,0),(0,0,480,200))
-            shade.set_alpha(None)
-        day_cycle.celestial(surface,area,phase,night)
-    _band(surface, far, camera, .12)
-    surface.blit(mist, (0, 111))
-    _band(surface, mid, camera, .32)
-    if area == 0:
-        for x in (187, 610, 1040):
-            for i in range(8):
-                xx = x-int(camera*.32)+(i*13)%34-17
-                surface.fill((136, 195, 181), (xx, 130+int(time*67+i*29)%33, 2, 3))
-    surface.blit(mist, (0, 133))
-    _band(surface, near, camera, .65)
-    _band(surface, ground, camera, 1, 200)
-    twilight = sunset+.4*dawn
-    shade.fill((round(255-110*night), round(255-76*night-43*twilight), round(255-16*night-60*twilight)))
-    surface.blit(shade, (0, 0), special_flags=pygame.BLEND_RGB_MULT)
+    # The academy has fixed moonlight. Only its parallax bands depend on the camera.
+    cache_key = tuple(int(camera*f) for f in (.12,.32,.65,1.)) if area == 4 else None
+    if cache_key in _ACADEMY:
+        surface.blit(_ACADEMY[cache_key],(0,0))
+    else:
+        surface.blit(day, (0, 0))
+        moon.set_alpha(round(255*night))
+        surface.blit(moon, (0, 0))
+        if area!=4:
+            if sunset or dawn:
+                sky_color=(251,102,56) if sunset else (255,178,137)
+                shade.fill(sky_color)
+                shade.set_alpha(round(145*sunset+105*dawn))
+                surface.blit(shade,(0,0),(0,0,480,200))
+                shade.set_alpha(None)
+            day_cycle.celestial(surface,area,phase,night)
+        _band(surface, far, camera, .12)
+        surface.blit(mist, (0, 111))
+        _band(surface, mid, camera, .32)
+        if area == 0:
+            for x in (187, 610, 1040):
+                for i in range(8):
+                    xx = x-int(camera*.32)+(i*13)%34-17
+                    surface.fill((136, 195, 181), (xx, 130+int(time*67+i*29)%33, 2, 3))
+        surface.blit(mist, (0, 133))
+        _band(surface, near, camera, .65)
+        _band(surface, ground, camera, 1, 200)
+        twilight = sunset+.4*dawn
+        shade.fill((round(255-110*night), round(255-76*night-43*twilight), round(255-16*night-60*twilight)))
+        surface.blit(shade, (0, 0), special_flags=pygame.BLEND_RGB_MULT)
+        if area == 4:
+            if len(_ACADEMY)>=12:_ACADEMY.pop(next(iter(_ACADEMY)))
+            _ACADEMY[cache_key]=surface.copy()
     day_cycle.lanterns(surface,area,camera,time,night,sunset)
     for i in range(30 if area == 2 else 17):
         pulse = math.sin(time*1.8+i*2.399)

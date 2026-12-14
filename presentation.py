@@ -9,6 +9,10 @@ import legacy_vfx
 import extra_spell_vfx
 from spell_specs import GRAVITY_IMPACT, SWORD_HIT_TIMES, METEOR_IMPACT, SPELL_DURATIONS
 
+class FireNumber(list):
+    """Mark only numbers produced by a fire contact, preserving the HUD tuple layout."""
+
+
 class Presentation:
     def __init__(self, assets):
         self.sounds = {}
@@ -445,6 +449,9 @@ class Presentation:
         self.effects = [e for e in self.effects if e[2] > 0][-50:]
         for number in self.numbers:
             number[1] -= dt*27
+            if isinstance(number,FireNumber):
+                age = .75-number[3]
+                number[1] -= 11*(math.sin(min(math.pi,(age+dt)*14))-math.sin(min(math.pi,age*14)))
             number[3] -= dt
         self.numbers = [n for n in self.numbers if n[3] > 0][-40:]
 
@@ -488,7 +495,9 @@ class Presentation:
         for event in self.sequences:
             if event['key'] in ('DRAGON','CHAINS'):
                 extra_spell_vfx.draw(surface,event['key'],event['x'],event['y'],event['age'],event['facing'],camera,event['travel'])
-        layer = pygame.Surface(surface.get_size(),pygame.SRCALPHA)
+        layer = None
+        if self.effects or self.legacy_active:
+            layer = pygame.Surface(surface.get_size(),pygame.SRCALPHA)
         for event in self.legacy_active:
             legacy_vfx.draw(layer,event,camera)
             self.draw_legacy_material(layer,event,camera)
@@ -534,6 +543,7 @@ class Presentation:
                     for i in range(4):
                         px=center[0]-facing*(i*8+progress*24)
                         pygame.draw.line(layer,(143,128,173,alpha),(px,center[1]+i*3-9),(px-facing*16,center[1]+i*3-9),1)
-        surface.blit(layer,(0,0))
+        if layer is not None:
+            surface.blit(layer,(0,0))
         for x,y,value,life in self.numbers:
             text(surface,value,int(x-camera),int(y), (255,224,150),font,True)

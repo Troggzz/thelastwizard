@@ -6,6 +6,7 @@ Trò chơi hiển thị ở độ phân giải 480x270 và phóng theo màn hìn
 from __future__ import annotations
 
 import json
+from functools import lru_cache
 import math
 import os
 import random
@@ -31,6 +32,7 @@ import actor_art
 import training
 import balance_config as cfg
 import market
+import fire_vfx
 import story_pages
 import menu_hand
 import market_view
@@ -220,6 +222,11 @@ def draw_text(surface: pygame.Surface, text: str, x: int, y: int,
     # native 1920x1080 resolution in Game.render().
     TEXT_QUEUE.append((str(text), int(x), int(y), color, font.get_height(), bool(center), bool(shadow)))
 
+@lru_cache(maxsize=768)
+def _glyph(font, text, color):
+    return font.render(text, True, color)
+
+
 def flush_ui_text(target: pygame.Surface) -> None:
     scale_x = target.get_width() / BASE_W
     scale_y = target.get_height() / BASE_H
@@ -232,14 +239,14 @@ def flush_ui_text(target: pygame.Surface) -> None:
             font_obj = pygame.font.Font(font_path, px_size) if font_path else pygame.font.Font(None, px_size)
             font_obj.set_bold(True)
             UI_FONT_CACHE[key] = font_obj
-        image = font_obj.render(text, True, color)
+        image = _glyph(font_obj,text,tuple(color))
         rect = image.get_rect()
         if center:
             rect.center = (round(x * scale_x), round(y * scale_y))
         else:
             rect.topleft = (round(x * scale_x), round(y * scale_y))
         if shadow:
-            shadow_img = font_obj.render(text, True, (8, 8, 22))
+            shadow_img = _glyph(font_obj,text,(8,8,22))
             target.blit(shadow_img, rect.move(max(1, round(scale_x)), max(1, round(scale_y))))
         target.blit(image, rect)
     TEXT_QUEUE.clear()
@@ -763,6 +770,7 @@ class Game:
         self.campaign.owned = self.market.owned
         self.market_index = self.element_index = self.menu_index = self.upgrade_index = 0
         self.school = None
+        self.fire = fire_vfx.FireFX()
         self.pages = story_pages.Pages()
         self.walk_target = None
         self.needs_element = False
@@ -1119,6 +1127,7 @@ class Game:
         self.player.spell_cd.clear()
         self.player.facing = 1
         self.player.on_ground = True
+        self.fire.clear()
         self.presentation.freeze = self.shake = 0.
         self.presentation.effects.clear()
         self.presentation.numbers.clear()
@@ -1456,6 +1465,8 @@ class Game:
                 'key': key, 'x': cx, 'y': 200, 'age': 0.0,
                 'next_hit': 0, 'damage': damage, 'facing': p.facing, 'origin': origin,
             })
+            if key == 'METEOR':
+                self.spell_sequences[-1].update(fire_beats=(METEOR_IMPACT,),fire_source=origin)
             self.presentation.spell_sequence(key, origin if key=='DRAGON' else cx,
                 188 if key in ('DRAGON','CHAINS') else 200, p.facing, travel=abs(cx-origin))
 
@@ -1525,7 +1536,9 @@ class Game:
             elif key == 'METEOR' and spell['next_hit'] == 0 and age >= METEOR_IMPACT:
                 spell['next_hit'] = 1
                 self.accent(key,cx,cy,spell['facing'])
-                self.area_damage(cx, cy, 90, damage * 4, 'fire', origin=origin)
+                first = len(self.presentation.numbers)
+                if self.area_damage(cx, cy, 90, damage * 4, 'fire', origin=origin):
+                    self.fire.hit(self,key,cx,spell['facing'],first)
                 self.shake = max(self.shake, .24)
             elif key in ('DRAGON','CHAINS') and spell['next_hit']==0 and age >= (.65 if key=='DRAGON' else .45):
                 spell['next_hit']=1
@@ -2048,6 +2061,7 @@ class Game:
         obscured = bool(self.spell_sequences) and not self.campaign.merchant_ready
         self.campaign.tick(dt, paused=not active or not visible_thought or obscured)
         self.presentation.tick(dt if active else 0)
+        self.fire.tick(dt if active else 0)
         self.message_timer = max(0, self.message_timer - dt)
         if self.last_save_notice < 0:
             self.last_save_notice = min(0, self.last_save_notice + dt)
@@ -2314,6 +2328,7 @@ class Game:
                     if not self.within_cast(e.x+e.w/2,proj.origin_x):
                         continue
                     if not e.dead and abs(proj.x - (e.x + e.w / 2)) < e.w / 2 + proj.radius and abs(proj.y - (e.y + e.h / 2)) < e.h / 2 + proj.radius:
+                        first = len(self.presentation.numbers)
                         self.damage_enemy(e, proj.damage, e.x + 6, e.y + 7)
                         if proj.effect == "lightning":
                             self.chain_lightning(proj.x, proj.y, proj.damage, e, origin=proj.origin_x)
@@ -2328,6 +2343,7 @@ class Game:
                         if proj.effect=='fire':
                             if self.training:
                                 self.lab.record_hit(self, proj)
+                            self.fire.hit(self,'E',proj.x,1 if proj.vx>=0 else -1,first)
                             self.accent('E',proj.x,proj.y,1 if proj.vx>=0 else -1)
                             self.presentation.legacy('FIRE_HIT',proj.x,proj.y,1 if proj.vx>=0 else -1)
                             self.presentation.sound('fire-impact')
@@ -2336,6 +2352,7 @@ class Game:
                         and self.within_cast(self.boss.x+21,proj.origin_x)
                         and abs(proj.x - (self.boss.x + 21)) < 20
                         and abs(proj.y - (self.boss.y + 18)) < 22):
+                    first = len(self.presentation.numbers)
                     self.damage_boss(proj.damage, proj.effect)
                     if proj.effect == "lightning":
                         self.chain_lightning(self.boss.x + 21, self.boss.y + 18,
@@ -2349,6 +2366,7 @@ class Game:
                                 proj.splash, .3, .3))
                     proj.life = 0
                     if proj.effect=='fire':
+                        self.fire.hit(self,'E',proj.x,1 if proj.vx>=0 else -1,first)
                         self.accent('E',proj.x,proj.y,1 if proj.vx>=0 else -1)
                         self.presentation.legacy('FIRE_HIT',proj.x,proj.y,1 if proj.vx>=0 else -1)
                         self.presentation.sound('fire-impact')
@@ -2459,6 +2477,10 @@ class Game:
         if self.menu_scene() == 'story':
             if self.pages.key(self, key):
                 self.finish_pages()
+            return
+        if key == pygame.K_F8:
+            self.fire.reduced = not self.fire.reduced
+            self.say('Giảm rung và chớp' if self.fire.reduced else 'Hiệu ứng đầy đủ', 1.5)
             return
         if self.state == 'elements' and key not in (pygame.K_F11, pygame.K_g):
             if key in (pygame.K_LEFT, pygame.K_a, pygame.K_RIGHT, pygame.K_d):
@@ -3538,8 +3560,15 @@ class Game:
             self.camera_x += self.presentation.camera_kick()
         elif self.shake > 0 and self.state == 'play' and not self.campaign.shop_open:
             self.camera_x += math.sin(self.time*170)*min(2.5,self.shake*25)
+        if self.fire.reduced:
+            self.camera_x = original_camera
         self.draw_background(surface)
-        spell_lighting.draw(self,surface,training.SPELLS)
+        if not self.fire.reduced:
+            spell_lighting.draw(self,surface,training.SPELLS)
+        if any(seq['key'] in fire_vfx.PROFILES for seq in self.spell_sequences):
+            training.draw(self,surface,fire_only=True)
+        fire_vfx.launch(self,surface)
+        self.fire.draw(surface,self.camera_x)
         if self.portal_x is not None:
             gate_art.portal(surface,self.area_index,int(self.portal_x-self.camera_x),200,self.time)
         if self.campaign.merchant_ready:
@@ -3568,7 +3597,7 @@ class Game:
             if 0 <= sx < BASE_W and -5 < sy < BASE_H:
                 surface.fill(particle.color, (sx, sy, particle.size, particle.size))
         self.presentation.draw(surface,self.camera_x,draw_text,FONT_SMALL)
-        training.draw(self,surface)
+        training.draw(self,surface,fire_only=False)
         for key,x,y,age,facing in self.accents:
             impact_art.draw(surface,key,round(x-self.camera_x),round(y),age,facing)
         if self.training:
@@ -3579,6 +3608,11 @@ class Game:
             familiar_contact.draw(self, surface, recoiling)
         if self.state == 'boss_finish' and self.boss:
             soul_art.draw_capture(self, surface, self.boss, 1-self.boss.finish_timer/self.boss.finish_duration)
+        if self.fire.hold > 0 and not self.fire.reduced:
+            if self.fire.frame is None:
+                self.fire.frame = surface.copy()
+            else:
+                surface.blit(self.fire.frame,(0,0))
         self.draw_hud(surface)
         self.camera_x = original_camera
         if self.training and self.lab.compare and self.lab.key in training.room_book.SPELLS:
@@ -3878,8 +3912,7 @@ class Game:
                     TEXT_QUEUE[:] = [entry for entry in TEXT_QUEUE if entry[2] < 249]
                 menu_hand.draw(CANVAS, info, draw_text, FONT_TINY, y=y)
         # Nearest-neighbour scaling keeps hard pixel edges.
-        scaled = pygame.transform.scale(CANVAS, WINDOW.get_size())
-        WINDOW.blit(scaled, (0, 0))
+        pygame.transform.scale(CANVAS, WINDOW.get_size(), WINDOW)
         self.blit_gesture_preview()
         flush_ui_text(WINDOW)
         pygame.display.flip()

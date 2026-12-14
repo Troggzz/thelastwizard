@@ -89,10 +89,6 @@ def _motion(key, spell, t, elapsed):
     if i+1 < len(spell.beats):
         u = elapsed/(spell.beats[i+1]-spell.beats[i])
         arc = sin(u*tau*.5)
-        if key == 'FIRE_09':
-            # The rising pose has its tail 36 px above the next cell's foot.
-            # Carry that lift into the crest and accelerate back into the bite.
-            return 1+.16*arc, -13*arc, -24*arc
         if spell.variant == 19:
             return 1+.1*arc, 0, -17*arc
         if spell.variant in (4,8,20,23):
@@ -111,6 +107,13 @@ def _motion(key, spell, t, elapsed):
 
 
 def _draw_sprite(layer, key, spell, t, confirmed):
+    if key == 'FIRE_09':
+        fire_dragon_detail.draw_reference(layer, t, spell.beats)
+        index, _, elapsed = pose(spell, t)
+        if confirmed and elapsed >= 0:
+            hit = bisect_right(spell.beats,t)-1
+            elemental_contact.draw(layer,200+spell.offsets[hit],elapsed,spell,hit==len(spell.beats)-1)
+        return True
     if spell.variant+1 not in _ACTIVE_SPRITE_SLOTS or key not in _VFX_ANCHORS:
         return False
     data = frames(key)
@@ -123,9 +126,6 @@ def _draw_sprite(layer, key, spell, t, confirmed):
     image = cells[index]
     if spell.variant in (0,4) and index < 4:
         ax = image.get_bounding_rect().centerx
-    if key == 'FIRE_09' and index in (2,3):
-        # Stabilise the tail as the head changes direction above the enemy.
-        floor = image.get_bounding_rect().bottom
     size = round(image.get_width()*scale)
     if size != image.get_width():
         # Sample the original cell exactly once. Scaling an already enlarged
@@ -138,8 +138,6 @@ def _draw_sprite(layer, key, spell, t, confirmed):
         hit = bisect_right(spell.beats,t)-1
         elemental_contact.draw(layer, 200+spell.offsets[hit], elapsed, spell, hit==len(spell.beats)-1)
     layer.blit(image, rect)
-    if key == 'FIRE_09':
-        fire_dragon_detail.draw(layer,index,rect,t)
     if confirmed and 0 <= elapsed < .085:
         ink = book.SCHOOLS[spell.school][2]
         r = round((1-elapsed/.085)*(6+spell.tier*2))

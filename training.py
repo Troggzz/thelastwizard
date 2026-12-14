@@ -1,5 +1,6 @@
 """Isolated training arena and experimental spell book."""
 import copy
+import fire_vfx
 import math
 import random
 import pygame
@@ -323,6 +324,8 @@ def enter(g, player_type, enemy_type, campaign_type):
     g.lab = Playback()
     g.training, g.trial_page, g.sparring = True, 0, False
     g.player, g.campaign, g.souls = player_type(), campaign_type(), Souls()
+    g.fire = fire_vfx.FireFX()
+    g.fire.reduced = g._campaign_state[0]["fire"].reduced
     g.presentation = copy.copy(g.presentation)
     for name in ('effects','numbers','magic_active','sequences','legacy_active'):
         setattr(g.presentation,name,[])
@@ -345,6 +348,7 @@ def enter(g, player_type, enemy_type, campaign_type):
 def exit_room(g):
     g.presentation.fire_loop(False)
     state, rng = g._campaign_state
+    state['fire'].reduced = g.fire.reduced
     state['running'] = g.running
     state['fullscreen'] = g.fullscreen
     state['gesture_legend'] = g.gesture_legend
@@ -371,6 +375,7 @@ def targets(g, enemy_type):
 
 def reset(g, enemy_type):
     g.presentation.fire_loop(False)
+    g.fire.clear()
     g.lab.reset()
     clear_numbers(g)
     p = g.player
@@ -398,6 +403,8 @@ def cast(g,key):
     cx = max(24,min(g.world_w-24,p.x+130*p.facing))
     g.spell_sequences.append(dict(key=key,x=cx,y=200,age=0.,next_hit=0,
                                   damage=8+p.power*3,facing=p.facing))
+    if key in fire_vfx.PROFILES:
+        g.spell_sequences[-1].update(fire_source=p.x+6,fire_beats=SPELLS[key][3])
     if key in room_book.SPELLS:
         spell = room_book.SPELLS[key]
         g.presentation.sound(room_audio.cue(spell))
@@ -460,6 +467,7 @@ def room_hit(g,s,spell,i):
             struck.append(e)
     beast = spell.variant == 7
     damage = s['hits'][i] if 'hits' in s else s['damage']*power
+    first = len(g.presentation.numbers)
     s['confirmed'] = g.area_damage(cx,188,spell.radius,damage,beast=beast,origin=origin)
     if beast:
         push, lift, squash, kick, stop = BEAST_REACTION[school]
@@ -527,6 +535,8 @@ def room_hit(g,s,spell,i):
             g.presentation.beast_kick = (g.presentation.elapsed, kick * s['facing'])
             g.presentation.freeze = max(g.presentation.freeze, stop)
             s['beast_hit'] = True
+        if school == 'FIRE':
+            g.fire.hit(g,s['key'],cx,s['facing'],first,last)
 
 
 def eagle_flight(g, s, age, color):
@@ -560,7 +570,10 @@ def tick_spell(g,s):
         if key in room_book.SPELLS:
             room_hit(g,s,room_book.SPELLS[key],s['next_hit']-1)
             continue
-        g.area_damage(cx,188,78,s['damage']*power)
+        first = len(g.presentation.numbers)
+        landed = g.area_damage(cx,188,78,s['damage']*power)
+        if landed and key in fire_vfx.PROFILES:
+            g.fire.hit(g,key,cx,s['facing'],first,s['next_hit']==len(times))
         for e in g.enemies:
             if e.dead or math.hypot(e.x+6-cx,e.y+7-188)>=78:
                 continue
@@ -617,8 +630,10 @@ def draw_trial_accents(g,surface):
         renderer(key).draw(surface,key,round(x-g.camera_x),round(y),age,facing)
 
 
-def draw(g,surface):
+def draw(g,surface,fire_only=None):
     for s in g.spell_sequences:
+        if fire_only is not None and (s['key'] in fire_vfx.PROFILES) != fire_only:
+            continue
         key = s['key']
         if key in SPELLS:
             args = (surface,key,round(s['x']-g.camera_x),s['y'],s['age'],s['facing'])
