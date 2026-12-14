@@ -22,16 +22,20 @@ class JourneySpellTests(unittest.TestCase):
         self.assertEqual(journey.SLOT_KEYS, 'QERTCBNZ')
         self.assertEqual(journey.ACTIONS, journey.SLOTS[:3] + ('SOUL', 'SWORDS') + journey.SLOTS[3:])
         self.assertEqual(len(set(journey.ACTIONS)), 10)
+        self.assertEqual(journey.ACTIONS[3:5], ('SOUL', 'SWORDS'))
+        self.assertEqual(journey.SLOTS, ('Q', 'E', 'R', 'GRAVITY', 'METEOR', 'DRAGON', 'CHAINS', 'SLOT9'))
         self.assertEqual(cfg.SLOT_LEVELS, (1, 1, 1, 2, 3, 4, 5, 7))
         for values in cfg.SLOT_MP, cfg.SLOT_CD, cfg.SLOT_POWER:
             self.assertEqual(len(values), 8)
             self.assertTrue(all(v>0 for v in values))
+        all_active = set()
         for index,school in enumerate(journey.SCHOOLS):
             active = cfg.SLOT_IDS[school]
             all_ids = active + cfg.RESERVE_IDS[school]
             self.assertEqual(len(active), 8)
             self.assertEqual(len(set(all_ids)), len(all_ids))
             self.assertTrue(all(f'{school}_{n:02}' in room_book.SPELLS for n in all_ids))
+            all_active.update(f'{school}_{n:02}' for n in active)
             keys = tuple(f'{school}_{n:02}' for n in active)
             start = index * len(room_book.PAGE_TITLES)
             keys = keys[:3] + ('SOUL', 'SWORDS') + keys[3:]
@@ -46,6 +50,8 @@ class JourneySpellTests(unittest.TestCase):
             shop.equipped['book'] = book['id']
             covered.extend(i for i in range(8) if shop.spell_bonus(i)>1)
         self.assertEqual(sorted(covered), list(range(8)))
+        self.assertEqual(len(all_active), 64)
+        self.assertNotIn(29, cfg.RESERVE_IDS['ICE'])
 
     def test_all_school_slots_in_campaign(self):
         import main
