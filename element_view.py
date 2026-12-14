@@ -114,7 +114,7 @@ def _lock(s, x, y):
 
 
 def draw(g, s):
-    from journey_spells import rows
+    from journey_spells import rows, SLOT_KEYS
     m = sys.modules[type(g).__module__]
     text = m.draw_text
     school = ORDER[g.element_index]
@@ -137,11 +137,15 @@ def draw(g, s):
     for i,(key,label,level) in enumerate(rows(g,g.element_index)):
         x,y = 16+(i//5)*229,129+(i%5)*18
         unlocked = g.player.level >= level
+        shared = key not in SLOT_KEYS
+        accent = (110,241,201) if shared else ink
         pg.draw.rect(s, (27,35,59) if unlocked else (23,26,47),(x,y,219,16),border_radius=3)
-        pg.draw.rect(s, _blend(NIGHT,ink,.3 if unlocked else .10),(x+2,y+1,19,14),border_radius=2)
-        text(s,key,x+11,y+8,ink if unlocked else QUIET,m.FONT_SMALL,True)
+        pg.draw.rect(s, _blend(NIGHT,accent,.3 if unlocked else .10),(x+2,y+1,19,14),border_radius=2)
+        text(s,key,x+11,y+8,accent if unlocked else QUIET,m.FONT_SMALL,True)
         text(s,label,x+27,y+1,CREAM if unlocked else QUIET,m.FONT_SMALL)
-        if not unlocked:
+        if shared:
+            text(s,'Chung',x+153,y+8,accent,m.FONT_TINY,True)
+        elif not unlocked:
             _lock(s,x+168,y+5)
         text(s,f'Cấp {level}',x+196,y+8,(160,231,201) if unlocked else (240,189,138),m.FONT_TINY,True)
     pg.draw.rect(s,(33,45,74),TRY,border_radius=4)
@@ -149,4 +153,4 @@ def draw(g, s):
     text(s,'P    Thử trong phòng tập',*TRY.center,CREAM,m.FONT_SMALL,True)
     pg.draw.rect(s,ink,CONFIRM,border_radius=4)
     text(s,f'Enter    Chọn hệ {name}',*CONFIRM.center,NIGHT,m.FONT,True,False)
-    text(s,'←  →   Đổi hệ      ·      X   Gọi Hồn luôn có sẵn',240,257,QUIET,m.FONT_SMALL,True)
+    text(s,'←  →   Đổi hệ      ·      Cấp 1 có 3 phép riêng và 2 phép chung',240,257,QUIET,m.FONT_SMALL,True)

@@ -25,7 +25,7 @@ def _slot_name(label, height):
     font = _measure_font(height)
     words = label.title().split()
     for i in range(len(words)-1):
-        if font.size(' '.join(words))[0] <= 37*4:
+        if font.size(' '.join(words))[0] <= 41*4:
             break
         words[i] = words[i][0]+'.'
     return ' '.join(words)
@@ -159,20 +159,21 @@ def draw(g,s,draw_text,font,tiny):
     elements={'Q':'LÔI','E':'HỎA','R':'HƯ VÔ','GRAVITY':'HƯ VÔ','SWORDS':'KIM','METEOR':'HỎA','SOUL':'LINH','DRAGON':'LÔI','CHAINS':'ÁM'}
     keys=training.hotkeys(g) if g.training else training.HOTKEYS
     page = training.current_page(g) if g.training else None
+    common = {'SOUL': ('SOUL','GỌI HỒN',mint), 'SWORDS': ('SWORDS','VẠN KIẾM',mint)}
     if g.training and page != training.STANDARD:
-        skills=[(k,training.SPELLS[k][0],training.SPELLS[k][2]) if k!='SOUL' else skills[6] for k in page]
+        skills = [common[k] if k in common else (k,training.SPELLS[k][0],training.SPELLS[k][2]) for k in page]
     costs=MANA_COSTS
     levels = {}
     if not g.training and g.school:
         keys = journey_spells.HOTKEYS
-        costs = dict(zip(journey_spells.SLOTS, cfg.SLOT_MP))
+        costs = {**MANA_COSTS, **dict(zip(journey_spells.SLOTS, cfg.SLOT_MP))}
         levels = dict(zip(journey_spells.SLOTS, cfg.SLOT_LEVELS))
         skills = []
-        for i, key in enumerate(journey_spells.ACTIONS):
-            if key == 'SOUL':
-                skills.append((key, 'GỌI HỒN', mint))
+        for key in journey_spells.ACTIONS:
+            if key in common:
+                skills.append(common[key])
                 continue
-            spell = journey_spells.spell_id(g.school, i)
+            spell = journey_spells.spell_id(g.school, journey_spells.SLOTS.index(key))
             label, _, color, *_ = training.SPELLS[spell]
             skills.append((key, label, color))
     if g.training:
@@ -189,13 +190,13 @@ def draw(g,s,draw_text,font,tiny):
             card(rect)
             cd=p.spell_cd.get(key,0)
             if cd>0:
-                pygame.draw.rect(s,(36,53,68),(x+1,y+1,39,23))
-            binding = f'{(i+1)%10}/{keys[i]}' if i < 10 else keys[i]
+                pygame.draw.rect(s,(36,53,68),rect.inflate(-2,-2))
+            binding = f'{(i+1)%10}/{keys[i]}'
             draw_text(s,binding,x+11 if cd>0 else rect.centerx,y+6,color,tiny,True,False)
             if cd>0:
                 text(f'{cd:.1f}s',x+23,y+2,(239,221,179),True)
             draw_text(s,_slot_name(label,tiny.get_height()),rect.centerx,y+17,(235,242,244),tiny,True,False)
-            pygame.draw.line(s,color,(x+2,y+25),(x+38,y+25))
+            pygame.draw.line(s,color,(x+2,y+25),(rect.right-3,y+25))
             continue
         locked = p.level < levels.get(key, 1)
         if locked:
@@ -220,7 +221,7 @@ def draw(g,s,draw_text,font,tiny):
             text(status,x+4,245,(179,198,205),True)
     if g.training:
         text('J  Trượng    Shift  Lướt    Esc  Rời phòng',10,258,(193,211,218),True)
-        numbers = '1–9, 0, X' if len(keys)==11 else ('1' if len(keys)==1 else f'1–{len(keys)}')
+        numbers = '1–9, 0' if len(keys)==10 else ('1' if len(keys)==1 else f'1–{len(keys)}')
         footer = ('1+2  Vân Long     3+4  Đại Phá Lăng Kính' if page==training.FUSIONS
                   else f'{numbers}   Ra phép    [  ]  Đổi phòng    Rê ô xem chiêu')
         text(footer,180,258,mint,True)
