@@ -27,3 +27,7 @@
 ## 7 · 43 cặp ghép nét gồm 38 cặp cũ và 5 cặp mới
 
 Đã kiểm thử giả lập. Chờ thử webcam thật.
+
+## 8 · 3 chuỗi hỗn hợp và bộ chấm 10 lượt
+
+Đã kiểm thử giả lập. Chờ thử webcam thật.
