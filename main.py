@@ -3623,16 +3623,17 @@ class Game:
         info = self.gesture.snapshot()
         if info['state']=='off':
             return
+        if self.menu_scene():
+            # MenuHand renders its own confirmation prompt and timer.
+            return
         action, spell, reason = self.hand_result
-        mode = 'Menu' if self.menu_scene() else info['mode']
-        pose = POSES.get(info['gesture'],'Chưa rõ' if info['hand'] else 'Chưa thấy tay')
-        lines = [f"{mode}  ·  {pose}", f"Tin cậy theo độ ổn định  {info['confidence']:.0%}",
-                 f'Nhận  {action}', f'Phép  {spell}', reason or '—',
-                 info['hint'] if info['state']=='running' else info['status']]
-        x,y = (7,81) if self.state=='play' and not self.menu_scene() else (3,29)
-        panel(CANVAS,pygame.Rect(x,y,154,66),(7,16,28,237),(83,151,155),1)
+        pose = POSES.get(info['gesture'], 'Chưa rõ' if info['hand'] else 'Chưa thấy tay')
+        status = info['hint'] if info['state']=='running' else info['status']
+        lines = [f"{info['mode']} · {pose}", reason or f'{action} · {spell}', status]
+        x, y = 7, 81
+        panel(CANVAS, pygame.Rect(x,y,146,32), (7,16,28,237), (83,151,155), 1)
         for i,line in enumerate(lines):
-            draw_text(CANVAS,line[:33],x+4,y+2+10*i,(CYAN,WHITE,WHITE,GREEN,GOLD,CYAN)[i],FONT_TINY)
+            draw_text(CANVAS,line[:31],x+3,y+1+10*i,(CYAN,GOLD if reason else GREEN,WHITE)[i],FONT_TINY)
 
     def blit_gesture_preview(self) -> None:
         """Vẽ khung hình webcam ở độ phân giải cửa sổ (không bị pixel hóa)."""
