@@ -4,9 +4,10 @@ from math import sin, cos, pi, tau
 import pygame as pg
 import room_book
 import ice_fx
+import water_fx
 import storm_fx
 
-MATERIALS = (storm_fx, ice_fx,)
+MATERIALS = (water_fx, storm_fx, ice_fx,)
 BY_KEY = {}
 for material in MATERIALS:
     for slot in range(1, 28):
