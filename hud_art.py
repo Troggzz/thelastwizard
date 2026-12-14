@@ -1,4 +1,5 @@
 """Compact pixel HUD with a quiet center playfield."""
+from functools import lru_cache
 import pygame
 import stage_preview
 import training
@@ -8,6 +9,35 @@ import day_cycle
 from spell_specs import MANA_COSTS
 
 LAB_BACK = pygame.Rect(408, 43, 65, 15)
+
+
+@lru_cache(maxsize=4)
+def _measure_font(height):
+    path = pygame.font.match_font('segoeui') or pygame.font.match_font('arial')
+    font = pygame.font.Font(path, 4*height)
+    font.set_bold(True)
+    return font
+
+
+@lru_cache(maxsize=512)
+def _slot_name(label, height):
+    # Measure at the same scale as the high-resolution text overlay.
+    font = _measure_font(height)
+    words = label.title().split()
+    for i in range(len(words)-1):
+        if font.size(' '.join(words))[0] <= 37*4:
+            break
+        words[i] = words[i][0]+'.'
+    return ' '.join(words)
+
+
+def _page_buttons(g):
+    if not training.room_index(g):
+        return
+    archive = getattr(g, 'archive_open', False)
+    if archive or training.reserve_page(g):
+        yield training.room_rect(9), pygame.K_TAB, 'Tab  Bộ', getattr(g, 'reserve_open', False)
+    yield training.room_rect(10), pygame.K_F2, 'F2  Kho', archive
 
 
 def lab_buttons(g):
@@ -27,6 +57,7 @@ def lab_buttons(g):
         width = 300 // len(row)
         for i, (key, label, active) in enumerate(row):
             yield pygame.Rect(7+i*width, 6+r*18, width-1, 17), key, label, active
+    yield from _page_buttons(g)
 
 
 def draw(g,s,draw_text,font,tiny):
@@ -39,6 +70,9 @@ def draw(g,s,draw_text,font,tiny):
         pygame.draw.line(s,(153,137,100),(rect[0]+2,rect[1]),(rect[0]+13,rect[1]))
     mint = (110,241,201)
     spirit = g.souls
+    top = 209 if g.training else 215
+    pygame.draw.rect(s,(9,16,23),(0,top,480,270-top))
+    pygame.draw.line(s,(79,94,103),(0,top),(480,top))
     if g.training:
         for rect, key, label, active in lab_buttons(g):
             card(rect)
@@ -65,10 +99,20 @@ def draw(g,s,draw_text,font,tiny):
         text(f'Đội {len(spirit.allies)}/{spirit.capacity}',126,49,mint,True)
     card((312,6,161,35))
     if g.training:
-        title = 'Hành trình' if getattr(g, 'preview_spells', None) else training.TITLES[g.trial_page]
-        text('PHÒNG TẬP   /   '+title,318,10,(248,210,140))
-        text('Tab  Đổi bộ     Backspace  Đặt lại',318,24)
+        room = training.room_index(g)
+        if not room:
+            title, hint = 'PHÒNG TẬP   /   '+training.TITLES[g.trial_page], 'Tab  Đổi bộ'
+        elif getattr(g, 'archive_open', False):
+            title, hint = 'KHO   /   '+training.TITLES[g.trial_page], 'Tab  Đổi bộ     F2  Đóng kho'
+        else:
+            reserve = getattr(g, 'reserve_open', False)
+            title = training.ROOMS[room].upper() + ('   /   Dự bị' if reserve else '   /   Hành trình')
+            hint = ('Tab  Hành trình' if reserve else 'Tab  Dự bị') if training.reserve_page(g) else ''
+            hint = (hint+'     F2  Mở kho cũ').strip()
+        text(title,318,9,(248,210,140))
+        text(hint,318,25,small=True)
         text('Miễn phí phép    ·    Không hồi chiêu',10,46,mint,True)
+        text('Backspace  Đặt lại',317,46,mint,True)
         card(LAB_BACK)
         draw_text(s, 'Esc   Trở lại', *LAB_BACK.center, mint, tiny, True, False)
     else:
@@ -113,23 +157,24 @@ def draw(g,s,draw_text,font,tiny):
         text(objective,11,64,(244,228,193))
     skills=[('Q','SÉT',(112,207,237)),('E','LỬA',(236,148,79)),('R','HƯ KHÔNG',(170,123,209)),('GRAVITY','HÚT',(183,131,224)),('SWORDS','KIẾM',(154,207,221)),('METEOR','THẠCH',(230,159,103)),('SOUL','GỌI HỒN',mint),('DRAGON','LÔI LONG',(125,218,239)),('CHAINS','XIỀNG',(204,174,130))]
     elements={'Q':'LÔI','E':'HỎA','R':'HƯ VÔ','GRAVITY':'HƯ VÔ','SWORDS':'KIM','METEOR':'HỎA','SOUL':'LINH','DRAGON':'LÔI','CHAINS':'ÁM'}
-    keys=training.HOTKEYS
-    if g.training and g.trial_page:
-        skills=[(k,training.SPELLS[k][0],training.SPELLS[k][2]) if k!='SOUL' else skills[6] for k in training.current_page(g)]
-        elements.update({k:v[1] for k,v in training.SPELLS.items()})
-    top = 209 if g.training else 215
-    pygame.draw.rect(s,(9,16,23),(0,top,480,270-top))
-    pygame.draw.line(s,(79,94,103),(0,top),(480,top))
+    keys=training.hotkeys(g) if g.training else training.HOTKEYS
+    page = training.current_page(g) if g.training else None
+    if g.training and page != training.STANDARD:
+        skills=[(k,training.SPELLS[k][0],training.SPELLS[k][2]) if k!='SOUL' else skills[6] for k in page]
     costs=MANA_COSTS
     levels = {}
     if not g.training and g.school:
+        keys = journey_spells.HOTKEYS
         costs = dict(zip(journey_spells.SLOTS, cfg.SLOT_MP))
         levels = dict(zip(journey_spells.SLOTS, cfg.SLOT_LEVELS))
-        for i, key in enumerate(journey_spells.SLOTS):
+        skills = []
+        for i, key in enumerate(journey_spells.ACTIONS):
+            if key == 'SOUL':
+                skills.append((key, 'GỌI HỒN', mint))
+                continue
             spell = journey_spells.spell_id(g.school, i)
-            label, element, color, *_ = training.SPELLS[spell]
-            skills[training.STANDARD.index(key)] = (key, label, color)
-            elements[key] = element
+            label, _, color, *_ = training.SPELLS[spell]
+            skills.append((key, label, color))
     if g.training:
         for i,name in enumerate(training.ROOMS):
             rect=training.room_rect(i)
@@ -145,33 +190,40 @@ def draw(g,s,draw_text,font,tiny):
             cd=p.spell_cd.get(key,0)
             if cd>0:
                 pygame.draw.rect(s,(36,53,68),(x+1,y+1,39,23))
-            text(f'{i+1}/{keys[i]}',x+3,y+1,color)
+            binding = f'{(i+1)%10}/{keys[i]}' if i < 10 else keys[i]
+            draw_text(s,binding,x+11 if cd>0 else rect.centerx,y+6,color,tiny,True,False)
             if cd>0:
                 text(f'{cd:.1f}s',x+23,y+2,(239,221,179),True)
-            short = {'BĂNG THƯƠNG':'B. Thương','THIÊN QUANG':'T. Quang','PHONG ĐAO':'P. Đao',
-                     'NHẬT DIỆM':'N. Diệm','HỒ QUANG':'H. Quang','THÁNH ĐIỆN':'T. Điện',
-                     'THẦN CHÙY':'T. Chùy','SONG LONG':'S. Long','SONG TRẢM':'S. Trảm',
-                     'THẦN MỘC':'T. Mộc','NHẬT THỰC':'N. Thực','THIÊN TRỤ':'T. Trụ'}
-            draw_text(s,short.get(label,label.title()),rect.centerx,y+17,(235,242,244),tiny,True,False)
+            draw_text(s,_slot_name(label,tiny.get_height()),rect.centerx,y+17,(235,242,244),tiny,True,False)
             pygame.draw.line(s,color,(x+2,y+25),(x+38,y+25))
             continue
         locked = p.level < levels.get(key, 1)
         if locked:
             color = (134, 142, 158)
-        x=8+i*52;card((x,221,48,34))
-        pygame.draw.line(s,color,(x+3,223),(x+44,223),2)
-        text(keys[i],x+4,226,color);text(elements[key],x+15,226,color,True);draw_text(s,label.title(),x+24,241,color,tiny,True,False)
         cd=p.spell_cd.get(key,0)
         status = f'Khóa C{levels[key]}' if locked else str(costs.get(key,0))+' MP'
         if key=='SOUL':
             cd = spirit.cooldown
             status = 'SẴN SÀNG' if spirit.charge==3 else f'{spirit.charge}/3 hồn'
-        text(format(cd,'.1f')+'s' if cd>0 else status,x+4,245,(179,198,205),True)
+        status = format(cd,'.1f')+'s' if cd>0 else status
+        if g.school:
+            rect = training.slot_rect(i)
+            card(rect)
+            draw_text(s,keys[i],rect.centerx,222,color,font,True,False)
+            draw_text(s,_slot_name(label,tiny.get_height()),rect.centerx,rect.y+7,color,tiny,True,False)
+            shade = (235,183,130) if locked else (179,198,205)
+            draw_text(s,status,rect.centerx,rect.y+19,shade,tiny,True,False)
+        else:
+            x=8+i*52;card((x,221,48,34))
+            pygame.draw.line(s,color,(x+3,223),(x+44,223),2)
+            text(keys[i],x+4,226,color);text(elements[key],x+15,226,color,True);draw_text(s,label.title(),x+24,241,color,tiny,True,False)
+            text(status,x+4,245,(179,198,205),True)
     if g.training:
         text('J  Trượng    Shift  Lướt    Esc  Rời phòng',10,258,(193,211,218),True)
-        footer = ('1+2  Vân Long     3+4  Đại Phá Lăng Kính' if training.current_page(g)==training.FUSIONS
-                  else '1–9  Phím đơn     [  ]  Đổi phòng     Rê ô xem chiêu')
-        text(footer,185,258,mint,True)
+        numbers = '1–9, 0, X' if len(keys)==11 else ('1' if len(keys)==1 else f'1–{len(keys)}')
+        footer = ('1+2  Vân Long     3+4  Đại Phá Lăng Kính' if page==training.FUSIONS
+                  else f'{numbers}   Ra phép    [  ]  Đổi phòng    Rê ô xem chiêu')
+        text(footer,180,258,mint,True)
     else:
         for x, label in ((9,'J  Trượng'), (70,'Shift  Lướt'), (131,f'1  Máu ×{p.potions_hp}'), (196,f'2  Mana ×{p.potions_mp}')):
             text(label,x,258,(193,211,218),True)

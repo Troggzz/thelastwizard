@@ -135,15 +135,15 @@ def draw(g, s):
     text(s,'Mạnh   '+good,125,119,(146,238,201),m.FONT_SMALL,True)
     text(s,'Yếu   '+bad,355,119,(255,190,155),m.FONT_SMALL,True)
     for i,(key,label,level) in enumerate(rows(g,g.element_index)):
-        x,y = 16+(i//4)*229,131+(i%4)*21
+        x,y = 16+(i//5)*229,129+(i%5)*18
         unlocked = g.player.level >= level
-        pg.draw.rect(s, (27,35,59) if unlocked else (23,26,47),(x,y,219,19),border_radius=3)
-        pg.draw.rect(s, _blend(NIGHT,ink,.3 if unlocked else .10),(x+2,y+2,19,15),border_radius=2)
-        text(s,key,x+11,y+9,ink if unlocked else QUIET,m.FONT_SMALL,True)
-        text(s,label,x+27,y+3,CREAM if unlocked else QUIET,m.FONT_SMALL)
+        pg.draw.rect(s, (27,35,59) if unlocked else (23,26,47),(x,y,219,16),border_radius=3)
+        pg.draw.rect(s, _blend(NIGHT,ink,.3 if unlocked else .10),(x+2,y+1,19,14),border_radius=2)
+        text(s,key,x+11,y+8,ink if unlocked else QUIET,m.FONT_SMALL,True)
+        text(s,label,x+27,y+1,CREAM if unlocked else QUIET,m.FONT_SMALL)
         if not unlocked:
-            _lock(s,x+168,y+6)
-        text(s,f'Cấp {level}',x+196,y+9,(160,231,201) if unlocked else (240,189,138),m.FONT_TINY,True)
+            _lock(s,x+168,y+5)
+        text(s,f'Cấp {level}',x+196,y+8,(160,231,201) if unlocked else (240,189,138),m.FONT_TINY,True)
     pg.draw.rect(s,(33,45,74),TRY,border_radius=4)
     pg.draw.rect(s,(92,110,143),TRY,1,border_radius=4)
     text(s,'P    Thử trong phòng tập',*TRY.center,CREAM,m.FONT_SMALL,True)
