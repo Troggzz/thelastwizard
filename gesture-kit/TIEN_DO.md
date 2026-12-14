@@ -23,3 +23,7 @@
 ## 6 · 23 hình và hướng vẽ
 
 Đã kiểm thử giả lập. Chờ thử webcam thật.
+
+## 7 · 43 cặp ghép nét gồm 38 cặp cũ và 5 cặp mới
+
+Đã kiểm thử giả lập. Chờ thử webcam thật.
