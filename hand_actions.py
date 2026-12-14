@@ -40,7 +40,7 @@ class Binding:
 HINTS = {
     'hold.one': 'Trỏ', 'hold.two': '2 ngón', 'hold.three': '3 ngón', 'hold.four': '4 ngón',
     'hold.rock': 'Trỏ + út', 'draw.O': 'Vẽ O', 'draw.Z': 'Vẽ Z', 'draw.V': 'Vẽ V',
-    'draw.CARET': 'Vẽ ∧', 'draw.DOUBLE_V': 'Vẽ W', 'pair.one': '2T + 1P',
+    'draw.CARET': 'V ngược', 'draw.DOUBLE_V': 'Vẽ W', 'pair.one': '2T + 1P',
     'pair.two': '2T + 2P', 'pair.three': '2T + 3P', 'pair.four': '2T + 4P', 'pair.rock': '2T + trỏ út',
 }
 

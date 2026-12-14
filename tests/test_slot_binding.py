@@ -109,6 +109,7 @@ class SlotBindingTests(unittest.TestCase):
             gesture_legend.draw(g, None, text, None, lambda *args: None)
             return labels
         labels = draw()
+        self.assertIn('V ngược', labels)
         for key, hint in hand_actions.SLOT_HINTS.items():
             self.assertIn(key, labels)
             self.assertIn(hint, labels)

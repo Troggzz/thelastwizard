@@ -27,7 +27,7 @@ def draw(g, surface, text, font, panel):
             text(surface, spec.name, 414, 75 + i*9, CYAN, font)
         text(surface, 'Chốt nét · Nhắm mắt / cái trái', 315, 130, GOLD, font)
         return
-    text(surface, 'T trái · P phải · Nắm trái đi', 315, 65, GOLD, font)
+    text(surface, 'T trái · P phải · Nắm, kéo', 315, 65, GOLD, font)
     for i, key in enumerate(journey_spells.HOTKEYS):
         x, y = 315 + 80*(i // 5), 76 + 10*(i % 5)
         tier = cfg.SLOT_LEVELS[journey_spells.SLOT_KEYS.index(key)] if key in journey_spells.SLOT_KEYS else 1
