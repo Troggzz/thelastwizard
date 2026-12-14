@@ -115,6 +115,12 @@ def start(g, index, mode):
     # make_area clears combat lists in place. Keep the original run's objects
     # untouched, while sharing the expensive sprites, sounds and user settings.
     g.player, g.campaign, g.souls = type(g.player)(), Campaign(), Souls()
+    g.market = type(g.market)()
+    g.campaign.owned = g.market.owned
+    g.pages = type(g.pages)()
+    g.needs_element = False
+    g.school = tuple(sys.modules[type(g).__module__].training.room_book.SCHOOLS)[g.element_index]
+    g.market_index = 0
     g.presentation = copy(g.presentation)
     g.world_audio.presentation = g.presentation
     for name in ('effects', 'numbers', 'magic_active', 'sequences', 'legacy_active'):

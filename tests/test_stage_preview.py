@@ -57,6 +57,14 @@ class StagePreview(unittest.TestCase):
                         self.assertTrue(g.enemies)
                         self.assertIsNone(g.boss)
                         self.assertTrue(g.campaign.current)
+                        if index:
+                            g.handle_key(m.pygame.K_ESCAPE)
+                            g.update(.9)
+                            self.assertGreater(g.character_intro, 0.)
+                            g.update(.11)
+                            g.handle_key_up(m.pygame.K_ESCAPE)
+                            self.assertEqual((g.state, g.character_intro), ('play', 0.))
+                            self.assertTrue(stage_preview.active(g))
                     if mode == 'boss':
                         self.assertFalse(g.enemies)
                         self.assertEqual(g.boss.name, area['boss'])
@@ -66,7 +74,12 @@ class StagePreview(unittest.TestCase):
                         g.handle_key(m.pygame.K_RETURN)
                         self.assertEqual(g.boss.name, area['boss'])
                         self.assertEqual(g.player.hp, g.player.max_hp)
-                        g.damage_boss(g.boss.hp)
+                        for _ in range(30):
+                            g.time += 1.
+                            g.damage_boss(g.boss.hp)
+                            if g.boss.dead:
+                                break
+                        self.assertTrue(g.boss.dead)
                         g.update(g.boss.finish_duration+.01)
                         self.assertTrue(g.campaign.merchant_ready)
                     if mode == 'npc':

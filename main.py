@@ -29,6 +29,13 @@ import hud_art
 import gate_art
 import actor_art
 import training
+import balance_config as cfg
+import market
+import story_pages
+import menu_hand
+import market_view
+import element_view
+import journey_spells
 import lab_compare
 from lab_playback import Playback
 import impact_art
@@ -103,7 +110,7 @@ AREAS = [
         "boss_style": "roots",
         "boss_frame_prefix": "thu_than_co_moc",
         "quest_name": "Diệt 8 quái rừng",
-        "quest_goal": 8, "quest_reward": (60, 80, 3, 3),
+        "quest_goal": cfg.QUEST_GOALS[0], "quest_reward": cfg.QUEST_REWARDS[0],
         "story": "Aetheria từng được Hội Pháp Sư Cổ Đại bảo vệ bằng Trái Tim Nguyên Sơ. Ma Vương Varkhan phá vỡ bốn phong ấn; người thầy của Elandor hy sinh và trao cây trượng cổ cho học trò cuối cùng. Tại đây, phong ấn Sinh Mệnh khiến Cổ Thụ hóa điên cuồng. Hãy giải thoát cho bà và lấy mảnh phong ấn đầu tiên.",
         "epilogue": "Cổ Thụ: “Ánh sáng đã trở lại. Hãy mang mảnh phong ấn Sinh Mệnh đi. Bóng tối dưới lòng đất đang chờ con.”",
     },
@@ -120,7 +127,7 @@ AREAS = [
         "boss_style": "poison",
         "boss_frame_prefix": "doc_xa_ham_nguc",
         "quest_name": "Dọn dẹp phòng thí nghiệm",
-        "quest_goal": 10, "quest_reward": (80, 100, 3, 3),
+        "quest_goal": cfg.QUEST_GOALS[1], "quest_reward": cfg.QUEST_REWARDS[1],
         "story": "Phong ấn Độc Tố bị phá hủy, khí độc từ phòng thí nghiệm tràn vào Hầm Ngục Vọng Âm. Chúa Tể Độc Dược từng tìm thuốc giải cho năng lượng hắc ám, nhưng chất độc đã chiếm lấy ông. Hãy xuống hầm sâu, tìm nguồn độc và giải thoát cho ông.",
         "epilogue": "Chúa Tể Độc Dược: “Ta đã thất bại... nhưng con vẫn còn cơ hội. Đừng để chuyện này lặp lại.”",
     },
@@ -137,7 +144,7 @@ AREAS = [
         "boss_style": "ice",
         "boss_frame_prefix": "cu_long_bang_gia",
         "quest_name": "Giải thoát 12 linh băng",
-        "quest_goal": 12, "quest_reward": (100, 125, 3, 3),
+        "quest_goal": cfg.QUEST_GOALS[2], "quest_reward": cfg.QUEST_REWARDS[2],
         "story": "Phong ấn Băng Tâm bị tổn thương đã bao phủ vương quốc trong mùa đông vĩnh cửu. Nữ Hoàng Băng Sương tự đóng băng mình để giữ phong ấn, nhưng bóng tối biến sự hy sinh ấy thành lời nguyền. Hãy vượt bão tuyết và giải thoát cho bà.",
         "epilogue": "Nữ Hoàng Băng Sương: “Con đã giải thoát vương quốc. Sức mạnh không nằm ở sự kiểm soát, mà ở ý chí bảo vệ.”",
     },
@@ -154,7 +161,7 @@ AREAS = [
         "boss_style": "fire",
         "boss_frame_prefix": "ma_vuong_hoa_nguc",
         "quest_name": "Tiêu diệt 14 quân ma",
-        "quest_goal": 14, "quest_reward": (140, 180, 3, 3),
+        "quest_goal": cfg.QUEST_GOALS[3], "quest_reward": cfg.QUEST_REWARDS[3],
         "story": "Sau khi bốn phong ấn suy yếu, Varkhan, cựu pháp sư của Hội, muốn kiểm soát mọi nguồn ma lực để tạo ra một thế giới hoàn hảo. Tham vọng khiến ông hóa thành Ma Vương và phá hủy cân bằng Aetheria. Hãy đánh bại Varkhan, lấy mảnh Hỏa Nguyên và khôi phục Trái Tim.",
         "epilogue": "Varkhan: “Ta từng tin phép thuật có thể cứu tất cả.”\nElandor: “Người không thiếu sức mạnh; người đã quên lý do mình bắt đầu.”",
     },
@@ -789,6 +796,14 @@ class Game:
         self._preview_cache: tuple = (None, None, None)
         self.player = Player()
         self.campaign = Campaign()
+        self.market = market.Market()
+        self.campaign.owned = self.market.owned
+        self.market_index = self.element_index = self.menu_index = self.upgrade_index = 0
+        self.school = None
+        self.pages = story_pages.Pages()
+        self.walk_target = None
+        self.needs_element = False
+        self.gate_reward = 0
         self.equipped_skin = "classic"
         self.character_intro = 0.
         self.unlocked_skins = {"classic"}
@@ -812,7 +827,7 @@ class Game:
         self.boss_spawned = False
         self.bosses_defeated = 0
         self.boss_relics_collected: set[int] = set()
-        self.coins = 528
+        self.coins = cfg.START_GOLD
         self.gems = 25
         self.kills = 0
         self.quest_kills = 0
@@ -980,9 +995,13 @@ class Game:
                 if key in p and hasattr(self.player, key):
                     setattr(self.player, key, int(p[key]))
             self.player.hp = int(clamp(self.player.hp, 1, self.player.max_hp))
-            self.player.max_mp = max(240, self.player.max_mp)
+            self.player.max_mp = max(120 if 'market' in data else 240, self.player.max_mp)
             self.player.mp = self.player.max_mp
-            self.coins = int(data.get("coins", 0))
+            self.coins = max(0, int(data.get("coins", 0)))
+            self.school = data.get('school') if data.get('school') in training.room_book.SCHOOLS else None
+            self.needs_element = bool(data.get('needs_element', False))
+            if self.school:
+                self.element_index = tuple(training.room_book.SCHOOLS).index(self.school)
             self.campaign.owned = set(data.get('merchant_equipment', [])) & {'armor', 'focus'}
             self.gems = int(data.get("gems", 0))
             self.bosses_defeated = int(clamp(data.get("bosses_defeated", 0), 0, 4))
@@ -994,7 +1013,7 @@ class Game:
             self.finished = self.bosses_defeated == len(AREAS) and bool(data.get('finished', False))
             self.day_time = day_cycle.normalize(data.get('day_time', 0.))
             self.kills = max(0, int(data.get('kills', 0)))
-            self.player.speed = clamp(int(p.get('speed', 120)), 120, 135)
+            self.player.speed = clamp(int(p.get('speed', 120)), 80, 180)
             self.player.mp = clamp(float(p.get('mp', self.player.max_mp)), 0, self.player.max_mp)
             self.checkpoint = data.get('checkpoint')
             saved_relics = data.get("boss_relics_collected", [])
@@ -1015,6 +1034,8 @@ class Game:
                 self.player.xp_next = 180
                 self.player.hp = self.player.max_hp
                 self.player.mp = self.player.max_mp
+            self.market.load(data.get('market'), self.player, legacy_owned=self.campaign.owned)
+            self.campaign.owned = self.market.owned
             saved_quests = data.get("completed_quests", [])
             if isinstance(saved_quests, list):
                 self.completed_quests = {
@@ -1100,6 +1121,9 @@ class Game:
             "area": self.area_index,
             "souls": self.souls.save(),
             "coins": self.coins,
+            "market": self.market.save(),
+            "school": self.school,
+            "needs_element": self.needs_element,
             "gems": self.gems,
             "bosses_defeated": self.bosses_defeated,
             "finished": self.finished,
@@ -1121,6 +1145,10 @@ class Game:
             self.say('Không thể lưu. Kiểm tra thư mục game.', 3.)
 
     def make_area(self) -> None:
+        self.walk_target = None
+        self.gate_reward = 0
+        if not self.training:
+            self.market.begin(self.area_index, self.player)
         self.player.invuln = self.player.attack_cd = 0.
         self.player.poison_timer = self.player.burn_timer = self.player.slow_timer = 0.
         self.player.poison_tick_timer = self.player.burn_tick_timer = 0.
@@ -1166,7 +1194,7 @@ class Game:
         self.quest_completed = self.area_index in self.completed_quests
         random.seed(3100 + self.area_index)
         kinds = self.area["enemy"]
-        for i in range(36):
+        for i in range(cfg.ENEMY_COUNT):
             # Small encounters with a breathing space between them.
             x = 319 + (i // 3) * 195 + (0, 52, 100)[i % 3] + random.randint(-6, 6)
             # Pick the same combat slot as before. Artwork varies independently
@@ -1174,24 +1202,8 @@ class Game:
             opening = (1, 0, 2) if self.area_index == 0 else (0, 1, 2)
             slot = opening[i] if i < 3 else random.randrange(len(kinds))
             kind = kinds[slot]
-            specs = {
-                "slime": (24, 27, 26, 7, 11, 10), "goblin": (38, 38, 36, 10, 12, 16),
-                "skeleton": (48, 48, 31, 12, 12, 17), "bat": (22, 22, 48, 8, 11, 10),
-                "ice": (58, 58, 25, 14, 13, 18), "demon": (68, 68, 38, 16, 14, 18),
-            }
-            hp, maxhp, speed, damage, w, h = specs[kind]
-            hp = int(hp * 1.4)
-            maxhp = int(maxhp * 1.4)
-            speed *= 1.18
-            damage += 4
-            hp += self.area_index * 22
-            maxhp += self.area_index * 22
-            enemy_damage = damage + self.area_index * 5
-            if self.area_index == 1:
-                enemy_damage -= 3
-            enemy = Enemy(x, 200 - h, kind, hp, maxhp,
-                          speed + self.area_index * 4, enemy_damage,
-                          w, h, random.choice([-1, 1]))
+            hp, maxhp, speed, damage, w, h = cfg.enemy_stats(kind, self.area_index)
+            enemy = Enemy(x, 200 - h, kind, hp, maxhp, speed, damage, w, h, random.choice([-1, 1]))
             enemy.sprite_prefix = self.area["enemy_art"][slot]
             enemy.spawn_id = i
             enemy.patrol_origin = x
@@ -1211,8 +1223,7 @@ class Game:
         self.quest_completed = True
         self.completed_quests.add(self.area_index)
         self.coins += coins
-        self.player.potions_hp += hp_potions
-        self.player.potions_mp += mp_potions
+        market.grant_potions(self.player, hp_potions, mp_potions)
         self.add_xp(xp)
         self.say(
             f"NHIỆM VỤ XONG: +{hp_potions} BÌNH MÁU, +{mp_potions} BÌNH MANA",
@@ -1225,7 +1236,12 @@ class Game:
         self.day_time = self.ending_time = 0.
         self.character_intro = prologue.DURATION
         self.souls = Souls()
-        starting_coins = self.coins if not self.has_saved_game else 528
+        self.pages.reset()
+        self.needs_element = True
+        self.school = None
+        self.element_index = self.market_index = 0
+        self.market = market.Market()
+        self.campaign.owned = self.market.owned
         self.player = Player()
         self.player.hp = self.player.max_hp
         self.area_index = 0
@@ -1234,7 +1250,7 @@ class Game:
         self.boss_relics_collected.clear()
         self.completed_quests.clear()
         self.campaign.owned.clear()
-        self.coins, self.gems = starting_coins, 25
+        self.coins, self.gems = cfg.START_GOLD, 25
         self.has_saved_game = False
         self.game_started = True
         self.make_area()
@@ -1297,7 +1313,7 @@ class Game:
     def damage_enemy(self, enemy: Enemy, damage: int, x: float, y: float, allied=False, *, beast=False) -> None:
         if enemy.dead:
             return
-        if self.training and enemy.armor_broken > 0:
+        if enemy.armor_broken > 0:
             damage = round(damage * 1.25)
         if self.training and allied and self.lab.key == 'SOUL':
             self.lab.record_hit(self)
@@ -1323,12 +1339,12 @@ class Game:
             if self.training:
                 return
             enemy_respawn.schedule(self, enemy)
-            self.coins += random.randint(3, 8)
+            self.coins += self.market.reward(self.area_index, 'enemy', enemy.spawn_id)
             self.kills += 1
             self.quest_kills += 1
-            self.add_xp(18 + self.area_index * 5)
-            if random.random() < ENEMY_CONSUMABLE_DROP_CHANCE:
-                kind = "hp" if random.random() < .58 else "mp"
+            self.add_xp(cfg.ENEMY_XP[self.area_index])
+            if random.random() < cfg.DROP_CHANCE:
+                kind = "hp" if random.random() < cfg.HP_SHARE else "mp"
                 self.loot_drops.append(LootDrop(enemy.x + enemy.w / 2, enemy.y + 5, kind))
             self.burst(enemy.x + enemy.w / 2, enemy.y + 7, self.area["accent"], 18)
             self.complete_map_quest()
@@ -1340,6 +1356,15 @@ class Game:
             return
         if self.boss.style == "ice" and damage_type == "fire":
             damage = math.ceil(damage * 1.5)
+        if self.school:
+            b = self.boss
+            rate = b.max_hp * cfg.BOSS_DPS_LIMIT
+            b.allowance = min(rate, b.allowance + (self.time - b.last_hit) * rate)
+            b.last_hit = self.time
+            damage = min(damage, int(b.allowance))
+            b.allowance -= damage
+            if damage <= 0:
+                return
         self.boss.hp -= damage
         self.presentation.impact(self.boss.x+21, self.boss.y+10, damage, True)
         self.boss.hurt_timer = .14
@@ -1362,8 +1387,9 @@ class Game:
             self.accents.clear()
             self.bosses_defeated = max(self.bosses_defeated, self.area_index + 1)
             self.gems += 1
-            self.coins += 100 + self.area_index * 50
-            self.add_xp(180 + self.area_index * 60)
+            self.gate_reward = sum(self.market.reward(self.area_index, k) for k in ('boss', 'clear'))
+            self.coins += self.gate_reward
+            self.add_xp(cfg.BOSS_XP[self.area_index])
             if self.area_index not in self.boss_relics_collected:
                 relic = BOSS_RELICS[self.area_index]
                 self.loot_drops.append(LootDrop(
@@ -1399,6 +1425,9 @@ class Game:
             return
         if self.training and key in training.SPELLS:
             training.cast(self,key)
+            return
+        if self.school and not self.training and key in journey_spells.SLOTS:
+            journey_spells.cast(self, key)
             return
         costs = MANA_COSTS
         cooldowns = {"Q": .65, "E": 1.7, "R": 6.5, **SPELL_COOLDOWNS}
@@ -1555,19 +1584,74 @@ class Game:
                 return
         self.spell_sequences = [s for s in self.spell_sequences if s['age'] < SPELL_DURATIONS.get(s['key'],training.duration(s['key']))]
 
-    def apply_gesture(self, ev) -> None:
-        """Chuyển sự kiện cử chỉ thành hành động giống như bấm phím tương ứng."""
-        p = self.player
-        if ev.action == 'interact':
-            self.interact_npc()
-            return
-        if ev.action == 'close_shop':
-            self.campaign.shop_open = False
-            return
-        if ev.action.startswith('buy_'):
-            self.buy_npc_item(int(ev.action[-1])-1)
-            return
+    def menu_scene(self):
+        if self.state == 'ending' or (self.state == 'play' and self.character_intro > 0):
+            return 'story'
         if self.campaign.shop_open:
+            return 'market'
+        if self.state in ('menu','lobby','shop','stage_preview','elements','gameover','victory','pause','upgrade'):
+            return self.state
+        return None
+
+    def finish_pages(self):
+        self.pages.reset()
+        if self.state == 'ending':
+            self.state = 'victory'
+        elif self.needs_element:
+            self.state = 'elements'
+            self.walk_target = None
+            self.presentation.sound('open')
+
+    def choose_element(self, action):
+        if action == 'try':
+            training.enter(self, Player, Enemy, Campaign)
+            training.switch_room(self, self.element_index+1, Enemy)
+        elif action == 'confirm':
+            self.school = element_view.ORDER[self.element_index]
+            self.needs_element = False
+            self.state = 'play'
+            self.save_progress()
+            self.presentation.ui_sound('confirm')
+        elif action == 'back':
+            self.save_progress()
+            self.state = 'lobby'
+            self.lobby_selection = 1
+        elif action == 'move':
+            self.presentation.ui_sound('move')
+
+    def apply_gesture(self, ev) -> None:
+        p = self.player
+        scene = self.menu_scene()
+        if scene:
+            if scene == 'story':
+                if ev.action == 'story_next' and self.pages.click(self):
+                    self.finish_pages()
+                return
+            if ev.action == 'menu_select':
+                self.presentation.ui_sound('move')
+                return
+            if ev.action == 'menu_back' and scene == 'menu':
+                self.menu_index = 0
+                return
+            if ev.action in ('menu_left','menu_right') and scene == 'stage_preview':
+                self.preview_index = (self.preview_index + (1 if ev.action == 'menu_right' else -1)) % 4
+                return
+            key = {'menu_left': pygame.K_LEFT, 'menu_right': pygame.K_RIGHT,
+                   'menu_confirm': pygame.K_RETURN, 'menu_back': pygame.K_ESCAPE}.get(ev.action)
+            if key is not None:
+                self.handle_key(key, hand=True)
+            return
+        if self.state != 'play':
+            return
+        if ev.action == 'interact':
+            if self.training:
+                training.exit_room(self)
+            elif not self.campaign.merchant_ready and p.skill_points:
+                self.upgrade_index = 0
+                self.walk_target = None
+                self.state = 'upgrade'
+            else:
+                self.interact_npc()
             return
         if ev.action in ('dash_left','dash_right'):
             self.start_dash(-1 if ev.action == 'dash_left' else 1)
@@ -1754,7 +1838,7 @@ class Game:
             self.upgrade_message = "+1 sức mạnh phép thuật."
         elif choice == 4:
             p.defense += 1
-            p.speed = min(135, p.speed + 4)
+            p.speed = min(135 + self.market.modifier('speed'), p.speed + 4)
             self.upgrade_message = "+1 phòng thủ và tăng tốc độ."
         p.skill_points -= 1
         self.save_progress()
@@ -1763,13 +1847,13 @@ class Game:
         p = self.player
         if kind == "hp" and p.potions_hp > 0 and p.hp < p.max_hp:
             p.potions_hp -= 1
-            p.hp = min(p.max_hp, p.hp + 55)
+            p.hp = min(p.max_hp, p.hp + cfg.POTION_HP)
             self.burst(p.x + 6, p.y + 8, GREEN, 12)
             message = "TỰ ĐỘNG HỒI 55 MÁU" if automatic else "ĐÃ HỒI 55 MÁU"
             self.say(message, 1.2)
         elif kind == "mp" and p.potions_mp > 0 and p.mp < p.max_mp:
             p.potions_mp -= 1
-            p.mp = min(p.max_mp, p.mp + 45)
+            p.mp = min(p.max_mp, p.mp + cfg.POTION_MP)
             self.burst(p.x + 6, p.y + 8, CYAN, 12)
             message = "TỰ ĐỘNG HỒI 45 NĂNG LƯỢNG" if automatic else "ĐÃ HỒI 45 NĂNG LƯỢNG"
             self.say(message, 1.2)
@@ -1778,9 +1862,11 @@ class Game:
         if self.boss_spawned or self.training or self.bosses_defeated > self.area_index:
             return
         self.boss_spawned = True
-        hp = 420 + self.area_index * 230
+        hp = cfg.BOSS_HP[self.area_index]
         self.boss = Boss(self.world_w - 300, 174, self.area["boss"], hp, hp,
                          self.area["boss_color"], self.area["boss_kind"], self.area["boss_style"])
+        self.boss.allowance = hp * cfg.BOSS_DPS_LIMIT
+        self.boss.last_hit = self.time
         if restoring:
             return
         self.world_audio.cue('boss')
@@ -1942,6 +2028,16 @@ class Game:
         self.world_audio.update(self)
         if self.state != 'play' or self.campaign.shop_open:
             self.presentation.fire_loop(False)
+        scene = self.menu_scene()
+        if self.gesture is not None:
+            self.gesture.set_context(self.state == 'play' and not scene, menu=scene)
+            for ev in self.gesture.poll():
+                self.apply_gesture(ev)
+                if self.menu_scene() != scene:
+                    return
+        if scene == 'story' and self.pages.tick(self, dt):
+            self.finish_pages()
+            return
         if self.state == 'ending':
             previous = self.ending_time
             self.ending_time += dt
@@ -1952,7 +2048,7 @@ class Game:
                     if sound:
                         sound.play()
             if self.ending_time >= ending.DURATION:
-                self.state = 'victory'
+                self.finish_pages()
             return
         if (self.state == 'play' and self.character_intro > 0 and self.area_index
                 and not self.campaign.intro_safe):
@@ -1967,9 +2063,7 @@ class Game:
             self.character_intro -= dt
             if self.character_intro < 1e-9:
                 self.character_intro = 0.
-            if self.gesture:
-                self.gesture.set_context(False)
-                self.gesture.poll()
+                self.finish_pages()
             return
         if self.state == 'play' and not self.training and not self.campaign.shop_open:
             self.day_time = day_cycle.normalize(self.day_time + dt)
@@ -1988,14 +2082,6 @@ class Game:
             self.last_save_notice = max(0, self.last_save_notice - dt)
         self.shake = max(0, self.shake - dt)
         self.gesture_flash_timer = max(0.0, self.gesture_flash_timer - dt)
-        if self.gesture is not None:
-            self.gesture.set_context(self.state == 'play', self.campaign.shop_open)
-            for ev in self.gesture.poll():  # luôn xả hàng đợi để không tồn đọng
-                if self.state == "play":
-                    was_open = self.campaign.shop_open
-                    self.apply_gesture(ev)
-                    if self.campaign.shop_open != was_open:
-                        break  # The rest of this camera batch belongs to the old context.
         for p in self.particles:
             p.update(dt)
         self.particles = [p for p in self.particles if p.life > 0]
@@ -2037,6 +2123,14 @@ class Game:
             move += 1
         if move == 0 and self.gesture is not None:
             move = self.gesture.snapshot().get('move', 0.0)
+        if abs(move) > .01:
+            self.walk_target = None
+        elif self.walk_target is not None:
+            dx = self.walk_target - p.x - 6
+            if abs(dx) <= max(1., dt*p.speed):
+                self.walk_target = None
+            else:
+                move = 1 if dx > 0 else -1
         if abs(move) > .01 or self.campaign.current is None:
             self.campaign.intro_safe = False
         p.poison_timer = max(0.0, p.poison_timer - dt)
@@ -2126,7 +2220,7 @@ class Game:
             # A summon can stun and displace in the same frame. Resolve its
             # impulse during the stun, without letting the target attack.
             if e.stagger > 0:
-                if self.training and e.summon_contact and self.presentation.recoiling(e) and e.knockback > 0:
+                if e.summon_contact and self.presentation.recoiling(e) and e.knockback > 0:
                     e.x = clamp(e.x + e.knockback_vx * dt, 0, self.world_w - e.w)
                     e.knockback = max(0., e.knockback - dt)
                     e.knockback_vx *= max(0., 1. - 7. * dt)
@@ -2204,7 +2298,7 @@ class Game:
                     relic = BOSS_RELICS[relic_index] if 0 <= relic_index < len(BOSS_RELICS) else None
                     self.burst(drop.x, drop.y, relic["color"] if relic else GOLD, 20)
                 elif drop.kind == "hp":
-                    p.potions_hp += 1
+                    market.grant_potions(p, hp=1)
                     auto_use = p.hp <= p.max_hp * 0.45
                     drop.collected = True
                     if auto_use:
@@ -2213,7 +2307,7 @@ class Game:
                         self.say("ĐÃ CẤT BÌNH MÁU VÀO TÚI", 1.4)
                     self.burst(drop.x, drop.y, GREEN, 12)
                 else:
-                    p.potions_mp += 1
+                    market.grant_potions(p, mp=1)
                     auto_use = p.mp <= p.max_mp * 0.20
                     drop.collected = True
                     if auto_use:
@@ -2330,6 +2424,8 @@ class Game:
                 self.make_area()
                 self.campaign.begin(self.area_index)
                 self.character_intro = chapter_story.DURATION
+                self.pages.reset()
+                self.needs_element = True
                 self.save_progress()
                 if self.area_index == 3:
                     self.say(
@@ -2353,6 +2449,7 @@ class Game:
                 self.campaign.merchant_ready = False
                 self.portal_x = None
                 self.ending_time = 0.
+                self.pages.reset()
                 self.state = 'ending'
                 self.save_progress()
 
@@ -2360,6 +2457,7 @@ class Game:
     # Input
     # ------------------------------------------------------------------
     def handle_key_up(self, key: int) -> None:
+        self.pages.release(key)
         if self.training and pygame.K_1 <= key <= pygame.K_9:
             training.number_up(self, key - pygame.K_0)
 
@@ -2382,7 +2480,28 @@ class Game:
         surface.fill((100, 110, 122) if muted else CYAN, (205, 255, width, 4))
         surface.fill(GOLD, (203+width, 252, 5, 10))
 
-    def handle_key(self, key: int) -> None:
+    def handle_key(self, key: int, *, hand=False) -> None:
+        if not hand and self.gesture:
+            self.gesture.reset_menu()
+        if self.menu_scene() == 'story':
+            if self.pages.key(self, key):
+                self.finish_pages()
+            return
+        if self.state == 'elements' and key not in (pygame.K_F11, pygame.K_g):
+            if key in (pygame.K_LEFT, pygame.K_a, pygame.K_RIGHT, pygame.K_d):
+                delta = -1 if key in (pygame.K_LEFT, pygame.K_a) else 1
+                element_view.select(self, self.element_index + delta)
+                self.choose_element('move')
+            elif pygame.K_1 <= key <= pygame.K_8:
+                element_view.select(self, key-pygame.K_1)
+                self.choose_element('move')
+            elif key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE):
+                self.choose_element('confirm')
+            elif key == pygame.K_p:
+                self.choose_element('try')
+            elif key in (pygame.K_ESCAPE, pygame.K_BACKSPACE):
+                self.choose_element('back')
+            return
         if key in (pygame.K_MINUS, pygame.K_KP_MINUS, pygame.K_EQUALS, pygame.K_PLUS, pygame.K_KP_PLUS):
             delta = -.1 if key in (pygame.K_MINUS, pygame.K_KP_MINUS) else .1
             self.change_volume(self.presentation.volume + delta)
@@ -2402,23 +2521,22 @@ class Game:
                 self.presentation.ui_sound('confirm')
             elif key in (pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT, pygame.K_w, pygame.K_a, pygame.K_d):
                 self.presentation.ui_sound('move')
-        if self.state == 'play' and self.character_intro > 0 and key != pygame.K_F11:
-            if key == pygame.K_ESCAPE and stage_preview.active(self):
-                stage_preview.leave(self)
-            elif self.area_index and key in (pygame.K_RETURN, pygame.K_KP_ENTER):
-                self.character_intro = chapter_story.next_scene(self.character_intro)
-            elif not self.area_index or key in (pygame.K_SPACE, pygame.K_ESCAPE):
-                self.character_intro = 0.
+        if self.state == 'play' and self.campaign.shop_open:
+            if key in (pygame.K_ESCAPE, pygame.K_f, pygame.K_BACKSPACE):
+                self.interact_npc()
+            elif key in (pygame.K_LEFT, pygame.K_a, pygame.K_RIGHT, pygame.K_d):
+                delta = -1 if key in (pygame.K_LEFT, pygame.K_a) else 1
+                self.market_index = (self.market_index + delta) % len(cfg.ITEMS)
+            elif key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE):
+                self.buy_npc_item(self.market_index)
+            elif pygame.K_1 <= key <= pygame.K_4:
+                item_id = ('hp','mp','armor','focus')[key-pygame.K_1]
+                self.market_index = next(i for i,v in enumerate(cfg.ITEMS) if v['id']==item_id)
+                self.buy_npc_item(self.market_index)
             return
         if (self.state == 'play' and not self.training
                 and key in (pygame.K_RETURN, pygame.K_KP_ENTER)
                 and (self.campaign.skip_line() or self.campaign.talk(self.player.x))):
-            return
-        if self.state == 'play' and self.campaign.shop_open:
-            if key in (pygame.K_ESCAPE, pygame.K_f, pygame.K_BACKSPACE):
-                self.campaign.shop_open = False
-            elif key in (pygame.K_1,pygame.K_2,pygame.K_3,pygame.K_4):
-                self.buy_npc_item(key-pygame.K_1)
             return
         if key == pygame.K_F11:
             self.fullscreen = not self.fullscreen
@@ -2450,13 +2568,18 @@ class Game:
             if self.state == 'gameover' and key in (pygame.K_RETURN, pygame.K_KP_ENTER):
                 stage_preview.start(self, self.preview_index, self.preview_mode)
                 return
-        if key == pygame.K_g and self.state in ("menu", "lobby", "play", "pause"):
+        if key == pygame.K_g and self.state in ("menu", "lobby", "play", "pause", "elements"):
             self.toggle_gesture()
             return
         if key == pygame.K_h and self.state in ("play", "pause"):
             self.gesture_legend = not self.gesture_legend
             return
         if self.state == "menu":
+            if key in (pygame.K_LEFT, pygame.K_RIGHT, pygame.K_UP, pygame.K_DOWN):
+                self.menu_index = (self.menu_index + (-1 if key in (pygame.K_LEFT, pygame.K_UP) else 1)) % 4
+                return
+            if key in (pygame.K_RETURN, pygame.K_SPACE):
+                key = (pygame.K_RETURN,pygame.K_p,pygame.K_t,pygame.K_s)[self.menu_index]
             if key == pygame.K_p:
                 training.enter(self,Player,Enemy,Campaign)
             elif key == pygame.K_t:
@@ -2483,9 +2606,9 @@ class Game:
             elif key in (pygame.K_ESCAPE, pygame.K_BACKSPACE):
                 self.state = "menu"
         elif self.state == "lobby":
-            if key in (pygame.K_UP, pygame.K_w):
+            if key in (pygame.K_UP, pygame.K_w, pygame.K_LEFT):
                 self.lobby_selection = (self.lobby_selection - 1) % 2
-            elif key in (pygame.K_DOWN, pygame.K_s):
+            elif key in (pygame.K_DOWN, pygame.K_s, pygame.K_RIGHT):
                 self.lobby_selection = (self.lobby_selection + 1) % 2
             elif key in (pygame.K_RETURN, pygame.K_SPACE):
                 self.start_lobby_choice()
@@ -2549,7 +2672,11 @@ class Game:
             elif key == pygame.K_F5:
                 self.save_progress()
         elif self.state == "upgrade":
-            if key in (pygame.K_1, pygame.K_2, pygame.K_3, pygame.K_4):
+            if key in (pygame.K_LEFT, pygame.K_RIGHT):
+                self.upgrade_index = (self.upgrade_index + (1 if key == pygame.K_RIGHT else -1)) % 4
+            elif hand and key == pygame.K_RETURN:
+                self.upgrade(self.upgrade_index+1)
+            elif key in (pygame.K_1, pygame.K_2, pygame.K_3, pygame.K_4):
                 self.upgrade(key - pygame.K_0)
             elif key in (pygame.K_u, pygame.K_ESCAPE, pygame.K_RETURN):
                 self.state = "play"
@@ -2564,15 +2691,15 @@ class Game:
         elif self.state == 'gameover' and key in (pygame.K_RETURN, pygame.K_ESCAPE):
             self.player.hp = self.player.max_hp
             self.player.mp = self.player.max_mp
+            self.market.retry(self.area_index)
             self.make_area()
             self.campaign.begin(self.area_index)
             self.state = 'play' if key == pygame.K_RETURN else 'menu'
             self.save_progress()
-        elif self.state == 'ending' and key in (pygame.K_RETURN, pygame.K_ESCAPE):
-            self.state = 'victory'
         elif self.state == 'victory':
             if key == pygame.K_r:
                 self.ending_time = 0.
+                self.pages.reset()
                 self.state = 'ending'
             elif key in (pygame.K_ESCAPE, pygame.K_RETURN):
                 self.state = 'menu'
@@ -2581,18 +2708,28 @@ class Game:
         if self.lobby_selection == 0:
             self.start_new_game()
         elif self.has_saved_game:
-            if self.area_index == 0:
-                self.character_intro = 0.
             self.game_started = True
             if self.finished:
                 self.state = "victory"
             else:
-                self.state = "play"
+                self.state = 'elements' if self.needs_element and not self.character_intro else 'play'
                 self.say("ĐÃ TẢI TIẾN TRÌNH ĐÃ LƯU", 2)
         else:
             self.say("CHƯA CÓ TIẾN TRÌNH ĐỂ TIẾP TỤC", 1.8)
 
     def handle_mouse_click(self, position: tuple[int, int]) -> None:
+        if self.gesture:
+            self.gesture.reset_menu()
+        if self.menu_scene() == 'story':
+            if self.pages.click(self):
+                self.finish_pages()
+            return
+        if self.state == 'elements':
+            self.choose_element(element_view.click(self, position))
+            return
+        if self.state in ('gameover','pause') and position[1] < 247:
+            self.handle_key(pygame.K_RETURN)
+            return
         if self.state == 'stage_preview':
             stage_preview.handle_mouse(self, position)
             return
@@ -2606,28 +2743,45 @@ class Game:
             return
         if self.state in ('lobby','shop','menu'):
             self.presentation.ui_sound('confirm')
-        if self.state == 'ending':
-            self.state = 'victory'
-            return
         if self.state == 'victory':
             self.state = 'menu'
             return
-        if self.state=='play' and getattr(self,'character_intro',0)>0:
-            self.character_intro=0.
-            return
         if self.state == 'play' and self.campaign.shop_open:
-            for index in range(4):
-                if pygame.Rect(18+index*116,218,110,45).collidepoint(position):
+            result = market_view.hit_test(position, self.market_index)
+            if result:
+                action, index = result
+                if action == 'close':
+                    self.interact_npc()
+                elif action == 'buy':
                     self.buy_npc_item(index)
-                    return
-            if position[1] < 214:
-                self.interact_npc()
+                else:
+                    self.market_index = index
+                    self.presentation.ui_sound('move')
             return
-        if self.state == 'play' and self.campaign.near_npc(self.player.x):
-            if pygame.Rect(self.campaign.npc_x-self.camera_x-24,135,48,70).collidepoint(position):
+        if self.state == 'play' and not self.training:
+            x, y = position
+            if self.campaign.near_npc(self.player.x) and abs(x+self.camera_x-self.campaign.npc_x)<24 and 135<=y<=205:
                 self.interact_npc()
+            elif 215 <= y < 257 and 8 <= x < 476:
+                self.cast_spell(training.STANDARD[(x-8)//52])
+            elif y >= 257:
+                if x < 68:
+                    self.use_attack()
+                elif x < 128:
+                    self.start_dash(self.player.facing)
+                elif x < 195:
+                    self.use_potion('hp')
+                elif x < 260:
+                    self.use_potion('mp')
+                elif x < 380:
+                    self.handle_key(pygame.K_u if self.player.skill_points else pygame.K_f)
+            elif 60 <= y < 215:
+                self.walk_target = clamp(x+self.camera_x,6,self.world_w-14)
             return
         if self.training and self.state == 'play':
+            if hud_art.LAB_BACK.collidepoint(position):
+                training.exit_room(self)
+                return
             for rect, key, _, _ in hud_art.lab_buttons(self):
                 if rect.collidepoint(position):
                     self.handle_key(key)
@@ -2666,6 +2820,12 @@ class Game:
                     self.shop_message = ""
                     return
             return
+        if self.state == 'upgrade':
+            if 91 <= position[0] < 389 and 99 <= position[1] < 175:
+                self.upgrade(1 + (position[1]-99)//19)
+            else:
+                self.state = 'play'
+            return
         if self.state != "lobby":
             return
         if pygame.Rect(30, 218, 202, 32).collidepoint(position):
@@ -2702,6 +2862,8 @@ class Game:
         self.player.dash_time = 0.
         self.player.dash_echo = 0.
         self.character_intro=0.
+        self.needs_element = False
+        self.walk_target = None
         self.spell_sequences.clear()
         self.presentation.legacy_active.clear()
         self.presentation.clear_sequences()
@@ -2729,12 +2891,18 @@ class Game:
             self.player.dash_time = 0.
             self.presentation.sound('open')
             if self.gesture is not None:
-                self.gesture.set_context(True,self.campaign.shop_open)
+                self.gesture.set_context(not self.campaign.shop_open, menu=self.menu_scene())
+            self.walk_target = None
         elif not self.training:
             self.say('Đến gần người bán trước cổng →' if self.campaign.merchant_ready else 'Hạ thủ lĩnh để gặp người bán ở cổng.', 1.7)
 
     def buy_npc_item(self, index: int) -> None:
-        self.coins, ok = self.campaign.buy(index,self.player,self.coins)
+        if not self.campaign.shop_open:
+            return
+        self.coins, ok, message = self.market.buy(index, self.player, self.coins, self.area_index, self.time)
+        if not message:
+            return
+        self.campaign._counter_speech(message)
         self.presentation.sound('purchase' if ok else 'error')
         if ok:
             self.save_progress()
@@ -2796,28 +2964,8 @@ class Game:
             # Lời của người ở ngoài camera đợi đến khi họ ở trong khung hình.
             if -25 <= ax <= BASE_W+25:
                 self.draw_thought(surface,c.current['text'],c.current['speaker'],ax,ay,challenge=challenge)
-        if c.shop_open:
-            nav = self.gesture.snapshot().get('navigation', {}) if self.gesture and self.gesture.enabled else {}
-            pending = nav.get('pending')
-            pygame.draw.rect(surface,(11,19,29),(10,200,460,67),border_radius=6)
-            for index,item in enumerate(STOCK):
-                rect = pygame.Rect(18+index*116,218,110,45)
-                owned = item['id'] in c.owned
-                pygame.draw.rect(surface,(38,45,53),rect,border_radius=4)
-                active = pending == f'buy_{index+1}'
-                pygame.draw.rect(surface,GOLD if active else (144,125,82),rect,1,border_radius=4)
-                if active:
-                    surface.fill(GOLD,(rect.x+3,rect.bottom-3,round(104*nav['progress']),2))
-                draw_text(surface,f"{index+1} · {item['name']}",rect.x+5,rect.y+5,GOLD,FONT_TINY)
-                draw_text(surface,'ĐÃ TRANG BỊ' if owned else f"{item['price']} VÀNG",rect.x+5,rect.y+18,GREEN if owned else WHITE,FONT_SMALL)
-                detail = ('+1 bình máu','+1 bình mana','+2 phòng thủ · 1 lần','+1 sức mạnh · 1 lần')[index]
-                draw_text(surface,detail,rect.x+5,rect.y+31,(180,193,202),FONT_TINY)
-            if nav:
-                hint = 'Xòe tay để chọn món tiếp theo' if nav.get('needs_release') else 'Giữ 1–4 ngón để mua'
-                hint += '    ·    Ngón cái để đóng'
-            else:
-                hint = 'Enter trò chuyện    ·    1–4 mua    ·    F / Esc đóng'
-            draw_text(surface,f'{self.coins} vàng    ·    {hint}',240,207,GOLD,FONT_TINY,True)
+        if self.gate_reward and c.merchant_ready:
+            draw_text(surface, f'Thủ lĩnh và hoàn màn   +{self.gate_reward} xu', 390, 67, GOLD, FONT_SMALL, True)
 
     # ------------------------------------------------------------------
     # Drawing
@@ -3409,7 +3557,7 @@ class Game:
     def draw_world(self, surface: pygame.Surface) -> None:
         self._world_text_start = len(TEXT_QUEUE)
         original_camera = self.camera_x
-        if self.training and self.presentation.beast_kick and self.state == 'play':
+        if self.presentation.beast_kick and self.state == 'play':
             self.camera_x += self.presentation.camera_kick()
         elif self.shake > 0 and self.state == 'play' and not self.campaign.shop_open:
             self.camera_x += math.sin(self.time*170)*min(2.5,self.shake*25)
@@ -3423,7 +3571,7 @@ class Game:
         # The player may leave a short magic sparkle trail.
         recoiling = []
         for e in self.enemies:
-            if self.training and (e.airborne_ground is not None or self.presentation.recoiling(e)):
+            if (e.airborne_ground is not None or self.presentation.recoiling(e)):
                 recoiling.append(e)
             else:
                 self.draw_enemy(surface, e)
@@ -3443,14 +3591,14 @@ class Game:
             if 0 <= sx < BASE_W and -5 < sy < BASE_H:
                 surface.fill(particle.color, (sx, sy, particle.size, particle.size))
         self.presentation.draw(surface,self.camera_x,draw_text,FONT_SMALL)
-        if self.training:
-            training.draw(self,surface)
+        training.draw(self,surface)
         for key,x,y,age,facing in self.accents:
             impact_art.draw(surface,key,round(x-self.camera_x),round(y),age,facing)
         if self.training:
             training.draw_trial_accents(self,surface)
-            for enemy in recoiling:
-                self.draw_enemy(surface, enemy)
+        for enemy in recoiling:
+            self.draw_enemy(surface, enemy)
+        if recoiling:
             familiar_contact.draw(self, surface, recoiling)
         if self.state == 'boss_finish' and self.boss:
             soul_art.draw_capture(self, surface, self.boss, 1-self.boss.finish_timer/self.boss.finish_duration)
@@ -3463,7 +3611,9 @@ class Game:
                              lambda t,x,y,c: draw_text(surface,t,x,y,c,FONT_TINY,shadow=False))
             return
         if self.campaign.shop_open:
-            TEXT_QUEUE[:] = [entry for entry in TEXT_QUEUE if entry[2] < 205]
+            TEXT_QUEUE.clear()
+            market_view.draw(surface, self)
+            return
         self.draw_campaign(surface)
 
     def draw_menu(self, surface: pygame.Surface) -> None:
@@ -3486,6 +3636,8 @@ class Game:
         draw_text(surface, "BẮT ĐẦU CHƠI", 240, 166, GOLD, FONT_MED, True)
         panel(surface, MAIN_SHOP_RECT, (24, 31, 59, 248), (123, 108, 182), 1)
         draw_text(surface, f"CỬA HÀNG TRANG PHỤC  |  {self.coins} VÀNG", 240, 202, WHITE, FONT_SMALL, True)
+        focus = (MAIN_START_RECT, TRAIN_RECT, STAGE_RECT, MAIN_SHOP_RECT)[self.menu_index]
+        pygame.draw.rect(surface, GOLD, focus.inflate(5, 5), 1, border_radius=4)
         gesture_on = self.gesture is not None and self.gesture.enabled
         draw_text(surface, "G - ĐIỀU KHIỂN CỬ CHỈ: " + ("ĐANG BẬT" if gesture_on else "ĐANG TẮT"),
                   240, 226, GREEN if gesture_on else CYAN, FONT_SMALL, True)
@@ -3635,7 +3787,9 @@ class Game:
         options = ["1 - SINH LỰC: +25 MÁU TỐI ĐA", "2 - NĂNG LƯỢNG: +20 TỐI ĐA",
                    "3 - PHÉP THUẬT: +1 SÁT THƯƠNG", "4 - PHÒNG THỦ + TỐC ĐỘ"]
         for i, t in enumerate(options):
-            draw_text(surface, t, 240, 108 + i * 19, WHITE, FONT, True)
+            if i == self.upgrade_index:
+                pygame.draw.rect(surface,(56,45,78),(103,99+i*19,274,18),border_radius=4)
+            draw_text(surface, t, 240, 108 + i * 19, GOLD if i == self.upgrade_index else WHITE, FONT, True)
         draw_text(surface, self.upgrade_message, 240, 191, GREEN, FONT_SMALL, True)
         draw_text(surface, "U / ESC - QUAY LẠI TRẬN ĐẤU", 240, 216, GOLD, FONT_SMALL, True)
 
@@ -3700,6 +3854,8 @@ class Game:
         CANVAS.fill(DARK)
         if self.state == "menu":
             self.draw_menu(CANVAS)
+        elif self.state == 'elements':
+            element_view.draw(self, CANVAS)
         elif self.state == 'stage_preview':
             stage_preview.draw(self, CANVAS)
         elif self.state == "shop":
@@ -3726,9 +3882,17 @@ class Game:
         elif self.state == "gameover":
             self.draw_gameover(CANVAS)
         elif self.state == 'ending':
-            ending.draw(CANVAS, self.ending_time, draw_text, FONT, FONT_SMALL)
+            ending.draw(CANVAS, self.ending_time, draw_text, FONT, FONT_SMALL, pages=self.pages)
         elif self.state == "victory":
             self.draw_victory(CANVAS)
+        scene = self.menu_scene()
+        if scene and self.gesture:
+            info = self.gesture.snapshot().get('menu')
+            if info:
+                y = 15 if scene in ('menu','story') else 258
+                if y == 258:
+                    TEXT_QUEUE[:] = [entry for entry in TEXT_QUEUE if entry[2] < 249]
+                menu_hand.draw(CANVAS, info, draw_text, FONT_TINY, y=y)
         # Nearest-neighbour scaling keeps hard pixel edges.
         scaled = pygame.transform.scale(CANVAS, WINDOW.get_size())
         WINDOW.blit(scaled, (0, 0))
@@ -3752,6 +3916,10 @@ class Game:
                     self.handle_key_up(event.key)
                 elif event.type == pygame.WINDOWFOCUSLOST:
                     self.volume_drag = False
+                    self.pages.blur()
+                    self.walk_target = None
+                    if self.gesture:
+                        self.gesture.reset_menu()
                     if self.training:
                         training.clear_numbers(self)
                 elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:

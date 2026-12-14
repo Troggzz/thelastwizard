@@ -50,6 +50,10 @@ class StoryTests(unittest.TestCase):
                     g.update(1/120)
                 self.assertEqual((g.player.x, g.player.hp, g.campaign.remaining, g.day_time), start)
             self.assertEqual(g.character_intro, 0.)
+            self.assertEqual(g.state, 'elements')
+            g.render()
+            g.handle_key(game.pygame.K_RETURN)
+            self.assertEqual((g.state, g.school), ('play', 'FIRE'))
             g.update(.01)
             self.assertGreater(g.day_time, 0.)
             self.assertLess(g.campaign.remaining, start[2])
@@ -58,10 +62,22 @@ class StoryTests(unittest.TestCase):
             resumed.lobby_selection=1
             resumed.start_lobby_choice()
             self.assertEqual((resumed.state, resumed.character_intro), ('play', 0.))
+            self.assertEqual(resumed.school, g.school)
             for elapsed in (0., 2.5, 5., 7.5):
                 g.start_new_game()
                 g.update(elapsed)
                 g.handle_mouse_click((120,95))
+                remaining = game.prologue.DURATION - elapsed - game.prologue.SCENE
+                self.assertEqual(g.character_intro, remaining)
+                if remaining:
+                    self.assertEqual(g.state, 'play')
+                    g.handle_key(game.pygame.K_ESCAPE)
+                    g.update(.95)
+                    self.assertGreater(g.character_intro, 0.)
+                    g.update(.06)
+                    g.handle_key_up(game.pygame.K_ESCAPE)
+                self.assertEqual(g.state, 'elements')
+                g.handle_key(game.pygame.K_RETURN)
                 self.assertEqual((g.state, g.character_intro), ('play', 0.))
 
     def test_midpoint_encounter_and_return_to_gate(self):

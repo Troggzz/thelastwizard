@@ -2,7 +2,6 @@
 from functools import lru_cache
 from math import sin
 import sys
-from time import monotonic
 
 import pygame
 
@@ -134,7 +133,7 @@ def draw(surface, g):
     m = sys.modules[type(g).__module__]
     m.TEXT_QUEUE.clear()
     market, index, player = g.market, g.market_index, g.player
-    selected, now = ITEMS[index], monotonic()
+    selected, now = ITEMS[index], g.time
     area = g.area_index
     accent = PALETTE[area][2]
     surface.fill(INK)

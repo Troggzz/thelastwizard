@@ -10,6 +10,9 @@ os.environ['SDL_VIDEODRIVER'] = 'dummy'
 os.environ['SDL_AUDIODRIVER'] = 'dummy'
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import main as m
+import balance_config as cfg
+import market_view
+from market import BY_ID, ITEMS
 from gesture_control import GestureEvent
 
 
@@ -19,12 +22,42 @@ class Progression(unittest.TestCase):
         self.enterContext(patch.object(m, 'SAVE_PATH', Path(folder) / 'save.json'))
         self.g = m.Game()
         self.g.start_new_game()
-        self.g.handle_key(m.pygame.K_RETURN)
+        self.assertEqual(self.g.coins, 0)
+        self.choose_school(0)
+
+    def choose_school(self, index):
+        g = self.g
+        progress = g.player.level, g.player.xp, g.coins
+        g.handle_key(m.pygame.K_ESCAPE)
+        g.update(1.01)
+        g.handle_key_up(m.pygame.K_ESCAPE)
+        self.assertEqual(g.state, 'elements')
+        if index:
+            g.handle_key(m.pygame.K_RIGHT)
+            g.handle_key_up(m.pygame.K_RIGHT)
+        g.handle_key(m.pygame.K_RETURN)
+        g.handle_key_up(m.pygame.K_RETURN)
+        self.assertEqual(g.state, 'play')
+        self.assertEqual(g.school, tuple(m.training.room_book.SCHOOLS)[index])
+        self.assertEqual((g.player.level, g.player.xp, g.coins), progress)
+
+    def defeat_boss(self):
+        g = self.g
+        g.damage_boss(9999)
+        self.assertFalse(g.boss.dead)
+        for _ in range(30):
+            g.time += 1.
+            g.damage_boss(9999)
+            if g.boss.dead:
+                break
+        self.assertTrue(g.boss.dead)
 
     def test_all_gates_and_completion(self):
         g = self.g
         for i in range(4):
             self.assertEqual(g.area_index, i)
+            if i:
+                self.choose_school(i)
             self.assertIsNone(g.portal_x)
             g.campaign.intro_safe = False
             g.player.x = g.world_w*.48
@@ -34,9 +67,9 @@ class Progression(unittest.TestCase):
             g.update(.02)
             self.assertEqual(g.campaign.current['anchor'], 'boss')
             gold, gems = g.coins, g.gems
+            self.defeat_boss()
             g.damage_boss(9999)
-            g.damage_boss(9999)
-            self.assertEqual((g.coins,g.gems), (gold+100+50*i, gems+1))
+            self.assertEqual((g.coins,g.gems), (gold+cfg.BOSS_GOLD[i]+cfg.CLEAR_GOLD[i], gems+1))
             self.assertEqual(g.state, 'boss_finish')
             g.update(g.boss.finish_duration+.1)
             self.assertTrue(g.campaign.merchant_ready)
@@ -52,6 +85,10 @@ class Progression(unittest.TestCase):
         g.handle_key(m.pygame.K_r)
         self.assertEqual(g.state, 'ending')
         g.handle_key(m.pygame.K_ESCAPE)
+        g.update(.9)
+        self.assertEqual(g.state, 'ending')
+        g.update(.11)
+        g.handle_key_up(m.pygame.K_ESCAPE)
         self.assertEqual(g.state, 'victory')
         g.handle_key(m.pygame.K_RETURN)
         self.assertEqual(g.state, 'menu')
@@ -67,7 +104,7 @@ class Progression(unittest.TestCase):
     def test_shop_and_reload_after_boss(self):
         g = self.g
         g.spawn_boss()
-        g.damage_boss(9999)
+        self.defeat_boss()
         # Simulate exiting before the death animation or relic pickup completes.
         g = m.Game()
         g.lobby_selection = 1
@@ -78,20 +115,29 @@ class Progression(unittest.TestCase):
         self.assertEqual(g.campaign.current['anchor'], 'npc')
         self.assertEqual([d.kind for d in g.loot_drops], ['relic'])
         g.handle_key(m.pygame.K_f)
+        total = sum(BY_ID[key]['price'] for key in ('hp', 'armor', 'focus'))
+        g.coins = total + 10
         gold, potions = g.coins, g.player.potions_hp
-        g.handle_mouse_click((42,230))
-        self.assertEqual((g.coins,g.player.potions_hp), (gold-25,potions+1))
+        g.handle_mouse_click(market_view.BUY.center)
+        g.handle_mouse_click(market_view.BUY.center)
+        self.assertEqual((g.coins,g.player.potions_hp), (gold-BY_ID['hp']['price'],potions+1))
+        g.time += cfg.BUY_DELAY + .01
         g.handle_key(m.pygame.K_3)
         g.handle_key(m.pygame.K_3)
-        g.apply_gesture(GestureEvent('buy_4','navigation'))
-        g.apply_gesture(GestureEvent('buy_4','navigation'))
-        self.assertEqual(g.coins, gold-25-110-150)
+        g.time += cfg.BUY_DELAY + .01
+        g.market_index = ITEMS.index(BY_ID['focus'])
+        g.apply_gesture(GestureEvent('menu_confirm','menu'))
+        g.apply_gesture(GestureEvent('menu_confirm','menu'))
+        self.assertEqual(g.coins, gold-total)
         self.assertEqual(g.campaign.owned, {'armor','focus'})
+        self.assertEqual(g.market.equipped, {'coat':'armor', 'staff':'focus'})
         g.render()
-        g.apply_gesture(GestureEvent('close_shop','navigation'))
+        g.apply_gesture(GestureEvent('menu_back','menu'))
+        self.assertFalse(g.campaign.shop_open)
         resumed = m.Game()
         self.assertEqual(resumed.campaign.owned, g.campaign.owned)
-        self.assertEqual(resumed.player.defense, 2)
+        self.assertEqual(resumed.player.defense, BY_ID['armor']['stats']['defense'])
+        self.assertEqual(resumed.market.equipped, g.market.equipped)
         self.assertEqual(resumed.player.power, g.player.power)
         self.assertEqual(resumed.coins, g.coins)
         resumed.lobby_selection = 1

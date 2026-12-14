@@ -444,13 +444,19 @@ def room_hit(g,s,spell,i):
     school = spell.school
     cx = s['x']+s['facing']*spell.offsets[i]
     power = spell.damage_scale(i)
-    struck = [e for e in g.enemies if not e.dead and math.hypot(e.x+6-cx,e.y+7-188)<spell.radius]
+    origin = s.get('origin')
+    struck = []
+    for e in g.enemies:
+        x = e.x + (6 if origin is None else e.w/2)
+        if not e.dead and g.within_cast(x, origin) and math.hypot(x-cx,e.y+7-188)<spell.radius:
+            struck.append(e)
     beast = spell.variant == 7
-    s['confirmed'] = bool(struck)
-    g.area_damage(cx,188,spell.radius,s['damage']*power,beast=beast)
+    damage = s['hits'][i] if 'hits' in s else s['damage']*power
+    s['confirmed'] = g.area_damage(cx,188,spell.radius,damage,beast=beast,origin=origin)
+    if beast:
+        push, lift, squash, kick, stop = BEAST_REACTION[school]
     for index, e in enumerate(struck):
         if beast:
-            push, lift, squash, kick, stop = BEAST_REACTION[school]
             direction = s['facing']
             if school in ('WIND','DARK','FIRE'):
                 direction = (1 if e.x + 6 >= cx else -1) * (1 if school == 'FIRE' else -1)
@@ -493,7 +499,7 @@ def room_hit(g,s,spell,i):
             e.knockback_vx = (1 if e.x+6>=cx else -1)*(180+60*spell.tier)
         if spell.variant in (10,13,16) and not last:
             e.frozen = max(e.frozen,spell.beats[i+1]-spell.beats[i])
-    if struck:
+    if s['confirmed']:
         if last and not beast:
             push, lift, squash, kick = ELEMENT_IMPULSE[school]
             weight = (.70, .85, 1.)[spell.tier]

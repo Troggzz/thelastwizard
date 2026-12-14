@@ -7,6 +7,7 @@ os.environ['SDL_VIDEODRIVER']='dummy'
 os.environ['SDL_AUDIODRIVER']='dummy'
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import main as game
+from market import ITEMS, BY_ID
 from gesture_control import GestureEvent
 
 class IntegrationTests(unittest.TestCase):
@@ -51,7 +52,7 @@ class IntegrationTests(unittest.TestCase):
         self.assertFalse(g.boss_spawned)
         self.assertEqual(g.player.hp,g.player.max_hp)
         self.assertFalse(g.loot_drops)
-        self.assertEqual(g.coins,528)
+        self.assertEqual(g.coins,0)
         g.save_progress()
         self.assertEqual(game.SAVE_PATH.read_bytes(),original)
         g.handle_key(game.pygame.K_ESCAPE)
@@ -98,6 +99,12 @@ class IntegrationTests(unittest.TestCase):
         g.start_new_game()
         self.assertEqual(g.state,'play')
         self.assertIsNotNone(g.campaign.current)
+        g.handle_key(game.pygame.K_ESCAPE)
+        g.update(1.01)
+        g.handle_key_up(game.pygame.K_ESCAPE)
+        self.assertEqual(g.state,'elements')
+        g.handle_key(game.pygame.K_RETURN)
+        self.assertEqual(g.school,'FIRE')
         g.open_rest_area()
         self.assertEqual(g.state,'play')
         g.player.x = g.campaign.npc_x
@@ -106,17 +113,20 @@ class IntegrationTests(unittest.TestCase):
         mana = g.player.mp
         g.apply_gesture(GestureEvent('Q','one'))
         self.assertEqual(g.player.mp,mana)
-        gold = g.coins
-        g.apply_gesture(GestureEvent('buy_3','navigation'))
-        self.assertEqual(g.coins,gold-110)
-        self.assertEqual(g.player.defense,2)
+        armor = BY_ID['armor']
+        gold = g.coins = armor['price'] + 3
+        g.market_index = ITEMS.index(armor)
+        g.apply_gesture(GestureEvent('menu_confirm','menu'))
+        self.assertEqual(g.coins,gold-armor['price'])
+        self.assertEqual(g.player.defense,armor['stats']['defense'])
         g.save_progress()
         reloaded = game.Game()
         self.assertIn('armor',reloaded.campaign.owned)
-        self.assertEqual(reloaded.player.defense,2)
+        self.assertEqual(reloaded.player.defense,armor['stats']['defense'])
         self.assertEqual(reloaded.player.power,g.player.power)
         self.assertEqual(reloaded.player.hp,g.player.hp)
-        g.apply_gesture(GestureEvent('close_shop','navigation'))
+        g.apply_gesture(GestureEvent('menu_back','menu'))
+        self.assertFalse(g.campaign.shop_open)
         g.player.x = g.portal_x
         g.update(.016)
         self.assertEqual(g.area_index,1)
@@ -169,7 +179,7 @@ class IntegrationTests(unittest.TestCase):
 
     def test_analog_joystick_keeps_full_spell_direction(self):
         class FakeHand:
-            def set_context(self,*args): pass
+            def set_context(self,active,*,menu=None): self.context = active,menu
             def poll(self): return []
             def snapshot(self): return {'move':.2}
             def stop(self): pass
@@ -178,6 +188,7 @@ class IntegrationTests(unittest.TestCase):
         g.gesture=FakeHand()
         g.character_intro=0.
         g.update(.016)
+        self.assertEqual(g.gesture.context,(True,None))
         self.assertEqual(g.player.facing,1)
         g.cast_spell('E')
         self.assertEqual(g.projectiles[-1].vx,145)
@@ -475,7 +486,14 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(g.character_intro,8.)
         g.render()
         g.handle_key(game.pygame.K_RETURN)
+        self.assertEqual(g.character_intro,7.5)
+        g.handle_key_up(game.pygame.K_RETURN)
+        g.handle_key(game.pygame.K_ESCAPE)
+        g.update(1.01)
+        g.handle_key_up(game.pygame.K_ESCAPE)
         self.assertEqual(g.character_intro,0.)
+        self.assertEqual(g.state,'elements')
+        g.handle_key(game.pygame.K_RETURN)
         self.assertEqual(g.state,'play')
         self.assertEqual(g.player.x,x)
 
@@ -484,6 +502,8 @@ class IntegrationTests(unittest.TestCase):
         g.start_new_game()
         g.area_index=3
         g.bosses_defeated=4
+        g.needs_element=False
+        g.school='FIRE'
         g.open_rest_area()
         remaining=g.campaign.remaining
         g.update(1)

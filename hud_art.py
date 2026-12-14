@@ -2,8 +2,13 @@
 import pygame
 import stage_preview
 import training
+import balance_config as cfg
+import journey_spells
 import day_cycle
 from spell_specs import MANA_COSTS
+
+LAB_BACK = pygame.Rect(408, 43, 65, 15)
+
 
 def lab_buttons(g):
     lab = g.lab
@@ -63,6 +68,8 @@ def draw(g,s,draw_text,font,tiny):
         text('PHÒNG TẬP   /   '+training.TITLES[g.trial_page],318,10,(248,210,140))
         text('Tab  Đổi bộ     Backspace  Đặt lại',318,24)
         text('Miễn phí phép    ·    Không hồi chiêu',10,46,mint,True)
+        card(LAB_BACK)
+        draw_text(s, 'Esc   Trở lại', *LAB_BACK.center, mint, tiny, True, False)
     else:
         text(g.area['name'],319,10,(226,204,155))
         card((312,41,161,16))
@@ -113,6 +120,15 @@ def draw(g,s,draw_text,font,tiny):
     pygame.draw.rect(s,(9,16,23),(0,top,480,270-top))
     pygame.draw.line(s,(79,94,103),(0,top),(480,top))
     costs=MANA_COSTS
+    levels = {}
+    if not g.training and g.school:
+        costs = dict(zip(journey_spells.SLOTS, cfg.SLOT_MP))
+        levels = dict(zip(journey_spells.SLOTS, cfg.SLOT_LEVELS))
+        for i, key in enumerate(journey_spells.SLOTS):
+            spell = journey_spells.spell_id(g.school, i)
+            label, element, color, *_ = training.SPELLS[spell]
+            skills[training.STANDARD.index(key)] = (key, label, color)
+            elements[key] = element
     if g.training:
         for i,name in enumerate(training.ROOMS):
             rect=training.room_rect(i)
@@ -138,23 +154,30 @@ def draw(g,s,draw_text,font,tiny):
             draw_text(s,short.get(label,label.title()),rect.centerx,y+17,(235,242,244),tiny,True,False)
             pygame.draw.line(s,color,(x+2,y+25),(x+38,y+25))
             continue
+        locked = p.level < levels.get(key, 1)
+        if locked:
+            color = (134, 142, 158)
         x=8+i*52;card((x,221,48,34))
         pygame.draw.line(s,color,(x+3,223),(x+44,223),2)
         text(keys[i],x+4,226,color);text(elements[key],x+15,226,color,True);text(label,x+4,236,color,True)
         cd=p.spell_cd.get(key,0)
-        status = str(costs.get(key,0))+' MP'
+        status = f'Khóa C{levels[key]}' if locked else str(costs.get(key,0))+' MP'
         if key=='SOUL':
             cd = spirit.cooldown
             status = 'SẴN SÀNG' if spirit.charge==3 else f'{spirit.charge}/3 hồn'
         text(format(cd,'.1f')+'s' if cd>0 else status,x+4,245,(179,198,205),True)
-    controls = 'J  Trượng    Shift  Lướt    Esc  Rời phòng' if g.training else f'A/D  Đi    J  Trượng    Shift  Lướt    1  Máu ×{p.potions_hp}    2  Mana ×{p.potions_mp}'
-    text(controls,10,258,(193,211,218),True)
-    footer=('1+2  Vân Long     3+4  Đại Phá Lăng Kính' if g.training and training.PAGES[g.trial_page]==training.FUSIONS else
-            '1–9  Phím đơn     [  ]  Đổi phòng     Rê ô xem chiêu' if g.training else
-            f'U  Nâng cấp +{p.skill_points}' if p.skill_points else 'F  Tương tác   Esc  Dừng' if p.dash_cd<=0 else f'Lướt  {p.dash_cd:.1f}s')
-    if stage_preview.active(g):
-        footer = 'Thử màn   ·   Esc  Chọn lại'
-    text(footer,185 if g.training else 262,258,mint,True)
+    if g.training:
+        text('J  Trượng    Shift  Lướt    Esc  Rời phòng',10,258,(193,211,218),True)
+        footer = ('1+2  Vân Long     3+4  Đại Phá Lăng Kính' if training.PAGES[g.trial_page]==training.FUSIONS
+                  else '1–9  Phím đơn     [  ]  Đổi phòng     Rê ô xem chiêu')
+        text(footer,185,258,mint,True)
+    else:
+        for x, label in ((9,'J  Trượng'), (70,'Shift  Lướt'), (131,f'1  Máu ×{p.potions_hp}'), (196,f'2  Mana ×{p.potions_mp}')):
+            text(label,x,258,(193,211,218),True)
+        footer = f'U  Nâng cấp +{p.skill_points}' if p.skill_points else 'F  Tương tác   Esc  Dừng'
+        if stage_preview.active(g):
+            footer = 'Thử màn   ·   Esc  Chọn lại'
+        text(footer,262,258,mint,True)
     if g.message_timer>0 and not g.campaign.shop_open and g.campaign.current is None:
         text(g.message,12,202,(235,207,146),True)
     if g.training:

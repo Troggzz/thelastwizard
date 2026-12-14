@@ -20,7 +20,6 @@ class ChapterStoryTests(unittest.TestCase):
         self.enterContext(patch.object(m, 'SAVE_PATH', Path(folder) / 'save.json'))
         self.g = m.Game()
         self.g.start_new_game()
-        self.g.handle_key(m.pygame.K_RETURN)
         self.g.area_index = self.g.bosses_defeated = 1
         self.g.make_area()
         self.g.campaign.begin(1)
@@ -42,28 +41,35 @@ class ChapterStoryTests(unittest.TestCase):
                 g.render()
             self.assertIn(caption, [call.args[1] for call in paint.call_args_list])
             if index < 3:
+                g.update(.35)
                 g.handle_key(m.pygame.K_RETURN)
+                g.handle_key_up(m.pygame.K_RETURN)
             expected_remaining = (chapter_story.DURATION-(index+1)*chapter_story.SCENE
                                   if index < 3 else chapter_story.SCENE)
             self.assertEqual(g.character_intro, expected_remaining)
-        for _ in range(36):
+        for _ in range(42):
             g.update(1/120)
         self.assertEqual((g.player.x, g.player.hp, g.day_time, g.campaign.remaining,
                           g.souls.cooldown), before)
         g.handle_key(m.pygame.K_RETURN)
         self.assertEqual(g.character_intro, 0.)
+        self.assertEqual(g.state, 'elements')
 
-    def test_skip_with_space_or_mouse_and_play_three_knocks(self):
+    def test_space_and_mouse_advance_one_scene_and_play_three_knocks(self):
         g = self.g
         with patch.object(g.world_audio, 'cue') as cue:
             for _ in range(44):
                 g.update(.125)
         self.assertEqual(cue.call_args_list, [unittest.mock.call('knock')]*3)
         g.handle_key(m.pygame.K_SPACE)
-        self.assertEqual(g.character_intro, 0.)
-        g.character_intro = chapter_story.DURATION
+        self.assertEqual(g.character_intro, chapter_story.SCENE)
+        g.handle_mouse_click((15, 15))
+        self.assertEqual(g.character_intro, chapter_story.SCENE)
+        g.handle_key_up(m.pygame.K_SPACE)
+        g.update(.35)
         g.handle_mouse_click((15, 15))
         self.assertEqual(g.character_intro, 0.)
+        self.assertEqual(g.state, 'elements')
 
     def test_current_checkpoint_resumes_at_the_same_chapter_caption(self):
         g = self.g
