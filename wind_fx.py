@@ -12,6 +12,127 @@ TEAL = (14, 109, 123)
 AIR = (TEAL, COLOR, WHITE)
 SILK = ((27, 71, 102), (9, 162, 146), (117, 255, 192), WHITE)
 
+# Public slot 29 uses internal effect 31, after two legacy variants.
+NEW_SPELL_ID = 'WIND_29'
+NEW_SPELL_NAME = 'Tứ Dực Phi Luân'
+NEW_SPELL_DURATION = 1.24
+NEW_SPELL_BEATS = (.76,)
+
+
+def _petal(surface, x, y, angle, reach, breadth, palette, bend):
+    """A curved, pointed sail with a separate spine, never a rectangular streak."""
+    if reach < 2 or breadth < .5:
+        return
+    ca, sa = cos(angle), sin(angle)
+    points = []
+    spine = []
+    for j in range(13):
+        u = j/12
+        curve = bend*sin(pi*u)
+        cx, cy = x+ca*reach*u-sa*curve, y+sa*reach*u+ca*curve
+        width = breadth*sin(pi*u)**.72
+        points.extend(((cx-sa*width, cy+ca*width),))
+        spine.append((cx, cy))
+    for j in range(12, -1, -1):
+        u = j/12
+        curve = bend*sin(pi*u)
+        cx, cy = x+ca*reach*u-sa*curve, y+sa*reach*u+ca*curve
+        width = breadth*sin(pi*u)**.72
+        points.append((cx+sa*width*.56, cy-ca*width*.56))
+    pg.draw.polygon(surface, palette[0], points)
+    side = [points[0], spine[3], spine[6], spine[9], points[12], points[13], points[18], points[25]]
+    pg.draw.polygon(surface, palette[1], side)
+    pg.draw.lines(surface, palette[2], False, spine[1:], max(1, round(breadth*.14)))
+
+
+def _wheel(surface, x, y, angle, scale, reduced=False):
+    """A rotating four-sail vane; each blade curves into its own silhouette."""
+    blades = ((0, 1.00, 1.00), (1, .79, .78), (2, 1.12, .68), (3, .86, .89))
+    for j, reach, width in blades:
+        a = angle+j*pi*.5
+        palette = ((14, 87, 96), (20, 151, 139), (134, 255, 213))
+        if j == 2:
+            palette = ((18, 88, 120), (27, 169, 178), WHITE)
+        _petal(surface, x, y, a, scale*reach*2.35, scale*width*.63, palette,
+               scale*(.49 if j % 2 else -.68))
+    pg.draw.circle(surface, (12, 64, 93), (round(x), round(y)), max(3, round(.48*scale)))
+    pg.draw.circle(surface, GOLD, (round(x), round(y)), max(2, round(.31*scale)))
+    pg.draw.circle(surface, WHITE, (round(x-.1*scale), round(y-.1*scale)), max(1, round(.16*scale)))
+
+
+def draw_new_spell(surface, source, target, age, facing, reduced=False):
+    """Draw Tứ Dực Phi Luân at arbitrary time without changing gameplay state.
+
+    Args:
+        surface: transparent or opaque Pygame surface.
+        source: (x,y) cast origin in surface coordinates.
+        target: (x,y) authored hit point, shared by both facing directions.
+        age: seconds since cast, clamped by the 1.24 s lifetime.
+        facing: 1 or -1. The orbit curves in the corresponding direction.
+        reduced: fewer residue leaves and no impact flash.
+
+    Timing uses a .18 s spiral wind-up, .58 s corkscrew flight and a .48 s
+    upward gust recovery. The flight reaches target exactly at age .76 s.
+    """
+    if not 0 <= age < NEW_SPELL_DURATION:
+        return
+    facing = 1 if facing >= 0 else -1
+    sx, sy = source
+    tx, ty = target
+    if age < .18:
+        u = age/.18
+        # The vane unfolds while a pair of leaves circle a tightening eye.
+        scale = .2+.8*(u*u*(3-2*u))
+        _wheel(surface, sx, sy-10*sin(pi*u), age*10*facing,
+               17*scale, reduced)
+        if not reduced:
+            for j in range(2):
+                a = age*13*facing+j*pi
+                leaf(surface, sx+27*cos(a), sy-9+15*sin(a), a+1, 5+4*u)
+        return
+
+    if age < .76:
+        u = (age-.18)/.58
+        # Flight makes a visible figure-eight, then tightens into the marker.
+        ease = u*u*(3-2*u)
+        x = sx+(tx-sx)*ease
+        y = sy+(ty-sy)*ease+facing*40*sin(tau*u)*sin(pi*u)
+        rotation = facing*(age*17+2.3*sin(tau*u))
+        scale = 1+0.12*sin(pi*u)
+        _wheel(surface, x, y, rotation, 19*scale, reduced)
+        if u > .2:
+            count = 2 if reduced else 4
+            for j in range(count):
+                lag = .11+.075*j
+                past = max(0., u-lag)
+                q = past*past*(3-2*past)
+                px = sx+(tx-sx)*q
+                py = sy+(ty-sy)*q+facing*40*sin(tau*past)*sin(pi*past)
+                leaf(surface, px, py+9+j*3, rotation+j*2,
+                     max(2, 5-j*.6)*(1-.2*past), j%3 == 0)
+        return
+
+    residue = age-.76
+    u = min(1., residue/.48)
+    # Contact briefly folds the four sails, then throws their leaves upward.
+    if residue < .095:
+        k = 1-residue/.095
+        _wheel(surface, tx, ty, facing*age*20, (13+13*k), reduced)
+        if not reduced:
+            pg.draw.circle(surface, WHITE, (round(tx), round(ty)), max(1, round(12*k)), 1)
+    if residue < (.32 if reduced else .48):
+        count = 3 if reduced else 7
+        for j in range(count):
+            a = tau*j/count+facing*residue*3
+            radial = 10+residue*(47+7*(j%3))
+            rise = residue*(70+12*(j%4))
+            px = tx+cos(a)*radial
+            py = ty-sin(a)*radial*.5-rise+9*(residue/.48)**2
+            leaf(surface, px, py, a+residue*7, max(1, 8*(1-u)), j%3==0)
+        if not reduced and residue < .28:
+            curl(surface, tx, ty+7, 20+residue*100, 9+residue*26,
+                 facing*residue*8, facing*2.5, 4*(1-residue/.28), -12)
+
 
 def leaf(s, x, y, a, r, gold=False):
     if r < 1:
@@ -45,6 +166,8 @@ def travel(s, origin, x, d, u, n, i, w):
     back = 1-u
     front = origin+(x-origin)*u
     lift = sin(pi*u)
+    if n == 31:
+        return  # The complete figure-eight flight is drawn by seal().
     if n == 1:
         for j in range(3):
             a = j*tau/3+d*u*6
@@ -228,9 +351,17 @@ def seal(s, x, y, n, t, k, p):
             pg.draw.circle(s, TEAL, tip, round(3*k))
     elif n == 28:
         kite(s, x, t, k)
+    elif n == 31:
+        draw_new_spell(s, (x-115, 140), (x, 192), t, 1, reduced=True)
 
 
 def impact(s, x, d, t, w, n, reduced):
+    if n == 31:
+        if t < .36:
+            for j in range(2 if reduced else 4):
+                a = j*pi/2+d*t*7
+                leaf(s, *polar(x, 179-t*130, a, 10+130*t), a+1, 15*(1-t/.36), True)
+        return
     if t > .68:
         return
     drift = 1-(1-t/.68)**3
