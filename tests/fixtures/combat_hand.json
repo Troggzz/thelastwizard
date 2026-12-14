@@ -1,0 +1,21 @@
+{
+  "source": "Synthetic mirrored camera frames after pose classification. Each movement sample is [wrist x, wrist y, left pose]. Each spell is [right pose, aim]. Repeat at dt while the player holds a pose.",
+  "dt": 0.05,
+  "movement": {
+    "rest": [0.24,0.55,"open"],
+    "left": [0.09,0.55,"open"],
+    "right": [0.39,0.55,"open"],
+    "cast": [0.24,0.55,"fist"],
+    "interact": [0.24,0.55,"one"]
+  },
+  "spells": {
+    "rest": [null,0],
+    "attack": ["fist",0],
+    "Q": ["one",0],
+    "E": ["three",0],
+    "R": ["four",0],
+    "SOUL": ["two",0],
+    "hp": ["thumb",0],
+    "mp": ["rock",0]
+  }
+}

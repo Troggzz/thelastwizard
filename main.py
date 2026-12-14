@@ -2777,6 +2777,8 @@ class Game:
                     self.handle_key(pygame.K_u if self.player.skill_points else pygame.K_f)
             elif 60 <= y < 215:
                 self.walk_target = clamp(x+self.camera_x,6,self.world_w-14)
+                if self.portal_x is not None and abs(self.walk_target-self.portal_x) <= 22:
+                    self.walk_target = self.portal_x + 8
             return
         if self.training and self.state == 'play':
             if hud_art.LAB_BACK.collidepoint(position):
