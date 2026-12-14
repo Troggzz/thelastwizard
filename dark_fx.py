@@ -12,6 +12,12 @@ INK = (11, 6, 24)
 SHADE = (61, 18, 91)
 BONE = (255, 189, 232)
 VEIL = (COLOR, SHADE, INK, BLOOD)
+CAMPAIGN_IDS = {2, 3, 4, 5, 8, 9, 10, 12}
+CAMPAIGN_DESIGNS = {
+    2: 'gravehand', 3: 'night_rift', 4: 'dying_sun', 5: 'hungry_bat',
+    8: 'death_crow', 9: 'otherworld_gate', 10: 'abyssal_pupil',
+    12: 'cave_swarm',
+}
 
 
 def eye(s,x,y,r,opening):
@@ -35,11 +41,232 @@ def bat(s,x,y,r,a):
     pg.draw.circle(s,BLOOD,(x,y),2)
 
 
+def _grave_hand(s,x,base,scale,facing=1,curl=0):
+    """An open grave-hand claws upward, then folds its fingers to drag inward."""
+    if scale<=.02:
+        return
+    curl=max(0,min(1,curl))
+    p=lambda dx,dy:(x+facing*dx*scale,base+dy*scale)
+    wrist=[p(-24,16),p(-19,-8),p(-14,-23),p(14,-23),p(19,-8),p(24,16)]
+    pg.draw.polygon(s,INK,wrist)
+    pg.draw.lines(s,COLOR,True,wrist,2)
+    pg.draw.polygon(s,SHADE,[p(-20,13),p(-14,-16),p(-5,-24),p(11,-17),p(17,11),p(3,18)])
+    # Five fingers have separate hooked tips so the silhouette reads as a hand.
+    roots=(-17,-8,0,8,17)
+    heights=(38,56,64,54,39)
+    for j,(root,height) in enumerate(zip(roots,heights)):
+        inward=-root*.42*curl
+        spread=root*(1-.22*curl)
+        tip=p(spread+inward,-height*(1-.12*curl))
+        bend=p(root+inward*.34,-height*.58)
+        knuckle=p(root,-23)
+        path=[p(root-4,-14),knuckle,bend,tip,(tip[0]-facing*4*scale,tip[1]+9*scale)]
+        pg.draw.lines(s,INK,False,path,max(2,round(9*scale)))
+        pg.draw.lines(s,COLOR,False,path,max(1,round(3*scale)))
+        pg.draw.polygon(s,BONE,[tip,(tip[0]-facing*3*scale,tip[1]+4*scale),
+                                (tip[0]+facing*5*scale,tip[1]+6*scale)])
+    pg.draw.circle(s,BLOOD,(round(x),round(base-9*scale)),max(1,round(5*scale)))
+
+
+def _night_rift(s,x,y,scale,phase,opening=1,facing=1):
+    """A vertical tear in the veil with hooked edges and threads pulled to its slit."""
+    if scale<=.02:
+        return
+    opening=max(.12,min(1,opening))
+    left=[]; right=[]
+    for j in range(9):
+        q=j/8
+        yy=y-59*scale+q*118*scale
+        wobble=sin(phase+q*9)*7*scale
+        left.append((x+facing*(-8*scale+wobble),yy))
+        right.append((x+facing*(8*scale+wobble+opening*8*scale),yy))
+    pg.draw.polygon(s,INK,left+right[::-1])
+    pg.draw.lines(s,COLOR,False,left,3)
+    pg.draw.lines(s,BLOOD,False,right,3)
+    for j in range(4):
+        q=.18+j*.2
+        yy=y-59*scale+q*118*scale
+        side=-1 if j%2 else 1
+        px=x+facing*side*(28+8*sin(phase+j))*scale
+        end=x+facing*(sin(phase*1.7+j)*3)*scale
+        pg.draw.lines(s,INK,False,[(px,yy-13*scale),(px-facing*side*8*scale,yy),
+                                   (end,yy+4*scale)],max(1,round(4*scale)))
+        pg.draw.line(s,BONE,(px,yy-13*scale),(px-facing*side*8*scale,yy),1)
+    pg.draw.line(s,BONE,(x,y-23*scale),(x+facing*2*scale,y+19*scale),1)
+
+
+def _dying_sun(s,x,y,scale,phase,collapse=0,facing=1):
+    """A black star eats its broken corona, leaving a shrinking ring of embers."""
+    if scale<=.02:
+        return
+    collapse=max(0,min(1,collapse))
+    r=20*scale
+    pg.draw.circle(s,INK,(round(x),round(y)),round(r))
+    pg.draw.circle(s,SHADE,(round(x-facing*3*scale),round(y-4*scale)),round(r*.61))
+    pg.draw.circle(s,INK,(round(x+facing*2*scale),round(y-2*scale)),round(r*.47))
+    for j in range(12):
+        a=phase+j*tau/12
+        inner=r*(1.15+.14*sin(3*a))
+        outer=r*(1.75+1.1*collapse)
+        ox=x+cos(a)*outer
+        oy=y+sin(a)*outer*.82
+        ix=x+cos(a)*inner
+        iy=y+sin(a)*inner*.82
+        mid=a+.12*facing*sin(phase+j*tau/12)
+        tip=(x+cos(mid)*(inner+outer)*.5,
+             y+sin(mid)*(inner+outer)*.5*.82)
+        edge=a+.09*facing
+        pg.draw.polygon(s,INK,[(ix,iy),tip,(ox,oy),
+                               (x+cos(edge)*(outer-4*scale),
+                                y+sin(edge)*(outer-4*scale)*.82)])
+        if j%2==0:
+            pg.draw.line(s,BLOOD,(ox,oy),(x+cos(a)*r*1.1,y+sin(a)*r*.9),2)
+    pg.draw.circle(s,BONE,(round(x-facing*r*.35),round(y-r*.3)),max(1,round(2*scale)))
+
+
+def _hungry_bat(s,x,y,scale,facing=1,wing=0,bite=0):
+    """A single bat lunges forward with a ribbed, folding pair of wings."""
+    if scale<=.02:
+        return
+    wing=max(-1,min(1,wing)); bite=max(0,min(1,bite))
+    p=lambda dx,dy:(x+facing*dx*scale,y+dy*scale)
+    body=[p(-17,-3),p(-10,-12),p(1,-13),p(9,-7),p(19,-8),
+          p(16,1),p(7,7),p(-8,8),p(-17,3)]
+    pg.draw.polygon(s,INK,body)
+    pg.draw.lines(s,COLOR,True,body,2)
+    # Curved wing fingers form a single animal silhouette rather than loose bars.
+    for side in (-1,1):
+        tip_y=-28-20*wing*side
+        wingpoly=[p(-1,0),p(-11,tip_y*.38),p(-37,tip_y),p(-31,4),
+                  p(-43,15),p(-22,11),p(-13,19),p(-5,10)]
+        pg.draw.polygon(s,INK,wingpoly)
+        pg.draw.lines(s,SHADE,False,[p(-2,1),p(-11,tip_y*.38),p(-37,tip_y)],2)
+        pg.draw.lines(s,COLOR,False,[p(-4,5),p(-28,11),p(-43,15)],1)
+    pg.draw.polygon(s,INK,[p(4,-10),p(12,-18),p(23,-13),p(27,-5),p(18,0)])
+    pg.draw.polygon(s,BLOOD,[p(22,-7),p(35,-9),p(26,-2),p(19,-3)])
+    pg.draw.circle(s,BONE,(round(p(17,-11)[0]),round(p(17,-11)[1])),max(1,round(2*scale)))
+    for dx in (23,29):
+        pg.draw.polygon(s,BONE,[p(dx,-4),p(dx+3,-4),p(dx+1,2+4*bite)])
+    pg.draw.polygon(s,INK,[p(-12,4),p(-24,19),p(-10,13)])
+
+
+def _death_crow(s,x,y,scale,facing=1,wing=0):
+    """A heavy omen crow dives beak-first, with segmented pinion and tail fans."""
+    if scale<=.02:
+        return
+    wing=max(-1,min(1,wing))
+    p=lambda dx,dy:(x+facing*dx*scale,y+dy*scale)
+    body=[p(-26,-3),p(-18,-16),p(-4,-19),p(10,-13),p(19,-7),
+          p(15,2),p(4,9),p(-15,7)]
+    pg.draw.polygon(s,INK,body); pg.draw.lines(s,COLOR,True,body,2)
+    for side in (-1,1):
+        fan=[p(-8,-7),p(-21,-18+wing*12*side),p(-43,-37+wing*17*side),
+             p(-36,-18+wing*9*side),p(-54,-27+wing*20*side),
+             p(-42,-8+wing*7*side),p(-28,4),p(-14,3)]
+        pg.draw.polygon(s,INK,fan)
+        pg.draw.lines(s,SHADE,False,[p(-9,-6),p(-21,-18+wing*12*side),
+                                     p(-43,-37+wing*17*side)],2)
+        pg.draw.lines(s,COLOR,False,[p(-14,1),fan[3],fan[4]],1)
+    pg.draw.polygon(s,INK,[p(10,-12),p(22,-18),p(37,-12),p(24,-8),p(16,-5)])
+    pg.draw.polygon(s,BLOOD,[p(18,-7),p(39,-11),p(24,-3)])
+    pg.draw.circle(s,BONE,(round(p(13,-11)[0]),round(p(13,-11)[1])),max(1,round(2*scale)))
+    for j in range(3):
+        pg.draw.line(s,INK,p(-18-j*5,4),p(-34-j*6,13+j*2),max(1,round(3*scale)))
+
+
+def _otherworld_gate(s,x,base,scale,opening=1,phase=0):
+    """A crooked stone arch contracts around a dark threshold pulling inward."""
+    if scale<=.02:
+        return
+    opening=max(.18,min(1,opening))
+    h=92*scale; half=44*scale
+    # Separate keystones give the gate an architectural silhouette.
+    left=[(x-half,base),(x-half*1.1,base-h*.49),(x-half*.78,base-h*.88),
+          (x-half*.25,base-h),(x-7*scale,base-h*.71),
+          (x-15*scale*opening,base-h*.48),(x-13*scale*opening,base)]
+    right=[(2*x-px,py) for px,py in left]
+    pg.draw.polygon(s,INK,left); pg.draw.polygon(s,SHADE,left[1:5]+[left[6]])
+    pg.draw.polygon(s,INK,right); pg.draw.polygon(s,SHADE,right[1:5]+[right[6]])
+    pg.draw.lines(s,COLOR,False,left[:5],3); pg.draw.lines(s,BLOOD,False,right[:5],3)
+    mouth=[(x-13*scale*opening,base),(x-15*scale*opening,base-h*.48),
+           (x-7*scale,base-h*.71),(x+7*scale,base-h*.71),
+           (x+15*scale*opening,base-h*.48),(x+13*scale*opening,base)]
+    pg.draw.polygon(s,INK,mouth)
+    pg.draw.line(s,BONE,(x,base-h*.61),(x+sin(phase)*2*scale,base-h*.07),1)
+    for side in (-1,1):
+        for j in range(3):
+            start=(x+side*(half+9*scale),base-h*(.28+.18*j))
+            end=(x+side*(7+4*j)*scale*opening,base-h*(.24+.16*j))
+            pg.draw.lines(s,INK,False,[start,(x+side*18*scale,base-h*.31),end],2)
+
+
+def _abyss_pupil(s,x,y,scale,opening=1,facing=1,phase=0):
+    """A deep iris opens around a vertical pupil and pulls strands toward its core."""
+    if scale<=.02:
+        return
+    opening=max(.15,min(1,opening))
+    rx=49*scale; ry=(13+35*opening)*scale
+    corners=[(x-rx,y),(x-rx*.56,y-ry*.88),(x,y-ry),(x+rx*.58,y-ry*.84),
+             (x+rx,y),(x+rx*.55,y+ry*.87),(x,y+ry),(x-rx*.57,y+ry*.86)]
+    pg.draw.polygon(s,INK,corners); pg.draw.lines(s,COLOR,True,corners,3)
+    pg.draw.ellipse(s,SHADE,(x-rx*.48,y-ry*.7,rx*.96,ry*1.4),2)
+    pg.draw.ellipse(s,INK,(x-rx*.22,y-ry*.77,rx*.44,ry*1.54))
+    pg.draw.ellipse(s,BLOOD,(x-rx*.07,y-ry*.3,rx*.14,ry*.6))
+    for j in range(7):
+        a=phase+j*tau/7
+        start=(x+cos(a)*rx*1.65,y+sin(a)*ry*1.65)
+        mid=(x+cos(a+.18)*rx*.82,y+sin(a+.18)*ry*.82)
+        pg.draw.lines(s,INK,False,[start,mid,(x+facing*2*scale,y)],max(1,round(3*scale)))
+    pg.draw.circle(s,BONE,(round(x-facing*rx*.14),round(y-ry*.34)),max(1,round(3*scale)))
+
+
+def _bat_swarm(s,x,y,scale,phase,converge=0,facing=1):
+    """A flock spirals into a central void, each bat keeping its own wing beat."""
+    if scale<=.02:
+        return
+    converge=max(0,min(1,converge))
+    pg.draw.ellipse(s,INK,(x-13*scale,y-8*scale,26*scale,16*scale))
+    for j in range(7):
+        a=phase+j*tau/7
+        radius=(17+34*(1-converge)+5*sin(phase*1.4+j))*scale
+        bx=x+facing*cos(a)*radius
+        by=y+sin(a)*radius*.64
+        size=(.28+.09*(j%3))*scale
+        wing=sin(phase*2.2+j*1.7)
+        _hungry_bat(s,bx,by,size,facing,wing,bite=converge)
+    if not converge>.88:
+        for j in range(4):
+            a=phase+j*tau/4
+            pg.draw.line(s,BLOOD,(x+cos(a)*17*scale,y+sin(a)*12*scale),
+                         (x+cos(a)*25*scale,y+sin(a)*17*scale),1)
+
+
 def brush(s,pts,w):
     sweep(s,VEIL,pts,w)
 
 
 def charge(s,x,y,d,u,n):
+    if n in CAMPAIGN_IDS:
+        u=max(0,min(1,u))
+        if n==2:
+            _grave_hand(s,x,198,.52+.4*u,d,.18+.68*u)
+        elif n==3:
+            _night_rift(s,x,170,.52+.36*u,u*tau,.22+.66*u,d)
+        elif n==4:
+            phase=(1-d)*pi/2+d*u*tau
+            _dying_sun(s,x,157,.78+.22*u,phase,.15+.7*u,d)
+        elif n==5:
+            _hungry_bat(s,x,177,.9+.12*u,d,sin(u*tau),.25+.65*u)
+        elif n==8:
+            _death_crow(s,x,176,.82+.12*u,d,sin(u*tau))
+        elif n==9:
+            _otherworld_gate(s,x,202,.68+.22*u,.74-.25*u,d*u*tau)
+        elif n==10:
+            phase=(1-d)*pi/2+d*u*tau
+            _abyss_pupil(s,x,157,.7+.18*u,.18+.72*u,d,phase)
+        else:
+            _bat_swarm(s,x,174,.86,u*tau,.18+.62*u,d)
+        return
     for j in range(3):
         a=j*tau/3+d*u*3
         brush(s,[polar(x,y,a+d*i*.19,(26-11*u)*(1-i/12)) for i in range(13)],4)
@@ -50,6 +277,27 @@ def travel(s,origin,x,d,u,n,i,w):
     v=1-u
     a=origin+(x-origin)*u
     arc=sin(u*pi)
+    if n in CAMPAIGN_IDS:
+        phase=u*tau
+        if n==2:
+            _grave_hand(s,a,190-8*arc,.83,d,.18+.62*u)
+        elif n==3:
+            _night_rift(s,a,154,.72+.12*arc,phase,.72+.2*arc,d)
+        elif n==4:
+            sun_phase=(1-d)*pi/2+d*phase
+            _dying_sun(s,a,158,.78+.12*arc,sun_phase,.25+.55*u,d)
+        elif n==5:
+            _hungry_bat(s,a,177-12*arc,1.05,d,sin(phase*1.8),.4+.5*u)
+        elif n==8:
+            _death_crow(s,a,175-18*arc,1.0,d,sin(phase*1.5))
+        elif n==9:
+            _otherworld_gate(s,a,202,.76+.06*arc,.58+.3*u,d*phase)
+        elif n==10:
+            eye_phase=(1-d)*pi/2+d*phase
+            _abyss_pupil(s,a,157,.78+.12*arc,.4+.52*u,d,eye_phase)
+        else:
+            _bat_swarm(s,a,177,.95,phase,.12+.78*u,d)
+        return
     if n==37:
         gear(s,a,185-32*arc,13,d*u*6,7)
     elif n in (1,6,18,36):
@@ -263,6 +511,25 @@ def serpent(s,x,t,k,p):
 def seal(s,x,y,n,t,k,p):
     if k<.01:
         return
+    if n in CAMPAIGN_IDS:
+        grow=.63+.55*max(0,min(1,k))
+        if n==2:
+            _grave_hand(s,x,198,1.02*grow,1,.25+.7*p)
+        elif n==3:
+            _night_rift(s,x,145,1.03*grow,t*2.2,.45+.52*p,1)
+        elif n==4:
+            _dying_sun(s,x,139,1.06*grow,t*3.2,.2+.75*p)
+        elif n==5:
+            _hungry_bat(s,x+18*sin(t*4),174,1.19*grow,1,sin(t*9),p)
+        elif n==8:
+            _death_crow(s,x+16*sin(t*3),174,1.16*grow,1,sin(t*7))
+        elif n==9:
+            _otherworld_gate(s,x,201,1.05*grow,.4+.58*p,t*3)
+        elif n==10:
+            _abyss_pupil(s,x,148,1.08*grow,.24+.73*p,1,t*2)
+        else:
+            _bat_swarm(s,x,171,1.12*grow,t*3,.3+.66*p,1)
+        return
     if n==37:
         mill(s,x,t,k,p)
     elif n==28:
@@ -318,6 +585,35 @@ def seal(s,x,y,n,t,k,p):
 
 
 def impact(s,x,d,t,w,n,reduced):
+    if n in CAMPAIGN_IDS:
+        fade=max(0,1-t/.42)
+        grow=.56+.38*fade
+        if n==2:
+            _grave_hand(s,x,198,.83*grow,d,.76)
+        elif n==3:
+            _night_rift(s,x,158,.78*grow,d*tau,.8,d)
+        elif n==4:
+            phase=(1-d)*pi/2+d*t*8
+            _dying_sun(s,x,168,.88*grow,phase,.92,d)
+        elif n==5:
+            _hungry_bat(s,x,181,.94*grow,d,sin(t*18),1)
+        elif n==8:
+            _death_crow(s,x,180,.91*grow,d,sin(t*15))
+        elif n==9:
+            _otherworld_gate(s,x,200,.88*grow,.32+fade*.48,d*t*5)
+        elif n==10:
+            phase=(1-d)*pi/2+d*t*7
+            _abyss_pupil(s,x,167,.87*grow,.35+.6*fade,d,phase)
+        else:
+            _bat_swarm(s,x,180,.9*grow,t*8,.45+.5*fade,d)
+        # Large shards remain part of the full presentation only. The glyph
+        # itself survives reduced-effects mode for clear combat feedback.
+        if not reduced and t<.23:
+            for j in range(5):
+                side=d*((-1)**j)
+                pg.draw.line(s,BLOOD,(x+side*(24+j*3),181+j%2*3),
+                             (x+side*(48+j*5),176+j%2*7),2)
+        return
     if n==37:
         for j in range(2 if reduced else 6):
             u=min(1,t/(.37+j*.04))
