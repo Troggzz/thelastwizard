@@ -26,7 +26,7 @@
   "hold_votes": 4,
   "window": 6,
   "pair": {"left": "two", "hold": 0.3, "release": 0.2},
-  "navigation": {"hold": 0.12, "deadzone": 0.045},
+  "navigation": {"hold": 0.12, "deadzone": 0.055},
   "burst": {"min_seconds": 0.22, "max_seconds": 0.6, "max_drift": 0.045},
   "fixed_motions": {"absorb": "GRAVITY", "burst": "E", "shoot": "STORM_SPEAR", "push": "WIND_02", "slash": "SWORDS", "heal": "RESTORE"},
   "menu": {"POINT": 0.24, "RELEASE": 0.12, "BACK": 1.0, "CONFIRM": 3.0, "GAP": 0.25, "COOLDOWN": 0.28, "SWIPE": 0.145, "RETURN": 0.055}
