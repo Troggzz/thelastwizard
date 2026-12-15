@@ -414,12 +414,13 @@ class GestureController:
                 self.status = "Điều khiển cử chỉ đang tắt"
 
     def _make_preview(self, rgb, hands, navigation, drawing) -> tuple[bytes, int, int]:
-        small = cv2.resize(rgb, (self.PREVIEW_W, self.PREVIEW_H), interpolation=cv2.INTER_AREA)
-        cv2.line(small,(160,0),(160,240),(220,220,220),1)
-        cv2.putText(small,'MOVE / SHOP',(5,18),cv2.FONT_HERSHEY_SIMPLEX,.4,(100,255,180),1)
-        cv2.putText(small,'DRAW / MAGIC',(165,18),cv2.FONT_HERSHEY_SIMPLEX,.4,(255,195,100),1)
+        src_h, src_w = rgb.shape[:2]
+        scale = min(self.PREVIEW_W / src_w, self.PREVIEW_H / src_h)
+        w, h = max(1, round(src_w * scale)), max(1, round(src_h * scale))
+        small = cv2.resize(rgb, (w, h), interpolation=cv2.INTER_AREA)
+        cv2.line(small,(w//2,0),(w//2,h-1),(220,220,220),1)
         for landmarks in hands:
-            pts = [(int(p.x * self.PREVIEW_W), int(p.y * self.PREVIEW_H)) for p in landmarks]
+            pts = [(int(p.x * w), int(p.y * h)) for p in landmarks]
             color=(100,255,180) if landmarks[0].x<.5 else (255,195,100)
             for a, b in HAND_CONNECTIONS:
                 cv2.line(small, pts[a], pts[b], color, 2, cv2.LINE_AA)
@@ -427,7 +428,7 @@ class GestureController:
                 cv2.circle(small, (x, y), 3, (255, 220, 90), -1, cv2.LINE_AA)
         center=navigation.get('center')
         if center:
-            c=(int(center[0]*320),int(center[1]*240))
+            c=(int(center[0]*w),int(center[1]*h))
             locked = navigation['dash_locked']
             color = (255,195,100) if locked else (100,255,180)
             cv2.circle(small,c,25,color,1,cv2.LINE_AA)
@@ -437,6 +438,6 @@ class GestureController:
             if navigation['dash_progress']:
                 cv2.ellipse(small,c,(25,25),-90,0,360*navigation['dash_progress'],(255,230,125),3,cv2.LINE_AA)
             cv2.circle(small,(c[0]+round(navigation['move']*22),c[1]),5,color,-1)
-        trail=[(round(x*320),round(y*240)) for x,y in drawing.points]
+        trail=[(round(x*w),round(y*h)) for x,y in drawing.points]
         for a,b in zip(trail,trail[1:]):cv2.line(small,a,b,(255,230,125),3,cv2.LINE_AA)
-        return small.tobytes(), self.PREVIEW_W, self.PREVIEW_H
+        return small.tobytes(), w, h

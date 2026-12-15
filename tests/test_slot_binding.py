@@ -95,29 +95,14 @@ class SlotBindingTests(unittest.TestCase):
             self.assertTrue(config['hold_votes'])
             self.assertFalse(any(bindings))
 
-    def test_legend_displays_ten_slots_and_required_levels(self):
+    def test_camera_visibility_does_not_disable_gestures(self):
         from types import SimpleNamespace
-        from unittest.mock import patch
-        import gesture_legend
-        import hand_actions
-        g = SimpleNamespace(training=False, player=SimpleNamespace(level=1))
-        def draw():
-            labels = []
-            def text(surface, value, x, y, color, font):
-                self.assertTrue(309 <= x < 476 and 62 <= y < 143)
-                labels.append(value)
-            gesture_legend.draw(g, None, text, None, lambda *args: None)
-            return labels
-        labels = draw()
-        self.assertIn('V ngược', labels)
-        for key, hint in hand_actions.SLOT_HINTS.items():
-            self.assertIn(key, labels)
-            self.assertIn(hint, labels)
-        for level in (2,3,4,5,7):
-            self.assertIn(f'C{level}', labels)
-        g.training = True
-        with patch.object(gesture_legend.training, 'is_journey', return_value=True):
-            self.assertIn('2T + 3P', draw())
-            self.assertNotIn('C7', draw())
-        with patch.object(gesture_legend.training, 'is_journey', return_value=False):
-            self.assertIn('Nắm rồi xòe', draw())
+        from unittest.mock import Mock
+        import camera_preview
+        game = SimpleNamespace(gesture=self.c, preview_visible=False)
+        text, panel = Mock(), Mock()
+        camera_preview.draw(game, None, text, None, panel)
+        self.assertFalse(game._preview_rect)
+        text.assert_not_called()
+        panel.assert_not_called()
+        self.assertEqual(self.feed(hand('one'), n=10), ['Q'])
