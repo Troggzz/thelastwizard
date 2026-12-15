@@ -74,6 +74,22 @@ class StickRecovery(unittest.TestCase):
             self.assertGreater(last['move'], first['move'])
             self.assertEqual(self.feed(hand('fist', .23), size=size)['move'], 0.)
 
+    def test_steering_filters_while_settling_and_waits_to_move(self):
+        self.feed(hand('fist', .24))
+        self.assertEqual(self.feed(hand('fist', .39), n=2)['move'], 0.)
+        self.assertGreater(self.feed(hand('fist', .39))['move'], .8)
+
+    def test_selection_can_be_released_by_a_definite_rest_before_upgrading(self):
+        self.c.set_context(False, menu='elements')
+        left = hand('one', .24)
+        self.feed(left, n=9)
+        self.c.set_context(True)
+        self.feed(left, n=6)
+        self.assertFalse(self.c.poll())
+        self.feed(hand('fist', .24))
+        self.feed(left, n=18)
+        self.assertEqual(self.c.poll(), [GestureEvent('interact', 'navigation')])
+
     def test_camera_height_sets_full_travel_and_dash_threshold(self):
         for size in ((1280, 720), (640, 480), (480, 640)):
             self.c.reset_input()

@@ -134,9 +134,12 @@ class HandNavigation:
         # Legacy wrist input uses width. Live palm steering measures both axes
         # in camera heights, so a widescreen camera needs the same reach.
         vertical = dy / aspect
+        if smooth:
+            # Filter while the grip settles. The hold gate suppresses output,
+            # not tracking, so the first step isn't delayed by a second ramp.
+            self._vector = self._smooth_vector(dx * aspect, dy, now)
         if now - self.since >= self.STEER_HOLD - 1e-9:
             if smooth:
-                self._vector = self._smooth_vector(dx * aspect, dy, now)
                 result['move'], result['stick_y'] = self._vector
             else:
                 for field, distance in (('move', dx), ('stick_y', vertical)):

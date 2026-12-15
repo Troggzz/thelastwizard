@@ -112,6 +112,7 @@ class GestureController:
         self._release_at = None
         self._fist_at = None
         self._stick_wrist = self._right_wrist = None
+        self._right_was_present = False
         self._command = self._left_raw = None
         self._command_fired = False
         self._progress = 0.
@@ -303,6 +304,10 @@ class GestureController:
                     pose = None
                 if any(s[1].gesture in carried for s in samples) or self._left_raw in carried:
                     self._carry_release = None
+                elif any(s[1].gesture for s in samples):
+                    # A definite change of pose releases immediately. Only a
+                    # missing or unclassified hand needs the dropout grace.
+                    self._carry_pose = self._carry_release = None
                 elif self._carry_release is None:
                     self._carry_release = now
                 elif now - self._carry_release >= .12:
@@ -312,7 +317,9 @@ class GestureController:
                 return
             if self._pair_frame(control, pose, right_visible, now):
                 return
-            if control is None and self.nav.center is not None:
+            # A newly raised right hand replaces steering immediately. A hand
+            # already visible during steering must not cast on a tracking gap.
+            if control is None and self.nav.center is not None and (not r or self._right_was_present):
                 paused = self.nav.suspend(now)
                 if paused:
                     self._nav_info, self._move = paused, 0.
@@ -334,6 +341,7 @@ class GestureController:
                 palm = tuple(sum(l[0][i][axis] for i in (0, 5, 9, 13, 17)) / 5
                              for axis in (0, 1))
             self._stick_wrist = l[0][0] if moving and control == 'fist' else None
+            self._right_was_present = right_visible
             nav = self.nav.update(palm, 'open' if control == 'fist' else control, now,
                                   aspect=width / height, smooth=True)
             self._nav_info, self._move = nav, nav['move']
