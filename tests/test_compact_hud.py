@@ -77,11 +77,22 @@ class CompactHud(unittest.TestCase):
                 self.assertGreaterEqual(top,slot.top,msg=text)
                 self.assertLessEqual(top+line_height,slot.bottom,msg=text)
 
+    def test_camera_and_exposed_playfield_do_not_cast(self):
+        g = self.game
+        with patch.object(g, 'cast_spell') as cast:
+            g._preview_rect = m.pygame.Rect(373, 46, 100, 75)
+            g.walk_target = None
+            g.handle_mouse_click(g._preview_rect.center)
+            self.assertIsNone(g.walk_target)
+            g.handle_mouse_click((120, 229))
+            self.assertIsNotNone(g.walk_target)
+            cast.assert_not_called()
+
     def test_click_edges_preserved(self):
         g = self.game
         with patch.object(g,'cast_spell') as cast:
             for i,action in enumerate(m.journey_spells.ACTIONS):
-                for y in (215,256):
+                for y in (230,256):
                     g.handle_mouse_click((m.training.slot_rect(i).centerx,y))
                     cast.assert_called_once_with(action)
                     cast.reset_mock()

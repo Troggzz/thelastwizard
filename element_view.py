@@ -122,7 +122,7 @@ def draw(g, s):
     s.fill(NIGHT)
     s.fill((20,25,49),(0,0,480,27))
     text(s,'CHỌN NGUYÊN TỐ',15,5,CREAM,m.FONT_MED)
-    text(s,f'Màn {g.area_index+1}    ·    Cấp {g.player.level}    ·    {g.coins} xu', 255,14,QUIET,m.FONT_SMALL,True)
+    text(s,f'Màn {g.area_index+1}    ·    Cấp {g.player.level}    ·    {g.coins} xu', 255,14,QUIET,m.FONT_TINY,True)
     pg.draw.rect(s,(75,85,111),BACK,1,border_radius=4)
     text(s,'Esc   Quay lại',*BACK.center,QUIET,m.FONT_SMALL,True)
     for i,r,focus in cards(g):
@@ -132,8 +132,8 @@ def draw(g, s):
         pg.draw.rect(s,NIGHT,arrow)
         pg.draw.lines(s,ink,False,[(x-d*3,y-7),(x+d*4,y),(x-d*3,y+7)],3)
     good,bad = PROFILES[school]
-    text(s,'Mạnh   '+good,125,119,(146,238,201),m.FONT_SMALL,True)
-    text(s,'Yếu   '+bad,355,119,(255,190,155),m.FONT_SMALL,True)
+    text(s,'Mạnh   '+good,125,119,(146,238,201),m.FONT_TINY,True)
+    text(s,'Yếu   '+bad,355,119,(255,190,155),m.FONT_TINY,True)
     for i,(key,label,level) in enumerate(rows(g,g.element_index)):
         x,y = 16+(i//5)*229,129+(i%5)*18
         unlocked = g.player.level >= level
@@ -142,7 +142,7 @@ def draw(g, s):
         pg.draw.rect(s, (27,35,59) if unlocked else (23,26,47),(x,y,219,16),border_radius=3)
         pg.draw.rect(s, _blend(NIGHT,accent,.3 if unlocked else .10),(x+2,y+1,19,14),border_radius=2)
         text(s,key,x+11,y+8,accent if unlocked else QUIET,m.FONT_SMALL,True)
-        text(s,label,x+27,y+1,CREAM if unlocked else QUIET,m.FONT_SMALL)
+        text(s,label,x+27,y+2,CREAM if unlocked else QUIET,m.FONT_TINY)
         if shared:
             text(s,'Chung',x+153,y+8,accent,m.FONT_TINY,True)
         elif not unlocked:
@@ -153,4 +153,4 @@ def draw(g, s):
     text(s,'P    Thử trong phòng tập',*TRY.center,CREAM,m.FONT_SMALL,True)
     pg.draw.rect(s,ink,CONFIRM,border_radius=4)
     text(s,f'Enter    Chọn hệ {name}',*CONFIRM.center,NIGHT,m.FONT,True,False)
-    text(s,'←  →   Đổi hệ      ·      Cấp 1 có 3 phép riêng và 2 phép chung',240,257,QUIET,m.FONT_SMALL,True)
+    text(s,'←  →   Đổi hệ      ·      Cấp 1 có 3 phép riêng và 2 phép chung',240,257,QUIET,m.FONT_TINY,True)

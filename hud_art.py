@@ -8,6 +8,7 @@ import journey_spells
 import day_cycle
 from spell_specs import MANA_COSTS
 
+BAR_TOP = 230
 LAB_BACK = pygame.Rect(408, 43, 65, 15)
 
 
@@ -71,7 +72,7 @@ def draw(g,s,draw_text,font,tiny,compact=None):
         pygame.draw.line(s,(153,137,100),(rect[0]+2,rect[1]),(rect[0]+13,rect[1]))
     mint = (110,241,201)
     spirit = g.souls
-    top = 210 if g.training else 230
+    top = 210 if g.training else BAR_TOP
     pygame.draw.rect(s,(9,16,23),(0,top,480,270-top))
     pygame.draw.line(s,(79,94,103),(0,top),(480,top))
     if g.training:

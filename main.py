@@ -39,7 +39,7 @@ from hand_actions import ACTIONS, POSES
 import market_view
 import element_view
 import journey_spells
-import gesture_legend
+import camera_preview
 import lab_compare
 from lab_playback import Playback
 import impact_art
@@ -112,6 +112,7 @@ CLOCK = pygame.time.Clock()
 def ui_font(size: int, bold: bool = True):
     return pygame.font.SysFont("segoeui", size, bold=bold) or pygame.font.Font(None, size)
 
+FONT_HUD = ui_font(5)
 FONT_TINY = ui_font(6)
 FONT_SMALL = ui_font(7)
 FONT = ui_font(8)
@@ -788,7 +789,7 @@ class Game:
         self.day_time = 0.
         # Điều khiển cử chỉ tay (webcam). Tắt mặc định để không tự mở camera.
         self.gesture = GestureController(camera_index) if GestureController else None
-        self.gesture_legend = True
+        self.preview_visible = True
         self.hand_result = ('—','—','')
         self.gesture_flash = ""
         self.gesture_flash_timer = 0.0
@@ -2696,7 +2697,7 @@ class Game:
             self.toggle_gesture()
             return
         if key == pygame.K_h and self.state in ("play", "pause"):
-            self.gesture_legend = not self.gesture_legend
+            self.preview_visible = not self.preview_visible
             return
         if self.state in ('menu', 'lobby', 'shop') and key in (pygame.K_LEFT, pygame.K_RIGHT, pygame.K_UP, pygame.K_DOWN):
             self._slide_start = self.time
@@ -2888,7 +2889,7 @@ class Game:
             x, y = position
             if self.campaign.near_npc(self.player.x) and abs(x+self.camera_x-self.campaign.npc_x)<24 and 135<=y<=205:
                 self.interact_npc()
-            elif 215 <= y < 257 and (7 if self.school else 8) <= x < 476:
+            elif hud_art.BAR_TOP <= y < 257 and (7 if self.school else 8) <= x < 476:
                 if self.school:
                     slot = training.slot_at((x, 235), len(journey_spells.ACTIONS))
                     if slot is not None:
@@ -2906,7 +2907,7 @@ class Game:
                     self.use_potion('mp')
                 elif x < 380:
                     self.handle_key(pygame.K_u if self.player.skill_points else pygame.K_f)
-            elif 60 <= y < 215:
+            elif 60 <= y < hud_art.BAR_TOP and not self._preview_rect.collidepoint(position):
                 self.walk_target = clamp(x+self.camera_x,6,self.world_w-14)
                 if self.portal_x is not None and abs(self.walk_target-self.portal_x) <= 22:
                     self.walk_target = self.portal_x + 8
@@ -3600,40 +3601,10 @@ class Game:
                                    max(2, radius // 4))
 
     def draw_hud(self, surface: pygame.Surface) -> None:
-        hud_art.draw(self,surface,draw_text,FONT_SMALL,FONT_TINY)
-    def draw_gesture_hud(self, surface: pygame.Surface) -> None:
-        """Bảng cử chỉ + khung webcam (ảnh webcam được vẽ ở độ phân giải gốc trong render)."""
-        self._preview_rect = pygame.Rect(0, 0, 0, 0)
-        if self.gesture is None:
-            return
-        if self.campaign.shop_open:
-            return
-        if self.gesture.state == "off":
-            draw_text(surface, "Nhấn G để bật cử chỉ", 392, 258, (174, 170, 205), FONT_TINY)
-            return
-        info = self.gesture.snapshot()
-        if self.gesture_legend:
-            gesture_legend.draw(self, surface, draw_text, FONT_TINY, panel)
-        if info['state']=='running':
-            self._preview_rect = pygame.Rect(392,144,84,63)
+        hud_art.draw(self, surface, draw_text, FONT_SMALL, FONT_TINY, FONT_HUD)
 
-    def draw_hand_status(self):
-        if not self.gesture or not self.gesture_legend:
-            return
-        info = self.gesture.snapshot()
-        if info['state']=='off':
-            return
-        if self.menu_scene():
-            # MenuHand renders its own confirmation prompt and timer.
-            return
-        action, spell, reason = self.hand_result
-        pose = POSES.get(info['gesture'], 'Chưa rõ' if info['hand'] else 'Chưa thấy tay')
-        status = info['hint'] if info['state']=='running' else info['status']
-        lines = [f"{info['mode']} · {pose}", reason or f'{action} · {spell}', status]
-        x, y = 7, 81
-        panel(CANVAS, pygame.Rect(x,y,146,32), (7,16,28,237), (83,151,155), 1)
-        for i,line in enumerate(lines):
-            draw_text(CANVAS,line[:31],x+3,y+1+10*i,(CYAN,GOLD if reason else GREEN,WHITE)[i],FONT_TINY)
+    def draw_gesture_hud(self, surface: pygame.Surface) -> None:
+        camera_preview.draw(self, surface, draw_text, FONT_HUD, panel)
 
     def blit_gesture_preview(self) -> None:
         """Vẽ khung hình webcam ở độ phân giải cửa sổ (không bị pixel hóa)."""
@@ -4014,7 +3985,6 @@ class Game:
                 if y == 258:
                     TEXT_QUEUE[:] = [entry for entry in TEXT_QUEUE if entry[2] < 249]
                 menu_hand.draw(CANVAS, info, draw_text, FONT_TINY, y=y)
-        self.draw_hand_status()
         # Nearest-neighbour scaling keeps hard pixel edges.
         pygame.transform.scale(CANVAS, WINDOW.get_size(), WINDOW)
         self.blit_gesture_preview()

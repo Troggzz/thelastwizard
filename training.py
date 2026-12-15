@@ -402,7 +402,7 @@ def exit_room(g):
     state['fire'].reduced = g.fire.reduced
     state['running'] = g.running
     state['fullscreen'] = g.fullscreen
-    state['gesture_legend'] = g.gesture_legend
+    state['preview_visible'] = g.preview_visible
     state['presentation'].muted = g.presentation.muted
     g.__dict__.clear()
     g.__dict__.update(state)
