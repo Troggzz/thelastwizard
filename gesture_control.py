@@ -53,6 +53,8 @@ class GestureController:
 
     def __init__(self, camera_index: int = 0, model_dir: Optional[Path] = None) -> None:
         self.camera_index = camera_index
+        self.hand_fx_level = 1
+        self.reduced_motion = False
         self.model_path = (model_dir or Path(__file__).with_name("assets")) / MODEL_NAME
         self.available = IMPORT_ERROR is None and not CONFIG_ERROR
         self.state = "off"          # off | loading | running | error
@@ -422,7 +424,7 @@ class GestureController:
                 self.status = "Điều khiển cử chỉ đang tắt"
 
     @staticmethod
-    def _hand_light(image, center, radius, color, angle, *, pen=False):
+    def _hand_light(image, center, radius, color, angle, opacity, *, pen=False):
         # Limit the translucent layers to a small patch around the hand.
         x, y = center
         h, w = image.shape[:2]
@@ -432,22 +434,23 @@ class GestureController:
             return
         patch = image[top:y+pad+1, left:x+pad+1]
         origin = (x-left, y-top)
-        aura = patch.copy()
-        for width, strength in ((13, .15), (7, .27)):
-            cv2.circle(aura, origin, radius, color, width, cv2.LINE_AA)
-            cv2.addWeighted(aura, strength, patch, 1-strength, 0, dst=patch)
-        dark = (23, 19, 44)
-        cv2.circle(patch, origin, radius, dark, 4, cv2.LINE_AA)
-        cv2.circle(patch, origin, radius, color, 2, cv2.LINE_AA)
+        layer = patch.copy()
+        cv2.circle(layer, origin, radius, color, 10, cv2.LINE_AA)
+        cv2.addWeighted(layer, .20, patch, .80, 0, dst=layer)
+        cv2.circle(layer, origin, radius, (28, 31, 51), 3, cv2.LINE_AA)
+        cv2.circle(layer, origin, radius, color, 2, cv2.LINE_AA)
         if pen:
-            cv2.circle(patch, origin, 3, (255, 253, 233), -1, cv2.LINE_AA)
-            return
-        # Two moving highlights leave the center of the palm unobstructed.
-        for start in (angle, angle+180):
-            cv2.ellipse(patch, origin, (radius+5, radius+5), start, 0, 68, color, 2, cv2.LINE_AA)
-            a = math.radians(start)
-            glint = (round(origin[0]+(radius+5)*math.cos(a)), round(origin[1]+(radius+5)*math.sin(a)))
-            cv2.circle(patch, glint, 2, (255, 253, 233), -1, cv2.LINE_AA)
+            cv2.circle(layer, origin, 4, (255, 253, 233), -1, cv2.LINE_AA)
+        else:
+            inner = round(radius * .71)
+            cv2.ellipse(layer, origin, (inner, inner), angle, 0, 275, color, 1, cv2.LINE_AA)
+            for i in range(12):
+                a = math.radians(angle + 30*i)
+                dx, dy = math.cos(a), math.sin(a)
+                start, end = radius + 3, radius + (7 if i % 3 == 0 else 5)
+                cv2.line(layer, (round(origin[0]+start*dx), round(origin[1]+start*dy)),
+                         (round(origin[0]+end*dx), round(origin[1]+end*dy)), color, 1, cv2.LINE_AA)
+        cv2.addWeighted(layer, opacity, patch, 1-opacity, 0, dst=patch)
 
     def _make_preview(self, rgb, points, hands=()) -> tuple[bytes, int, int]:
         src_h, src_w = rgb.shape[:2]
@@ -455,14 +458,16 @@ class GestureController:
         w, h = max(1, round(src_w * scale)), max(1, round(src_h * scale))
         small = cv2.resize(rgb, (w, h), interpolation=cv2.INTER_AREA)
         trail = [(round(x*(w-1)), round(y*(h-1))) for x, y in points]
-        angle = (time.monotonic() * 52) % 360
+        level = max(0, min(3, self.hand_fx_level))
+        opacity = (0., .30, .55, .85)[level]
+        reduced = self.reduced_motion
+        now = 0. if reduced else time.monotonic()
+        angle = (now * 36) % 360
         pen_active = False
-        for hand in hands:
-            if len(hand) != 21:
+        for hand in hands if level else ():
+            if len(hand) != 21 or not all(math.isfinite(p.x) and math.isfinite(p.y) for p in hand):
                 continue
             palm = [hand[i] for i in (0, 5, 9, 13, 17)]
-            if not all(math.isfinite(p.x) and math.isfinite(p.y) for p in palm):
-                continue
             # The camera is already mirrored. Use the same side as feed_frame.
             left = hand[0].x < .5
             if trail and not left:
@@ -472,8 +477,20 @@ class GestureController:
                       round(sum(p.y for p in palm) * (h-1)/5))
             span = math.hypot((hand[0].x-hand[9].x)*w, (hand[0].y-hand[9].y)*h)
             radius = max(10, min(21, round(span * .62)))
+            pose = classify_hand([(p.x*w, p.y*h) for p in hand])
+            closed = pose is not None and pose.gesture == 'fist'
+            if closed:
+                radius = round(radius * .65)
             color = (80, 248, 221) if left else (255, 184, 74)
-            self._hand_light(small, center, radius, color, angle if left else -angle)
+            self._hand_light(small, center, radius, color, angle if left else -angle, opacity)
+            if level == 3 and not reduced and pose and not closed:
+                for i, raised in enumerate(pose.fingers):
+                    if raised:
+                        tip = hand[8 + i*4]
+                        phase = (now * 1.5 + i*.29) % 1
+                        pixel = (round(tip.x*(w-1) + 2*math.sin(phase*math.tau)),
+                                 round(tip.y*(h-1) - 9*phase))
+                        cv2.circle(small, pixel, 1, color, -1, cv2.LINE_AA)
         # Keep the ink above both halos and align the nib with the filtered tip.
         if trail:
             for color, width in (((27, 19, 43), 7), ((255, 230, 125), 3)):
@@ -482,5 +499,5 @@ class GestureController:
                 for a, b in zip(trail, trail[1:]):
                     cv2.line(small, a, b, color, width, cv2.LINE_AA)
             if pen_active:
-                self._hand_light(small, trail[-1], 7, (255, 184, 74), 0, pen=True)
+                self._hand_light(small, trail[-1], 7, (255, 184, 74), 0, opacity, pen=True)
         return small.tobytes(), w, h

@@ -100,7 +100,7 @@ class CameraPreviewTests(unittest.TestCase):
         rgb = np.frombuffer(raw, dtype=np.uint8).reshape(h, w, 3)
         # Mid-palm y=.52 with a radius of fifteen pixels, clear inside.
         for x, color in [(80, (80,248,221)), (239, (255,184,74))]:
-            self.assertEqual(tuple(rgb[124, x+15]), color)
+            self.assertTrue(np.allclose(rgb[124, x+15], .7*60 + .3*np.array(color), atol=1))
             self.assertTrue((rgb[124, x] == 60).all())
         self.assertTrue((rgb[:85] == 60).all())
         self.assertEqual(controller._make_preview(frame, [], [[], palm(float('nan'))])[0], frame.tobytes())
@@ -118,7 +118,56 @@ class CameraPreviewTests(unittest.TestCase):
         stroke = [(.60,.2), (.80,.2)]
         raw, w, h = controller._make_preview(frame, stroke, hands=[right])
         rgb = np.frombuffer(raw, dtype=np.uint8).reshape(h, w, 3)
-        self.assertEqual(tuple(rgb[48, 255]), (255,253,233))
+        self.assertTrue(np.allclose(rgb[48, 255], (255,237,157), atol=1))
         self.assertEqual(tuple(rgb[48, 220]), (255,230,125))
         self.assertTrue((rgb[90:] == 245).all())
         self.assertEqual(len(controller._make_preview(frame, [(.999,.999)], [right])[0]), frame.nbytes)
+
+    def test_opacity_levels_and_off_mode_keep_ink(self):
+        from gesture_control import GestureController, cv2
+        if cv2 is None:
+            self.skipTest('Camera dependencies unavailable')
+        import numpy as np
+        controller = GestureController()
+        self.assertEqual(controller.hand_fx_level, 1)
+        frame = np.full((240, 320, 3), 60, dtype=np.uint8)
+        hand = [SimpleNamespace(x=.75, y=.5) for _ in range(21)]
+        hand[0].y = .60
+        hand[8].y = .20
+        stroke = [(.55,.25), (.75,.25)]
+        controller.hand_fx_level = 0
+        self.assertEqual(controller._make_preview(frame, [], [hand])[0], frame.tobytes())
+        self.assertEqual(controller._make_preview(frame, stroke, [hand]), controller._make_preview(frame, stroke))
+        for level, alpha in enumerate((0., .30, .55, .85)):
+            controller.hand_fx_level = level
+            raw = controller._make_preview(frame, [], [hand])[0]
+            red = np.frombuffer(raw, dtype=np.uint8).reshape(frame.shape)[124, 254, 0]
+            self.assertAlmostEqual(float(red), 60 + alpha*(255-60), delta=1)
+
+    def test_closed_hand_contracts_halo_and_reduced_motion_stops_sparks(self):
+        from gesture_control import GestureController, cv2
+        from unittest.mock import patch
+        if cv2 is None:
+            self.skipTest('Camera dependencies unavailable')
+        import numpy as np
+        controller = GestureController()
+        controller.hand_fx_level = 3
+        frame = np.full((240, 320, 3), 60, dtype=np.uint8)
+        hand = [SimpleNamespace(x=.25, y=.5) for _ in range(21)]
+        hand[0].y = .60
+        hand[8].y = .20
+        def render(t):
+            with patch('gesture_control.time.monotonic', return_value=t):
+                raw = controller._make_preview(frame, [], [hand])[0]
+            return np.frombuffer(raw, dtype=np.uint8).reshape(frame.shape)
+        moving = render(0)
+        self.assertTrue((moving[:65] != 60).any())
+        self.assertFalse(np.array_equal(moving, render(.35)))
+        controller.reduced_motion = True
+        still = render(0)
+        self.assertTrue((still[:65] == 60).all())
+        self.assertTrue(np.array_equal(still, render(.35)))
+        hand[8].y = .58
+        fist = render(0)
+        self.assertGreater(fist[124, 90, 1], 200)
+        self.assertLess(fist[124, 95, 1], still[124, 95, 1])
