@@ -63,20 +63,22 @@ class CameraPreviewTests(unittest.TestCase):
         self.assertFalse(self.draw())
         self.assertIn('Đang mở camera', self.text.call_args.args[1])
 
-    def test_camera_source_preserves_shape_and_landmark_positions(self):
+    def test_preview_preserves_aspect_and_only_draws_ink(self):
         from gesture_control import GestureController, cv2
         if cv2 is None:
             self.skipTest('Camera dependencies unavailable')
         import numpy as np
         controller = GestureController()
-        hand = [SimpleNamespace(x=.75, y=.5)] * 21
-        drawing = SimpleNamespace(points=[(.1, .75), (.3, .75)])
+        stroke = [(.1, .75), (.3, .75)]
         for (w, h), expected in [((640, 360), (320, 180)), ((360, 640), (135, 240)),
                                  ((640, 480), (320, 240))]:
-            frame = np.zeros((h, w, 3), dtype=np.uint8)
-            raw, width, height = controller._make_preview(frame, [hand], {}, drawing)
+            frame = np.full((h, w, 3), (32, 74, 110), dtype=np.uint8)
+            raw, width, height = controller._make_preview(frame, stroke)
             self.assertEqual((width, height), expected)
             rgb = np.frombuffer(raw, dtype=np.uint8).reshape(height, width, 3)
-            self.assertEqual(tuple(rgb[height//2, int(.75*width)]), (255,220,90))
-            self.assertEqual(tuple(rgb[round(height*.75), round(.2*width)]), (255,230,125))
-            self.assertFalse(rgb[:20, :width//2].any())
+            self.assertEqual(tuple(rgb[round((height-1)*.75), round(.2*width)]), (255,230,125))
+            clean = cv2.resize(frame, expected, interpolation=cv2.INTER_AREA)
+            self.assertTrue(np.array_equal(rgb[:, width//2:], clean[:, width//2:]))
+            self.assertTrue(np.array_equal(rgb[:height//2], clean[:height//2]))
+            # After confirmation or cancellation no ink or tracking marks may persist.
+            self.assertEqual(controller._make_preview(frame, [])[0], clean.tobytes())

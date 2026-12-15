@@ -26,7 +26,7 @@ from typing import Optional, Sequence
 from hand_navigation import HandNavigation
 from menu_hand import MenuHand
 from hand_actions import Binding, BINDINGS, ACTIONS, STROKES, CONFIG, PAIRS, CONFIG_ERROR
-from gesture_kit import Engine, HoldTrigger, HAND_CONNECTIONS, HandPose, classify_hand
+from gesture_kit import Engine, HoldTrigger, HandPose, classify_hand
 from gesture_kit.camera import Camera, cv2, IMPORT_ERROR, MODEL_NAME, MODEL_URL
 
 # Ánh xạ cử chỉ -> hành động và chống nhiễu
@@ -400,7 +400,7 @@ class GestureController:
                 height,width = rgb.shape[:2]
                 self.feed_frame([[(p.x,p.y) for p in h] for h in hands],now,width,height,version,eyes_closed=camera.eyes_closed)
                 frame_times.append(now)
-                preview = self._make_preview(rgb,hands,self._nav_info,self.pen)
+                preview = self._make_preview(rgb, self.pen.points)
                 with self._lock:
                     if version == self._context_version and not self._stop.is_set():
                         self._preview = preview
@@ -413,31 +413,17 @@ class GestureController:
                 self.state = "off"
                 self.status = "Điều khiển cử chỉ đang tắt"
 
-    def _make_preview(self, rgb, hands, navigation, drawing) -> tuple[bytes, int, int]:
+    def _make_preview(self, rgb, points) -> tuple[bytes, int, int]:
         src_h, src_w = rgb.shape[:2]
         scale = min(self.PREVIEW_W / src_w, self.PREVIEW_H / src_h)
         w, h = max(1, round(src_w * scale)), max(1, round(src_h * scale))
         small = cv2.resize(rgb, (w, h), interpolation=cv2.INTER_AREA)
-        cv2.line(small,(w//2,0),(w//2,h-1),(220,220,220),1)
-        for landmarks in hands:
-            pts = [(int(p.x * w), int(p.y * h)) for p in landmarks]
-            color=(100,255,180) if landmarks[0].x<.5 else (255,195,100)
-            for a, b in HAND_CONNECTIONS:
-                cv2.line(small, pts[a], pts[b], color, 2, cv2.LINE_AA)
-            for x, y in pts:
-                cv2.circle(small, (x, y), 3, (255, 220, 90), -1, cv2.LINE_AA)
-        center=navigation.get('center')
-        if center:
-            c=(int(center[0]*w),int(center[1]*h))
-            locked = navigation['dash_locked']
-            color = (255,195,100) if locked else (100,255,180)
-            cv2.circle(small,c,25,color,1,cv2.LINE_AA)
-            for side in (-1,1):
-                a, b = (30, 10) if locked else (19, 32)
-                cv2.arrowedLine(small, (c[0]+side*a,c[1]), (c[0]+side*b,c[1]), color, 2, cv2.LINE_AA, tipLength=.45)
-            if navigation['dash_progress']:
-                cv2.ellipse(small,c,(25,25),-90,0,360*navigation['dash_progress'],(255,230,125),3,cv2.LINE_AA)
-            cv2.circle(small,(c[0]+round(navigation['move']*22),c[1]),5,color,-1)
-        trail=[(round(x*w),round(y*h)) for x,y in drawing.points]
-        for a,b in zip(trail,trail[1:]):cv2.line(small,a,b,(255,230,125),3,cv2.LINE_AA)
+        # Only the active ink belongs on the video. Outline it against bright rooms.
+        trail = [(round(x*(w-1)), round(y*(h-1))) for x, y in points]
+        if trail:
+            for color, width in (((27, 19, 43), 7), ((255, 230, 125), 3)):
+                if len(trail) == 1:
+                    cv2.circle(small, trail[0], width//2, color, -1, cv2.LINE_AA)
+                for a, b in zip(trail, trail[1:]):
+                    cv2.line(small, a, b, color, width, cv2.LINE_AA)
         return small.tobytes(), w, h
