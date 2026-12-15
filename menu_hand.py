@@ -4,6 +4,12 @@ from math import ceil, hypot, pi, tau
 
 
 class MenuHand:
+    COMMAND = .55
+    DEFAULTS = {'one':'one', 'open':'open', 'fist':'fist'}
+    LABELS = {'one':'Trỏ', 'open':'Xòe', 'fist':'Nắm', 'two':'2 ngón', 'three':'3 ngón',
+              'four':'4 ngón', 'thumb':'Ngón cái', 'rock':'Trỏ + út'}
+    COMMAND_LABELS = {'cmd_settings':'Cài đặt', 'cmd_try':'Thử chiêu', 'cmd_save':'Lưu',
+                      'cmd_quit':'Thoát', 'cmd_alt':'Tùy chọn'}
     POINT = .24
     RELEASE = .12
     BACK = 1.
@@ -15,32 +21,59 @@ class MenuHand:
 
     def __init__(self):
         self.history = deque()
+        self.poses = self.DEFAULTS.copy()
         self.reset()
+
+    @staticmethod
+    def _normalize(pose):
+        return 'one' if pose == 'gun' else pose
+
+    def carry_pose(self):
+        """Return a physical pose so a context change cannot fire a held action."""
+        if self.poses.get(self.raw) not in (None, 'fist'):
+            return self.raw
+        return self.held
+
+    def set_poses(self, mapping):
+        """Install a complete physical-to-menu map, keeping identical updates inert."""
+        poses = {self._normalize(k): v for k, v in mapping.items()}
+        if poses != self.poses:
+            # The new layout may turn the current rest pose into a command.
+            held = self.raw if poses.get(self.raw) not in (None, 'fist') else self.carry_pose()
+            self.reset(held)
+            self.poses = poses
+
+    def _label(self, action):
+        return next((self.LABELS.get(p, p) for p, role in self.poses.items() if role == action), '—')
 
     def reset(self, held=None):
         self.owner = self.last = self.raw = self.waiting = None
-        self.held = held
+        self.held = self._normalize(held)
         self.since = self.ready_at = 0.
         self.deadline = None
         self.history.clear()
 
     def _info(self, now, story, action=None, progress=0.):
         remains = max(0., self.deadline-now) if self.deadline else 0.
+        role = self.poses.get(self.raw, '')
+        point = self._label('one')
         if self.owner is None:
             prompt = 'Đưa tay vào khung hình'
-        elif self.raw == 'open' and not story and self.held != 'open':
-            prompt = 'Giữ tay xòe 1 giây để quay lại'
+        elif role == 'open' and not story and self.held != self.raw and (not self.held or self.poses.get(self.held) == 'one'):
+            prompt = f'Giữ {self._label("open").lower()} 1 giây để quay lại'
         elif self.waiting:
             prompt = 'Đưa tay về giữa'
         elif self.held:
-            prompt = 'Hạ ngón tay' if self.held == 'one' else 'Nắm tay để tiếp tục'
+            prompt = f'{self._label("fist")} để tiếp tục'
         elif story:
-            prompt = 'Giơ ngón trỏ để lật trang'
+            prompt = f'{point} để lật trang'
         elif remains:
-            prompt = 'Giơ trỏ lần nữa để xác nhận'
+            prompt = f'{point} lần nữa để xác nhận'
+        elif role.startswith('cmd_'):
+            prompt = f'Giữ {self._label(role).lower()} · {self.COMMAND_LABELS.get(role, "Lệnh phụ")}'
         else:
-            prompt = 'Lướt để đổi · Giơ trỏ để chọn · Xòe để về'
-        if remains and self.raw != 'open':
+            prompt = f'Lướt đổi · {point} chọn · {self._label("open")} về'
+        if remains and role != 'open':
             prompt += f'  {ceil(remains)}s'
         return {'hand': self.owner is not None, 'action': action, 'prompt': prompt,
                 'progress': min(1., max(0., progress)), 'pending': bool(remains),
@@ -85,7 +118,7 @@ class MenuHand:
             hands = [h for h in hands if hypot(h[0]-x, h[1]-y) < .23]
             hands = sorted(hands, key=lambda h: hypot(h[0]-x, h[1]-y))
         else:
-            hands = sorted(hands, key=lambda h: (h[2] != 'fist', h[0]))
+            hands = sorted(hands, key=lambda h: (self.poses.get(self._normalize(h[2])) != 'fist', h[0]))
         if not hands:
             # Losing the hand cannot substitute for lowering the index finger.
             self.raw = None
@@ -93,21 +126,27 @@ class MenuHand:
             data = self._info(now, story)
             data.update(hand=False, prompt='Đưa tay vào khung hình')
             return data
-        x, y, pose = hands[0]
+        x, y, raw = hands[0]
+        raw = self._normalize(raw)
+        pose = self.poses.get(raw, '')
         self.owner = (x, y)
         self.last = now
-        if pose != self.raw:
-            self.raw, self.since = pose, now
+        if raw != self.raw:
+            self.raw, self.since = raw, now
         held_for = now-self.since
         if pose == 'fist' and held_for >= self.RELEASE:
             self.held = None
         if not story:
             movement = self._swipe(self.owner, now)
+            # A shortcut attempted while confirming or swiping must not become
+            # a delayed command after timeout or when the wrist returns.
+            if pose.startswith('cmd_') and (movement or self.waiting or self.deadline):
+                self.held = raw
             if movement or (self.waiting and pose != 'open'):
                 if pose != 'fist':
                     self.since = now
                 return self._info(now, story, movement)
-        if self.held and (pose != 'open' or self.held == 'open'):
+        if self.held and not (pose == 'open' and self.poses.get(self.held) == 'one'):
             return self._info(now, story)
         if now < self.ready_at:
             return self._info(now, story)
@@ -125,9 +164,13 @@ class MenuHand:
             progress = held_for / self.BACK
             if progress >= 1.:
                 action, self.deadline, self.waiting = 'menu_back', None, None
+        elif pose.startswith('cmd_') and not story:
+            progress = held_for / self.COMMAND
+            if progress >= 1.:
+                action = pose
         if action:
             self.ready_at = now + self.COOLDOWN
-            self.held = pose
+            self.held = raw
             self.history.clear()
             if action == 'menu_select':
                 self.history.append((now, self.owner))
