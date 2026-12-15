@@ -1,21 +1,33 @@
 # Tiến độ hoàn thiện
 
-## VFX và rà soát cử chỉ · 15/12/2026
+## Kết quả tích hợp · 15/12/2026
 
-- Đã đóng mốc lõi VFX va chạm ở commit `6864473`. Mảnh văng có hướng, tái sử dụng qua pool, lớp vẽ được giữ lại; giảm hiệu ứng vẫn không thay đổi hit-stop 0,025/0,045 giây. Bảy test lõi và va chạm đạt.
-- Đã ghi chẩn đoán renderer, alpha, kích thước sprite, thứ tự phủ và phần chưa thể xác minh khi chơi thật trong [VFX_CHAN_DOAN.md](VFX_CHAN_DOAN.md), commit `4b64ff1`.
-- Đã rà đường cử chỉ hiện có và cập nhật [BANG_CU_CHI.md](BANG_CU_CHI.md), `gesture-bindings.json`, cùng kiểm tra manifest, commit `555a689`. Năm nhóm dữ liệu tổng hợp đạt 22 test. Chưa mở webcam. B/N/Z còn chờ mẫu người chơi. Manifest ghi rõ runtime chưa nạp cấu hình này.
-- Hai lượt VFX đang chạy riêng cho Hỏa (`fire_vfx.py`) và Băng (`ice_fx.py`), không sửa dữ liệu chiến đấu hoặc tệp dùng chung. Các hệ còn lại sẽ được chia theo lượt do môi trường hiện cho phép tối đa ba agent ngoài điều phối chạy đồng thời.
-- Trong `review/vfx`, hiện có bảng trước/sau cho bảy hệ. Ám mới có `before.json`; bộ ảnh sau và dải khung chưa đủ tám hệ. Chưa tuyên bố hoàn tất phần ảnh hoặc đo FPS cho lượt chỉnh hiện tại.
-- `save.json` chưa được chỉnh trong lượt này. SHA-256 đang là `63542D2F8F8D3567196487157CDD6116E400B08622875157EF0213D4CC63E06B`.
+Đã hoàn thành bản 3+2 trên nhánh feature/element-journey. Trạng thái bên dưới thay cho các ghi chú trung gian. Xem [báo cáo](BAO_CAO_SANG.md). Giới hạn phiên làm việc là ba agent cùng lúc ngoài điều phối nên tám hệ được chia theo lượt song song, mỗi hệ có commit riêng. Các agent gửi kết quả để điều phối ghép vào tệp chung.
+
+### Bộ chiêu và cân bằng
+
+- Catalog chốt 80 ô, 32 chiêu Dự bị và Kho F2. Các mốc c6d6464, c71e153, f6fe332, 2863747. Đã sửa test trang Băng có một chiêu ở 5310611. Mô phỏng của Rebalance tại f98eb37 và 84f8b85 có trước đợt tinh chỉnh hình ảnh. Không đổi hệ số chiến đấu ở đợt này.
+
+### Lõi và từng hệ
+
+- Chẩn đoán 4b64ff1, lõi 6864473, giữ hình 4dce83b, lưu lựa chọn F8 tại 3cafaa1. Hỏa 36d8837, Băng 863b40d, Phong 369dacc, Lôi 86e2f98, Thủy f33a2e4, Thổ 5f5fbba, Quang 7e42dee, Ám aef4b1a và 0a8eea9.
+- Rebalance phụ trách hai chiêu chung theo vai Hỏa tại 96c7a78. Gọi Hồn hiện mặt nạ ngọc và dải linh khí. Vạn Kiếm xòe bảy lưỡi rồi chốt bằng kiếm lớn ở giữa, giữ tám lần trúng từ 0,55 đến 1,53 giây.
+
+### Cử chỉ và chơi thử
+
+- Catalog hoàn tất cấu hình và HUD ở 48a12d9, 8e773bf. Kiểm tra 46 bài Python và 22 bài Node ở dự án tham khảo. Điều phối ghép ở 89bdca5 và c903a2a, chụp lại bảng nhắc sau khi chỉnh chữ và vị trí. Webcam thật **chờ người dùng thử**.
+- Render sửa phát lại ở b5a461c. Hai lần chạy đủ bốn màn bằng chuột và dữ liệu tay nhân tạo đều về menu ở cấp 8, 322 xu. Đã chạy lại sau khi ghép.
+
+### Kiểm chứng cuối
+
+- Công cụ 6a6be83 và d97717d, ảnh 160fbe5. Đủ 257 lượt xuất dải 8 khung cùng bảng cho 8 hệ và 112 cặp ảnh cửa sổ. Cả 112 dấu vết mô phỏng trùng mốc trước. So sánh ảnh cho thấy 112 cặp có thay đổi điểm ảnh.
+- Kiểm tra toàn bộ 268 bài, 267 đạt và một bài giao diện Tk bị bỏ qua do trình chạy thiếu quyền truy cập thư viện. Chạy riêng lại nhóm phòng tập 8/8 đạt, bao gồm bài Tk đó. Biên dịch 186 tệp Python. SHA-256 của save.json giữ nguyên 63542D2F8F8D3567196487157CDD6116E400B08622875157EF0213D4CC63E06B từ đầu đến cuối lượt này.
 
 ## Bộ chiêu 10 ô · 15/12/2026
 
 - Đã xếp mỗi Hành trình thành 8 chiêu riêng theo hệ và 2 chiêu chung. Q/E/R mở sẵn, X gọi hồn, Y Vạn Kiếm. T/C/B/N/Z mở lần lượt cấp 2/3/4/5/7.
 - Màn chọn, hotbar chiến dịch và phòng thử dùng cùng thứ tự. Phòng thử mở thẳng Hành trình; Tab bật Dự bị khi có, F2 mở Kho 28–29 và các trang cũ. Đã kiểm tra màn hình chọn, chiến dịch và phòng thử bằng bản lưu tạm. Không nạp hoặc sửa nội dung save.json trong phần chỉnh roster. SHA-256 quan sát lúc đầu là 1BAA7DFB0BF1FDE1453E40EE90FC070DEBC87FC8C82F54839CF3F5F304ABBCB5, khi kết thúc là 63542D2F8F8D3567196487157CDD6116E400B08622875157EF0213D4CC63E06B. Nguyên nhân khác biệt chưa rõ nên giữ nguyên tệp hiện tại, không khôi phục.
 - Mô phỏng 57.600 lượt mỗi cấu hình, 200 lượt mỗi ô, dùng bộ chiêu mới và Vạn Kiếm. Chênh giữa hệ tối đa 5 điểm phần trăm, bộ đồ tốt nhất tăng 19,5 điểm. Xem [CAN_BANG.md](CAN_BANG.md).
-- Rà soát tĩnh bao phủ 8 ID riêng mỗi hệ, cấp mở, tên, thứ tự nút, Dự bị và cặp chiêu đặc biệt. Hai lượt phát lại chiến dịch bằng chuột và bàn phím đã thắng trước khi xếp lại bộ chiêu 3+2, nên chưa xác nhận trọn chiến dịch với danh sách cuối. Theo yêu cầu, không chạy lại lượt game; chờ bạn kiểm thử.
-- Còn người chơi xem độ nặng VFX, độ dễ đọc khi nhiều hiệu ứng chồng và xác nhận tên chiêu. Phần gán cử chỉ đang chờ bộ dữ liệu người chơi.
 
 ## Tích hợp 16 chiêu chiến dịch · 14/12/2026
 
@@ -62,17 +74,3 @@ Sáu động tác dùng chung hand_actions.py. Đã thử bằng mốc giả l�
 - Hoàn tất kiểm tra cuối: 104/104 bài test qua; biên dịch 101 tệp Python; chạy tự động từ menu qua cả bốn màn, bốn trùm, 12 cảnh truyện, ngày/đêm, chiến thắng, xem lại kết, tải bản thắng và chơi mới.
 - Lượt mô phỏng thắng ở 295,2 giây. Đội Gọi Hồn đạt cấp 5/10/15/16 và sức chứa 2/3/4/5. Không sửa bản lưu cá nhân; test dùng tệp tạm.
 - Không còn lỗi chặn đường chơi được phát hiện. Việc còn để người chơi duyệt trên máy thật: webcam, loa, cảm giác điều khiển/độ khó và giọng thu tùy chọn của NPC.
-# Đợt VFX theo roster 3+2 · 15/12/2026
-
-- Tiếp tục từ các mốc đã commit `6864473`, `4b64ff1`, `555a689`, `7c7c24d`; nhánh hiện tại là `feature/element-journey`. Trạng thái đầu lượt có sửa chưa commit ở `fire_vfx.py`, `ice_fx.py`, `tests/test_fire_vfx.py` và test Băng mới. Không đụng `save.json`. SHA-256 được kiểm tra là `63542D2F8F8D3567196487157CDD6116E400B08622875157EF0213D4CC63E06B`.
-- Quy tắc roster giữ nguyên theo `CHIEU_CHOT.md`: cấp 1 gồm ba chiêu hệ đầu, X · Gọi Hồn và Y · Vạn Kiếm; năm chiêu hệ còn lại mở ở cấp 2/3/4/5/7. Tài liệu và test hiện có khóa đủ năm ô đầu.
-- Điều phối chạy 13 test liên quan tới hành trình, cast, hit feedback và Hỏa, tất cả đạt. Hỏa hoàn tất ở commit `36d8837`, test riêng 7/7. Băng hoàn tất ở commit `863b40d`, test VFX 11/11. Test Băng xác nhận hướng di chuyển/độ phủ hai phía, không đòi khớp pixel-perfect vốn không cần cho gameplay.
-- Phong hoàn tất ở commit `369dacc`; test chuyên biệt cùng test thư viện, hit và huyền thoại đạt 19/19. Lôi hoàn tất ở commit `86e2f98`; 8 test mới, 4 test signature và 1 test cast chiến dịch đạt. Phân công hiện chạy: Render — Thủy (`water_fx.py`, `tests/test_water_vfx_distinct.py`); Rebalance — Thổ (`earth_fx.py`, `tests/test_earth_vfx_distinct.py`); Catalog — Quang (`light_fx.py`, `tests/test_light_vfx_distinct.py`). Capture `after` chưa chạy vì ảnh sẽ lỗi thời khi artwork còn đang sửa.
-- QA chỉ đọc xác nhận baseline ảnh có cho cả tám hệ; ảnh `after` hiện có cũ hơn sửa đổi gần nhất, và Ám còn thiếu bộ `after`. Chụp lại sau khi các agent VFX hoàn tất.
-- Toàn bộ suite lần đầu chạy 217 test, một test preview lỗi vì truy cập ô thứ hai của Dự bị Băng chỉ có một chiêu. Đã sửa test dùng phím đầu tiên hợp lệ và xác nhận test riêng đạt; commit kiểm thử `5310611`. Cần chạy lại toàn bộ suite sau khi các VFX hệ còn lại hoàn tất.
-- Cử chỉ được kiểm bằng dữ liệu giả lập. Webcam chưa được thử trong lượt này.
-- Kiểm tra lại quy tắc người chơi nhắc lại: ở mọi hệ Q/E/R là ba chiêu hệ mở sẵn, X là Gọi Hồn và Y là Vạn Kiếm. Bài kiểm tra cấu hình 3/3, cast chiến dịch 1/1, sổ chiêu 10/10 và hành trình 4/4 đều đạt bằng Python 3.12.10, Pygame 2.6.1.
-- Thủy hoàn tất ở commit f33a2e4, Quang ở 7e42dee, Thổ ở 5f5fbba. Phần Thổ qua test riêng 4/4, fault test 1/1, VFX pack 3/3, signature 4/4. Chưa chụp ảnh after vì còn hệ Ám và các thay đổi đang diễn ra.
-- Cử chỉ theo ô đã được kiểm thêm ở commit ba9d4e9. Test phát động tác qua GestureController và Game cho Q/E/R ở đủ tám hệ; X/Y giữ Gọi Hồn/Vạn Kiếm. Tổng nhóm test tay liên quan đạt 26/26 bằng dữ liệu tổng hợp. Webcam thật chưa xác minh.
-- Catalog đang sửa công cụ xuất bảng và dải 8 khung trong tools/fire_review.py, tools/school_review.py cùng test. Rebalance đã chuyển sang Ám. Phần review ảnh sau và chạy toàn bộ test vẫn còn.
-- Pytest chưa cài trong môi trường dự án. Bài kiểm tra được chạy bằng unittest discovery qua Python trong .venv; không cài thêm phụ thuộc.

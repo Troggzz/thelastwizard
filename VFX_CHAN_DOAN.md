@@ -2,6 +2,10 @@
 
 Ngày rà soát 15/12/2026. Phạm vi gồm mã Pygame, sprite sheet, ảnh tổng hợp có sẵn và phép ghép lớp Pygame độc lập. Không chạy toàn bộ game, không đọc hay sửa `save.json`, không chỉnh mã game.
 
+## Sau khi tích hợp
+
+Phần dưới ghi chẩn đoán ban đầu. Sau đó nhóm đã tăng độ dày và hình dáng riêng tại từng điểm trúng, thêm mảnh văng theo hướng, tách thời gian giữ hình 60–90 ms khỏi đồng hồ sát thương. F8 giảm rung và chớp, lưu ngoài dữ liệu nhân vật. Đã kiểm tra lại bằng 112 cặp ảnh cửa sổ 960 × 540, trong đó có cả hai phép chung và toàn bộ Dự bị. Xem [số đo và ảnh](BAO_CAO_SANG.md). Kích thước cảm nhận và độ sáng trên thiết bị thật vẫn **chờ người dùng thử**.
+
 ## Kết luận ngắn
 
 - Renderer chính là Pygame với canvas logic 480 × 270. Cảnh được phóng nearest-neighbor để giữ nét pixel. Không có đường render bằng HTML, CSS, browser canvas hoặc `devicePixelRatio` trong các module game đã kiểm tra.

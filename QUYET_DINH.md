@@ -1,10 +1,25 @@
 # Quyết định triển khai
 
+## Chốt tích hợp ngày 15/12/2026
+
+| Vấn đề | Lựa chọn đã chốt | Lý do |
+|---|---|---|
+| Nền tảng trong mô tả và trong mã khác nhau | Giữ Python/Pygame, cửa sổ theo tỉ lệ 16:9, kiểm tra tại 960 × 540 | Đây là đường chạy thật của hai tệp BAT. Dự án web chỉ dùng để đối chiếu cử chỉ. |
+| Tên viết tắt hoặc thiếu dấu | Giữ ID và tên đầy đủ gần nhất trong thư viện, dùng đúng thứ tự người chơi đã ghi | Tên rút gọn trên thanh không thay đổi ID. Xem từng vị trí ở [CHIEU_CHOT.md](CHIEU_CHOT.md). |
+| Quạt tàn tro, Phượng niết bàn vũ, trận mưa sỉ, hỏa tăng | Chọn Quạ Tàn Tro, Niết Bàn Vũ, Trận Mưa Xỉ, Hỏa Táng | Thư viện có hình quạ và phượng. Cách hiểu “quạt” thành “quạ” là giả định, có thể đổi khi người chơi chọn lại. |
+| Hai chiêu Mặt Trời | Hỏa dùng FIRE_16 Mặt Trời Non ở B, Ám dùng DARK_04 Mặt Trời Tắt ở R | Hỏa tỏa ra, Ám hút vào. Hai ID riêng. |
+| Rơi đói, đàn rơi, đòi hồn | Dơi Đói, Đàn Dơi Rời Hang, Bàn Tay Đòi Hồn | Chiêu cuối ở Dự bị Ám. Gọi Hồn ở X là phép triệu hồi chung. |
+| Sói tuyết, bạch hổ, cá voi, đại bàng, quạt chuỗi, chuỳ gau | Sói Gọi Mùa Đông, Hổ Xé Tầng Mây, Kình Ngư Lật Biển, Ưng Bắt Mây, Quạt Chuối Thần, Chùy Gai Phá Lũy | Khớp linh thú hoặc vật thể đã có trong từng hệ. |
+| Băng từng có chiêu tạm | Cưa Vĩnh Cửu ở Dự bị, Ngự Giá Băng Hà ở Kho F2 | Tám ô hệ đã đủ. Giữ tài nguyên để thử lại. |
+| Đang đợi mẫu tay cá nhân nhưng mục tiêu mới yêu cầu gán đủ | Đọc gesture-bindings.json lúc khởi động. Dùng ô làm đơn vị chọn trực tiếp, phân biệt chiêu hệ, gọi hồn và kiếm chung. Giữ phép tay phụ tách biệt | Trong từng hệ các ô có hình dạng khác nhau. Chọn trực tiếp tránh thêm bước đổi ô và cho phép thay mẫu sau. |
+| B, N, Z dễ trùng cử chỉ một tay | Hai ngón trái cùng một, hai, ba ngón phải. Giữ 0,30 giây rồi hạ phải 0,20 giây | Có kiểm thử xung đột với Q, X, E. Nắm trái kéo quá 4,5% sau 0,12 giây mới đi. Nắm phải 0,22–0,60 giây, dịch tối đa 4,5% rồi xòe mới ra Cầu lửa phụ. |
+| Muốn dừng hình lâu hơn nhưng phải bảo toàn lịch trúng | Giữ khung hình 60/75/90 ms theo sức nặng. Duy trì đồng hồ mô phỏng cũ 25/45 ms | So sánh máu và thời điểm trúng trước và sau. F8 lưu tùy chọn giảm rung và chớp cùng nhau trong settings.json. |
+| Lưu cá nhân từng đổi mã băm | Tách tệp lưu kiểm thử, giữ nguyên bản gốc và dữ liệu cũ | Không thêm trường bắt buộc vào dữ liệu nhân vật. Bộ chiêu tra theo hệ và cấp khi chạy, không cần chuyển đổi tệp. |
+| Ảnh cũ chỉ có vùng chiến đấu | Dùng mã ở 6fc6f7a để dựng lại ảnh cả cửa sổ trước thay đổi, giữ dải so sánh gốc riêng | Mốc này đã có đúng 10 ô. Git lưu PNG và số đo. Các GIF ngoài bộ Hỏa có sẵn chỉ giữ trong thư mục làm việc để tránh phình kho. |
+
 ## Tiếp tục lượt VFX · 15/12/2026
 
-- Giữ ánh xạ nhận dạng chạy trong hand_actions.py làm nguồn runtime duy nhất. gesture-bindings.json là manifest kiểm tra được test đối chiếu với runtime. B/N/Z tiếp tục để trống cho đến khi có mẫu người dùng đã chọn.
 - Giữ roster 3 chiêu riêng + Gọi Hồn + Vạn Kiếm ở cấp 1 như `CHIEU_CHOT.md`; không đổi ID, vị trí, mức mở khóa, sát thương, hitbox, hồi chiêu hoặc lịch trúng. Lý do: đây là cấu trúc người chơi đã chốt và các bài test hành trình đã xác nhận.
-- Không tạo ảnh `after` khi còn agent sửa VFX. Ảnh cũ đã được QA xác nhận không phản ánh chắc chắn bản mã hiện tại; sẽ capture lại sau khi các hệ chốt.
 - Bài test Băng ban đầu đòi lật ảnh khớp tuyệt đối từng pixel và fail ở cả tám ID. Đã đổi phép xác nhận sang silhouette có diện tích và hướng tiến đúng ở cả hai phía, với cặp tọa độ phản xạ chính xác. Ba nhóm test VFX Băng đạt 11/11 và commit `863b40d`; không thay đổi gameplay.
 - `save.json` giữ nguyên. Hash kiểm tra ngày 15/12/2026 là `63542D2F8F8D3567196487157CDD6116E400B08622875157EF0213D4CC63E06B`.
 - Bộ test preview cũ luôn dùng phím E và lấy phần tử thứ hai của trang dự bị. Riêng Dự bị Băng có một món nên truy cập ngoài phạm vi. Đã đổi test để dùng phím đầu tiên hợp lệ, commit `5310611`; không đổi gameplay.
@@ -18,19 +33,16 @@
 - Thẻ chọn hệ hiển thị điểm mạnh/yếu và đủ 10 ô cùng cấp mở. P mở đúng bộ Hành trình để thử trước khi xác nhận hệ. Mỗi màn chọn lại nguyên tố nhưng cấp, tiền và đồ vẫn thuộc cùng nhân vật.
 - Thử chiêu cũ bằng F2. Tab chỉ chuyển Dự bị/Hành trình; F2 chuyển các trang thư viện cũ, không xóa nội dung.
 - Mô phỏng cân bằng dùng 200 lượt mỗi hệ, màn, trình độ và cách mua. Dãy hệ số cuối (.93, .86, .80, .94, .80, .89, .96, 1.03) đưa chênh thắng giữa hệ xuống tối đa 5,5 điểm phần trăm; bộ đồ tốt nhất tăng 19,5 điểm. Xem CAN_BANG.md và các giả định bot.
-- Theo yêu cầu, chưa gán cử chỉ mới. Chờ bộ dữ liệu do người chơi chọn rồi mới ánh xạ tương tác, di chuyển và hành động.
 
 ## VFX và cử chỉ · 15/12/2026
 
 - Phần va chạm chỉ thêm phản hồi hình ảnh; giữ hit-stop ở 0,025 giây cho đòn thường và 0,045 giây cho đòn mạnh vì đồng hồ này cùng chạy với lịch trúng chiêu. Không sửa sát thương, hitbox hoặc thời điểm trúng.
-- Chỉ cập nhật tài liệu và manifest cho những đường cử chỉ đang được mã nhận dạng và dữ liệu tổng hợp kiểm tra. Không bật manifest trong runtime và chưa tự gán B/N/Z. Người chơi đã nói sẽ gửi dữ liệu cử chỉ sau; ép ánh xạ vào thao tác hiện chưa có mẫu có thể gây nhầm với di chuyển hoặc cast. Sau khi có mẫu, gán theo loại chiêu và vị trí ô, rồi thêm test xung đột.
 - Đợt VFX nguyên tố được chia theo từng tệp riêng của hệ. Nếu cần đổi lịch, vùng trúng hoặc thứ tự vẽ dùng chung thì dừng ở điều phối để rà soát, không để agent hệ tự sửa tệp dùng chung.
 
 ## Hành trình nguyên tố
 
 - Kịch bản truyện giữ cách tiến trang và cơ chế giữ Esc hiện có.
 - Mỗi quầy dùng chung danh mục và giá từ balance_config.py. Bùa mới mua chỉ có hiệu lực ở màn kế, sách nâng các ô chiêu theo hệ đang chọn.
-- Kiểm tra đầu vào bằng chuột và bàn phím đã có dữ liệu thử. Sau khi đổi bộ chiêu 3+2, bạn sẽ tự kiểm thử trọn luồng. Webcam thật và ánh xạ cử chỉ chờ bộ dữ liệu bạn gửi.
 
 ## Các quyết định trước đó
 
