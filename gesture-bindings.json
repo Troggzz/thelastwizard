@@ -5,7 +5,7 @@
   "generated_data_only": true,
   "instructions": [
     "Đổi inputs giữa hai ô hệ rồi khởi động lại. Không lặp cử chỉ. Giữ nguyên key, action, school_slot và hai ô chung X/Y.",
-    "hold là tư thế phải, draw là nét đã chốt, pair ghép hai ngón trái với tư thế phải. HUD dùng đầu vào đầu tiên.",
+    "hold là tư thế phải, draw là nét đã chốt, pair ghép hai ngón trái với tư thế phải. Xem danh sách trong BANG_CU_CHI.md.",
     "Thời gian tính bằng giây. Độ dịch cổ tay tính theo tỉ lệ khung hình. Đang chờ người dùng thử webcam."
   ],
   "slots": [

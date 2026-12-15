@@ -2,13 +2,13 @@
 
 **Cấp 1 mở đúng năm ô ở mọi hệ.** Q, E, R dùng ba chiêu đầu của hệ đã chọn. X gọi hồn khi tích đủ ba hồn. Y ra Vạn Kiếm. T, C, B, N, Z lần lượt mở ở cấp 2, 3, 4, 5, 7. Khi đổi hệ đầu màn, nhân vật giữ cấp, xu và trang bị.
 
-![Màn cấp 1 với bảng cử chỉ](review/vfx/level1.png)
+![Màn cấp 1 với khung camera và nét Z mô phỏng](review/hud/compact-camera.png)
 
-[Ảnh khi ẩn bảng](review/vfx/level1-clean.png) · [Bộ chiêu và mã](CHIEU_CHOT.md) · [Bảng cử chỉ](BANG_CU_CHI.md) · [Phiếu chọn mẫu cá nhân](CHON_CU_CHI.md) · [Quyết định](QUYET_DINH.md) · [Tiến độ](TIEN_DO.md)
+[Ẩn camera](review/hud/compact-clean.png) · [Phòng tập](review/hud/practice.png) · [Chọn hệ](review/hud/elements.png) · [Bộ chiêu và mã](CHIEU_CHOT.md) · [Bảng cử chỉ](BANG_CU_CHI.md) · [Phiếu chọn mẫu cá nhân](CHON_CU_CHI.md) · [Quyết định](QUYET_DINH.md) · [Tiến độ](TIEN_DO.md)
 
 ## Thử nhanh với webcam
 
-1. Chạy CHAY_GAME.bat, nhấn G ở menu để bật tay hoặc chạy CHAY_GAME_CU_CHI.bat. Dùng H trong trận để ẩn và hiện hướng dẫn. F8 giảm rung và chớp, lưu trong settings.json.
+1. Chạy CHAY_GAME.bat, nhấn G ở menu để bật tay hoặc chạy CHAY_GAME_CU_CHI.bat. Dùng H trong trận hoặc phòng tập để ẩn hoặc hiện hình camera. Ẩn hình vẫn điều khiển được bằng tay. F8 giảm rung và chớp, lưu trong settings.json.
 2. Nắm tay nghỉ, lướt sang ngang rồi đưa tay về tâm. Giơ trỏ 0,24 giây, nắm 0,12 giây, giơ trỏ lại trong ba giây để chốt. Xòe một giây để quay lại. Khi đọc truyện, mỗi lần giơ trỏ chỉ tiến một trang. Giữ Esc một giây để bỏ qua.
 3. Tại màn chọn hệ, nhấn P vào phòng thử. Thử Q/E/R, X/Y và năm ô sau. Tab đổi Hành trình và Dự bị. F2 mở kho cũ. Nhấn Esc để trở về màn chọn. Phòng tập cho thử Gọi Hồn ngay cả khi chưa tích hồn trong chiến dịch.
 4. Trong trận, nắm trái ít nhất 0,12 giây và kéo quá 4,5% chiều ngang để đi. Đứng yên, hạ tay trái, thử gọi hồn bằng hai ngón phải. Để vẽ, xòe trái và giơ trỏ phải 0,20 giây, vẽ bằng đầu trỏ phải rồi giơ cái trái 0,15 giây để chốt. Thử W, V và V ngược.

@@ -63,7 +63,7 @@ Bắt đầu với 0 xu. Diệt quái, hạ trùm và hoàn tất màn để nh�
 - Esc: tạm dừng
 - F11: toàn màn hình
 - G: bật/tắt điều khiển cử chỉ tay (webcam)
-- H: ẩn/hiện bảng hướng dẫn cử chỉ
+- H Ẩn hoặc hiện khung camera trong trận và phòng tập. Cử chỉ vẫn hoạt động khi ẩn khung.
 - P ở menu mở [phòng tập VFX](#phòng-tập-vfx). Dùng [ hoặc ] để đổi phòng. Tab mở/đóng Dự bị của hệ; F2 chuyển qua các trang Kho chiêu cũ. Bấm 1–0 để thử ô, rê chuột để đọc mô tả.
 
 ## Điều khiển bằng cử chỉ tay (webcam)
@@ -122,7 +122,7 @@ Thứ tự ưu tiên từ cao xuống thấp
 3. Nắm trái để đi hoặc giữ trỏ trái để tương tác. Hạ tay trái trước khi thử phép.
 4. Nửa phải nhận động tác. Các phím tắt cũ vẫn theo hệ và trang đang chọn. Hai ngón gọi hồn, trỏ và út dùng bình mana.
 
-Bảng trạng thái hiển thị tỷ lệ trong sáu khung gần nhất có cùng tư thế hiện tại. Đây là chỉ báo ổn định, không đo xác suất đúng. Hand Landmarker cung cấp 21 mốc, game tự suy tư thế. Xem [khai báo](hand_actions.py). Không lưu ảnh webcam.
+Khung camera nằm dưới thông tin màn chơi ở góc trên phải. Trên ảnh webcam chỉ có nét phép đang vẽ. Nét tự xóa khi chốt hoặc hủy. Xem [cách dùng cử chỉ](BANG_CU_CHI.md) hoặc [ảnh trong trận](review/hud/compact-camera.png). Hand Landmarker cung cấp 21 mốc, game tự suy tư thế. Xem [khai báo](hand_actions.py). Không lưu ảnh webcam.
 
 ### Cài đặt
 ```bash

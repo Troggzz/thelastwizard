@@ -1,5 +1,11 @@
 # Quyết định triển khai
 
+## Giao diện trong trận · 15/12/2026
+
+- Bỏ bảng hướng dẫn và bảng trạng thái tay. Khung camera tối đa 100 × 75 trên khung game 480 × 270, giữ tỉ lệ ảnh nguồn. Trong phòng tập, khung nằm dưới nút quay lại. Khi camera chạy, chỉ vẽ nét phép lên ảnh webcam. Bỏ khung xương tay, đường phân đôi và chỉ báo di chuyển. H ẩn hoặc hiện hình, G bật hoặc tắt nhận diện. Menu giữ vòng xác nhận để tránh mua nhầm.
+- Chỉ thu nhỏ chữ ở thanh chiêu, thông tin nhân vật, thông tin màn, phòng tập và phần chi tiết khi chọn hệ. Khu vực cảnh lộ ra phía trên thanh chiêu nhận lệnh đi. Bấm vào ảnh camera không di chuyển nhân vật.
+- Gói GestureLibrary_Docs_20261215_0244.zip có 15 tư thế được chọn, chưa có bảng gán cho mười ô phép trong game. Báo cáo webcam trong gói có 0 mẫu. Giữ cách gán hiện tại trong gesture-bindings.json và quy tắc ba chiêu riêng, hai chiêu chung.
+
 ## Chốt tích hợp ngày 15/12/2026
 
 | Vấn đề | Lựa chọn đã chốt | Lý do |

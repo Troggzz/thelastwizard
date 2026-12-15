@@ -1,5 +1,11 @@
 # Tiến độ hoàn thiện
 
+## Thu gọn giao diện và ô camera · 15/12/2026
+
+- e9c0cda và 6ad25ca thay bảng nhắc bằng khung camera giữ tỉ lệ và thu gọn các thẻ thông tin. 75f7b63 tích hợp vào chiến dịch và phòng tập, sửa vùng bấm, giảm cỡ tên chiêu ở màn chọn hệ. Thanh dưới giảm từ 55 xuống 40 trên chiều cao 270.
+- 6da70b4 chỉ vẽ nét phép trên ảnh camera, giữ nhận diện ngầm. [Ảnh 960 × 540](review/hud/compact-camera.png) và [ảnh 1920 × 1080](review/hud/wide.png) dùng nền và nét Z mô phỏng. Chưa bật webcam thật.
+- Kiểm tra giao diện và luồng chơi với tệp lưu tạm. Trong 276 bài có 275 đạt và một bài Tk bỏ qua. Chạy lại riêng nhóm phòng tập có Tk đạt 8/8. Sau khi bỏ hình khớp tay đã chạy lại 26 bài camera, nét vẽ và điều khiển tay, tất cả đều đạt. Cả chuột và tay mô phỏng qua bốn màn, về menu ở cấp 8 với 322 xu.
+
 ## Kết quả tích hợp · 15/12/2026
 
 Đã hoàn thành bản 3+2 trên nhánh feature/element-journey. Trạng thái bên dưới thay cho các ghi chú trung gian. Xem [báo cáo](BAO_CAO_SANG.md). Giới hạn phiên làm việc là ba agent cùng lúc ngoài điều phối nên tám hệ được chia theo lượt song song, mỗi hệ có commit riêng. Các agent gửi kết quả để điều phối ghép vào tệp chung.

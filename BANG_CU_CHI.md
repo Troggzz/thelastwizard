@@ -1,6 +1,6 @@
 # Bảng cử chỉ cho Pháp Sư Cuối Cùng
 
-**Chờ người dùng thử webcam thật.** Bật bằng G. Dùng H để ẩn hoặc hiện bảng nhắc. T và P trong công thức hai tay là nửa trái và nửa phải của ảnh xem trước sau khi lật gương. Để cổ tay cách đường giữa ít nhất 2% chiều rộng ảnh. Khi tung phép một tay, hạ tay trái khỏi khung để tránh chế độ di chuyển.
+**Chờ người dùng thử webcam thật.** Bật bằng G. Dùng H trong trận hoặc phòng tập để ẩn hoặc hiện hình camera. Khi ẩn hình, game vẫn nhận cử chỉ. T và P trong công thức hai tay là nửa trái và nửa phải của ảnh xem trước sau khi lật gương. Để cổ tay cách đường giữa ít nhất 2% chiều rộng ảnh. Khi tung phép một tay, hạ tay trái khỏi khung để tránh chế độ di chuyển.
 
 ## Chọn chiêu
 
@@ -62,7 +62,7 @@ Mở gesture-bindings.json, đổi danh sách inputs giữa hai ô hệ rồi kh
 | gesture_control.py, GestureController.feed_frame, _pair_frame và _burst_ready | Tách trạng thái menu, trái, phải, hai tay và nét vẽ. test_slot_binding.py, test_phase1_hand.py, test_menu_hand.py |
 | gesture-kit/gesture_kit/strokes.py, AirDrawing.update và recognize | Nhận hình, chống nhận nhầm, yêu cầu chốt. test_air_drawing.py còn kiểm tra lớp tương thích cũ. Game dùng Engine trực tiếp. |
 | hand_navigation.py, HandNavigation.update và _dash | Đi, lướt, nhảy và tương tác. test_campaign.NavigationTests, test_hand_interactions.py, test_slot_binding.py |
-| hand_actions.py, compile_bindings và gesture_legend.py, draw | Cấu hình, đổi gán, hiển thị cấp mở, hai ô chung. test_slot_binding.py và test_slot_gestures.py |
+| hand_actions.py, compile_bindings và camera_preview.py, draw | Cấu hình, đổi gán, hai ô chung và khung camera. test_slot_binding.py, test_slot_gestures.py và test_camera_preview.py |
 
 Ở dự án tham khảo E:/CodeGame/the-last-wizard, đã đọc web/src/game/action_gestures.js, hand_control.js qua các bài thử, npc_shop_gesture.js và bộ chọn trong web/src/gesture-kit/reader.js. Đã chạy 22/22 bài Node của selected_gestures, action_gestures và npc_shop_gesture. Bộ chọn phát lại 30 mẫu của 15 kiểu open, pinch, gun, thumb, down_thumb, hi, fist, ok, ell, rock, shoot, snap, pick, squeeze, one. Các kiểu chỉ có ở dự án tham khảo chưa được đưa vào game Python.
 
