@@ -20,12 +20,12 @@ import threading
 import time
 import urllib.request
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Optional, Sequence
 from hand_navigation import HandNavigation
 from menu_hand import MenuHand
-from hand_actions import Binding, BINDINGS, ACTIONS, STROKES, CONFIG, PAIRS, CONFIG_ERROR
+from hand_actions import Binding, BINDINGS, ACTIONS, STROKES, CONFIG, PAIRS, CONFIG_ERROR, POSES
 from gesture_kit import Engine, HoldTrigger, HandPose, classify_hand
 from gesture_kit.camera import Camera, cv2, IMPORT_ERROR, MODEL_NAME, MODEL_URL
 
@@ -36,6 +36,7 @@ class GestureEvent:
     action: str
     gesture: str
     aim: int = 0
+    token: str = field(default='', compare=False)
 
 
 class GestureTrigger(HoldTrigger):
@@ -50,6 +51,8 @@ class GestureController:
     """Mở webcam ở luồng nền và phát ``GestureEvent`` cho game."""
 
     PREVIEW_W, PREVIEW_H = 320, 240
+    COMMAND_HOLD = .45
+    DEFAULT_POSES = {key: key for key in ('fist', 'one', 'two', 'open', 'thumb')}
 
     def __init__(self, camera_index: int = 0, model_dir: Optional[Path] = None) -> None:
         self.camera_index = camera_index
@@ -87,6 +90,8 @@ class GestureController:
                 setattr(self._menu_hand, key, value)
         self._menu_info = {}
         self._carry_pose = None
+        self._carry_release = None
+        self._poses = self.DEFAULT_POSES.copy()
         self._active = False
         self._context_version = 0
         self.engine = Engine(ACTIONS, holds=BINDINGS)
@@ -106,6 +111,9 @@ class GestureController:
         self._pair_locked = False
         self._release_at = None
         self._fist_at = None
+        self._stick_wrist = self._right_wrist = None
+        self._command = self._left_raw = None
+        self._command_fired = False
         self._progress = 0.
         self.history.clear()
         self._nav_info = {}
@@ -115,6 +123,92 @@ class GestureController:
         self._updated_at = self._move = 0.
         self._gesture = None
         self._hand = False
+
+    def set_poses(self, mapping):
+        """Map physical left-hand poses to roles. The right hand keeps its own binds."""
+        with self._lock:
+            if self._poses != mapping:
+                self._poses = dict(mapping)
+                if self._active:
+                    self.cancel_input()
+
+    def set_menu_poses(self, mapping):
+        with self._lock:
+            previous = self._menu_hand.poses
+            self._menu_hand.set_poses(mapping)
+            if self._menu and self._menu_hand.poses != previous:
+                self._context_version += 1
+                self._events.clear()
+                self._menu_info = {}
+
+    def _split_hands(self, samples):
+        # A drag may cross the camera's midline. Follow the closest wrist until
+        # the grip is released, excluding the other hand if it is already known.
+        left = [s for s in samples if s[0][0][0] < .48]
+        if self.nav.center is not None and self._stick_wrist is not None:
+            nearby = []
+            for row in samples:
+                wrist = row[0][0]
+                distance = math.dist(wrist, self._stick_wrist)
+                if distance > .24:
+                    continue
+                if (wrist[0] > .52 and self._right_wrist is not None
+                        and math.dist(wrist, self._right_wrist) < distance):
+                    continue
+                nearby.append((distance, row))
+            if nearby:
+                left = [min(nearby, key=lambda pair: pair[0])[1]]
+        l = left[0] if len(left) == 1 else None
+        right = [s for s in samples if s is not l and s[0][0][0] > .52]
+        r = right[0] if len(right) == 1 else None
+        self._right_wrist = r[0][0] if r else None
+        return l, r, bool(right)
+
+    def _left_pose(self, sample):
+        if not sample:
+            return None
+        _, pose, pts = sample
+        raw = pose.gesture
+        # One partly exposed knuckle can look like an extended middle/ring/little
+        # finger. Exclude intentional pointing and thumbs-up, especially mid-stroke.
+        uncertain = raw is None or raw == 'one' and self.nav.center is not None
+        if (uncertain and sum(pose.fingers) == 1 and not pose.thumb_out
+                and self._poses.get('fist') == 'fist'):
+            tip = 8 + 4 * pose.fingers.index(True)
+            reach = 1.4 if raw is None else 1.25
+            if math.dist(pts[tip], pts[0]) < reach * math.dist(pts[tip-2], pts[0]):
+                raw = 'fist'
+        if raw not in self._poses:
+            raw = {'gun': 'one', 'four': 'open'}.get(raw, raw)
+        return raw
+
+    def _command_frame(self, control, now):
+        if (not control and self._command and self._command_fired
+                and now - self._command_seen < self.nav.TRACK_GRACE):
+            return True
+        if not control or not control.startswith('cmd_') or self.pen.busy:
+            self._command = None
+            return False
+        self._command_seen = now
+        if control != self._command:
+            self._command, self._command_at, self._command_fired = control, now, False
+            self.history.clear()
+        self.motion.reset()
+        self.trigger.reset()
+        self.pair_trigger.reset()
+        self.nav.reset()
+        self._move, self._nav_info, self._drawing_info = 0., {}, {}
+        self._fist_at = None
+        self._hand = True
+        self._gesture = self._left_raw
+        self.history.append(self._gesture)
+        self._progress = min(1., (now-self._command_at) / self.COMMAND_HOLD)
+        if not self._command_fired and self._progress >= 1.-1e-9:
+            self._events.append(GestureEvent(control, 'navigation'))
+            self._command_fired = True
+        self.mode = 'Lệnh'
+        self.hint = 'Hạ tay trái' if self._command_fired else 'Giữ tay trái để xác nhận'
+        return True
 
     def _pair_frame(self, control, pose, right_visible, now):
         # Keep the modifier latched when the left hand drops first. Otherwise
@@ -150,7 +244,7 @@ class GestureController:
             if pose not in PAIRS:
                 self.pair_trigger.reset()
             if binding:
-                self._events.append(GestureEvent(binding.action, 'pair', self._aim))
+                self._events.append(GestureEvent(binding.action, 'pair', self._aim, 'pair.'+pose))
                 self._pair_locked = True
                 self.pair_trigger.reset()
         self._progress = self.pair_trigger.progress
@@ -180,6 +274,10 @@ class GestureController:
             if version is not None and (version != self._context_version or self._stop.is_set()): return
             if not 0 <= now-self._updated_at <= .26: self.reset_input()
             self._updated_at = now
+            # The kit filters per image half. On a drag, both hands can share a
+            # half. Filter the stick vector instead of blending their landmarks.
+            if self.nav.center is not None:
+                self.engine.tracker.previous.clear()
             samples = self.engine.tracker.update(hands,width,height)
             if self._menu:
                 self.feed_menu_frame([(*h[0],'one' if p.gesture=='gun' else p.gesture) for h,p,_ in samples],now)
@@ -192,35 +290,55 @@ class GestureController:
                 self._gesture = samples[0][1].gesture if samples else None
                 self.history.append(self._gesture)
                 return
-            left = [row for row in samples if row[0][0][0]<.48]
-            right = [row for row in samples if row[0][0][0]>.52]
-            l = left[0] if len(left)==1 else None
-            r = right[0] if len(right)==1 else None
-            control = l[1].gesture if l else None
+            l, r, right_visible = self._split_hands(samples)
+            self._left_raw = self._left_pose(l)
+            control = self._poses.get(self._left_raw)
             pose = r[1].gesture if r else None
             if self._carry_pose:
-                if self._carry_pose not in (control,pose): self._carry_pose=None
-                if self._carry_pose==control: control=None
-                if self._carry_pose==pose: pose=None
+                physical_left = l[1].gesture if l else None
+                carried = {self._carry_pose, 'gun'} if self._carry_pose == 'one' else {self._carry_pose}
+                if physical_left in carried or self._left_raw in carried:
+                    control = None
+                if pose in carried:
+                    pose = None
+                if any(s[1].gesture in carried for s in samples) or self._left_raw in carried:
+                    self._carry_release = None
+                elif self._carry_release is None:
+                    self._carry_release = now
+                elif now - self._carry_release >= .12:
+                    self._carry_pose = self._carry_release = None
             self._aim = r[1].aim if r else 0
-            if self._pair_frame(control, pose, bool(right), now):
+            if self._command_frame(control, now):
                 return
+            if self._pair_frame(control, pose, right_visible, now):
+                return
+            if control is None and self.nav.center is not None:
+                paused = self.nav.suspend(now)
+                if paused:
+                    self._nav_info, self._move = paused, 0.
+                    self._gesture, self._hand = None, bool(samples)
+                    self.hint = 'Đưa tay trái trở lại'
+                    self.history.append(None)
+                    return
+            if control and l[1].gesture != control:
+                l = (l[0], replace(l[1], gesture=control), l[2])
             burst_ready = self._burst_ready(pose, r[0][0] if r else None, now)
             events = self.engine.process(l if control else None, r if pose or (self.pen.drawing and r and not r[1].gesture) else None, now,
                                          block=control in ('fist','one'), eyes_closed=eyes_closed)
             busy = self.engine.drawing
-            stroke = next((STROKES.get(e.name) for e in events if e.kind=='drawing'),None)
+            stroke = next((e.name for e in events if e.kind=='drawing' and e.name in STROKES),None)
             moving = not busy and control in ('fist','one')
             palm = None
             if moving:
                 # Match the halo and the control point even as the wrist rotates.
                 palm = tuple(sum(l[0][i][axis] for i in (0, 5, 9, 13, 17)) / 5
                              for axis in (0, 1))
+            self._stick_wrist = l[0][0] if moving and control == 'fist' else None
             nav = self.nav.update(palm, 'open' if control == 'fist' else control, now,
-                                  aspect=width / height)
+                                  aspect=width / height, smooth=True)
             self._nav_info, self._move = nav, nav['move']
             self._drawing_info = dict(active=self.pen.drawing,message=self.pen.message,hands=len(hands))
-            current = control if moving or not r else pose
+            current = self._left_raw if moving or not r else pose
             if self.mode != ('Vẽ' if busy else 'Di chuyển' if moving else 'Hành động'):
                 self.history.clear()
             self._gesture = current
@@ -233,7 +351,13 @@ class GestureController:
                 self.trigger.reset()
                 self.mode = 'Vẽ' if busy else 'Di chuyển'
                 self.hint = self.pen.message if busy else 'Thả tay trái để dùng phép'
-                if stroke: self._events.append(GestureEvent(stroke,'drawing',self._aim))
+                if busy:
+                    confirm = next((k for k,v in self._poses.items() if v == 'thumb'), 'thumb')
+                    if confirm != 'thumb':
+                        self.hint = self.pen.message.replace('giơ cái trái', 'cái trái').replace('ngón cái trái', 'cái trái')
+                        self.hint = self.hint.replace('cái trái', POSES.get(confirm, confirm).lower()+' trái')
+                        self._drawing_info['message'] = self.hint
+                if stroke: self._events.append(GestureEvent(STROKES[stroke],'drawing',self._aim,'draw.'+stroke))
                 if nav['action']: self._events.append(GestureEvent(nav['action'],'navigation'))
                 return
             self.mode = 'Hành động'
@@ -242,11 +366,11 @@ class GestureController:
             if action == 'burst' and not burst_ready:
                 self.hint = 'Nắm ngắn, giữ yên rồi xòe'
                 return
-            if action: self._events.append(GestureEvent(action,'motion',self._aim))
+            if action: self._events.append(GestureEvent(action,'motion',self._aim,'motion.'+action))
             for event in events:
                 if event.kind == 'hold':
                     binding = BINDINGS[event.name]
-                    self._events.append(GestureEvent(binding.action,event.name,self._aim))
+                    self._events.append(GestureEvent(binding.action,event.name,self._aim,'hold.'+event.name))
 
     # --- API cho game --------------------------------------------------------
     @property
@@ -300,9 +424,7 @@ class GestureController:
         return events
 
     def _clear_menu(self):
-        held = self._menu_hand.held
-        if self._menu_hand.raw in ('one', 'open'):
-            held = self._menu_hand.raw
+        held = self._menu_hand.carry_pose()
         self._menu_hand.reset(held)
         self._menu_info = {}
         return held
@@ -331,10 +453,12 @@ class GestureController:
                 held = self._clear_menu()
                 if self._menu and not menu:
                     self._carry_pose = held
+                    self._carry_release = None
                     self._menu_hand.reset()
                 elif not self._menu and menu and self._active:
                     # Opening the counter with a raised index must not arm a purchase.
-                    self._menu_hand.reset('one' if menu == 'market' else None)
+                    guard = self._left_raw if self._command or menu == 'market' else None
+                    self._menu_hand.reset(guard or ('one' if menu == 'market' else None))
                 self._active, self._shop_mode, self._menu = active, shop, menu
                 self.reset_input()
                 self._context_version += 1
