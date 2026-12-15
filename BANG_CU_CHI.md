@@ -24,6 +24,8 @@ Mỗi cử chỉ chọn và tung trực tiếp một ô. Đổi hệ giữ nguy�
 
 ## Tương tác và di chuyển
 
+Nắm tay gần giữa nửa trái ảnh gương để còn khoảng kéo cả hai hướng. [Cần](review/hud/stick.png) nằm bên trái màn chơi, vẫn hiện khi ẩn camera bằng H. Vòng vàng báo thời gian giữ, vòng tím báo hồi chiêu, núm cam nhắc trả cần. [F7 hoặc Esc → Hiệu ứng tay](review/hud/settings.png) chỉnh độ đậm của vòng sáng trên video. Tắt vòng vẫn giữ nét và cần.
+
 | Tình huống | Thao tác |
 |---|---|
 | Nghỉ trong menu | Nắm tay để giữ quyền điều khiển. Mất dấu tay không thay thế động tác hạ ngón. |
@@ -33,7 +35,7 @@ Mỗi cử chỉ chọn và tung trực tiếp một ô. Đổi hệ giữ nguy�
 | Truyện | Mỗi lần trỏ 0,24 giây lật một trang. Nắm 0,12 giây rồi mới lật tiếp. |
 | Tương tác, nâng cấp, rời phòng tập | Trỏ trái 0,70 giây. Gặp NPC khi có thể giao dịch, mở bảng nâng cấp khi có điểm và thương nhân chưa sẵn sàng, hoặc thoát phòng tập. |
 | Đi trái hoặc phải | Nắm trái ít nhất 0,12 giây, kéo ngang quá 4,5% chiều rộng ảnh. Về tâm hoặc thả để dừng. Giữ nắm tại tâm sẽ đứng yên. |
-| Lướt | Kéo ngang ít nhất 16%, giữ 0,18 giây, lệch dọc tối đa một nửa độ kéo ngang. Về dưới 12% để mở lại. |
+| Dịch chuyển | Kéo ngang ít nhất 16% chiều rộng ảnh, giữ 0,18 giây, lệch dọc tối đa một nửa quãng ngang tính bằng pixel. Dịch ngay 110 px theo hướng kéo, dừng ở biên màn. Về dưới 12% chiều rộng ảnh để mở lại. Hồi 0,85 giây chung với Shift. |
 | Nhảy | Nâng cổ tay đang nắm lên hơn 14% chiều cao, về dưới 6% để mở lại. |
 | Nhặt đồ và qua cổng | Đi chạm vật phẩm hoặc tới cổng đã mở. |
 
@@ -61,7 +63,7 @@ Mở gesture-bindings.json, đổi danh sách inputs giữa hai ô hệ rồi kh
 | gesture-kit/gesture_kit/__init__.py, classify_hand, Tracker.update, HoldTrigger.update | 21 điểm, 4 phiếu ổn định trong tối đa 6 khung, sau đó tính thời gian giữ. test_slot_gestures.py và test_soul_gesture.py |
 | gesture_control.py, GestureController.feed_frame, _pair_frame và _burst_ready | Tách trạng thái menu, trái, phải, hai tay và nét vẽ. test_slot_binding.py, test_phase1_hand.py, test_menu_hand.py |
 | gesture-kit/gesture_kit/strokes.py, AirDrawing.update và recognize | Nhận hình, chống nhận nhầm, yêu cầu chốt. test_air_drawing.py còn kiểm tra lớp tương thích cũ. Game dùng Engine trực tiếp. |
-| hand_navigation.py, HandNavigation.update và _dash | Đi, lướt, nhảy và tương tác. test_campaign.NavigationTests, test_hand_interactions.py, test_slot_binding.py |
+| hand_navigation.py, HandNavigation.update và _dash | Đi, dịch chuyển, nhảy và tương tác. test_campaign.NavigationTests, test_hand_interactions.py, test_slot_binding.py |
 | hand_actions.py, compile_bindings và camera_preview.py, draw | Cấu hình, đổi gán, hai ô chung và khung camera. test_slot_binding.py, test_slot_gestures.py và test_camera_preview.py |
 
 Ở dự án tham khảo E:/CodeGame/the-last-wizard, đã đọc web/src/game/action_gestures.js, hand_control.js qua các bài thử, npc_shop_gesture.js và bộ chọn trong web/src/gesture-kit/reader.js. Đã chạy 22/22 bài Node của selected_gestures, action_gestures và npc_shop_gesture. Bộ chọn phát lại 30 mẫu của 15 kiểu open, pinch, gun, thumb, down_thumb, hi, fist, ok, ell, rock, shoot, snap, pick, squeeze, one. Các kiểu chỉ có ở dự án tham khảo chưa được đưa vào game Python.

@@ -1,5 +1,10 @@
 # Tiến độ hoàn thiện
 
+## Cần, dịch chuyển và vòng sáng · 15/12/2026
+
+- ed07970, 234f2aa và 9f06eb8 bổ sung cần, vòng bám tay và kiểm tra hướng kéo. c2ca5a0 ghép vào chiến dịch và phòng tập. f1a6755 và 3116c0a thêm mức hiệu ứng tay lưu theo lựa chọn. [Ảnh cài đặt](review/hud/settings.png) · [Cần](review/hud/stick.png) · [Dịch chuyển](review/hud/blink.png).
+- Kiểm thử 291 bài, 290 đạt trong lượt chung, một bài cần Tk đạt khi chạy lại riêng cả nhóm 8 bài. Hai lượt chiến dịch bằng chuột và tay mô phỏng qua đủ bốn màn. Phát lại nắm tay kéo hết cần và giữ thấy nhân vật dịch một lần 110 px. Thử mức Nhẹ và Rõ, đổi bằng chuột ngay trong tạm dừng. Dùng khung camera và tay giả lập, chưa thử webcam thật. Bản lưu cá nhân giữ nguyên.
+
 ## Thu gọn giao diện và ô camera · 15/12/2026
 
 - e9c0cda và 6ad25ca thay bảng nhắc bằng khung camera giữ tỉ lệ và thu gọn các thẻ thông tin. 75f7b63 tích hợp vào chiến dịch và phòng tập, sửa vùng bấm, giảm cỡ tên chiêu ở màn chọn hệ. Thanh dưới giảm từ 55 xuống 40 trên chiều cao 270.

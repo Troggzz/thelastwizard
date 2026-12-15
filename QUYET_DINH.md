@@ -1,8 +1,14 @@
 # Quyết định triển khai
 
+## Cần điều khiển và hiệu ứng tay · 15/12/2026
+
+- Tham khảo hand_control.js, game.js và capture_fx.js của the-last-wizard. Tâm điều khiển lấy từ năm mốc lòng bàn tay. Giữ độ kéo tối đa 16% ngang và vùng chết 4,5% đã hiệu chỉnh cho game này. Nắm tay hiện cần riêng ở góc trái dưới. H chỉ ẩn video.
+- Giữ mép ngang 180 ms dịch chuyển tức thời. Dùng chung tầm, hồi chiêu, miễn sát thương và âm thanh với Shift. Shift và nút chuột vẫn lướt trong 0,24 giây. Giữ tên sự kiện dash_left và dash_right để tương thích dữ liệu cử chỉ cũ.
+- Mặc định vòng sáng ở mức Nhẹ 30%. F7 hoặc các nút trong màn tạm dừng đổi giữa 0%, 30%, 55% và 85%. F8 ngừng quay và tắt hạt. Mức Tắt vẫn vẽ nét phép và cần điều khiển.
+
 ## Giao diện trong trận · 15/12/2026
 
-- Bỏ bảng hướng dẫn và bảng trạng thái tay. Khung camera tối đa 100 × 75 trên khung game 480 × 270, giữ tỉ lệ ảnh nguồn. Trong phòng tập, khung nằm dưới nút quay lại. Khi camera chạy, chỉ vẽ nét phép lên ảnh webcam. Bỏ khung xương tay, đường phân đôi và chỉ báo di chuyển. H ẩn hoặc hiện hình, G bật hoặc tắt nhận diện. Menu giữ vòng xác nhận để tránh mua nhầm.
+- Bỏ bảng hướng dẫn và bảng trạng thái tay. Khung camera tối đa 100 × 75 trên khung game 480 × 270, giữ tỉ lệ ảnh nguồn. Trong phòng tập, khung nằm dưới nút quay lại. Trên video có vòng sáng mờ và nét phép. Bỏ khung xương tay và đường phân đôi. H ẩn hoặc hiện hình, G bật hoặc tắt nhận diện. Menu giữ vòng xác nhận để tránh mua nhầm.
 - Chỉ thu nhỏ chữ ở thanh chiêu, thông tin nhân vật, thông tin màn, phòng tập và phần chi tiết khi chọn hệ. Khu vực cảnh lộ ra phía trên thanh chiêu nhận lệnh đi. Bấm vào ảnh camera không di chuyển nhân vật.
 - Gói GestureLibrary_Docs_20261215_0244.zip có 15 tư thế được chọn, chưa có bảng gán cho mười ô phép trong game. Báo cáo webcam trong gói có 0 mẫu. Giữ cách gán hiện tại trong gesture-bindings.json và quy tắc ba chiêu riêng, hai chiêu chung.
 

@@ -53,7 +53,7 @@ Bắt đầu với 0 xu. Diệt quái, hạ trùm và hoàn tất màn để nh�
 ## Điều khiển
 - A / D hoặc phím mũi tên: di chuyển
 - Space / Up: nhảy
-- Nhấn Shift theo hướng di chuyển hoặc kéo hết cần trái/phải để lướt 110 px trong 0,24 giây. Lướt không tốn mana, hồi sau 0,85 giây và bảo vệ bạn trong 0,30 giây.
+- Nhấn Shift để lướt 110 px trong 0,24 giây. Với tay, nắm ở nửa trái, kéo hết cần ngang và giữ 0,18 giây để dịch chuyển tức thời 110 px. Đưa cần về dưới 75% trước lần tiếp theo. Hai cách dùng chung hồi chiêu 0,85 giây, bảo vệ 0,30 giây và miễn mana.
 - J: đánh thường bằng trượng (không tốn mana)
 - Chiêu chiến dịch dùng **Q, E, R, X (Gọi Hồn), Y (Vạn Kiếm), T, C, B, N, Z**. T, C, B, N, Z lần lượt mở ở cấp 2, 3, 4, 5, 7. Trong phòng tập, bấm 1–0 để thử nhanh ô tương ứng.
 - 1 trong chiến dịch dùng bình HP
@@ -122,7 +122,7 @@ Thứ tự ưu tiên từ cao xuống thấp
 3. Nắm trái để đi hoặc giữ trỏ trái để tương tác. Hạ tay trái trước khi thử phép.
 4. Nửa phải nhận động tác. Các phím tắt cũ vẫn theo hệ và trang đang chọn. Hai ngón gọi hồn, trỏ và út dùng bình mana.
 
-Khung camera nằm dưới thông tin màn chơi ở góc trên phải. Trên ảnh webcam chỉ có nét phép đang vẽ. Nét tự xóa khi chốt hoặc hủy. Xem [cách dùng cử chỉ](BANG_CU_CHI.md) hoặc [ảnh trong trận](review/hud/compact-camera.png). Hand Landmarker cung cấp 21 mốc, game tự suy tư thế. Xem [khai báo](hand_actions.py). Không lưu ảnh webcam.
+Khung camera nằm dưới thông tin màn chơi ở góc trên phải. Vòng sáng nhẹ bám lòng bàn tay và đầu nét vẽ. Nhấn F7 hoặc vào Esc → Hiệu ứng tay để chọn Tắt, Nhẹ (mặc định), Vừa hay Rõ. Mức đã chọn được lưu trong settings.json. Tắt vòng sáng vẫn thấy cần và nét vẽ. Nét tự xóa khi chốt hoặc hủy. Xem [cách dùng cử chỉ](BANG_CU_CHI.md) hoặc [ảnh trong trận](review/hud/compact-camera.png). Hand Landmarker cung cấp 21 mốc, game tự suy tư thế. Xem [khai báo](hand_actions.py). Không lưu ảnh webcam.
 
 ### Cài đặt
 ```bash
@@ -171,8 +171,8 @@ Thương nhân dùng hình riêng có mũ tròn, râu, tạp dề, ba lô và đ
 Hai tay theo hai nửa khung hình webcam đã lật gương:
 - Tay trái điều khiển di chuyển và nhảy. Gần NPC, giữ ngón trỏ để vào quầy rồi dùng cử chỉ menu như trên.
 - Phải: tư thế 1–4 ngón dùng phép cũ. Muốn vẽ: trỏ tay phải và xòe tay trái 0,2 giây; vẽ bằng đầu ngón trỏ phải, giữ trỏ phải và nhắm cả hai mắt 0,4 giây hoặc giơ ngón cái trái 0,15 giây. Khi đổi thế tay trái, nét được giữ tối đa 1,2 giây. Mất tay phải quá 0,2 giây sẽ hủy nét. Hạ tay phải sau khi chốt.
-- Ký hiệu: O lửa, Z sét, V hút địch, W ngàn kiếm, ^ thiên thạch. Dùng tay điều khiển kéo hết cần để lướt. Không dừng bút để xác nhận.
-- Phím mới: T Hắc Động Tụ Địch (hút địch rồi nổ co), Y Vạn Kiếm Quy Tông (triệu hồi kiếm và đâm liên tiếp), C Thiên Thạch (báo vùng rơi rồi va chạm). Lướt được kích hoạt khi kéo hết cần theo hướng, không còn là dịch chuyển bằng V.
+- Ký hiệu: O lửa, Z sét, V hút địch, W ngàn kiếm, ^ thiên thạch. Kéo hết cần ngang và giữ 0,18 giây để dịch chuyển. Không dừng bút để xác nhận.
+- Phím mới: T Hắc Động Tụ Địch (hút địch rồi nổ co), Y Vạn Kiếm Quy Tông (triệu hồi kiếm và đâm liên tiếp), C Thiên Thạch (báo vùng rơi rồi va chạm). Kéo hết cần ngang để dịch chuyển. Shift vẫn dùng để lướt.
 
 Nhận nét đã kiểm tra với dữ liệu mô phỏng; webcam thật và cảm giác âm thanh cần thử trực tiếp trên máy.
 
@@ -184,7 +184,8 @@ Nhận nét đã kiểm tra với dữ liệu mô phỏng; webcam thật và c�
 | T / V | Hắc Động Tụ Địch | Hố trọng lực kéo quái vào tâm, sau đó co sập gây sát thương. |
 | Y / W | Vạn Kiếm Quy Tông | Kiếm hiện trên không, lần lượt lao vào vùng mục tiêu. |
 | C / ^ | Thiên Thạch | Vòng báo vùng rơi xuất hiện trước khi thiên thạch chạm đất. |
-| Shift + hướng / kéo hết cần | Lướt Ma Thuật | Lướt theo hướng, có thời gian bảo vệ ngắn. |
+| Shift + hướng | Lướt Ma Thuật | Lướt theo hướng, có thời gian bảo vệ ngắn. |
+| Giữ hết cần ngang 0,18 giây | Dịch chuyển | Đưa cần về dưới 75% để mở lượt tiếp theo. |
 
 O và Z vẫn gọi lửa và sét. Cơ chế hai tay giữ nguyên: mở tay điều khiển để bắt đầu vẽ bằng tay phép, nhắm hai mắt hoặc giơ ngón cái tay điều khiển để xác nhận. Việc đổi chiêu không đổi hình học nhận dạng hay ngưỡng; nhận diện webcam thật vẫn cần thử trực tiếp.
 
