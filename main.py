@@ -78,11 +78,18 @@ def effect_settings():
         return None
 
 
-def persist_effects(reduced):
+HAND_FX_LABELS = ('Tắt', 'Nhẹ', 'Vừa', 'Rõ')
+HAND_FX_BUTTON = pygame.Rect(381, 247, 97, 20)
+HAND_FX_OPTIONS = tuple(pygame.Rect(183 + 48*i, 197, 46, 16) for i in range(4))
+
+
+def persist_effects(reduced, hand_fx_level=None):
     data = effect_settings()
     if data is None:
         return False
     data['reduced_effects'] = reduced
+    if hand_fx_level is not None:
+        data['hand_fx_level'] = hand_fx_level
     path = SAVE_PATH.with_name('settings.json')
     temp = path.with_suffix('.json.tmp')
     try:
@@ -803,7 +810,11 @@ class Game:
         self.market_index = self.element_index = self.menu_index = self.upgrade_index = 0
         self.school = None
         self.fire = fire_vfx.FireFX()
-        self.fire.reduced = (effect_settings() or {}).get('reduced_effects') is True
+        prefs = effect_settings() or {}
+        self.fire.reduced = prefs.get('reduced_effects') is True
+        level = prefs.get('hand_fx_level', 1)
+        self.hand_fx_level = level if type(level) is int and level in range(len(HAND_FX_LABELS)) else 1
+        self.sync_hand_effects()
         self.pages = story_pages.Pages()
         self.walk_target = None
         self.needs_element = False
@@ -2597,6 +2608,19 @@ class Game:
         if feedback:
             self.presentation.ui_sound('move')
 
+    def sync_hand_effects(self):
+        if self.gesture is not None:
+            self.gesture.hand_fx_level = self.hand_fx_level
+            self.gesture.reduced_motion = self.fire.reduced
+
+    def set_hand_effects(self, level):
+        self.hand_fx_level = level
+        self.sync_hand_effects()
+        status = 'Hiệu ứng tay · ' + HAND_FX_LABELS[level]
+        if not persist_effects(self.fire.reduced, level):
+            status += ' · chỉ phiên này'
+        self.say(status, 1.5)
+
     def draw_volume(self, surface):
         volume = self.presentation.volume
         muted = self.presentation.muted or not volume
@@ -2617,8 +2641,12 @@ class Game:
             if self.pages.key(self, key):
                 self.finish_pages()
             return
+        if key == pygame.K_F7:
+            self.set_hand_effects((self.hand_fx_level + 1) % len(HAND_FX_LABELS))
+            return
         if key == pygame.K_F8:
             self.fire.reduced = not self.fire.reduced
+            self.sync_hand_effects()
             status = 'Giảm rung và chớp' if self.fire.reduced else 'Hiệu ứng đầy đủ'
             if not persist_effects(self.fire.reduced):
                 status += ' · chỉ phiên này'
@@ -2866,11 +2894,19 @@ class Game:
         if self.state == 'elements':
             self.choose_element(element_view.click(self, position))
             return
+        if self.state == 'pause':
+            for level, box in enumerate(HAND_FX_OPTIONS):
+                if box.collidepoint(position):
+                    self.set_hand_effects(level)
+                    return
         if self.state in ('gameover','pause') and position[1] < 247:
             self.handle_key(pygame.K_RETURN)
             return
         if self.state == 'stage_preview':
             stage_preview.handle_mouse(self, position)
+            return
+        if self.state == 'menu' and HAND_FX_BUTTON.collidepoint(position):
+            self.handle_key(pygame.K_F7)
             return
         if self.state in ('menu','pause') and pygame.Rect(102,247,276,20).collidepoint(position):
             x = position[0]
@@ -3753,6 +3789,9 @@ class Game:
                   240, 226, GREEN if gesture_on else CYAN, FONT_SMALL, True)
         draw_text(surface, "F11 - TOÀN MÀN HÌNH     ESC - THOÁT", 240, 240, (174, 170, 205), FONT_TINY, True)
         self.draw_volume(surface)
+        panel(surface, HAND_FX_BUTTON, (11, 20, 36, 244), (67, 90, 111), 1)
+        draw_text(surface, 'F7  Hiệu ứng tay · ' + HAND_FX_LABELS[self.hand_fx_level],
+                  *HAND_FX_BUTTON.center, CYAN, FONT_HUD, True, False)
 
     def draw_shop(self, surface: pygame.Surface) -> None:
         self.draw_background(surface)
@@ -3922,7 +3961,12 @@ class Game:
                                  'U   Nâng cấp       F   Mở quầy       G   Cử chỉ       M   Âm thanh',
                                  'S   Lưu      Q   Lưu và về menu      Enter trong trận   Qua lời thoại',
                                  'Enter / Esc   Tiếp tục')):
-            draw_text(surface,line,240,143+i*21,GOLD if i==3 else WHITE,FONT_SMALL,True)
+            draw_text(surface,line,240,138+i*16,GOLD if i==3 else WHITE,FONT_SMALL,True)
+        draw_text(surface, 'F7  Hiệu ứng tay', 139, 205, WHITE, FONT_TINY, True)
+        for level, box in enumerate(HAND_FX_OPTIONS):
+            active = level == self.hand_fx_level
+            pygame.draw.rect(surface, CYAN if active else (33, 51, 72), box, border_radius=3)
+            draw_text(surface, HAND_FX_LABELS[level], *box.center, DARK if active else WHITE, FONT_TINY, True, False)
         self.draw_volume(surface)
         if self.last_save_notice:
             draw_text(surface,'Đã lưu' if self.last_save_notice>0 else 'Không thể lưu',240,225,GREEN if self.last_save_notice>0 else RED,FONT_SMALL,True)

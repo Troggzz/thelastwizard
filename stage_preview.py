@@ -216,7 +216,7 @@ def leave(g, *, crossed=False):
               and g.bosses_defeated > g.area_index and g.portal_x is not None
               and g.player.x >= g.portal_x - 7)
     state, rng = g._stage_snapshot
-    for name in ('running', 'fullscreen', 'preview_visible', 'gesture'):
+    for name in ('running', 'fullscreen', 'preview_visible', 'gesture', 'hand_fx_level'):
         state[name] = getattr(g, name)
     # The shallow copy already shares the user's volume and mute settings.
     g.__dict__.clear()

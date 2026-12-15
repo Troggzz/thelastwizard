@@ -403,6 +403,7 @@ def exit_room(g):
     state['running'] = g.running
     state['fullscreen'] = g.fullscreen
     state['preview_visible'] = g.preview_visible
+    state['hand_fx_level'] = g.hand_fx_level
     state['presentation'].muted = g.presentation.muted
     g.__dict__.clear()
     g.__dict__.update(state)
