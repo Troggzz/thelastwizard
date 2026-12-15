@@ -400,7 +400,7 @@ class GestureController:
                 height,width = rgb.shape[:2]
                 self.feed_frame([[(p.x,p.y) for p in h] for h in hands],now,width,height,version,eyes_closed=camera.eyes_closed)
                 frame_times.append(now)
-                preview = self._make_preview(rgb, self.pen.points)
+                preview = self._make_preview(rgb, self.pen.points, hands)
                 with self._lock:
                     if version == self._context_version and not self._stop.is_set():
                         self._preview = preview
@@ -413,17 +413,66 @@ class GestureController:
                 self.state = "off"
                 self.status = "Điều khiển cử chỉ đang tắt"
 
-    def _make_preview(self, rgb, points) -> tuple[bytes, int, int]:
+    @staticmethod
+    def _hand_light(image, center, radius, color, angle, *, pen=False):
+        # Limit the translucent layers to a small patch around the hand.
+        x, y = center
+        h, w = image.shape[:2]
+        pad = radius + 9
+        left, top = max(0, x-pad), max(0, y-pad)
+        if left >= w or top >= h or x+pad <= 0 or y+pad <= 0:
+            return
+        patch = image[top:y+pad+1, left:x+pad+1]
+        origin = (x-left, y-top)
+        aura = patch.copy()
+        for width, strength in ((13, .15), (7, .27)):
+            cv2.circle(aura, origin, radius, color, width, cv2.LINE_AA)
+            cv2.addWeighted(aura, strength, patch, 1-strength, 0, dst=patch)
+        dark = (23, 19, 44)
+        cv2.circle(patch, origin, radius, dark, 4, cv2.LINE_AA)
+        cv2.circle(patch, origin, radius, color, 2, cv2.LINE_AA)
+        if pen:
+            cv2.circle(patch, origin, 3, (255, 253, 233), -1, cv2.LINE_AA)
+            return
+        # Two moving highlights leave the center of the palm unobstructed.
+        for start in (angle, angle+180):
+            cv2.ellipse(patch, origin, (radius+5, radius+5), start, 0, 68, color, 2, cv2.LINE_AA)
+            a = math.radians(start)
+            glint = (round(origin[0]+(radius+5)*math.cos(a)), round(origin[1]+(radius+5)*math.sin(a)))
+            cv2.circle(patch, glint, 2, (255, 253, 233), -1, cv2.LINE_AA)
+
+    def _make_preview(self, rgb, points, hands=()) -> tuple[bytes, int, int]:
         src_h, src_w = rgb.shape[:2]
         scale = min(self.PREVIEW_W / src_w, self.PREVIEW_H / src_h)
         w, h = max(1, round(src_w * scale)), max(1, round(src_h * scale))
         small = cv2.resize(rgb, (w, h), interpolation=cv2.INTER_AREA)
-        # Only the active ink belongs on the video. Outline it against bright rooms.
         trail = [(round(x*(w-1)), round(y*(h-1))) for x, y in points]
+        angle = (time.monotonic() * 52) % 360
+        pen_active = False
+        for hand in hands:
+            if len(hand) != 21:
+                continue
+            palm = [hand[i] for i in (0, 5, 9, 13, 17)]
+            if not all(math.isfinite(p.x) and math.isfinite(p.y) for p in palm):
+                continue
+            # The camera is already mirrored. Use the same side as feed_frame.
+            left = hand[0].x < .5
+            if trail and not left:
+                pen_active = True
+                continue
+            center = (round(sum(p.x for p in palm) * (w-1)/5),
+                      round(sum(p.y for p in palm) * (h-1)/5))
+            span = math.hypot((hand[0].x-hand[9].x)*w, (hand[0].y-hand[9].y)*h)
+            radius = max(10, min(21, round(span * .62)))
+            color = (80, 248, 221) if left else (255, 184, 74)
+            self._hand_light(small, center, radius, color, angle if left else -angle)
+        # Keep the ink above both halos and align the nib with the filtered tip.
         if trail:
             for color, width in (((27, 19, 43), 7), ((255, 230, 125), 3)):
                 if len(trail) == 1:
                     cv2.circle(small, trail[0], width//2, color, -1, cv2.LINE_AA)
                 for a, b in zip(trail, trail[1:]):
                     cv2.line(small, a, b, color, width, cv2.LINE_AA)
+            if pen_active:
+                self._hand_light(small, trail[-1], 7, (255, 184, 74), 0, pen=True)
         return small.tobytes(), w, h

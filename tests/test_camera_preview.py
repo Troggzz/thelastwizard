@@ -82,3 +82,43 @@ class CameraPreviewTests(unittest.TestCase):
             self.assertTrue(np.array_equal(rgb[:height//2], clean[:height//2]))
             # After confirmation or cancellation no ink or tracking marks may persist.
             self.assertEqual(controller._make_preview(frame, [])[0], clean.tobytes())
+
+    def test_two_hand_halos_follow_palms_and_leave_fingers_clear(self):
+        from gesture_control import GestureController, cv2
+        if cv2 is None:
+            self.skipTest('Camera dependencies unavailable')
+        import numpy as np
+        controller = GestureController()
+        frame = np.full((240, 320, 3), 60, dtype=np.uint8)
+        def palm(x):
+            hand = [SimpleNamespace(x=x, y=.5) for _ in range(21)]
+            hand[0].y = .6
+            hand[8].y = .2
+            return hand
+        left, right = palm(.25), palm(.75)
+        raw, w, h = controller._make_preview(frame, [], [right, left])
+        rgb = np.frombuffer(raw, dtype=np.uint8).reshape(h, w, 3)
+        # Mid-palm y=.52 with a radius of fifteen pixels, clear inside.
+        for x, color in [(80, (80,248,221)), (239, (255,184,74))]:
+            self.assertEqual(tuple(rgb[124, x+15]), color)
+            self.assertTrue((rgb[124, x] == 60).all())
+        self.assertTrue((rgb[:85] == 60).all())
+        self.assertEqual(controller._make_preview(frame, [], [[], palm(float('nan'))])[0], frame.tobytes())
+        self.assertEqual(controller._make_preview(frame, [])[0], frame.tobytes())
+        self.assertTrue((frame == 60).all())
+
+    def test_ink_endpoint_replaces_right_palm_during_drawing(self):
+        from gesture_control import GestureController, cv2
+        if cv2 is None:
+            self.skipTest('Camera dependencies unavailable')
+        import numpy as np
+        controller = GestureController()
+        frame = np.full((240, 320, 3), 245, dtype=np.uint8)
+        right = [SimpleNamespace(x=.8, y=.75)] * 21
+        stroke = [(.60,.2), (.80,.2)]
+        raw, w, h = controller._make_preview(frame, stroke, hands=[right])
+        rgb = np.frombuffer(raw, dtype=np.uint8).reshape(h, w, 3)
+        self.assertEqual(tuple(rgb[48, 255]), (255,253,233))
+        self.assertEqual(tuple(rgb[48, 220]), (255,230,125))
+        self.assertTrue((rgb[90:] == 245).all())
+        self.assertEqual(len(controller._make_preview(frame, [(.999,.999)], [right])[0]), frame.nbytes)
