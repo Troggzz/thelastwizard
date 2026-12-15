@@ -1,5 +1,11 @@
 # Tiến độ hoàn thiện
 
+## Bảng điều khiển và phiếu bên ngoài · 15/12/2026
+
+- 0788fca thêm [phiếu Excel](PHIEU_GAN_CU_CHI.xlsx) gồm 69 lệnh chung, 58 tình huống, 80 ô chiêu tính cả hai ô chung ở từng hệ và 30 dòng mẫu mới. Đối chiếu đủ mã lệnh chung, tên, phím và cấp mở từng ô với game. Đã kiểm tra cấu trúc và danh sách chọn, chưa mở trên Excel máy thật.
+- 526abc9, 90bbdb9, 05fd739, af1c565 và 84cd969 ghép [F6](review/hud/controls.png), [F4](review/hud/controls-quick.png), chuyển ngữ cảnh và lưu cài đặt. 756dae5, f50d1d2 và 1160f05 chỉnh cần, nhận lại tay và chuyển sang phép. [Cách dùng](BANG_CU_CHI.md).
+- Bộ 325 bài có 324 đạt trong lượt chung. Bài giao diện Tk bị bỏ qua đã đạt khi chạy riêng nhóm phòng tập 8/8. Phát lại tools/play_pointer.py bằng chuột và mẫu tay đều thắng bốn trùm, về menu cấp 8 với 322 xu. Kiểm tra đổi phím và cử chỉ dùng cài đặt tạm. Giữ nguyên bản lưu và cài đặt cá nhân. Chờ thử webcam thật và mẫu xuất từ the-last-wizard.
+
 ## Cần, dịch chuyển và vòng sáng · 15/12/2026
 
 - ed07970, 234f2aa và 9f06eb8 bổ sung cần, vòng bám tay và kiểm tra hướng kéo. c2ca5a0 ghép vào chiến dịch và phòng tập. f1a6755 và 3116c0a thêm mức hiệu ứng tay lưu theo lựa chọn. [Ảnh cài đặt](review/hud/settings.png) · [Cần](review/hud/stick.png) · [Dịch chuyển](review/hud/blink.png).

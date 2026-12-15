@@ -1,5 +1,13 @@
 # Phiếu chọn cử chỉ cho Pháp Sư Cuối Cùng
 
+**[Mở phiếu Excel để điền](PHIEU_GAN_CU_CHI.xlsx)**. Chỉ điền các dòng muốn đổi. Bảng văn bản dưới đây vẫn dùng được cho các ghi chú theo mã cũ.
+
+1. Bắt đầu ở **Gán chung** nếu muốn cùng một cách điều khiển cho cả tám hệ. Muốn đổi riêng ở một cảnh hoặc một chiêu, điền **Theo màn** hoặc **Chiêu theo hệ**. Ghi động tác ngoài danh sách vào **Mẫu mới**.
+2. Các cột F–I cho chọn tay, ngón trái, ngón phải và loại cử chỉ. Mô tả chuyển động ở J, thời gian giữ tính bằng giây ở K. Có thể ghi phím mới ở N, ghi chú ở O. Ngón không có trong danh sách thì chọn **Khác** và tả cụ thể ở J.
+3. Ghi mã mẫu ở L và tên tệp xuất từ the-last-wizard ở M. Giữ nguyên mã lệnh cột P. Nếu nhiều mẫu nằm chung một tệp, lặp tên tệp và ghi đúng mã từng mẫu. Gửi lại phiếu cùng dữ liệu đã xuất để ghép và thử. Game không tự đọc bảng Excel.
+
+Ví dụ cho ô Gọi Hồn, chọn Phải ở F, Trỏ + giữa ở H và Giữ ở I. Ghi 0,3 ở K. Dùng mã mẫu và tên tệp thật ở L và M. Nếu chỉ thử trong game, xem [bảng điều khiển F6](BANG_CU_CHI.md).
+
 Điền tên hoặc mã mẫu ở cột cuối, kèm tay trái, tay phải hoặc cả hai. Ví dụ, ghi **M07 · phải · giữ 0,3 giây**. Giữ mã ở cột đầu để ghép với file bạn xuất từ game thử. Có thể gửi kèm video hoặc mẫu tọa độ nếu công cụ thử hỗ trợ. Phiếu này chỉ ghi lựa chọn, chưa đổi điều khiển trong game.
 
 **Thử trước** các dòng không có dấu ☆. Dòng ☆ có thể để trống nếu bạn vẫn dùng phím hoặc chuột. Một cử chỉ có thể dùng lại ở hai cảnh tách biệt. Trong cùng cảnh, ưu tiên động tác dễ phân biệt, đặc biệt giữa đi và lướt, đánh và uống bình, chọn và mua.

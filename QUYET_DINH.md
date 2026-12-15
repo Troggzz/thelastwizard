@@ -1,5 +1,11 @@
 # Quyết định triển khai
 
+## Gán điều khiển và thu mẫu · 15/12/2026
+
+- Phiếu [PHIEU_GAN_CU_CHI.xlsx](PHIEU_GAN_CU_CHI.xlsx) tách yêu cầu chung, ngoại lệ theo cảnh, theo hệ và mẫu tự đặt. Ghép từng mã lệnh với mã mẫu và tên tệp khi nhận dữ liệu. Chưa tự động nhập phiếu. Chỉ các cử chỉ đã có bộ nhận dạng mới dùng ngay trong F6.
+- Giữ chung các ô điều khiển cho tám hệ. Tách cách gán trong menu, tay trái và động tác phép để cùng tư thế dùng lại được ở các cảnh khác nhau. Tạm ngừng thế giới khi mở bảng. Đưa các thao tác ít dùng vào F4. Camera khởi động bằng phím hoặc chuột khi đang tắt. Giữ Esc và các phím số để thoát, chọn nhanh và tập.
+- Sau khi đối chiếu the-last-wizard, dùng chiều cao ảnh làm thước đo chung cho hai trục khi nhận lòng bàn tay. Thay ngưỡng cũ trong mục bên dưới bằng vùng nghỉ 5,5%, mép cần 22% và mở lại dưới 16,5%. Khi mất dấu, ngừng đi ngay, giữ tâm tối đa 160 ms. Đợi tư thế nghỉ sau lệnh tắt để tránh nhận nhầm lướt lúc đưa tay về giữa.
+
 ## Cần điều khiển và hiệu ứng tay · 15/12/2026
 
 - Tham khảo hand_control.js, game.js và capture_fx.js của the-last-wizard. Tâm điều khiển lấy từ năm mốc lòng bàn tay. Giữ độ kéo tối đa 16% ngang và vùng chết 4,5% đã hiệu chỉnh cho game này. Nắm tay hiện cần riêng ở góc trái dưới. H chỉ ẩn video.

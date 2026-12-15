@@ -1,6 +1,17 @@
 # Bảng cử chỉ cho Pháp Sư Cuối Cùng
 
-**Chờ người dùng thử webcam thật.** Bật bằng G. Dùng H trong trận hoặc phòng tập để ẩn hoặc hiện hình camera. Khi ẩn hình, game vẫn nhận cử chỉ. T và P trong công thức hai tay là nửa trái và nửa phải của ảnh xem trước sau khi lật gương. Để cổ tay cách đường giữa ít nhất 2% chiều rộng ảnh. Khi tung phép một tay, hạ tay trái khỏi khung để tránh chế độ di chuyển.
+[Điền phiếu Excel bên ngoài](PHIEU_GAN_CU_CHI.xlsx) · [Cách ghi mã mẫu](CHON_CU_CHI.md) · [Xem bảng trong game](review/hud/controls.png)
+
+Các phím và tư thế dưới đây là mặc định. Bật camera bằng G hoặc bấm Camera ở menu chính. Dùng H trong trận hoặc phòng tập để ẩn hoặc hiện hình camera. Khi ẩn hình, game vẫn nhận cử chỉ. T và P trong công thức hai tay là nửa trái và nửa phải của ảnh xem trước sau khi lật gương. Bắt đầu cầm cần ở nửa trái, sau đó tay đang cầm cần có thể đi qua giữa ảnh. Khi tung phép một tay, hạ tay trái khỏi khung để tránh chế độ di chuyển.
+
+## Đổi điều khiển trong game
+
+- Mở **Cài đặt** ở menu chính hoặc khi tạm dừng, nhấn **F6** ngoài truyện, hoặc giơ hai ngón 0,55 giây trong menu. Trong bảng có 69 dòng thuộc 7 nhóm, bao gồm các dòng chỉ hướng dẫn.
+- Nhấp ô bàn phím rồi nhấn phím mới. Nhấp ô cử chỉ để [chọn tư thế hoặc nét vẽ](review/hud/pick-hand.png). Dùng Tab đổi nhóm, mũi tên chọn dòng và cột, Enter chọn, Esc quay lại. Dùng tay thì lướt trái từ dòng đầu để chọn nhóm, lướt đến nhóm cần dùng rồi xác nhận. Lướt qua dòng cuối để đến Mặc định.
+- Khi đổi cử chỉ trong cùng nhóm điều khiển, hai lệnh đổi chỗ. Các ô chiêu dùng chung cách gán trên tám hệ. Các thao tác cố định như hướng kéo cần, lướt đổi mục và nhặt đồ chỉ có mô tả. Ghi yêu cầu riêng theo hệ hoặc mẫu mới vào phiếu Excel.
+- Game lưu thay đổi vào settings.json, tách khỏi tiến trình chơi. Esc luôn là đường thoát. Các phím số dành cho chọn nhanh và phòng tập. Trong bảng, F5 rồi Enter khôi phục toàn bộ phím và cử chỉ mặc định.
+- Trong trận hoặc phòng tập, nhấn **F4** hoặc giữ trỏ và út trái 0,45 giây để mở [Lệnh nhanh](review/hud/controls-quick.png). Nắm tay để trở về tư thế nghỉ rồi lướt, chọn và xác nhận như menu. Giữ ba ngón trái 0,45 giây để tạm dừng. Khi phòng tập đang dừng, xòe 1 giây để tiếp tục, giơ ngón cái để mở Lệnh nhanh hoặc ba ngón để tiến một khung hình.
+- Các lệnh phụ trong menu cần giữ 0,55 giây. Ở menu chính, ba ngón vào tập, bốn ngón mở trang phục và ngón cái mở thử màn. Lúc chọn hệ, ba ngón thử chiêu. Khi tạm dừng chiến dịch, bốn ngón lưu, trỏ và út lưu rồi về menu.
 
 ## Chọn chiêu
 
@@ -34,14 +45,14 @@ Nắm tay gần giữa nửa trái ảnh gương để còn khoảng kéo cả h
 | Quay lại, đóng shop | Xòe 1 giây. Trong truyện chỉ có giữ Esc 1 giây mới bỏ qua. |
 | Truyện | Mỗi lần trỏ 0,24 giây lật một trang. Nắm 0,12 giây rồi mới lật tiếp. |
 | Tương tác, nâng cấp, rời phòng tập | Trỏ trái 0,70 giây. Gặp NPC khi có thể giao dịch, mở bảng nâng cấp khi có điểm và thương nhân chưa sẵn sàng, hoặc thoát phòng tập. |
-| Đi trái hoặc phải | Nắm trái ít nhất 0,12 giây, kéo ngang quá 4,5% chiều rộng ảnh. Về tâm hoặc thả để dừng. Giữ nắm tại tâm sẽ đứng yên. |
-| Dịch chuyển | Kéo ngang ít nhất 16% chiều rộng ảnh, giữ 0,18 giây, lệch dọc tối đa một nửa quãng ngang tính bằng pixel. Dịch ngay 110 px theo hướng kéo, dừng ở biên màn. Về dưới 12% chiều rộng ảnh để mở lại. Hồi 0,85 giây chung với Shift. |
+| Đi trái hoặc phải | Nắm trái ít nhất 0,12 giây, kéo ngang quá 5,5% chiều cao ảnh. Mất dấu sẽ dừng ngay và giữ tâm tối đa 0,16 giây. Về tâm hoặc thả để dừng. Giữ nắm tại tâm sẽ đứng yên. |
+| Dịch chuyển | Kéo ngang ít nhất 22% chiều cao ảnh, giữ 0,18 giây, lệch dọc tối đa một nửa quãng ngang tính bằng pixel. Dịch ngay 110 px theo hướng kéo, dừng ở biên màn. Về dưới 16,5% chiều cao ảnh để mở lại. Hồi 0,85 giây chung với Shift. |
 | Nhảy | Nâng cổ tay đang nắm lên hơn 14% chiều cao, về dưới 6% để mở lại. |
 | Nhặt đồ và qua cổng | Đi chạm vật phẩm hoặc tới cổng đã mở. |
 
 Menu dùng MenuHand.update trong menu_hand.py. Lượt lướt cần tối thiểu 3 mẫu trong 0,44 giây, kéo dài ít nhất 0,07 giây, dịch ngang tối thiểu 14,5% và lớn hơn hai lần độ dịch dọc. Khi đưa tay về, sai số cho phép là 5,5%. Thời gian chờ sau lệnh là 0,28 giây. Trong quầy, main.py dùng cùng tuyến menu. HandNavigation.SHOP_ACTIONS là thử nghiệm riêng cho bốn món cũ.
 
-## Sáu phép tay cố định
+## Sáu phép phụ và động tác mặc định
 
 Trong main.py, Game.apply_gesture chuyển động tác sang cast_motion, dùng hồi chiêu riêng. Đổi hệ giữ nguyên sáu phép dưới đây. Ví dụ nắm rồi xòe vẫn gọi Cầu lửa ở hệ Băng, còn giơ ba ngón sẽ ra chiêu E của Băng. Hạ tay phải khỏi khung 0,20 giây để mở lượt sau.
 
@@ -54,9 +65,9 @@ Trong main.py, Game.apply_gesture chuyển động tác sang cast_motion, dùng 
 | slash | Xòe rồi vẫy ngang qua lại | Mưa kiếm |
 | heal | Giơ ngón cái lên 0,42 giây | Hồi máu |
 
-## Đổi gán và kiểm tra
+## Kiểm tra
 
-Mở gesture-bindings.json, đổi danh sách inputs giữa hai ô hệ rồi khởi động lại. Mỗi đường vào chỉ dùng một lần. Ví dụ đổi pair.one và pair.three giữa B và Z để hoán đổi hai động tác. Hướng dẫn tự cập nhật theo phần tử đầu của inputs. Giữ nguyên key, action, school_slot, hai ô chung và fixed_motions. Nếu tệp sai cú pháp, game báo lỗi và vẫn cho dùng chuột hoặc bàn phím.
+Các gán gốc nằm trong gesture-bindings.json. Dùng F6 để thay đổi gán cá nhân. Xem test_control_integration.py cho các ca đổi phím, đổi tay, lưu, khôi phục, chuyển từ cần sang menu và phát lại sau khi đổi. Xem test_stick_recovery.py cho chuyển động qua giữa ảnh và mất dấu.
 
 | Mã nhận dạng đã đọc | Phạm vi đã kiểm tra |
 |---|---|
