@@ -137,7 +137,13 @@ class MenuHand:
         if pose == 'fist' and held_for >= self.RELEASE:
             self.held = None
         if not story:
-            movement = self._swipe(self.owner, now)
+            # Recentring after a shortcut is not a menu swipe. A pending
+            # selection can still be cancelled, and a swipe can still return.
+            if self.held and not self.deadline and not self.waiting:
+                self.history.clear()
+                movement = None
+            else:
+                movement = self._swipe(self.owner, now)
             # A shortcut attempted while confirming or swiping must not become
             # a delayed command after timeout or when the wrist returns.
             if pose.startswith('cmd_') and (movement or self.waiting or self.deadline):

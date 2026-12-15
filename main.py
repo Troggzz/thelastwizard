@@ -39,6 +39,9 @@ from hand_actions import ACTIONS, POSES
 import market_view
 import element_view
 import journey_spells
+from control_bindings import Controls, MOTIONS
+from control_view import ControlView
+from quick_view import QuickView
 import camera_preview
 import stick_view
 import lab_compare
@@ -83,10 +86,16 @@ HAND_FX_BUTTON = pygame.Rect(381, 247, 97, 20)
 HAND_FX_OPTIONS = tuple(pygame.Rect(183 + 48*i, 197, 46, 16) for i in range(4))
 
 
-def persist_effects(reduced, hand_fx_level=None):
+CONTROLS_BUTTON = pygame.Rect(3, 247, 96, 20)
+CAMERA_BUTTON = pygame.Rect(130, 218, 220, 16)
+
+
+def persist_effects(reduced, hand_fx_level=None, controls=None):
     data = effect_settings()
     if data is None:
         return False
+    if controls is not None:
+        data['controls'] = controls
     data['reduced_effects'] = reduced
     if hand_fx_level is not None:
         data['hand_fx_level'] = hand_fx_level
@@ -811,6 +820,10 @@ class Game:
         self.school = None
         self.fire = fire_vfx.FireFX()
         prefs = effect_settings() or {}
+        self.controls = Controls(prefs.get('controls'))
+        self.control_view = self.quick_view = None
+        self.control_rows = []
+        self.sync_controls()
         self.fire.reduced = prefs.get('reduced_effects') is True
         level = prefs.get('hand_fx_level', 1)
         self.hand_fx_level = level if type(level) is int and level in range(len(HAND_FX_LABELS)) else 1
@@ -1644,7 +1657,58 @@ class Game:
                 return
         self.spell_sequences = [s for s in self.spell_sequences if s['age'] < SPELL_DURATIONS.get(s['key'],training.duration(s['key']))]
 
+    def sync_controls(self):
+        if hasattr(self.gesture, 'set_poses'):
+            self.gesture.set_poses(self.controls.left)
+            self.gesture.set_menu_poses(self.controls.menu)
+
+    def open_controls(self):
+        self.volume_drag = False
+        self.walk_target = None
+        self.control_view = ControlView()
+        self.control_rows = self.controls.rows(self)
+        self.presentation.fire_loop(False)
+        if self.training:
+            training.clear_numbers(self)
+
+    def control_result(self, result):
+        if not result:
+            return
+        if result[0] == 'close':
+            self.control_view = None
+            self.control_rows = []
+            return
+        if result[0] == 'reset':
+            self.controls.reset()
+            message = 'Đã khôi phục các phím và cử chỉ mặc định.'
+        else:
+            column, ident, value = result
+            row = next(r for r in self.control_rows if r['id'] == ident)
+            try:
+                swapped = self.controls.change(row, column, value)
+            except ValueError as error:
+                self.control_view.message = str(error)
+                return
+            message = 'Đã hoán đổi hai lệnh.' if swapped is not None else 'Đã cập nhật ' + row['label']
+        self.sync_controls()
+        self.control_rows = self.controls.rows(self)
+        if not persist_effects(self.fire.reduced, self.hand_fx_level, self.controls.export()):
+            message += ' · Chỉ phiên này, không ghi được cài đặt.'
+        self.control_view.message = message
+
+    def quick_result(self, key):
+        if key is not None:
+            self.quick_view = None
+            if key != -1:
+                self.dispatch_key(key, hand=True)
+
     def menu_scene(self):
+        if self.control_view:
+            return 'controls'
+        if self.quick_view:
+            return 'quick'
+        if self.training and self.lab.paused:
+            return 'lab_pause'
         if self.state == 'ending' or (self.state == 'play' and self.character_intro > 0):
             return 'story'
         if self.campaign.shop_open:
@@ -1722,7 +1786,29 @@ class Game:
     def apply_gesture(self, ev) -> None:
         p = self.player
         scene = self.menu_scene()
+        if self.control_view:
+            self.control_result(self.control_view.gesture(ev.action,self.control_rows))
+            return
         if scene:
+            if ev.action == 'cmd_settings':
+                self.open_controls()
+                return
+            if ev.action.startswith('cmd_'):
+                shortcut = {
+                    'menu': {'cmd_try': pygame.K_p, 'cmd_alt': pygame.K_t, 'cmd_save': pygame.K_s},
+                    'elements': {'cmd_try': pygame.K_p},
+                    'pause': {'cmd_save': pygame.K_s, 'cmd_quit': pygame.K_q},
+                    'stage_preview': {'cmd_try': pygame.K_b, 'cmd_alt': pygame.K_n, 'cmd_save': pygame.K_r},
+                    'victory': {'cmd_save': pygame.K_r},
+                    'lab_pause': {'cmd_try': pygame.K_PERIOD, 'cmd_alt': pygame.K_F4},
+                }.get(scene,{}).get(ev.action)
+                if shortcut is not None:
+                    self.dispatch_key(shortcut, hand=True)
+                return
+            if scene == 'lab_pause':
+                if ev.action in ('menu_back','menu_confirm'):
+                    self.dispatch_key(pygame.K_p, hand=True)
+                return
             if scene == 'story':
                 if ev.action == 'story_next' and self.pages.click(self):
                     self.finish_pages()
@@ -1745,8 +1831,16 @@ class Game:
             return
         if self.training and self.lab.paused:
             return
-        if ev.gesture == 'motion' and ev.action in ACTIONS:
-            spec = ACTIONS[ev.action]
+        if ev.action == 'cmd_quick':
+            self.dispatch_key(pygame.K_F4, hand=True)
+            return
+        if ev.action == 'cmd_pause':
+            self.dispatch_key(pygame.K_p if self.training else pygame.K_ESCAPE, hand=True)
+            return
+        token = getattr(ev, 'token', '')
+        action = self.controls.events.get(token,ev.action).split('.')[0]
+        if action in ACTIONS and (token or ev.gesture == 'motion'):
+            spec = ACTIONS[action]
             if ev.aim:
                 p.facing = ev.aim
             reason = self.cast_motion(spec)
@@ -1771,7 +1865,6 @@ class Game:
             return
         if ev.aim:  # nghiêng tay sang trái/phải để quay hướng trước khi tung chiêu
             p.facing = ev.aim
-        action = ev.action
         if action == "attack":
             self.use_attack()
         elif action in journey_spells.ACTIONS:
@@ -2139,10 +2232,17 @@ class Game:
         self.boss_hazards = [hazard for hazard in self.boss_hazards if hazard.active_timer > 0]
 
     def update(self, dt: float) -> None:
+        scene = self.menu_scene()
+        if self.gesture is not None:
+            self.gesture.set_context(self.state == 'play' and not scene, menu=scene)
+            for ev in self.gesture.poll():
+                self.apply_gesture(ev)
+                if self.menu_scene() != scene:
+                    return
+        if self.control_view or self.quick_view:
+            return
         if self.training:
             if self.lab.paused:
-                if self.gesture:
-                    self.gesture.set_context(False)
                 if not self.lab.step:
                     self.presentation.fire_loop(False)
                     return
@@ -2154,13 +2254,6 @@ class Game:
         self.world_audio.update(self)
         if self.state != 'play' or self.campaign.shop_open:
             self.presentation.fire_loop(False)
-        scene = self.menu_scene()
-        if self.gesture is not None:
-            self.gesture.set_context(self.state == 'play' and not scene and not (self.training and self.lab.paused), menu=scene)
-            for ev in self.gesture.poll():
-                self.apply_gesture(ev)
-                if self.menu_scene() != scene:
-                    return
         if scene == 'story' and self.pages.tick(self, dt):
             self.finish_pages()
             return
@@ -2244,11 +2337,7 @@ class Game:
             return
         p = self.player
         keys = pygame.key.get_pressed()
-        move = 0
-        if keys[pygame.K_a] or keys[pygame.K_LEFT]:
-            move -= 1
-        if keys[pygame.K_d] or keys[pygame.K_RIGHT]:
-            move += 1
+        move = self.controls.direction(keys)
         if move == 0 and self.gesture is not None:
             move = self.gesture.snapshot().get('move', 0.0)
         if abs(move) > .01:
@@ -2622,10 +2711,12 @@ class Game:
         self.say(status, 1.5)
 
     def draw_volume(self, surface):
+        panel(surface, CONTROLS_BUTTON, (11, 20, 36, 244), (77, 138, 142), 1)
+        draw_text(surface, self.controls.label(pygame.K_F6)+'  Cài đặt', *CONTROLS_BUTTON.center, CYAN, FONT_TINY, True)
         volume = self.presentation.volume
         muted = self.presentation.muted or not volume
         panel(surface, pygame.Rect(102, 247, 276, 20), (11, 20, 36, 244), (67, 90, 111), 1)
-        draw_text(surface, 'M   '+('TẮT TIẾNG' if muted else 'ÂM LƯỢNG'), 149, 257, WHITE, FONT_TINY, True)
+        draw_text(surface, self.controls.label('m')+'   '+('TẮT TIẾNG' if muted else 'ÂM LƯỢNG'), 149, 257, WHITE, FONT_TINY, True)
         draw_text(surface, '−', 193, 256, GOLD, FONT_SMALL, True)
         draw_text(surface, '+', 327, 256, GOLD, FONT_SMALL, True)
         draw_text(surface, f'{round(volume*100)}%', 354, 257, WHITE, FONT_TINY, True)
@@ -2637,10 +2728,40 @@ class Game:
     def handle_key(self, key: int, *, hand=False) -> None:
         if not hand and self.gesture:
             self.gesture.reset_menu()
+        if self.control_view:
+            self.control_result(self.control_view.key(key,self.control_rows))
+            return
+        scene = self.menu_scene()
+        # Translate hardware once. Mouse buttons and hand commands already carry semantic keys.
+        if not hand and scene != 'story' and not (self.training and pygame.K_0 <= key <= pygame.K_9):
+            scope = 'play' if scene in (None,'lab_pause') else 'menu'
+            key = self.controls.translate(key,scope)
+            if key is None:
+                return
+        if self.quick_view:
+            self.quick_result(self.quick_view.key(key))
+            return
+        self.dispatch_key(key,hand=hand)
+
+    def dispatch_key(self, key: int, *, hand=False) -> None:
         if self.menu_scene() == 'story':
             if self.pages.key(self, key):
                 self.finish_pages()
             return
+        if key == pygame.K_F6:
+            self.open_controls()
+            return
+        if self.state == 'play' and not self.campaign.shop_open:
+            if key == pygame.K_F4:
+                self.walk_target = None
+                self.quick_view = QuickView(self.controls.quick_items(self))
+                if self.training:
+                    training.clear_numbers(self)
+                self.presentation.fire_loop(False)
+                return
+            if key in MOTIONS:
+                self.cast_motion(ACTIONS[MOTIONS[key]])
+                return
         if key == pygame.K_F7:
             self.set_hand_effects((self.hand_fx_level + 1) % len(HAND_FX_LABELS))
             return
@@ -2816,7 +2937,7 @@ class Game:
                 training.reset(self, Enemy)
             elif key in (pygame.K_LSHIFT,pygame.K_RSHIFT):
                 held = pygame.key.get_pressed()
-                direction = int(held[pygame.K_d] or held[pygame.K_RIGHT])-int(held[pygame.K_a] or held[pygame.K_LEFT])
+                direction = self.controls.direction(held)
                 self.start_dash(direction or self.player.facing)
             elif (spell := self.spell_bindings().get(key)):
                 self.cast_spell(spell)
@@ -2841,11 +2962,11 @@ class Game:
         elif self.state == "upgrade":
             if key in (pygame.K_LEFT, pygame.K_RIGHT):
                 self.upgrade_index = (self.upgrade_index + (1 if key == pygame.K_RIGHT else -1)) % 4
-            elif hand and key == pygame.K_RETURN:
+            elif key == pygame.K_RETURN:
                 self.upgrade(self.upgrade_index+1)
             elif key in (pygame.K_1, pygame.K_2, pygame.K_3, pygame.K_4):
                 self.upgrade(key - pygame.K_0)
-            elif key in (pygame.K_u, pygame.K_ESCAPE, pygame.K_RETURN):
+            elif key in (pygame.K_u, pygame.K_ESCAPE):
                 self.state = "play"
         elif self.state == "pause":
             if key in (pygame.K_ESCAPE, pygame.K_RETURN):
@@ -2887,6 +3008,18 @@ class Game:
     def handle_mouse_click(self, position: tuple[int, int]) -> None:
         if self.gesture:
             self.gesture.reset_menu()
+        if self.control_view:
+            self.control_result(self.control_view.click(position,self.control_rows))
+            return
+        if self.quick_view:
+            self.quick_result(self.quick_view.click(position))
+            return
+        if self.state in ('menu','pause') and CONTROLS_BUTTON.collidepoint(position):
+            self.open_controls()
+            return
+        if self.state == 'menu' and CAMERA_BUTTON.collidepoint(position):
+            self.toggle_gesture()
+            return
         if self.menu_scene() == 'story':
             if self.pages.click(self):
                 self.finish_pages()
@@ -2900,13 +3033,13 @@ class Game:
                     self.set_hand_effects(level)
                     return
         if self.state in ('gameover','pause') and position[1] < 247:
-            self.handle_key(pygame.K_RETURN)
+            self.dispatch_key(pygame.K_RETURN)
             return
         if self.state == 'stage_preview':
             stage_preview.handle_mouse(self, position)
             return
         if self.state == 'menu' and HAND_FX_BUTTON.collidepoint(position):
-            self.handle_key(pygame.K_F7)
+            self.dispatch_key(pygame.K_F7)
             return
         if self.state in ('menu','pause') and pygame.Rect(102,247,276,20).collidepoint(position):
             x = position[0]
@@ -2914,7 +3047,7 @@ class Game:
                 self.volume_drag = True
                 self.change_volume((x-205)/110)
             else:
-                self.handle_key(pygame.K_m if x < 183 else pygame.K_MINUS if x < 200 else pygame.K_PLUS)
+                self.dispatch_key(pygame.K_m if x < 183 else pygame.K_MINUS if x < 200 else pygame.K_PLUS)
             return
         if self.state in ('lobby','shop','menu'):
             self.presentation.ui_sound('confirm')
@@ -2954,7 +3087,7 @@ class Game:
                 elif x < 260:
                     self.use_potion('mp')
                 elif x < 380:
-                    self.handle_key(pygame.K_u if self.player.skill_points else pygame.K_f)
+                    self.dispatch_key(pygame.K_u if self.player.skill_points else pygame.K_f)
             elif 60 <= y < hud_art.BAR_TOP and not self._preview_rect.collidepoint(position):
                 self.walk_target = clamp(x+self.camera_x,6,self.world_w-14)
                 if self.portal_x is not None and abs(self.walk_target-self.portal_x) <= 22:
@@ -2966,7 +3099,7 @@ class Game:
                 return
             for rect, key, _, _ in hud_art.lab_buttons(self):
                 if rect.collidepoint(position):
-                    self.handle_key(key)
+                    self.dispatch_key(key)
                     return
             for i in range(len(training.ROOMS)):
                 if training.room_rect(i).collidepoint(position):
@@ -2976,7 +3109,7 @@ class Game:
             if slot is not None:
                 self.cast_spell(training.current_page(self)[slot])
             elif pygame.Rect(312,6,161,35).collidepoint(position):
-                self.handle_key(pygame.K_TAB)
+                self.dispatch_key(pygame.K_TAB)
             return
         if self.state == "menu":
             if TRAIN_RECT.collidepoint(position):
@@ -3776,8 +3909,8 @@ class Game:
         draw_text(surface, "CUỐI CÙNG", 240, 89, GOLD, FONT_BIG, True)
         draw_text(surface, "HÀNH TRÌNH KHÔI PHỤC AETHERIA", 240, 108, WHITE, FONT_SMALL, True)
         for i, (rect, label) in enumerate((
-                (MAIN_START_RECT, 'BẮT ĐẦU CHƠI'), (TRAIN_RECT, 'P  ·  PHÒNG TẬP'),
-                (STAGE_RECT, 'T  ·  THỬ MÀN'), (MAIN_SHOP_RECT, f'TRANG PHỤC    ·    {self.coins} XU'))):
+                (MAIN_START_RECT, 'BẮT ĐẦU CHƠI'), (TRAIN_RECT, self.controls.label('p','menu')+'  ·  PHÒNG TẬP'),
+                (STAGE_RECT, self.controls.label('t','menu')+'  ·  THỬ MÀN'), (MAIN_SHOP_RECT, f'TRANG PHỤC    ·    {self.coins} XU'))):
             rect = self.menu_card(rect, i, self.menu_index)
             selected = i == self.menu_index
             ink = GOLD if selected else (137, 219, 222) if i == 1 else (204, 210, 238)
@@ -3785,12 +3918,12 @@ class Game:
                   ink if selected else (100, 115, 162), 2 if selected else 1)
             draw_text(surface, label, *rect.center, ink, FONT_MED if selected else FONT, True)
         gesture_on = self.gesture is not None and self.gesture.enabled
-        draw_text(surface, "G - ĐIỀU KHIỂN CỬ CHỈ: " + ("ĐANG BẬT" if gesture_on else "ĐANG TẮT"),
+        draw_text(surface, self.controls.label("g")+"  ·  CAMERA  ·  " + ("ĐANG BẬT" if gesture_on else "ĐANG TẮT"),
                   240, 226, GREEN if gesture_on else CYAN, FONT_SMALL, True)
-        draw_text(surface, "F11 - TOÀN MÀN HÌNH     ESC - THOÁT", 240, 240, (174, 170, 205), FONT_TINY, True)
+        draw_text(surface, self.controls.label(pygame.K_F11)+" - TOÀN MÀN HÌNH     ESC - THOÁT", 240, 240, (174, 170, 205), FONT_TINY, True)
         self.draw_volume(surface)
         panel(surface, HAND_FX_BUTTON, (11, 20, 36, 244), (67, 90, 111), 1)
-        draw_text(surface, 'F7  Hiệu ứng tay · ' + HAND_FX_LABELS[self.hand_fx_level],
+        draw_text(surface, self.controls.label(pygame.K_F7)+'  Hiệu ứng tay · ' + HAND_FX_LABELS[self.hand_fx_level],
                   *HAND_FX_BUTTON.center, CYAN, FONT_HUD, True, False)
 
     def draw_shop(self, surface: pygame.Surface) -> None:
@@ -3885,7 +4018,7 @@ class Game:
             panel(surface, rect, fill, border, 2 if index == self.lobby_selection else 1)
             draw_text(surface, label, rect.centerx, rect.centery - 3, color, FONT_SMALL, True)
 
-        draw_text(surface, "↑/↓ CHỌN   ENTER BẮT ĐẦU   ESC QUAY LẠI MENU",
+        draw_text(surface, f"↑/↓ CHỌN   {self.controls.label(pygame.K_RETURN,'menu')} BẮT ĐẦU   ESC QUAY LẠI MENU",
                   240, 259, (196, 194, 220), FONT_TINY, True)
 
     def draw_map_intro(self, surface: pygame.Surface) -> None:
@@ -3957,12 +4090,13 @@ class Game:
         draw_text(surface, f'{len(self.boss_relics_collected)}/4 phong ấn     ·     {self.kills} quái     ·     {day_cycle.clock_text(self.day_time)}',240,96,CYAN,FONT_SMALL,True)
         draw_text(surface, 'Ban đêm, quái đuổi nhanh hơn 15% và đánh mạnh hơn 25%.',240,112,(248,180,132),FONT_TINY,True)
         pygame.draw.line(surface,(80,91,108),(90,126),(390,126))
-        for i,line in enumerate(('A / D   Di chuyển       Space   Nhảy       Shift   Lướt',
-                                 'U   Nâng cấp       F   Mở quầy       G   Cử chỉ       M   Âm thanh',
-                                 'S   Lưu      Q   Lưu và về menu      Enter trong trận   Qua lời thoại',
-                                 'Enter / Esc   Tiếp tục')):
+        key = self.controls.label
+        for i,line in enumerate((f"{key('a')} / {key('d')}   Di chuyển       {key(' ')}   Nhảy       {key(pygame.K_LSHIFT)}   Lướt",
+                                 f"{key('u')}   Nâng cấp       {key('f')}   Mở quầy       {key('g')}   Camera       {key('m')}   Âm thanh",
+                                 f"{key('s','menu')}   Lưu      {key('q','menu')}   Lưu và về menu      {key(pygame.K_F4)}   Lệnh nhanh trong trận",
+                                 f"{key(pygame.K_RETURN,'menu')} / Esc   Tiếp tục")):
             draw_text(surface,line,240,138+i*16,GOLD if i==3 else WHITE,FONT_SMALL,True)
-        draw_text(surface, 'F7  Hiệu ứng tay', 139, 205, WHITE, FONT_TINY, True)
+        draw_text(surface, self.controls.label(pygame.K_F7)+'  Hiệu ứng tay', 139, 205, WHITE, FONT_TINY, True)
         for level, box in enumerate(HAND_FX_OPTIONS):
             active = level == self.hand_fx_level
             pygame.draw.rect(surface, CYAN if active else (33, 51, 72), box, border_radius=3)
@@ -3980,7 +4114,7 @@ class Game:
         surface.blit(veil, (0, 0))
         draw_text(surface, "PHÁP SƯ ĐÃ THẤT BẠI", 240, 103, RED, FONT_TITLE, True)
         draw_text(surface, "Đừng bỏ cuộc. Hãy thử lại một lần nữa!", 240, 131, WHITE, FONT, True)
-        draw_text(surface, "ENTER - THỬ LẠI KHU VỰC", 240, 159, GOLD, FONT_MED, True)
+        draw_text(surface, self.controls.label(pygame.K_RETURN,'menu')+" - THỬ LẠI KHU VỰC", 240, 159, GOLD, FONT_MED, True)
         back = 'ESC - CHỌN LẠI MÀN' if stage_preview.active(self) else 'ESC - VỀ MENU'
         draw_text(surface, back, 240, 179, WHITE, FONT_SMALL, True)
 
@@ -3995,7 +4129,7 @@ class Game:
         draw_text(surface, f"LEVEL {self.player.level}   |   {self.coins} VÀNG   |   {self.bosses_defeated}/4 MẢNH PHONG ẤN",
                   240, 180, GOLD, FONT, True)
         draw_text(surface, "CẢM ƠN BẠN ĐÃ CHƠI PHÁP SƯ CUỐI CÙNG", 240, 198, WHITE, FONT_SMALL, True)
-        draw_text(surface, 'R  XEM LẠI ĐOẠN KẾT     ENTER / ESC  VỀ MENU', 240, 216, GOLD, FONT_SMALL, True)
+        draw_text(surface, self.controls.label('r','menu')+'  XEM LẠI ĐOẠN KẾT     ESC  VỀ MENU', 240, 216, GOLD, FONT_SMALL, True)
 
     def draw_character_intro(self, surface):
         if self.area_index:
@@ -4008,7 +4142,11 @@ class Game:
         TEXT_QUEUE.clear()
         self._preview_rect = pygame.Rect(0, 0, 0, 0)
         CANVAS.fill(DARK)
-        if self.state == "menu":
+        if self.control_view:
+            self.control_view.draw(self,self.control_rows)
+        elif self.quick_view:
+            self.quick_view.draw(self)
+        elif self.state == "menu":
             self.draw_menu(CANVAS)
         elif self.state == 'elements':
             element_view.draw(self, CANVAS)
@@ -4065,6 +4203,8 @@ class Game:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     self.running = False
+                elif event.type == pygame.MOUSEWHEEL and self.control_view:
+                    self.control_view.wheel(event.y,self.control_rows)
                 elif event.type == pygame.KEYDOWN:
                     self.handle_key(event.key)
                 elif event.type == pygame.KEYUP:
