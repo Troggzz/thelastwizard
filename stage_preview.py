@@ -4,6 +4,7 @@ import random
 import sys
 
 import pygame
+from control_bindings import key_label
 import chapter_story
 import balance_config as cfg
 
@@ -86,9 +87,10 @@ def draw(g, surface):
         g._stage_cards = [_thumbnail(bg) for bg in g.area_backgrounds]
     surface.fill((11, 14, 33))
     text(surface, 'THỬ MÀN', 14, 7, m.GOLD, m.FONT_BIG)
-    text(surface, 'Chọn bằng phím 1–4, mũi tên hoặc chuột', 125, 14, m.WHITE, m.FONT_SMALL)
+    left, right = (key_label(g, k, 'menu') for k in (pygame.K_LEFT, pygame.K_RIGHT))
+    text(surface, f'{left}  {right}  ↑  ↓    Chọn màn hoặc nhấp chuột', 125, 14, m.WHITE, m.FONT_SMALL)
     pygame.draw.rect(surface, (69, 79, 111), BACK, 1, border_radius=4)
-    text(surface, 'Esc  ·  Menu', *BACK.center, m.WHITE, m.FONT_SMALL, True)
+    text(surface, f"{key_label(g, pygame.K_ESCAPE, 'menu')}  ·  Menu", *BACK.center, m.WHITE, m.FONT_SMALL, True)
     for i, (rect, area) in enumerate(zip(CARDS, m.AREAS)):
         chosen = i == g.preview_index
         edge = m.GOLD if chosen else (67, 81, 110)
@@ -96,12 +98,13 @@ def draw(g, surface):
         pygame.draw.rect(surface, edge, rect, 2 if chosen else 1)
         boss = g.lobby_boss_previews[area['boss_style']]
         surface.blit(boss, boss.get_rect(midbottom=(rect.right - 34, rect.bottom - 4)))
-        text(surface, f'MÀN 0{i + 1}', rect.x + 11, rect.y + 10,
+        text(surface, f'MÀN 0{i + 1}    ·    Phím {i + 1}', rect.x + 11, rect.y + 10,
              m.GOLD if chosen else m.CYAN, m.FONT_SMALL)
         text(surface, area['name'], rect.x + 11, rect.y + 27, m.WHITE, m.FONT_MED)
         text(surface, area['boss'], rect.x + 11, rect.y + 49, (212, 216, 239), m.FONT_SMALL)
     ready = can_replay(g, g.preview_index)
-    for rect, (mode, _, key, label) in zip(BUTTONS, ACTIONS):
+    for rect, (mode, shortcut, _, label) in zip(BUTTONS, ACTIONS):
+        key = key_label(g, shortcut, 'menu')
         edge = (81, 108, 141)
         color = m.WHITE
         if mode == 'replay':

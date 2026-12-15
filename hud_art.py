@@ -1,6 +1,7 @@
 """Compact pixel HUD with a quiet center playfield."""
 from functools import lru_cache
 import pygame
+from control_bindings import key_label
 import stage_preview
 import training
 import balance_config as cfg
@@ -37,27 +38,27 @@ def _page_buttons(g):
         return
     archive = getattr(g, 'archive_open', False)
     if archive or training.reserve_page(g):
-        yield training.room_rect(9), pygame.K_TAB, 'Tab  Bộ', getattr(g, 'reserve_open', False)
-    yield training.room_rect(10), pygame.K_F2, 'F2  Kho', archive
+        yield training.room_rect(9), pygame.K_TAB, f'{key_label(g,pygame.K_TAB)}  Bộ', getattr(g, 'reserve_open', False)
+    yield training.room_rect(10), pygame.K_F2, f'{key_label(g,pygame.K_F2)}  Kho', archive
 
 
 def lab_buttons(g):
     lab = g.lab
     sound = not g.presentation.muted and bool(g.presentation.volume)
     rows = (
-        ((pygame.K_p, 'P  Tiếp' if lab.paused else 'P  Dừng', lab.paused),
-         (pygame.K_PERIOD, '.  Từng khung', False),
-         (pygame.K_k, f'K   {lab.speed:g}×', lab.speed < 1),
-         (pygame.K_l, 'L  Lặp', lab.loop),
-         (pygame.K_i, 'I  Vùng trúng', lab.boxes)),
-        ((pygame.K_o, 'O  1 bia' if lab.single else 'O  4 bia', lab.single),
-         (pygame.K_f, 'F  Di chuyển' if g.sparring else 'F  Đứng yên', g.sparring),
-         (pygame.K_m, 'M  Có tiếng' if sound else 'M  Tắt tiếng', sound),
-         (pygame.K_v, 'V  So sánh 8 hệ', lab.compare)))
+        ((pygame.K_p, 'Tiếp' if lab.paused else 'Dừng', lab.paused),
+         (pygame.K_PERIOD, 'Từng khung', False),
+         (pygame.K_k, f'{lab.speed:g}×', lab.speed < 1),
+         (pygame.K_l, 'Lặp', lab.loop),
+         (pygame.K_i, 'Vùng trúng', lab.boxes)),
+        ((pygame.K_o, '1 bia' if lab.single else '4 bia', lab.single),
+         (pygame.K_f, 'Di chuyển' if g.sparring else 'Đứng yên', g.sparring),
+         (pygame.K_m, 'Có tiếng' if sound else 'Tắt tiếng', sound),
+         (pygame.K_v, 'So sánh 8 hệ', lab.compare)))
     for r, row in enumerate(rows):
         width = 300 // len(row)
         for i, (key, label, active) in enumerate(row):
-            yield pygame.Rect(7+i*width, 6+r*18, width-1, 17), key, label, active
+            yield pygame.Rect(7+i*width, 6+r*18, width-1, 17), key, f'{key_label(g,key)}  {label}', active
     yield from _page_buttons(g)
 
 
@@ -104,21 +105,23 @@ def draw(g,s,draw_text,font,tiny,compact=None):
     card((312,6,161,35))
     if g.training:
         room = training.room_index(g)
+        tab = key_label(g,pygame.K_TAB)
+        archive = key_label(g,pygame.K_F2)
         if not room:
-            title, hint = 'PHÒNG TẬP   /   '+training.TITLES[g.trial_page], 'Tab  Đổi bộ'
+            title, hint = 'PHÒNG TẬP   /   '+training.TITLES[g.trial_page], f'{tab}  Đổi bộ'
         elif getattr(g, 'archive_open', False):
-            title, hint = 'KHO   /   '+training.TITLES[g.trial_page], 'Tab  Đổi bộ     F2  Đóng kho'
+            title, hint = 'KHO   /   '+training.TITLES[g.trial_page], f'{tab}  Đổi bộ     {archive}  Đóng kho'
         else:
             reserve = getattr(g, 'reserve_open', False)
             title = training.ROOMS[room].upper() + ('   /   Dự bị' if reserve else '   /   Hành trình')
-            hint = ('Tab  Hành trình' if reserve else 'Tab  Dự bị') if training.reserve_page(g) else ''
-            hint = (hint+'     F2  Mở kho cũ').strip()
+            hint = (f'{tab}  Hành trình' if reserve else f'{tab}  Dự bị') if training.reserve_page(g) else ''
+            hint = (hint+f'     {archive}  Mở kho cũ').strip()
         text(title,318,9,(248,210,140))
         text(hint,318,25,small=True)
         text('Miễn phí phép    ·    Không hồi chiêu',10,46,mint,True)
-        text('Backspace  Đặt lại',317,46,mint,True)
+        text(f'{key_label(g,pygame.K_BACKSPACE)}  Đặt lại',317,46,mint,True)
         card(LAB_BACK)
-        draw_text(s, 'Esc   Trở lại', *LAB_BACK.center, mint, tiny, True, False)
+        draw_text(s, f'{key_label(g,pygame.K_ESCAPE)}   Trở lại', *LAB_BACK.center, mint, tiny, True, False)
     else:
         text(g.area['name'],318,7,(226,204,155))
         _, darkness, dusk, dawn = day_cycle.light(g.day_time)
@@ -196,10 +199,12 @@ def draw(g,s,draw_text,font,tiny,compact=None):
         if g.training:
             if cd>0:
                 pygame.draw.rect(s,(36,53,68),rect.inflate(-2,-2))
-            binding = f'{(i+1)%10}/{keys[i]}'
-            draw_text(s,binding,rect.x+11 if cd>0 else rect.centerx,rect.y+6,color,compact,True,False)
+            binding = f'{(i+1)%10}/{key_label(g,keys[i])}'
             if cd>0:
-                text(f'{cd:.1f}s',rect.x+23,rect.y+1,(239,221,179),True)
+                text(binding,rect.x+2,rect.y+1,color,True)
+                draw_text(s,f'{cd:.1f}s',rect.right-10,rect.y+6,(239,221,179),compact,True,False)
+            else:
+                draw_text(s,binding,rect.centerx,rect.y+6,color,compact,True,False)
             draw_text(s,name,rect.centerx,rect.y+16,(235,242,244),compact,True,False)
             pygame.draw.line(s,color,(rect.x+2,rect.bottom-1),(rect.right-3,rect.bottom-1))
             continue
@@ -212,20 +217,29 @@ def draw(g,s,draw_text,font,tiny,compact=None):
             status = 'Đủ hồn' if spirit.charge==3 else f'{spirit.charge}/3 hồn'
         status = format(cd,'.1f')+'s' if cd>0 else status
         shade = (235,183,130) if locked else (179,198,205)
-        s.fill((30,47,60),(rect.x+2,rect.y+2,11,9))
-        draw_text(s,keys[i],rect.x+7,rect.y+6,color,compact,True,False)
-        draw_text(s,status,rect.x+28,rect.y+6,shade,compact,True,False)
+        binding = key_label(g,keys[i])
+        measure = _measure_font(compact.get_height())
+        width = max(11, 3+measure.size(binding)[0]//4)
+        if width + measure.size(status)[0]/4 > rect.width-5:
+            status = status.replace('Khóa ','').replace(' hồn','').replace(' MP','MP')
+        s.fill((30,47,60),(rect.x+2,rect.y+2,width,9))
+        draw_text(s,binding,rect.x+2+width//2,rect.y+6,color,compact,True,False)
+        draw_text(s,status,rect.centerx+(width+1)//2,rect.y+6,shade,compact,True,False)
         draw_text(s,name,rect.centerx,rect.y+16,color,compact,True,False)
     if g.training:
         footer = ('1+2  Vân Long     3+4  Đại Phá Lăng Kính' if page==training.FUSIONS
                   else 'Rê chuột lên chiêu để xem chi tiết')
         text(footer,10,258,mint,True)
+        prev, next_room = (key_label(g,k) for k in (pygame.K_LEFTBRACKET,pygame.K_RIGHTBRACKET))
+        text(f'{prev}  {next_room}   Đổi phòng',359,258,mint,True)
     else:
-        for x,label in ((36,'J  Trượng'), (98,'Shift  Lướt'), (161,f'1  Máu ×{p.potions_hp}'), (227,f'2  Mana ×{p.potions_mp}')):
-            draw_text(s,label,x,263,(193,211,218),compact,True,False)
-        footer = f'U  Nâng cấp +{p.skill_points}' if p.skill_points else 'F  Tương tác'
+        for x,key,label in ((36,pygame.K_j,'Trượng'), (98,pygame.K_LSHIFT,'Lướt'),
+                            (161,pygame.K_1,f'Máu ×{p.potions_hp}'), (227,pygame.K_2,f'Mana ×{p.potions_mp}')):
+            draw_text(s,f'{key_label(g,key)}  {label}',x,263,(193,211,218),compact,True,False)
+        footer = (f'{key_label(g,pygame.K_u)}  Nâng cấp +{p.skill_points}' if p.skill_points
+                  else f'{key_label(g,pygame.K_f)}  Tương tác')
         if stage_preview.active(g):
-            footer = 'Thử màn   ·   Esc  Chọn lại'
+            footer = f'Thử màn   ·   {key_label(g,pygame.K_ESCAPE)}  Chọn lại'
         draw_text(s,footer,320,263,mint,compact,True,False)
     if g.message_timer>0 and not g.campaign.shop_open and g.campaign.current is None:
         text(g.message,12,198 if g.training else 212,(235,207,146),True)

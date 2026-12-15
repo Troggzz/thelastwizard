@@ -4,6 +4,7 @@ from math import sin
 import sys
 
 import pygame
+from control_bindings import key_label
 
 import balance_config as cfg
 from campaign import NPCS, SHOP_LINES
@@ -172,7 +173,8 @@ def draw(surface, g):
     text(f'{g.coins} xu', 353, 20, GOLD, m.FONT_MED)
     text(f'Cấp {player.level}', 353, 39, MUTED)
     _box(surface, CLOSE, PANEL, EDGE)
-    text('Esc  ·  Rời', *CLOSE.center)
+    back = key_label(g, pygame.K_ESCAPE, 'menu')
+    text(f'{back}  ·  Rời', *CLOSE.center)
     text(f'{index + 1} / {len(ITEMS)}', 438, 43, MUTED)
     for tab, (group, label) in zip(TABS, cfg.GROUPS.items()):
         active = selected['group'] == group
@@ -216,4 +218,5 @@ def draw(surface, g):
     action = _action(market, selected, player, area)
     _box(surface, BUY, (41, 44, 61) if blocked else (29, 78, 72), EDGE if blocked else MINT)
     text(action, *BUY.center, MUTED if blocked else MINT, m.FONT)
-    text('←  →   Chọn món      ·      Enter   Mua / trang bị      ·      Esc   Rời quầy', 240, 237, MUTED)
+    left, right, buy = (key_label(g, k, 'menu') for k in (pygame.K_LEFT, pygame.K_RIGHT, pygame.K_RETURN))
+    text(f'{left}  {right}   Chọn món      ·      {buy}   Mua / trang bị      ·      {back}   Rời quầy', 240, 237, MUTED)

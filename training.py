@@ -336,6 +336,7 @@ def tick_numbers(g):
 
 
 def tooltip(g,s,text):
+    from control_bindings import key_label
     if g.spell_sequences or g.cast_pose > 0 or g.player.attack_anim > 0 or g.projectiles:
         return
     window=pygame.display.get_surface()
@@ -360,7 +361,7 @@ def tooltip(g,s,text):
     pygame.draw.rect(s,(9,18,33),(96,64,288,73),border_radius=4)
     pygame.draw.rect(s,color,(96,64,288,73),1,border_radius=4)
     affinity = SPELLS[key][1]+'   ·   ' if key in SPELLS else ''
-    text(f'{(slot+1)%10} / {hotkeys(g)[slot]}  {affinity}{NAMES[key]}',104,67,color)
+    text(f'{(slot+1)%10} / {key_label(g,hotkeys(g)[slot])}  {affinity}{NAMES[key]}',104,67,color)
     text(ENGLISH[key],104,80,(180,207,221),True)
     text(GUIDE[key],104,92,(231,237,241),True)
     text(timing,104,103,(190,211,221),True)

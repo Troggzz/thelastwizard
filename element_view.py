@@ -5,6 +5,7 @@ from math import sin
 import sys
 
 import pygame as pg
+from control_bindings import key_label
 from room_book import SCHOOLS
 
 
@@ -124,7 +125,7 @@ def draw(g, s):
     text(s,'CHỌN NGUYÊN TỐ',15,5,CREAM,m.FONT_MED)
     text(s,f'Màn {g.area_index+1}    ·    Cấp {g.player.level}    ·    {g.coins} xu', 255,14,QUIET,m.FONT_TINY,True)
     pg.draw.rect(s,(75,85,111),BACK,1,border_radius=4)
-    text(s,'Esc   Quay lại',*BACK.center,QUIET,m.FONT_SMALL,True)
+    text(s,f"{key_label(g,pg.K_ESCAPE,'menu')}   Quay lại",*BACK.center,QUIET,m.FONT_SMALL,True)
     for i,r,focus in cards(g):
         _illustrate(s,g,m,i,r,focus)
     for arrow,d in ((PREV,-1),(NEXT,1)):
@@ -140,9 +141,12 @@ def draw(g, s):
         shared = key not in SLOT_KEYS
         accent = (110,241,201) if shared else ink
         pg.draw.rect(s, (27,35,59) if unlocked else (23,26,47),(x,y,219,16),border_radius=3)
-        pg.draw.rect(s, _blend(NIGHT,accent,.3 if unlocked else .10),(x+2,y+1,19,14),border_radius=2)
-        text(s,key,x+11,y+8,accent if unlocked else QUIET,m.FONT_SMALL,True)
-        text(s,label,x+27,y+2,CREAM if unlocked else QUIET,m.FONT_TINY)
+        binding = key_label(g,key)
+        width = 19 if len(binding)<5 else 26
+        pg.draw.rect(s, _blend(NIGHT,accent,.3 if unlocked else .10),(x+2,y+1,width,14),border_radius=2)
+        font = m.FONT_SMALL if len(binding)==1 else m.FONT_TINY if len(binding)==2 else m.FONT_HUD
+        text(s,binding,x+2+width//2,y+8,accent if unlocked else QUIET,font,True)
+        text(s,label,x+8+width,y+2,CREAM if unlocked else QUIET,m.FONT_TINY)
         if shared:
             text(s,'Chung',x+153,y+8,accent,m.FONT_TINY,True)
         elif not unlocked:
@@ -150,7 +154,8 @@ def draw(g, s):
         text(s,f'Cấp {level}',x+196,y+8,(160,231,201) if unlocked else (240,189,138),m.FONT_TINY,True)
     pg.draw.rect(s,(33,45,74),TRY,border_radius=4)
     pg.draw.rect(s,(92,110,143),TRY,1,border_radius=4)
-    text(s,'P    Thử trong phòng tập',*TRY.center,CREAM,m.FONT_SMALL,True)
+    text(s,f"{key_label(g,pg.K_p,'menu')}    Thử trong phòng tập",*TRY.center,CREAM,m.FONT_SMALL,True)
     pg.draw.rect(s,ink,CONFIRM,border_radius=4)
-    text(s,f'Enter    Chọn hệ {name}',*CONFIRM.center,NIGHT,m.FONT,True,False)
-    text(s,'←  →   Đổi hệ      ·      Cấp 1 có 3 phép riêng và 2 phép chung',240,257,QUIET,m.FONT_TINY,True)
+    text(s,f"{key_label(g,pg.K_RETURN,'menu')}    Chọn hệ {name}",*CONFIRM.center,NIGHT,m.FONT,True,False)
+    left, right = (key_label(g,k,'menu') for k in (pg.K_LEFT,pg.K_RIGHT))
+    text(s,f'{left}  {right}   Đổi hệ      ·      Cấp 1 có 3 phép riêng và 2 phép chung',240,257,QUIET,m.FONT_TINY,True)
