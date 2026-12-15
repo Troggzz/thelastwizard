@@ -7,6 +7,10 @@ BOSS_GEMS = 1
 # Player() is also used in menus. The campaign fills hp to max_hp on entry.
 PLAYER = dict(hp=100, max_hp=180, mp=240, max_mp=240, level=1, xp=0, xp_next=180,
               power=1, defense=0, speed=120, potions_hp=5, potions_mp=3, skill_points=0)
+DASH_DISTANCE = 110
+DASH_DURATION = .24
+DASH_COOLDOWN = .85
+DASH_INVULNERABILITY = .30
 SAVED_SPEED_RANGE = (80, 180)
 SAVED_MP_FLOOR = 120
 MP_REGEN = 3.0

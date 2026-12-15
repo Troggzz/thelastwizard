@@ -209,7 +209,13 @@ class GestureController:
             busy = self.engine.drawing
             stroke = next((STROKES.get(e.name) for e in events if e.kind=='drawing'),None)
             moving = not busy and control in ('fist','one')
-            nav = self.nav.update(l[0][0] if moving else None,'open' if control=='fist' else control,now)
+            palm = None
+            if moving:
+                # Match the halo and the control point even as the wrist rotates.
+                palm = tuple(sum(l[0][i][axis] for i in (0, 5, 9, 13, 17)) / 5
+                             for axis in (0, 1))
+            nav = self.nav.update(palm, 'open' if control == 'fist' else control, now,
+                                  aspect=width / height)
             self._nav_info, self._move = nav, nav['move']
             self._drawing_info = dict(active=self.pen.drawing,message=self.pen.message,hands=len(hands))
             current = control if moving or not r else pose
@@ -352,12 +358,14 @@ class GestureController:
 
     def snapshot(self) -> dict:
         with self._lock:
+            live = time.monotonic() - self._updated_at < .25 and self.enabled
             return {
+                "tracking_live": live,
                 "mode":self.mode, "hint":self.hint, "confidence":self.history.count(self._gesture)/self.history.maxlen if self._gesture else 0.,
                 "state": self.state, "status": self.status, "hand": self._hand,
                 "gesture": self._gesture, "progress": self._progress,
                 "aim": self._aim, "fps": self._fps, "preview": self._preview,
-                "move": self._move if time.monotonic()-self._updated_at < .25 and self.enabled else 0.0,
+                "move": self._move if live else 0.0,
                 "navigation": self._nav_info,
                 "menu": self._menu_info,
                 "drawing": self._drawing_info,

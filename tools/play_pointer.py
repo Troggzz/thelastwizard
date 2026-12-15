@@ -62,7 +62,7 @@ class Replay(GestureController):
 
     def snapshot(self):
         # Replay runs faster than the wall clock used by the camera watchdog.
-        return dict(super().snapshot(), move=self._move)
+        return dict(super().snapshot(), move=self._move, tracking_live=True)
 
     def combat(self, walk, spell, now):
         if spell == 'rest':

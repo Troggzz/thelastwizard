@@ -4,11 +4,12 @@ import math
 
 import pygame
 
+from balance_config import DASH_COOLDOWN
+
 
 _INK = (7, 15, 28)
 _GOLD = (255, 225, 131)
 _COOL = (197, 168, 255)
-_DASH_SECONDS = .85  # Game.start_dash
 _RIM = tuple((round(24 * math.sin(i*math.tau/96)), -round(24 * math.cos(i*math.tau/96)))
              for i in range(97))
 
@@ -43,7 +44,7 @@ def draw(surface, navigation, cooldown, *, training=False):
     progress = navigation.get('dash_progress', 0.)
     if cooldown > 0 or progress > 0:
         # A rising gold rim charges the dash. Violet drains while it recovers.
-        amount = cooldown / _DASH_SECONDS if cooldown > 0 else progress
+        amount = cooldown / DASH_COOLDOWN if cooldown > 0 else progress
         arc = [(x+u, y+v) for u,v in _RIM[:1+max(1,round(96*min(amount,1.)))]]
         pygame.draw.lines(surface, _COOL if cooldown > 0 else _GOLD, False, arc, 2)
 

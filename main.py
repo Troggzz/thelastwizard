@@ -40,6 +40,7 @@ import market_view
 import element_view
 import journey_spells
 import camera_preview
+import stick_view
 import lab_compare
 from lab_playback import Playback
 import impact_art
@@ -1525,16 +1526,27 @@ class Game:
             self.presentation.spell_sequence(key, origin if key=='DRAGON' else cx,
                 188 if key in ('DRAGON','CHAINS') else 200, p.facing, travel=abs(cx-origin))
 
-    def start_dash(self, direction):
+    def start_dash(self, direction, *, blink=False):
         p = self.player
         if self.state != 'play' or self.campaign.shop_open or p.dash_cd > 0 or p.dash_time > 0:
             return
+        facing = 1 if direction > 0 else -1
+        target = clamp(p.x + facing * cfg.DASH_DISTANCE, 0, self.world_w - 20)
+        if blink and target == p.x:
+            return
         self.campaign.intro_safe = False
-        p.dash_time, p.dash_echo, p.dash_cd = .24, .65, .85
+        self.walk_target = None
+        p.dash_time = 0. if blink else cfg.DASH_DURATION
+        p.dash_echo, p.dash_cd = .65, cfg.DASH_COOLDOWN
         p.dash_origin = (p.x+6,p.y+22)
-        p.dash_facing = p.facing = 1 if direction > 0 else -1
+        p.dash_facing = p.facing = facing
         p.attack_pending, p.attack_anim, self.cast_pose = False, 0., 0.
-        p.invuln = max(p.invuln,.30)
+        p.invuln = max(p.invuln, cfg.DASH_INVULNERABILITY)
+        if blink:
+            self.burst(p.x+6, p.y+4, (118, 246, 235), 10)
+            p.x, p.vx = target, 0.
+            self.burst(p.x+6, p.y+4, (184, 232, 255), 14)
+            self.camera_x = clamp(p.x - BASE_W * .42, 0, self.world_w - BASE_W)
         self.presentation.sound('blink')
 
     def accent(self, key, x, y, facing):
@@ -1545,10 +1557,10 @@ class Game:
         p=self.player
         step=min(dt,p.dash_time)
         if step<=0:return
-        p.x=clamp(p.x+p.dash_facing*(110/.24)*step,0,self.world_w-20)
+        p.x=clamp(p.x+p.dash_facing*(cfg.DASH_DISTANCE/cfg.DASH_DURATION)*step,0,self.world_w-20)
         p.dash_time=max(0.,p.dash_time-step)
         p.facing=p.dash_facing
-        p.vx=p.dash_facing*(110/.24)
+        p.vx=p.dash_facing*(cfg.DASH_DISTANCE/cfg.DASH_DURATION)
         if step>0:self.burst(p.x+6-p.dash_facing*9,p.y+20,(126,167,184),2)
 
     def update_spell_sequences(self, dt: float) -> None:
@@ -1740,7 +1752,7 @@ class Game:
                 self.interact_npc()
             return
         if ev.action in ('dash_left','dash_right'):
-            self.start_dash(-1 if ev.action == 'dash_left' else 1)
+            self.start_dash(-1 if ev.action == 'dash_left' else 1, blink=True)
             return
         if ev.action == 'jump':
             if p.on_ground:
@@ -3605,6 +3617,14 @@ class Game:
 
     def draw_gesture_hud(self, surface: pygame.Surface) -> None:
         camera_preview.draw(self, surface, draw_text, FONT_HUD, panel)
+        if self.gesture is None or self.state != 'play' or self.menu_scene():
+            return
+        if self.training and (self.lab.compare or self.lab.paused):
+            return
+        info = self.gesture.snapshot()
+        nav = info.get('navigation', {})
+        if info.get('state') == 'running' and nav.get('center') and info.get('tracking_live', True):
+            stick_view.draw(surface, nav, self.player.dash_cd, training=self.training)
 
     def blit_gesture_preview(self) -> None:
         """Vẽ khung hình webcam ở độ phân giải cửa sổ (không bị pixel hóa)."""

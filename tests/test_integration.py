@@ -272,7 +272,7 @@ class IntegrationTests(unittest.TestCase):
         g.update_spell_sequences(1.)
         self.assertEqual(target.hp,hp)
 
-    def test_removed_spells_are_unavailable_and_dash_replaces_blink(self):
+    def test_removed_spells_stay_unavailable_and_stick_blinks_instantly(self):
         g,target=self.prepare_spell_target(100)
         g.player.hp=10
         mp=g.player.mp
@@ -286,11 +286,11 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(g.player.dash_time,0)
         g.apply_gesture(GestureEvent('dash_right','navigation'))
         self.assertEqual(g.player.mp,mp)
-        self.assertEqual(g.player.x,x)
-        g.update_dash(.12)
-        self.assertGreater(g.player.x,x)
-        self.assertLess(g.player.x,x+110)
-        g.update_dash(.12)
+        self.assertEqual(g.player.x,x+110)
+        self.assertEqual(g.player.dash_time, 0)
+        self.assertGreater(g.player.dash_cd, 0)
+        g.apply_gesture(GestureEvent('dash_left','navigation'))
+        g.update_dash(.24)
         self.assertEqual(g.player.x,x+110)
         self.assertGreater(g.player.invuln,0)
         g.render()
