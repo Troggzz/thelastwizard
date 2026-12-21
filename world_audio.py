@@ -1,10 +1,12 @@
 """Campaign soundscape and music on dedicated mixer channels."""
-from math import sqrt
+from math import hypot, sqrt
 
 import pygame
 
 from day_cycle import night_strength
-from audio_config import BEDS, SCORE, GATE_VOICES, VOICES
+from audio_config import (BEDS, GATE_VOICES, SCORE, SCORE_CHANNELS, SCORE_COMBAT_ENTER,
+                          SCORE_COMBAT_EXIT, SCORE_COMBAT_RELEASE, SCORE_DUCK_ATTACK,
+                          SCORE_DUCK_RELEASE, SCORE_FADE, SCORE_VOICE_DUCK, SCORE_VOLUME, VOICES)
 
 
 class WorldAudio:
@@ -14,6 +16,11 @@ class WorldAudio:
         self.current_cue = None
         self.scene = None
         self.track = None
+        self._lanes = {}
+        self._mix_time = None
+        self._score_trim = 1.
+        self._combat = False
+        self._clear_since = None
         self._voice = None
         self._voiced_line = None
 
@@ -55,11 +62,9 @@ class WorldAudio:
             self._voice = sound
             break
 
-    def stop(self):
+    def _stop_scene(self):
         self._stop_voice()
         if pygame.mixer.get_init():
-            if self.track:
-                pygame.mixer.Channel(4).stop()
             for channel in self.layers:
                 channel.stop()
             if self.current_cue:
@@ -67,19 +72,74 @@ class WorldAudio:
         self.layers = ()
         self.current_cue = None
         self.scene = None
+        self._combat = False
+        self._clear_since = None
+
+    def stop(self):
+        self._stop_scene()
+        if pygame.mixer.get_init():
+            for index in self._lanes:
+                pygame.mixer.Channel(index).stop()
+        self._lanes.clear()
+        self._mix_time = None
+        self._score_trim = 1.
         self.track = None
 
-    def music(self, track):
-        if track == self.track:
-            return
-        channel = pygame.mixer.Channel(4)
-        sound = self.presentation.sounds.get(SCORE.get(track))
-        if sound:
-            channel.play(sound, loops=-1, fade_ms=360)
+    def music(self, track, now):
+        # Hai kênh trộn chéo; quay lại bản đang mờ dần không phát lại từ đầu.
+        elapsed = 0. if self._mix_time is None else max(0., now - self._mix_time)
+        self._mix_time = now
+        # Hạ nhạc khi thoại đang phát, không chạm gain của thoại/hiệu ứng.
+        ducking = self._voice is not None and self._voice.get_num_channels() > 0
+        if ducking:
+            self._score_trim = max(SCORE_VOICE_DUCK, self._score_trim -
+                                   elapsed * (1 - SCORE_VOICE_DUCK) / SCORE_DUCK_ATTACK)
         else:
-            channel.stop()
-        channel.set_volume(.30)
+            self._score_trim = min(1., self._score_trim +
+                                   elapsed * (1 - SCORE_VOICE_DUCK) / SCORE_DUCK_RELEASE)
+        step = elapsed * SCORE_VOLUME / SCORE_FADE
+        for index, (playing, gain) in list(self._lanes.items()):
+            target = SCORE_VOLUME if playing == self.track else 0.
+            gain = min(target, gain + step) if gain < target else max(target, gain - step)
+            channel = pygame.mixer.Channel(index)
+            if gain == 0 and playing not in (self.track, track):
+                channel.stop()
+                del self._lanes[index]
+            else:
+                channel.set_volume(gain * self._score_trim)
+                self._lanes[index] = (playing, gain)
+
+        if track != self.track and not any(playing == track for playing, _ in self._lanes.values()):
+            sound = self.presentation.sounds.get(SCORE.get(track))
+            if sound:
+                if not self._lanes:
+                    pygame.mixer.set_reserved(max(SCORE_CHANNELS) + 1)
+                # If a third cue arrives during a fade, retain the louder loop.
+                index = min(SCORE_CHANNELS, key=lambda index: self._lanes.get(index, (None, -1.))[1])
+                channel = pygame.mixer.Channel(index)
+                channel.set_volume(0.)
+                channel.play(sound, loops=-1)
+                self._lanes[index] = (track, 0.)
         self.track = track
+
+    def _play_score(self, game):
+        if game.state == 'boss_finish' or (game.boss and not game.boss.dead):
+            return 'boss'
+        threshold = SCORE_COMBAT_EXIT if self._combat else SCORE_COMBAT_ENTER
+        x = game.player.x + 6
+        y = game.player.y + 10
+        danger = not game.campaign.shop_open and any(
+            not e.dead and hypot(e.x + e.w / 2 - x, e.y + e.h / 2 - y) <= threshold
+            for e in game.enemies)
+        if danger:
+            self._combat = True
+            self._clear_since = None
+        elif self._combat:
+            if self._clear_since is None:
+                self._clear_since = game.time
+            elif game.time - self._clear_since >= SCORE_COMBAT_RELEASE:
+                self._combat = False
+        return 'battle' if self._combat else 'journey'
 
     def cue(self, name):
         if self.presentation.muted or not pygame.mixer.get_init():
@@ -102,7 +162,7 @@ class WorldAudio:
         elif scene in ('play','boss_finish'):
             scene = game.area_index
         if scene != self.scene:
-            self.stop()
+            self._stop_scene()
             self.scene = scene
             if isinstance(scene,int):
                 self.layers = (pygame.mixer.Channel(1),pygame.mixer.Channel(2))
@@ -113,8 +173,9 @@ class WorldAudio:
                         channel.play(sound,loops=-1,fade_ms=420)
             elif scene in ('memory','ending','gameover'):
                 self.cue('defeat' if scene=='gameover' else scene)
+        self._gate_voice(game)
         if self.layers:
-            self.music('battle' if game.boss and not game.boss.dead else 'journey')
+            self.music(self._play_score(game), game.time)
             dark = night_strength(game.day_time)
             # Keep the vault echo, glacier wind or volcanic rumble audible
             # under the shared night drone. Only the forest changes beds fully.
@@ -123,5 +184,6 @@ class WorldAudio:
             self.layers[0].set_volume(level*sqrt(1-mix))
             self.layers[1].set_volume(level*.8*sqrt(mix))
         elif scene in ('menu', 'lobby', 'victory'):
-            self.music('home')
-        self._gate_voice(game)
+            self.music('home', game.time)
+        elif self.track is not None or self._lanes:
+            self.music(None, game.time)

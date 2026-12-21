@@ -5,14 +5,14 @@ from math import ceil, hypot, pi, tau
 
 class MenuHand:
     COMMAND = .55
-    DEFAULTS = {'one':'one', 'open':'open', 'fist':'fist'}
+    DEFAULTS = {'one':'one', 'open':'open', 'fist':'fist', 'pinky':'back'}
     LABELS = {'one':'Trỏ', 'open':'Xòe', 'fist':'Nắm', 'two':'2 ngón', 'three':'3 ngón',
-              'four':'4 ngón', 'thumb':'Ngón cái', 'rock':'Trỏ + út'}
+              'four':'4 ngón', 'thumb':'Ngón cái', 'rock':'Trỏ + út', 'pinky':'Ngón út', 'ok':'OK'}
     COMMAND_LABELS = {'cmd_settings':'Cài đặt', 'cmd_try':'Thử chiêu', 'cmd_save':'Lưu',
                       'cmd_quit':'Thoát', 'cmd_alt':'Tùy chọn'}
     POINT = .24
     RELEASE = .12
-    BACK = 1.
+    BACK = .7
     CONFIRM = 3.
     GAP = .25
     COOLDOWN = .28
@@ -57,10 +57,11 @@ class MenuHand:
         remains = max(0., self.deadline-now) if self.deadline else 0.
         role = self.poses.get(self.raw, '')
         point = self._label('one')
+        back = self._label('back') if 'back' in self.poses.values() else self._label('open')
         if self.owner is None:
-            prompt = 'Đưa tay vào khung hình'
-        elif role == 'open' and not story and self.held != self.raw and (not self.held or self.poses.get(self.held) == 'one'):
-            prompt = f'Giữ {self._label("open").lower()} 1 giây để quay lại'
+            prompt = 'Đưa tay trái vào khung hình'
+        elif role == 'back' and not story and self.held != self.raw and (not self.held or self.poses.get(self.held) == 'one'):
+            prompt = f'Giữ {back.lower()} {self.BACK:g} giây để quay lại'
         elif self.waiting:
             prompt = 'Đưa tay về giữa'
         elif self.held:
@@ -72,18 +73,18 @@ class MenuHand:
         elif role.startswith('cmd_'):
             prompt = f'Giữ {self._label(role).lower()} · {self.COMMAND_LABELS.get(role, "Lệnh phụ")}'
         else:
-            prompt = f'Lướt đổi · {point} chọn · {self._label("open")} về'
-        if remains and role != 'open':
+            prompt = f'Lướt đổi · {point} chọn · {back} về'
+        if remains and role != 'back':
             prompt += f'  {ceil(remains)}s'
         return {'hand': self.owner is not None, 'action': action, 'prompt': prompt,
                 'progress': min(1., max(0., progress)), 'pending': bool(remains),
                 'remaining': remains, 'gesture': self.raw}
 
-    def _swipe(self, wrist, now):
+    def _swipe(self, wrist, now, vertical=False):
         if self.waiting:
             # A full return to the departure point never counts as a second swipe.
-            start_x, direction = self.waiting
-            if (wrist[0]-start_x)*direction <= self.RETURN:
+            axis, start_pos, direction = self.waiting
+            if (wrist[axis]-start_pos)*direction <= self.RETURN:
                 self.waiting = None
                 self.ready_at = max(self.ready_at, now + .14)
             return None
@@ -98,16 +99,23 @@ class MenuHand:
             return None
         start, (x, y) = self.history[0]
         dx, dy = wrist[0]-x, wrist[1]-y
-        if now-start >= .07 and abs(dx) >= self.SWIPE and abs(dx) > 2*abs(dy):
-            self.waiting = (x, 1 if dx > 0 else -1)
-            self.history.clear()
-            self.deadline = None
-            self.ready_at = now + self.COOLDOWN
-            return 'menu_right' if dx > 0 else 'menu_left'
+        if now-start >= .07:
+            if abs(dx) >= self.SWIPE and abs(dx) > 2*abs(dy):
+                self.waiting = (0, x, 1 if dx > 0 else -1)
+                self.history.clear()
+                self.deadline = None
+                self.ready_at = now + self.COOLDOWN
+                return 'menu_right' if dx > 0 else 'menu_left'
+            if vertical and abs(dy) >= self.SWIPE and abs(dy) > 2*abs(dx):
+                self.waiting = (1, y, 1 if dy > 0 else -1)
+                self.history.clear()
+                self.deadline = None
+                self.ready_at = now + self.COOLDOWN
+                return 'menu_down' if dy > 0 else 'menu_up'
         return None
 
-    def update(self, hands, now, story=False):
-        """Consume (wrist x, wrist y, pose) tuples from either hand, once per frame."""
+    def update(self, hands, now, story=False, *, vertical=False):
+        """Consume (wrist x, wrist y, pose) tuples from left hand, once per frame."""
         if self.last is not None and not 0 <= now-self.last <= self.GAP:
             self.reset(self.held)
         if self.deadline and now >= self.deadline:
@@ -120,11 +128,12 @@ class MenuHand:
         else:
             hands = sorted(hands, key=lambda h: (self.poses.get(self._normalize(h[2])) != 'fist', h[0]))
         if not hands:
-            # Losing the hand cannot substitute for lowering the index finger.
+            # Losing the hand cancels a pending selection and cannot release held index.
             self.raw = None
+            self.deadline = None
             self.history.clear()
             data = self._info(now, story)
-            data.update(hand=False, prompt='Đưa tay vào khung hình')
+            data.update(hand=False, prompt='Đưa tay trái vào khung hình')
             return data
         x, y, raw = hands[0]
         raw = self._normalize(raw)
@@ -139,20 +148,20 @@ class MenuHand:
         if not story:
             # Recentring after a shortcut is not a menu swipe. A pending
             # selection can still be cancelled, and a swipe can still return.
-            if self.held and not self.deadline and not self.waiting:
+            if (self.held and not self.deadline and not self.waiting) or pose == 'back':
                 self.history.clear()
                 movement = None
             else:
-                movement = self._swipe(self.owner, now)
+                movement = self._swipe(self.owner, now, vertical=vertical)
             # A shortcut attempted while confirming or swiping must not become
             # a delayed command after timeout or when the wrist returns.
             if pose.startswith('cmd_') and (movement or self.waiting or self.deadline):
                 self.held = raw
-            if movement or (self.waiting and pose != 'open'):
+            if movement or (self.waiting and pose != 'back'):
                 if pose != 'fist':
                     self.since = now
                 return self._info(now, story, movement)
-        if self.held and not (pose == 'open' and self.poses.get(self.held) == 'one'):
+        if self.held and not (pose == 'back' and self.poses.get(self.held) == 'one'):
             return self._info(now, story)
         if now < self.ready_at:
             return self._info(now, story)
@@ -166,7 +175,7 @@ class MenuHand:
                     action, self.deadline = 'menu_confirm', None
                 else:
                     action, self.deadline = 'menu_select', now+self.CONFIRM
-        elif pose == 'open' and not story:
+        elif pose == 'back' and not story:
             progress = held_for / self.BACK
             if progress >= 1.:
                 action, self.deadline, self.waiting = 'menu_back', None, None

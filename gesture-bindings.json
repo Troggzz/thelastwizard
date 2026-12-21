@@ -1,33 +1,101 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "runtime_loads_manifest": true,
   "webcam_verified": false,
   "generated_data_only": true,
+  "default_preset": "easy",
   "instructions": [
-    "Đổi inputs giữa hai ô hệ rồi khởi động lại. Không lặp cử chỉ. Giữ nguyên key, action, school_slot và hai ô chung X/Y.",
-    "hold là tư thế phải, draw là nét đã chốt, pair ghép hai ngón trái với tư thế phải. Xem danh sách trong BANG_CU_CHI.md.",
-    "Thời gian tính bằng giây. Độ dịch cổ tay tính theo tỉ lệ khung hình. Đang chờ người dùng thử webcam."
+    "Bản dễ dùng (easy) mặc định dùng OK phải cho bình năng lượng, vẽ L cho B, vẽ C cho N, vẽ Z chỉ gọi Z.",
+    "Bản gốc (original) thay OK bằng Rock, L bằng sao 5 cánh một nét, C bằng vô cực hai chiều. Chỉ bật một bản mỗi lần.",
+    "Sáu phép phụ (fixed_motions) và tổ hợp hai tay cũ (training_pairs) chỉ hoạt động trong Phòng tập."
   ],
+  "presets": {
+    "easy": {
+      "strokes": {
+        "DRAGON": "draw.L",
+        "CHAINS": "draw.C",
+        "SLOT9": "draw.Z"
+      },
+      "energy": "hold.ok"
+    },
+    "original": {
+      "strokes": {
+        "DRAGON": "draw.star",
+        "CHAINS": "draw.infinity",
+        "SLOT9": "draw.Z"
+      },
+      "energy": "hold.rock"
+    }
+  },
   "slots": [
-    {"key": "Q", "action": "Q", "school_slot": 1, "inputs": ["hold.one", "draw.Z"]},
-    {"key": "E", "action": "E", "school_slot": 2, "inputs": ["hold.three", "draw.O"]},
+    {"key": "Q", "action": "Q", "school_slot": 1, "inputs": ["hold.one"]},
+    {"key": "E", "action": "E", "school_slot": 2, "inputs": ["hold.three"]},
     {"key": "R", "action": "R", "school_slot": 3, "inputs": ["hold.four"]},
     {"key": "X", "action": "SOUL", "school_slot": null, "inputs": ["hold.two"]},
     {"key": "Y", "action": "SWORDS", "school_slot": null, "inputs": ["draw.DOUBLE_V"]},
     {"key": "T", "action": "GRAVITY", "school_slot": 4, "inputs": ["draw.V"]},
     {"key": "C", "action": "METEOR", "school_slot": 5, "inputs": ["draw.CARET"]},
-    {"key": "B", "action": "DRAGON", "school_slot": 6, "inputs": ["pair.one"]},
-    {"key": "N", "action": "CHAINS", "school_slot": 7, "inputs": ["pair.two"]},
-    {"key": "Z", "action": "SLOT9", "school_slot": 8, "inputs": ["pair.three"]}
+    {"key": "B", "action": "DRAGON", "school_slot": 6, "inputs": ["draw.L"]},
+    {"key": "N", "action": "CHAINS", "school_slot": 7, "inputs": ["draw.C"]},
+    {"key": "Z", "action": "SLOT9", "school_slot": 8, "inputs": ["draw.Z"]}
   ],
-  "auxiliary": {"hold.rock": "potion_mp", "pair.four": "attack", "pair.rock": "potion_hp"},
-  "hold_seconds": {"four": 0.18, "one": 0.12, "two": 0.3, "three": 0.15, "rock": 0.6},
-  "repeat_seconds": {"four": 1.2, "one": 0.4, "two": null, "three": 1.0, "rock": null},
+  "camera_shortcuts": {
+    "thumb": "Q", "open": "R", "rock": "SWORDS",
+    "pinky": "Q", "two": "SOUL", "three": "E",
+    "four": "R", "ok": "", "O": "Q"
+  },
+  "auxiliary": {
+    "hold.thumb": "potion_hp",
+    "hold.ok": "potion_mp"
+  },
+  "training_pairs": {
+    "pair.one": "DRAGON",
+    "pair.two": "CHAINS",
+    "pair.three": "SLOT9",
+    "pair.four": "attack",
+    "pair.rock": "potion_hp"
+  },
+  "hold_seconds": {
+    "one": 0.24,
+    "two": 0.24,
+    "three": 0.24,
+    "four": 0.24,
+    "thumb": 0.24,
+    "ok": 0.24,
+    "rock": 0.24
+  },
+  "repeat_seconds": {
+    "one": null,
+    "two": null,
+    "three": null,
+    "four": null,
+    "thumb": null,
+    "ok": null,
+    "rock": null
+  },
   "hold_votes": 4,
   "window": 6,
+  "stroke_delay": 0.4,
+  "blink_cooldown": 0.85,
   "pair": {"left": "two", "hold": 0.3, "release": 0.2},
   "navigation": {"hold": 0.12, "deadzone": 0.055},
   "burst": {"min_seconds": 0.22, "max_seconds": 0.6, "max_drift": 0.045},
-  "fixed_motions": {"absorb": "GRAVITY", "burst": "E", "shoot": "STORM_SPEAR", "push": "WIND_02", "slash": "SWORDS", "heal": "RESTORE"},
-  "menu": {"POINT": 0.24, "RELEASE": 0.12, "BACK": 1.0, "CONFIRM": 3.0, "GAP": 0.25, "COOLDOWN": 0.28, "SWIPE": 0.145, "RETURN": 0.055}
+  "fixed_motions": {
+    "absorb": "GRAVITY",
+    "burst": "E",
+    "shoot": "STORM_SPEAR",
+    "push": "WIND_02",
+    "slash": "SWORDS",
+    "heal": "RESTORE"
+  },
+  "menu": {
+    "POINT": 0.24,
+    "RELEASE": 0.12,
+    "BACK": 0.7,
+    "CONFIRM": 3.0,
+    "GAP": 0.25,
+    "COOLDOWN": 0.28,
+    "SWIPE": 0.145,
+    "RETURN": 0.055
+  }
 }

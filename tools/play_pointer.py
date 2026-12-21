@@ -33,7 +33,7 @@ assert DT == MENU['dt']
 
 
 POSES = {'one': (8,), 'two': (8, 12), 'three': (8, 12, 16), 'four': (8, 12, 16, 20),
-         'rock': (8, 20), 'open': (8, 12, 16, 20), 'fist': (), 'thumb': ()}
+         'rock': (8, 20), 'open': (8, 12, 16, 20), 'fist': (), 'thumb': (), 'pinky': (20,)}
 
 
 def hand(pose, x=.74, y=.68):

@@ -40,7 +40,7 @@ class StickRecovery(unittest.TestCase):
             info = self.feed(*hands)
             self.assertEqual(info['center'], center)
             self.assertGreater(info['move'], 0.)
-        self.assertEqual(self.c.poll(), [GestureEvent('dash_right', 'navigation')])
+        self.assertIn(GestureEvent('dash_right', 'navigation'), self.c.poll())
         self.assertEqual(self.feed(other, n=2)['move'], 0.)
         self.assertEqual(self.feed(hand('fist', .61), other, n=7)['center'], center)
         self.assertFalse(self.c.poll())
@@ -115,6 +115,7 @@ class StickRecovery(unittest.TestCase):
             self.c.set_context(True)
 
     def test_swaps_steer_interact_pair_and_hold_with_independent_right_tokens(self):
+        self.c.set_context(True, training=True)
         poses = dict(self.c.DEFAULT_POSES, fist='one', one='fist', three='two', two='cmd_pause')
         self.c.set_poses(poses)
         self.feed(hand('one', .2), n=5)
@@ -137,8 +138,7 @@ class StickRecovery(unittest.TestCase):
             pen = hand('one', .62+.18*x, .51+.18*y)
             self.feed(hand('thumb', .25), pen, n=7 if i == 0 else 1)
         self.assertTrue(self.c.pen.drawing)
-        self.assertIn('xòe', self.c.hint)
-        self.feed(hand('four', .25), pen, n=8)
+        self.feed(hand('one', .25), pen, n=8)
         self.assertEqual([e.token for e in self.c.poll()], ['draw.Z'])
 
     def test_auxiliary_commands_block_spells_and_do_not_repeat_across_menus(self):

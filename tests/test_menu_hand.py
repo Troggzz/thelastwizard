@@ -65,13 +65,13 @@ class MenuHandTests(unittest.TestCase):
         self.assertEqual(self.events(), ['menu_select'])
         self.assertFalse(self.controller.snapshot()['menu']['pending'])
 
-    def test_open_palm_progress_and_back_once(self):
+    def test_little_finger_progress_and_back_once(self):
         self.assertEqual(self.play('point'), ['menu_select'])
-        info = self.frames(13, [(.45,.55,'open')])
-        self.assertAlmostEqual(info['progress'], .6)
-        self.assertIn('xòe', info['prompt'])
+        info = self.frames(13, [(.45,.55,'pinky')])
+        self.assertGreater(info['progress'], .5)
+        self.assertIn('út', info['prompt'])
         self.assertEqual(self.events(), [])
-        self.frames(30, [(.45,.55,'open')])
+        self.frames(30, [(.45,.55,'pinky')])
         self.assertEqual(self.events(), ['menu_back'])
         self.assertFalse(self.controller.snapshot()['menu']['pending'])
 

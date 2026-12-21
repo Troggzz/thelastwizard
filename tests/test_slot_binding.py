@@ -20,6 +20,8 @@ class SlotBindingTests(unittest.TestCase):
         return [e.action for e in self.c.poll()]
 
     def test_pairs_once_no_right_hand_fallback(self):
+        # Tổ hợp hai tay cũ chỉ hoạt động trong Phòng tập.
+        self.c.set_context(True, training=True)
         left = hand('two', .25)
         for pose, expected in [('one','DRAGON'), ('two','CHAINS'), ('three','SLOT9'),
                                ('four','attack'), ('rock','potion_hp')]:
@@ -35,29 +37,33 @@ class SlotBindingTests(unittest.TestCase):
         self.assertEqual(self.feed(hand('one'), n=10), ['Q'])
 
     def test_cancel_pair_and_menu_priority(self):
+        self.c.set_context(True, training=True)
         left, right = hand('two', .25), hand('one')
         self.assertEqual(self.feed(left, right, n=5), [])
         self.assertEqual(self.feed(right, n=20), [])
         self.c.set_context(False, menu='elements')
         self.assertEqual(self.feed(left, right, n=30), [])
-        self.c.set_context(True)
+        self.c.set_context(True, training=True)
         self.assertEqual(self.feed(left, right, n=5), [])
-        self.assertEqual(self.feed(hand('fist', .25), right, n=25), [])
+        self.assertEqual(self.feed(hand('fist', .25), right, n=25), ['Q'])
 
     def test_navigation_and_interaction_block_spells(self):
+        # Khi đi bằng cần trái, tay phải vẫn có thể ra chiêu nhanh; tương tác (trỏ trái) khóa chiêu.
         right = hand('one')
         self.assertEqual(self.feed(hand('fist', .22), right), [])
         self.assertEqual(self.feed(hand('fist', .32), right, n=2), [])
         self.assertEqual(self.c.snapshot()['navigation']['move'], 0.)
-        self.assertEqual(self.feed(hand('fist', .32), right, n=4), [])
+        self.assertEqual(self.feed(hand('fist', .32), right, n=8), ['Q'])
         self.assertGreater(self.c.snapshot()['navigation']['move'], 0.)
         self.assertEqual(self.feed(hand('fist', .42), right, n=12), ['dash_right'])
-        self.assertEqual(self.feed(hand('fist', .22), right, n=6), [])
+        # Trả về tâm và đợi hồi dịch chuyển 0,85s rồi mới kéo sang trái
+        self.assertEqual(self.feed(hand('fist', .22), right, n=18), [])
         self.assertEqual(self.feed(hand('fist', .02), right, n=12), ['dash_left'])
         self.assertEqual(self.feed(hand('fist', .22, .46), right, n=8), ['jump'])
         self.assertEqual(self.feed(hand('one', .25), right, n=25), ['interact'])
 
     def test_burst_only_after_short_stationary_fist(self):
+        self.c.set_context(True, training=True)
         for count, dx, expected in [(2,0,[]), (7,0,['burst']), (15,0,[]), (7,.10,[])]:
             with self.subTest(count=count, dx=dx):
                 self.c.reset_input()
@@ -70,11 +76,12 @@ class SlotBindingTests(unittest.TestCase):
 
     def test_config_swaps_hints_and_bindings_together(self):
         config = copy.deepcopy(CONFIG)
+        config.pop('presets', None)
         b, z = config['slots'][7], config['slots'][9]
         b['inputs'], z['inputs'] = z['inputs'], b['inputs']
-        _, _, pairs, hints = compile_bindings(config)
-        self.assertEqual(pairs['one'].action, 'SLOT9')
-        self.assertEqual(hints['Z'], '2T + 1P')
+        _, strokes, _, hints = compile_bindings(config)
+        self.assertEqual(strokes['L'], 'SLOT9')
+        self.assertEqual(hints['Z'], 'Vẽ L')
         b['inputs'] = z['inputs']
         with self.assertRaises(ValueError):
             compile_bindings(config)

@@ -1,6 +1,7 @@
 from pathlib import Path
 import time
 import sys
+from types import SimpleNamespace
 from typing import Optional
 try:  # Thư viện nặng: cho phép game chạy tiếp nếu chưa cài.
     import cv2
@@ -39,9 +40,37 @@ def open_face(path):
     return mp_vision.FaceLandmarker.create_from_options(options)
 
 
+def pick_hand(hands, prefer=None, handedness=None):
+    """Chọn tay theo nhãn MediaPipe; dự phòng theo vị trí trên ảnh đã lật gương."""
+    hands = list(hands or ())
+    if not hands or not prefer:
+        return hands[:1] if prefer else hands
+    labels = []
+    for group in handedness or ():
+        if group:
+            labels.append(str(group[0].category_name).lower())
+    wanted = prefer.lower()
+    chosen = [hand for hand, label in zip(hands, labels) if label == wanted]
+    if chosen:
+        return chosen[:1]
+    if wanted == "right":
+        return ([hand for hand in hands if hand[0].x >= .5] or
+                [max(hands, key=lambda hand: hand[0].x)])[:1]
+    if wanted == "left":
+        return ([hand for hand in hands if hand[0].x < .5] or
+                [min(hands, key=lambda hand: hand[0].x)])[:1]
+    return hands[:1]
+
+
 class Camera:
-    def __init__(self, camera_index=0):
+    def __init__(self, camera_index=0, *, num_hands=2, face_tracking=True, prefer_hand=None,
+                 mirror_preview_only=False):
         self.camera_index = camera_index
+        self.num_hands = num_hands
+        self.face_tracking = face_tracking
+        self.prefer_hand = prefer_hand
+        self.mirror_preview_only = mirror_preview_only
+        self.handedness = ()
         self.eyes_closed = None
         self.eye_error = None
 
@@ -57,7 +86,7 @@ class Camera:
             cap.release()
         return None
 
-    def frames(self, model_path, stop, version=lambda: 0, watch_eyes=lambda: False):
+    def frames(self, model_path, stop, version=lambda: 0, watch_eyes=lambda: False, track_hands=lambda: True):
         """Trả ảnh gương RGB và mốc, luôn nhả camera khi kết thúc."""
         if IMPORT_ERROR:
             raise RuntimeError(IMPORT_ERROR)
@@ -66,14 +95,15 @@ class Camera:
             raise RuntimeError(f'Không mở được webcam số {self.camera_index}')
         face = None
         try:
-            try:
-                face = open_face(Path(model_path).with_name('face_landmarker.task'))
-            except Exception as exc:
-                self.eye_error = str(exc)
+            if self.face_tracking:
+                try:
+                    face = open_face(Path(model_path).with_name('face_landmarker.task'))
+                except Exception as exc:
+                    self.eye_error = str(exc)
             options = mp_vision.HandLandmarkerOptions(
                 base_options=mp_python.BaseOptions(model_asset_path=str(model_path)),
                 running_mode=mp_vision.RunningMode.VIDEO,
-                num_hands=2,
+                num_hands=self.num_hands,
                 min_hand_detection_confidence=0.6,
                 min_hand_presence_confidence=0.5,
                 min_tracking_confidence=0.5,
@@ -88,18 +118,33 @@ class Camera:
                         yield frame_id, None, [], time.monotonic()
                         failures += 1
                         if failures > 60:
-                            raise RuntimeError("Mất kết nối webcam")
+                            raise RuntimeError("Webcam đã ngắt kết nối")
                             return
                         time.sleep(0.02)
                         continue
                     failures = 0
-                    frame = cv2.flip(frame, 1)  # gương: tay phải của bạn ở bên phải màn hình
-                    height, width = frame.shape[:2]
+                    if not self.mirror_preview_only:
+                        frame = cv2.flip(frame, 1)
                     rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
                     ts = max(int(time.monotonic() * 1000), last_ts + 1)
                     last_ts = ts
-                    result = landmarker.detect_for_video(
+                    result = (landmarker.detect_for_video(
                         mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb), ts)
+                        if track_hands() else None)
+                    hands = pick_hand(result.hand_landmarks if result else (),
+                                      self.prefer_hand,
+                                      getattr(result, 'handedness', None))
+                    # Nhãn khớp thứ tự landmark; không đổi tuple mà frames() trả về.
+                    groups = getattr(result, 'handedness', ()) or ()
+                    self.handedness = tuple(
+                        groups[i][0].category_name if i < len(groups) and groups[i] else None
+                        for i in range(len(hands))
+                    ) if not self.prefer_hand else ()
+                    if self.mirror_preview_only:
+                        # Giữ nhãn tay từ ảnh gốc; chỉ lật ảnh hiển thị và tọa độ.
+                        rgb = cv2.flip(rgb, 1)
+                        hands = [[SimpleNamespace(x=1-p.x, y=p.y, z=p.z) for p in hand]
+                                 for hand in hands]
                     self.eyes_closed = None
                     if face is not None and watch_eyes():
                         try:
@@ -110,7 +155,7 @@ class Camera:
                             face.close()
                             face = None
                     now = time.monotonic()
-                    yield frame_id, rgb, result.hand_landmarks, now
+                    yield frame_id, rgb, hands, now
         finally:
             cap.release()
             if face is not None:

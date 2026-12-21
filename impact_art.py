@@ -7,6 +7,7 @@ import pygame
 
 # Lifetime in 30 Hz frames; the flurry clears before the next sword arrives.
 _FRAMES = dict(J=6, Q=8, E=10, R=11, GRAVITY=11, SWORDS=4, METEOR=11, DRAGON=11, CHAINS=10)
+_FRAMES['PLAYER_HIT'] = 6
 _HALF = 70
 _INK = (25, 16, 45)
 _HOT = (255, 248, 206)
@@ -149,7 +150,21 @@ def _frame(key, frame, mirror):
             for i in (-1,1):
                 streak(_HOT,x+side*burst*17,i*(8+burst*9),15*side*fade,12*i*fade,2*fade)
                 streak((252,152,53),x+side*burst*23,i*6,14*side*fade,2*i,1)
-    if frame < 2 and key not in ('J', 'SWORDS', 'DRAGON'):
+    elif key == 'PLAYER_HIT':
+        # Hai vệt gấp khép về tâm người chơi, khác với đốm cam của đòn đánh ra.
+        for x, y, dx, dy in [(-19,-13,28,17),(-19,12,28,-15)]:
+            streak(_INK, x, y, dx, dy, 4)
+            streak((248, 82, 106), x+2, y, dx-5, dy, 2, (255, 219, 223))
+    if key in ('J', 'E') and frame < 3:
+        # Dấu chạm ngắn, có viền tối và nghiêng theo hướng đòn; không chớp màn hình.
+        # Giữ tại điểm va chạm, để bụi/tàn lửa sẵn có diễn tả phần bật ra.
+        edge = (255, 142, 48) if key == 'E' else (235, 188, 113)
+        facet(_INK, (-12, 1), (3, -7), (28, -7), (15, 0),
+              (24, 3), (4, 9), (-1, 5))
+        facet(edge, (-8, 1), (4, -5), (23, -6), (11, 0),
+              (19, 3), (4, 6), (0, 3))
+        streak(_HOT, -5, 1, 19, -4, 1.6)
+    elif frame < 2 and key not in ('SWORDS', 'DRAGON', 'PLAYER_HIT'):
         streak(_HOT, -9,-2, 22,4, 2)
         streak(_HOT, -2,7, 4,-17, 2)
     bounds = canvas.get_bounding_rect()

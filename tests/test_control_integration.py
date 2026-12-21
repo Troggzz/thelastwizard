@@ -16,6 +16,43 @@ from tools.play_pointer import Replay, hand, MENU
 
 
 class ControlIntegration(unittest.TestCase):
+    def test_drawings_come_before_poses_and_camera_assignments_are_saved(self):
+        game = main.Game(two_hands=True)
+        game.open_controls()
+        rows = game.control_rows
+        self.assertEqual(rows[0]['group'], 'Nét vẽ')
+        self.assertIn('camera/O', [r['id'] for r in rows if r['group'] == 'Nét vẽ'])
+        self.assertIn(('', 'Tắt'), next(r for r in rows if r['id'] == 'camera/rock')['options'])
+        game.control_result(('hand', 'camera/rock', 'E'))
+        fresh = main.Game(two_hands=True)
+        self.assertEqual(fresh.controls.camera_shortcuts['rock'], 'E')
+
+    def test_draw_guide_follows_symbol_after_swapping_spell_slots(self):
+        game = main.Game(two_hands=True)
+        row = next(r for r in game.controls.rows(game) if r['id'] == 'spell/GRAVITY')
+        self.assertEqual(row['selected'], 'draw.V')
+        self.assertIn('đáy', row['hint'])
+        game.controls.change(row, 'hand', 'draw.Z')
+        row = next(r for r in game.controls.rows(game) if r['id'] == 'spell/GRAVITY')
+        self.assertEqual(row['selected'], 'draw.Z')
+        self.assertIn('chéo', row['hint'])
+
+    def test_camera_arm_delay_is_selectable_saved_and_used_by_game(self):
+        game = main.Game(two_hands=True)
+        row = next(r for r in game.controls.rows(game) if r['id'] == 'setting/camera_arm_delay')
+        self.assertEqual(row['selected'], .5)
+        self.assertEqual([value for value, _ in row['options']], [.5, 1.])
+        game.open_controls()
+        game.control_result(('hand', row['id'], 1.))
+        fresh = main.Game(two_hands=True)
+        self.assertEqual(fresh.controls.camera_arm_delay, 1.)
+        pen = fresh.gesture.pen
+        for t in (0., .5, .99):
+            pen.update((.4, .3), True, 'one', t, right_only=True, camera_aspect=4/3)
+            self.assertFalse(pen.drawing)
+        pen.update((.4, .3), True, 'one', 1., right_only=True, camera_aspect=4/3)
+        self.assertTrue(pen.drawing)
+
     def setUp(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.enterContext(patch.object(main, 'SAVE_PATH', root/'save.json'))
@@ -51,8 +88,7 @@ class ControlIntegration(unittest.TestCase):
         g.handle_mouse_click((201,75))
         g.handle_key(pg.K_e)
         g.handle_mouse_click((290,75))
-        for _ in range(2):
-            g.handle_key(pg.K_RIGHT)
+        g.handle_key(pg.K_RIGHT)
         g.handle_key(pg.K_RETURN)
         g.handle_key(pg.K_ESCAPE)
         self.assertIsNone(g.control_view)
@@ -78,7 +114,6 @@ class ControlIntegration(unittest.TestCase):
         self.assertEqual(g.menu_scene(),'controls')
         self.clip('confirm')
         self.assertEqual(g.control_view.mode,'picker')
-        self.clip('right')
         self.clip('right')
         self.clip('confirm')
         self.assertEqual(g.controls.events['hold.three'],'Q')
@@ -129,7 +164,7 @@ class ControlIntegration(unittest.TestCase):
         self.feed('three',15)
         self.assertTrue(g.lab.paused)
         self.feed('fist',8)
-        self.feed('open',25)
+        self.feed('pinky',18)
         self.assertFalse(g.lab.paused)
 
     def test_swapped_movement_dash_and_mouse_not_double_mapped(self):
@@ -165,7 +200,11 @@ class ControlIntegration(unittest.TestCase):
                 for option,_ in row['options']:
                     controls = Controls()
                     controls.change(row,'hand',option)
-                    self.assertEqual(Controls(controls.export()).hands[group][role],option)
+                    reloaded = Controls(controls.export())
+                    if group == 'setting':
+                        self.assertEqual(getattr(reloaded, role), option)
+                    else:
+                        self.assertEqual(reloaded.hands[group][role],option)
             if row['key']:
                 controls = Controls()
                 controls.change(row,'key',pg.K_F10)
@@ -184,11 +223,13 @@ class ControlIntegration(unittest.TestCase):
         g.open_controls()
         g.control_result(('hand','spell/heal','draw.DOUBLE_V'))
         g.control_result(('close',))
-        self.play()
+        # Phép phụ 'heal' hoạt động trong Phòng tập.
+        g.handle_key(pg.K_p)
+        g.update(.01)
         with patch.object(g,'cast_spell') as cast:
             self.feed('thumb',13,.74)
             cast.assert_called_once_with('SWORDS')
-        self.feed(None,7)
+        self.feed(None,10)
         with patch.object(g,'cast_motion',return_value='') as motion:
             for hands in self.camera.draw('SWORDS'):
                 self.time += .05

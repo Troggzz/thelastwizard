@@ -4,7 +4,7 @@ from tools.play_pointer import DT, Replay, hand
 
 
 class ReplayCombatTests(unittest.TestCase):
-    def test_thumb_hold_uses_heal_motion_once_and_requires_release(self):
+    def test_thumb_hold_uses_energy_potion_once_and_requires_release(self):
         replay = Replay()
         replay.set_context(True)
 
@@ -12,7 +12,7 @@ class ReplayCombatTests(unittest.TestCase):
             replay.feed_frame([hand('thumb')], frame * DT, 640, 480)
         events = replay.poll()
         self.assertEqual([(event.action, event.gesture) for event in events],
-                         [('heal', 'motion')])
+                         [('potion_hp', 'thumb')])
 
         for frame in range(12, 20):
             replay.feed_frame([hand('thumb')], frame * DT, 640, 480)
@@ -24,7 +24,7 @@ class ReplayCombatTests(unittest.TestCase):
             replay.combat('rest', 'heal', frame * DT)
         events = replay.poll()
         self.assertEqual([(event.action, event.gesture) for event in events],
-                         [('heal', 'motion')])
+                         [('potion_hp', 'thumb')])
 
     def test_drawings(self):
         for spell in ('SWORDS', 'GRAVITY', 'METEOR'):
@@ -35,14 +35,15 @@ class ReplayCombatTests(unittest.TestCase):
                     replay.feed_frame(samples, frame*DT, 640, 480)
                 self.assertEqual([e.action for e in replay.poll()], [spell])
 
-    def test_pairs(self):
-        for spell, action in [('hp', 'potion_hp'), ('attack', 'attack')]:
+    def test_training_pairs_do_not_fire_in_combat(self):
+        # Cấu hình v3 chỉ giữ tổ hợp hai tay trong Phòng tập; ngoài trận không bắn pair.
+        for spell in ('hp', 'attack'):
             with self.subTest(spell=spell):
                 replay = Replay()
                 replay.set_context(True)
                 for frame in range(12):
                     replay.combat('rest', spell, frame * DT)
-                self.assertEqual([(e.action, e.gesture) for e in replay.poll()], [(action, 'pair')])
+                self.assertNotIn('pair', [e.gesture for e in replay.poll()])
 
     def test_jump_dash(self):
         replay = Replay()

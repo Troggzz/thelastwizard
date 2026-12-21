@@ -1,5 +1,6 @@
 """Material passes driven by the same clocks as combat."""
 from functools import lru_cache
+from math import cos, sin, tau
 import pygame as pg
 import room_book
 import ice_fx
@@ -62,6 +63,40 @@ def light(s, x, y, color, radius):
     s.blit(glow(color,radius), (round(x)-radius,round(y)-radius), special_flags=pg.BLEND_RGB_ADD)
 
 
+def _bright(color, amount=.48):
+    return tuple(min(255, round(c*(1-amount) + 255*amount)) for c in color)
+
+
+def release(s, x, y, color, u):
+    """Vòng chớp ngắn lúc nhả chiêu; u là phần đã trôi của cửa sổ."""
+    core = _bright(color, .55)
+    r = round(8 + 10*u)
+    pg.draw.ellipse(s, core, (round(x)-r, round(y)-r//2, r*2, r), 1)
+    for side in (-1, 1):
+        tip = 10 + round(8*(1-u))
+        pg.draw.line(s, core, (round(x)+side*5, round(y)-3),
+                     (round(x)+side*tip, round(y)-10), 2)
+
+
+def contact(s, x, y, color, w, u):
+    """Vòng shock và vài tia ngắn tại điểm trúng; tự tắt sau 0.16s."""
+    if u < 0. or u > .16:
+        return
+    fade = 1 - u/.16
+    r = round((9 + 4*w) * (.62 + .7*u/.16))
+    core = _bright(color)
+    pg.draw.ellipse(s, core, (x-r, y-r//2, r*2, r), 1)
+    pg.draw.ellipse(s, color, (x-r//2, y-r//4, r, max(2, r//2)), 1)
+    for j in range(4+w):
+        a = j*tau/(4+w) + .3
+        dx, dy = cos(a), sin(a)
+        inner = r + 2
+        outer = inner + round((5 + 2*w)*fade)
+        pg.draw.line(s, core,
+                     (x+round(dx*inner), y+round(dy*inner*.55)),
+                     (x+round(dx*outer), y+round(dy*outer*.55)), 1)
+
+
 def launch(g, surface, seq):
     key = seq['key']
     module, slot = BY_KEY[key]
@@ -81,6 +116,9 @@ def launch(g, surface, seq):
             light(surface,source,181,module.COLOR,26)
         module.charge(surface,source,181,d,t/windup,slot)
         return
+    if not i and not getattr(getattr(g, 'fire', None), 'reduced', False) and t-windup < .055:
+        # Short release pop: the cast crossing its windup stays readable.
+        release(surface,source,181,module.COLOR,max(0.,(t-windup)/.055))
     if spec and spec.variant == 27 and spec.school in LEGENDS:
         return  # Full motion lives in signature_fx, including all in-flight arcs.
     if i:
@@ -97,4 +135,5 @@ def impact(surface, event, x, reduced):
     t = max(0., event['age']-event['stop']*.72)
     if not reduced and t < .18:
         light(surface, x, 182, module.COLOR, (3+w)*(22-int(t*100)))
+        contact(surface,x,182,module.COLOR,w,t)
     module.impact(surface,x,d,t,w,slot,reduced)

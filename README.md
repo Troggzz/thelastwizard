@@ -1,5 +1,7 @@
 # PHÁP SƯ CUỐI CÙNG · Hành trình tám nguyên tố
 
+**Webcam trong game chỉ nhận tay phải.** Giữ riêng trỏ phải để vẽ, nắm tay phải để chốt. Các thế tay gọi chiêu có thể đổi hoặc tắt trong `F6 → Thế tay`; `F6 → Nét vẽ` liệt kê nét đơn giản trước. Di chuyển, nhảy và tương tác vẫn dùng bàn phím. `G` bật/tắt camera, `P` tại menu vào Phòng tập, `H` ẩn/hiện hướng dẫn (ô camera vẫn hiện). Xem [bảng điều khiển và lệnh chạy](BANGIAO.md). `--solo` mở chế độ thử nghiệm cũ, không phải chế độ mặc định.
+
 [Chạy game](CHAY_GAME.bat) · [Thư viện 232 chiêu nguyên tố](THU_VIEN_NGUYEN_TO.md) · [Phiếu chọn cử chỉ cho lần gán sau](CHON_CU_CHI.md)
 
 **F2** mở Kho chiêu lưu trữ, gồm 16 chiêu riêng 28–29 để xem lại. Chọn hệ ở đầu mỗi màn; cấp, xu và đồ vẫn dùng chung. Bộ 10 ô gồm 3 chiêu hệ mở sẵn, **X · Gọi Hồn**, **Y · Vạn Kiếm**, rồi 5 chiêu hệ mở ở cấp 2, 3, 4, 5 và 7. **V** so sánh cùng chiêu hệ giữa tám nguyên tố.
@@ -168,7 +170,7 @@ Chọn **Chơi mới** để xem lại đêm Hội Pháp Sư sụp đổ. Chọn
 
 Thương nhân dùng hình riêng có mũ tròn, râu, tạp dề, ba lô và đèn. Phép dùng hoạt ảnh PixelFX nhiều khung; giấy phép MIT ở assets/magic. Âm phép mới được tạo cục bộ, mỗi hệ có tiếng riêng.
 
-Hai tay theo hai nửa khung hình webcam đã lật gương:
+Các ghi chú dưới đây thuộc bản 13/12; xem [bảng hiện tại](BANGIAO.md) để biết ánh xạ mới. Ở bản 13/12, hai tay được phân theo hai nửa khung hình webcam đã lật gương:
 - Tay trái điều khiển di chuyển và nhảy. Gần NPC, giữ ngón trỏ để vào quầy rồi dùng cử chỉ menu như trên.
 - Phải: tư thế 1–4 ngón dùng phép cũ. Muốn vẽ: trỏ tay phải và xòe tay trái 0,2 giây; vẽ bằng đầu ngón trỏ phải, giữ trỏ phải và nhắm cả hai mắt 0,4 giây hoặc giơ ngón cái trái 0,15 giây. Khi đổi thế tay trái, nét được giữ tối đa 1,2 giây. Mất tay phải quá 0,2 giây sẽ hủy nét. Hạ tay phải sau khi chốt.
 - Ký hiệu: O lửa, Z sét, V hút địch, W ngàn kiếm, ^ thiên thạch. Kéo hết cần ngang và giữ 0,18 giây để dịch chuyển. Không dừng bút để xác nhận.

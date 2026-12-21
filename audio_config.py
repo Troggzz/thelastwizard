@@ -1,4 +1,4 @@
-"""Sound bank paths relative to assets/. Later folders override earlier ones."""
+﻿"""Sound bank paths relative to assets/. Later folders override earlier ones."""
 from dataclasses import dataclass
 from campaign import GATE_LINES, GATE_TALKS, NPCS, SHOP_LINES
 
@@ -15,7 +15,16 @@ GATE_VOICES = {
 # Set a cue to an alternative file under assets/ without editing game logic.
 OVERRIDES = {}  # e.g. {'storm': 'audio/my-lightning.wav'}
 UI = {'move': 'ui-move', 'confirm': 'ui-confirm', 'back': 'ui-back', 'error': 'error'}
-SCORE = {'home': 'score-home', 'journey': 'score-journey', 'battle': 'score-battle'}
+SCORE = {'home': 'score-home', 'journey': 'score-journey', 'battle': 'score-battle',
+         'boss': 'score-boss'}
+SCORE_CHANNELS = (4, 6)  # Leave ambience (1/2), fireball (3) and UI (5) alone.
+# Sound-bank gain and master volume are applied separately by Presentation.
+SCORE_VOLUME = .72
+SCORE_FADE = .48
+SCORE_VOICE_DUCK = .42
+SCORE_DUCK_ATTACK, SCORE_DUCK_RELEASE = .08, .32
+SCORE_COMBAT_ENTER, SCORE_COMBAT_EXIT = 128, 192
+SCORE_COMBAT_RELEASE = 2.0
 BEDS = (('day','night'), ('vault','depth'), ('frost','depth'), ('ash','depth'))
 CASTS = {'Q':'storm', 'E':'flame', 'R':'void-rupture', 'GRAVITY':'gravity',
          'SWORDS':'sword-summon', 'METEOR':'meteor-charge', 'DRAGON':'dragon-cast',
@@ -42,12 +51,12 @@ def files(assets):
 
 def gain(name, mixed):
     if name.startswith('score-'):
-        return .78 if name == 'score-home' else .75
+        return .82 if name == 'score-home' else .84 if name == 'score-boss' else .80
     if name.startswith('beast-'):
-        return .61 if mixed else .67
+        return .66 if mixed else .72
     if mixed:
         if name in ('hit','heavy','fire-loop'):
-            return .17
-        return .31 if name.endswith('-cast') else .44
-    return .22 if name == 'cast' else .35
+            return .22
+        return .36 if name.endswith('-cast') else .50
+    return .26 if name == 'cast' else .40
 

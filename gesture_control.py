@@ -14,20 +14,19 @@ Thiết kế:
 from __future__ import annotations
 
 import math
-import shutil
-import sys
 import threading
 import time
-import urllib.request
 from collections import deque
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Optional, Sequence
 from hand_navigation import HandNavigation
 from menu_hand import MenuHand
-from hand_actions import Binding, BINDINGS, ACTIONS, STROKES, CONFIG, PAIRS, CONFIG_ERROR, POSES
-from gesture_kit import Engine, HoldTrigger, HandPose, classify_hand
-from gesture_kit.camera import Camera, cv2, IMPORT_ERROR, MODEL_NAME, MODEL_URL
+from hand_actions import (Binding, BINDINGS, ACTIONS, STROKES, CONFIG, PAIRS,
+                          CAMERA_SHORTCUT_LABELS, CONFIG_ERROR, POSES, camera_shortcuts, compile_bindings)
+from gesture_kit import Engine, HoldTrigger, HandPose, classify_hand, confirmation_finger
+from gesture_kit.camera import Camera, cv2, IMPORT_ERROR, MODEL_NAME
+from gesture_kit.fingers import finger_state
 
 # Ánh xạ cử chỉ -> hành động và chống nhiễu
 # -----------------------------------------------------------------------------
@@ -52,10 +51,14 @@ class GestureController:
 
     PREVIEW_W, PREVIEW_H = 320, 240
     COMMAND_HOLD = .45
-    DEFAULT_POSES = {key: key for key in ('fist', 'one', 'two', 'open', 'thumb')}
+    CAMERA_RELOAD = .5
+    DEFAULT_POSES = {key: key for key in ('fist', 'one', 'two', 'open', 'thumb', 'pinky')}
 
-    def __init__(self, camera_index: int = 0, model_dir: Optional[Path] = None) -> None:
+    def __init__(self, camera_index: int = 0, model_dir: Optional[Path] = None, *,
+                 preset: Optional[str] = None, reserve_index=False, right_draw_only=False) -> None:
         self.camera_index = camera_index
+        self.reserve_index = reserve_index
+        self.right_draw_only = right_draw_only
         self.hand_fx_level = 1
         self.reduced_motion = False
         self.model_path = (model_dir or Path(__file__).with_name("assets")) / MODEL_NAME
@@ -84,6 +87,8 @@ class GestureController:
         self._updated_at = 0.0
         self._shop_mode = False
         self._menu = None
+        self._training = False
+        self._has_target = True
         self._menu_hand = MenuHand()
         for key, value in CONFIG['menu'].items():
             if key.isupper() and hasattr(MenuHand, key):
@@ -91,23 +96,104 @@ class GestureController:
         self._menu_info = {}
         self._carry_pose = None
         self._carry_release = None
+        self._right_pose = self._pause_right_pose = self._pause_right_release = None
         self._poses = self.DEFAULT_POSES.copy()
         self._active = False
         self._context_version = 0
-        self.engine = Engine(ACTIONS, holds=BINDINGS)
+        self._preset = preset or CONFIG.get('default_preset', 'easy')
+        if not CONFIG_ERROR:
+            self._bindings, self._strokes, self._pairs, self._slot_hints = compile_bindings(CONFIG, self._preset)
+        else:
+            self._bindings, self._strokes, self._pairs, self._slot_hints = {}, {}, {}, {}
+        self.engine = Engine(ACTIONS, holds=self._bindings)
         self.motion, self.nav, self.pen = self.engine.motion, HandNavigation(), self.engine.pen
         self.nav.STEER_HOLD = CONFIG['navigation']['hold']
         self.nav.DEADZONE = CONFIG['navigation']['deadzone']
-        self.trigger = self.engine.trigger = GestureTrigger()
-        self.pair_trigger = GestureTrigger(PAIRS)
+        self.nav.DASH_COOLDOWN = CONFIG.get('blink_cooldown', 0.85)
+        self.pen.set_delay(CONFIG.get('stroke_delay', 0.4))
+        self.pen.allowed = set(self._strokes)
+        self.trigger = self.engine.trigger = GestureTrigger(self._bindings)
+        self.pair_trigger = GestureTrigger(self._pairs)
+        self._camera_shortcuts = camera_shortcuts()
+        self._camera_trigger = GestureTrigger(self._camera_bindings())
+        self.pen.allowed = set(self._effective_strokes())
         self.history = deque(maxlen=CONFIG['window'])
         self.reset_input()
 
+    @property
+    def preset(self) -> str:
+        return self._preset
+
+    @property
+    def strokes(self) -> dict:
+        return self._effective_strokes()
+
+    def _effective_strokes(self):
+        circle = self._camera_shortcuts['O'] if self.right_draw_only else ''
+        return {**self._strokes, 'O': circle} if circle else self._strokes
+
+    def _camera_bindings(self):
+        return {name: Binding(action, CAMERA_SHORTCUT_LABELS[name], .45, self.CAMERA_RELOAD)
+                for name, action in self._camera_shortcuts.items() if name != 'O' and action}
+
+    def set_camera_shortcuts(self, assignments):
+        with self._lock:
+            current = camera_shortcuts(assignments)
+            if current != self._camera_shortcuts:
+                self._camera_shortcuts = current
+                self._camera_trigger.bindings = self._camera_bindings()
+                self.pen.allowed = set(self._effective_strokes())
+                self.cancel_input()
+
+    @property
+    def bindings(self) -> dict:
+        return self._bindings
+
+    def set_preset(self, preset: str) -> None:
+        if CONFIG_ERROR:
+            return
+        with self._lock:
+            if preset == self._preset:
+                return
+            holds, strokes, pairs, hints = compile_bindings(CONFIG, preset)
+            self._preset = preset
+            self._bindings, self._strokes, self._pairs, self._slot_hints = holds, strokes, pairs, hints
+            self.trigger.bindings = holds
+            self.pair_trigger.bindings = pairs
+            self.pen.allowed = set(self._effective_strokes())
+            self.cancel_input()
+
+    def set_stroke_delay(self, seconds: float) -> None:
+        with self._lock:
+            self.pen.set_delay(seconds)
+
+    def set_camera_arm_delay(self, seconds: float) -> None:
+        if type(seconds) not in (float, int) or seconds not in (.5, 1.):
+            raise ValueError('Thời gian giữ trỏ phải là 0,5 hoặc 1 giây')
+        with self._lock:
+            self.pen.camera_arm_delay = float(seconds)
+
+    def cancel_drawing(self) -> bool:
+        with self._lock:
+            if self.pen.busy:
+                self.pen.cancel(self._updated_at)
+                self._drawing_info = dict(active=False, message=self.pen.message, hands=0)
+                self._stroke_status, self._stroke_status_until = '', 0.
+                self._events = deque([e for e in self._events if e.gesture != 'drawing'], maxlen=16)
+                return True
+            return False
+
     def reset_input(self):
+        self._digits = {}
+        self._stroke_status, self._stroke_status_until = '', 0.
+        self._right_pose = None
+        self._pen_missing = None
+        self._last_hold = self._hold_release = None
         self.engine.reset()
         self.nav.reset()
         self.trigger.reset()
         self.pair_trigger.reset()
+        self._camera_trigger.reset()
         self._pair_locked = False
         self._release_at = None
         self._fist_at = None
@@ -142,7 +228,14 @@ class GestureController:
                 self._events.clear()
                 self._menu_info = {}
 
-    def _split_hands(self, samples):
+    def _split_hands(self, samples, handedness=None):
+        if handedness is not None:
+            left = [s for s, role in zip(samples, handedness) if role == 'left']
+            right = [s for s, role in zip(samples, handedness) if role == 'right']
+            l = left[0] if len(left) == 1 else None
+            r = right[0] if len(right) == 1 else None
+            self._right_wrist = r[0][0] if r else None
+            return l, r, bool(right), len(left) > 1 or len(right) > 1
         # A drag may cross the camera's midline. Follow the closest wrist until
         # the grip is released, excluding the other hand if it is already known.
         left = [s for s in samples if s[0][0][0] < .48]
@@ -162,8 +255,25 @@ class GestureController:
         l = left[0] if len(left) == 1 else None
         right = [s for s in samples if s is not l and s[0][0][0] > .52]
         r = right[0] if len(right) == 1 else None
+        ambiguous = len(left) > 1 or len(right) > 1
         self._right_wrist = r[0][0] if r else None
-        return l, r, bool(right)
+        return l, r, bool(right), ambiguous
+
+    def _right_quick_pose(self, hand):
+        if hand is None or self.right_draw_only:
+            return None
+        pose = hand[1]
+        if not self.reserve_index:
+            return pose.gesture
+        # Trỏ duỗi chỉ dùng làm bút; đếm những ngón khác khi trỏ gập.
+        if pose.fingers[0]:
+            return None
+        if pose.gesture == 'ok':
+            return None
+        count = sum(pose.fingers[1:])
+        if not count:
+            return None
+        return (None, 'one', 'two', 'three', 'four')[count + int(pose.thumb_out)]
 
     def _left_pose(self, sample):
         if not sample:
@@ -241,8 +351,8 @@ class GestureController:
         self.history.append(pose)
         self._hand = active or right_visible
         if not self._pair_locked:
-            binding = self.pair_trigger.update(pose, now) if pose in PAIRS else None
-            if pose not in PAIRS:
+            binding = self.pair_trigger.update(pose, now) if pose in self._pairs else None
+            if pose not in self._pairs:
                 self.pair_trigger.reset()
             if binding:
                 self._events.append(GestureEvent(binding.action, 'pair', self._aim, 'pair.'+pose))
@@ -250,7 +360,7 @@ class GestureController:
                 self.pair_trigger.reset()
         self._progress = self.pair_trigger.progress
         self.hint = ('Hạ tay phải để làm lượt mới' if self._pair_locked else
-                     PAIRS[pose].label if pose in PAIRS else 'Giữ 2 ngón trái, chọn bằng tay phải')
+                     self._pairs[pose].label if pose in self._pairs else 'Giữ 2 ngón trái, chọn bằng tay phải')
         return True
 
     def _burst_ready(self, pose, wrist, now):
@@ -268,20 +378,61 @@ class GestureController:
         return (pose == 'open' and not self._dragged and
                 limits['min_seconds'] <= age <= limits['max_seconds'])
 
-    def feed_frame(self, hands, now, width, height, version=None, *, eyes_closed=None):
+    def feed_frame(self, hands, now, width, height, version=None, *, eyes_closed=None, handedness=None):
         if CONFIG_ERROR:
             return
+        if self.right_draw_only and handedness is not None:
+            hands = [h for h, label in zip(hands, handedness) if str(label).lower() == 'right']
+            handedness = ('right',) * len(hands)
         with self._lock:
             if version is not None and (version != self._context_version or self._stop.is_set()): return
-            if not 0 <= now-self._updated_at <= .26: self.reset_input()
+            if not 0 <= now-self._updated_at <= .26:
+                self.reset_input()
+                self._events.clear()
+                if self._menu:
+                    self._clear_menu()
             self._updated_at = now
             # The kit filters per image half. On a drag, both hands can share a
             # half. Filter the stick vector instead of blending their landmarks.
-            if self.nav.center is not None:
+            if self.nav.center is not None and handedness is None:
                 self.engine.tracker.previous.clear()
-            samples = self.engine.tracker.update(hands,width,height)
+            roles = None if handedness is None else tuple(
+                str(handedness[i]).lower() if i < len(handedness)
+                and str(handedness[i]).lower() in ('left', 'right') else None
+                for i in range(len(hands))
+            )
+            samples = self.engine.tracker.update(hands, width, height, handedness=roles,
+                                                 smooth=not self.right_draw_only)
+            l, r, right_visible, ambiguous = self._split_hands(samples, roles)
+            if self.right_draw_only:
+                l = None
+            self._digits = {side: finger_state(row[2]) for side, row in
+                            (('left', l), ('right', r)) if row is not None}
+            if ambiguous or len(samples) != len(hands) or None in self._digits.values():
+                self.reset_input()
+                self._updated_at = now
+                self._events.clear()
+                if self._menu:
+                    self._clear_menu()
+                self.hint = ('Hai tay trùng phía · Tách tay ra' if ambiguous else
+                             'Chưa rõ bàn tay · Đưa tay vào khung hình')
+                return
+            hold_pose = self._right_quick_pose(r)
+            pose = r[1].gesture if r else None
+            self._right_pose = hold_pose or pose
             if self._menu:
-                self.feed_menu_frame([(*h[0],'one' if p.gesture=='gun' else p.gesture) for h,p,_ in samples],now)
+                if self.reserve_index:
+                    self.hint = 'Menu · Dùng phím hoặc chuột'
+                    return
+                # Menu và shop chỉ nhận tay trái (bỏ qua tay phải).
+                owner = self._menu_hand.owner
+                left_samples = ([l] if l is not None else []) if roles is not None else [
+                    s for s in samples
+                    if s[0][0][0] < .52 or (
+                        owner is not None and math.hypot(s[0][0][0]-owner[0], s[0][0][1]-owner[1]) < .23
+                    )
+                ]
+                self.feed_menu_frame([(*h[0],'one' if p.gesture=='gun' else p.gesture) for h,p,_ in left_samples],now)
                 self.hint = 'Menu khóa phép'
                 self.history.append(self._gesture)
                 return
@@ -291,10 +442,38 @@ class GestureController:
                 self._gesture = samples[0][1].gesture if samples else None
                 self.history.append(self._gesture)
                 return
-            l, r, right_visible = self._split_hands(samples)
+            if not self.reserve_index and self.pen.drawing and (l is None or r is None):
+                eyes_closed = None
+                if self._pen_missing is None:
+                    self._pen_missing = now
+                if now - self._pen_missing >= .18:
+                    self.cancel_drawing()
+            else:
+                self._pen_missing = None
             self._left_raw = self._left_pose(l)
             control = self._poses.get(self._left_raw)
-            pose = r[1].gesture if r else None
+            if self.reserve_index and control not in ('fist', 'one'):
+                control = None
+            # Một thế giữ xuyên qua pause không được tích thời gian để bắn lại.
+            if self._pause_right_pose is not None:
+                if self._right_pose == self._pause_right_pose:
+                    self._pause_right_release = None
+                    pose = hold_pose = None
+                elif self._pause_right_release is None:
+                    self._pause_right_release = now
+                    pose = hold_pose = None
+                elif now - self._pause_right_release < .10:
+                    pose = hold_pose = None
+                else:
+                    self._pause_right_pose = self._pause_right_release = None
+            # A single bad camera frame must not spend another potion.
+            if self._last_hold == hold_pose:
+                self._hold_release = None
+            elif self._last_hold is not None:
+                if self._hold_release is None:
+                    self._hold_release = now
+                elif now - self._hold_release >= .08:
+                    self._last_hold = self._hold_release = None
             if self._carry_pose:
                 physical_left = l[1].gesture if l else None
                 carried = {self._carry_pose, 'gun'} if self._carry_pose == 'one' else {self._carry_pose}
@@ -302,6 +481,8 @@ class GestureController:
                     control = None
                 if pose in carried:
                     pose = None
+                if not self.reserve_index and hold_pose in carried:
+                    hold_pose = None
                 if any(s[1].gesture in carried for s in samples) or self._left_raw in carried:
                     self._carry_release = None
                 elif any(s[1].gesture for s in samples):
@@ -315,11 +496,11 @@ class GestureController:
             self._aim = r[1].aim if r else 0
             if self._command_frame(control, now):
                 return
-            if self._pair_frame(control, pose, right_visible, now):
+            # Tổ hợp hai tay cũ chỉ dùng trong Phòng tập.
+            if not self.reserve_index and self._training and self._pair_frame(control, pose, right_visible, now):
                 return
-            # A newly raised right hand replaces steering immediately. A hand
-            # already visible during steering must not cast on a tracking gap.
-            if control is None and self.nav.center is not None and (not r or self._right_was_present):
+            # A newly raised right hand does not block left-hand steering.
+            if not self.reserve_index and control is None and self.nav.center is not None and not self.pen.busy:
                 paused = self.nav.suspend(now)
                 if paused:
                     self._nav_info, self._move = paused, 0.
@@ -327,57 +508,120 @@ class GestureController:
                     self.hint = 'Đưa tay trái trở lại'
                     self.history.append(None)
                     return
-            if control and l[1].gesture != control:
-                l = (l[0], replace(l[1], gesture=control), l[2])
+            left_for_engine = l
+            if l and control and l[1].gesture != control:
+                left_for_engine = (l[0], replace(l[1], gesture=control), l[2])
             burst_ready = self._burst_ready(pose, r[0][0] if r else None, now)
-            events = self.engine.process(l if control else None, r if pose or (self.pen.drawing and r and not r[1].gesture) else None, now,
-                                         block=control in ('fist','one'), eyes_closed=eyes_closed)
+            # Xòe trái + trỏ phải ưu tiên vào vẽ, không để trỏ phải gọi nhầm Q.
+            entering_draw = pose in ('one', 'gun') and (self.reserve_index or control == 'open')
+            left_hold_cmd = not self.reserve_index and control in ('one', 'pinky', 'thumb') and not self.pen.busy
+            # Trong Phòng tập, ngón cái phải dùng cho phép phụ 'heal' (hồi máu).
+            allow_holds = (hold_pose is not None and not entering_draw and not left_hold_cmd
+                           and hold_pose != self._last_hold and not (self._training and hold_pose == 'thumb'))
+            if self.reserve_index:
+                binding = self._bindings.get(hold_pose)
+                allow_holds = allow_holds and binding is not None and not binding.action.startswith('potion_')
+            # Vừa kéo cần (fist) vừa ra chiêu nhanh & uống bình bằng tay phải được.
+            was_drawing = self.pen.drawing
+            events = self.engine.process(
+                left_for_engine if (l and (control or confirmation_finger(l[1]) >= 0)) else None,
+                r if pose or hold_pose or (self.pen.drawing and r and not r[1].gesture
+                                           and self._pause_right_pose is None) else None,
+                now,
+                block=left_hold_cmd or entering_draw,
+                eyes_closed=eyes_closed,
+                allow_motions=self._training and control != 'fist' and not self.reserve_index,
+                allow_holds=allow_holds,
+                hold_pose=hold_pose,
+                right_only=self.reserve_index,
+                camera_aspect=width / height if self.right_draw_only else None,
+            )
             busy = self.engine.drawing
-            stroke = next((e.name for e in events if e.kind=='drawing' and e.name in STROKES),None)
-            moving = not busy and control in ('fist','one')
+            if self.right_draw_only and was_drawing and not self.pen.drawing and self.pen.verdict:
+                self._stroke_status = self.pen.verdict
+                self._stroke_status_until = now + 2.0
+            strokes = self._effective_strokes()
+            stroke = next((e.name for e in events if e.kind=='drawing' and e.name in strokes),None)
+            moving = (not busy or self.reserve_index) and control in ('fist', 'one', 'pinky', 'thumb')
             palm = None
-            if moving:
+            if moving and l is not None:
                 # Match the halo and the control point even as the wrist rotates.
                 palm = tuple(sum(l[0][i][axis] for i in (0, 5, 9, 13, 17)) / 5
                              for axis in (0, 1))
             self._stick_wrist = l[0][0] if moving and control == 'fist' else None
             self._right_was_present = right_visible
-            nav = self.nav.update(palm, 'open' if control == 'fist' else control, now,
-                                  aspect=width / height, smooth=True)
+            nav_gesture = ('open' if control == 'fist'
+                           else 'pause_thumb' if control == 'thumb'
+                           else control)
+            if busy and not self.reserve_index:
+                self.nav.reset()
+                nav = {'move': 0.0, 'action': None, 'progress': 0.0, 'center': None,
+                       'stick_y': 0.0, 'pending': None, 'needs_release': False,
+                       'dash_progress': 0.0, 'dash_locked': False}
+            else:
+                nav = self.nav.update(
+                    palm, nav_gesture, now,
+                    aspect=width / height, smooth=True,
+                    has_target=self._has_target or self._training,
+                    allow_upgrade=not self._training,
+                )
             self._nav_info, self._move = nav, nav['move']
-            self._drawing_info = dict(active=self.pen.drawing,message=self.pen.message,hands=len(hands))
-            current = self._left_raw if moving or not r else pose
-            if self.mode != ('Vẽ' if busy else 'Di chuyển' if moving else 'Hành động'):
+            self._drawing_info = dict(active=self.pen.drawing, message=self.pen.message, hands=len(hands))
+            current = self._left_raw if (moving and not r) else (pose or self._left_raw)
+            mode = 'Vẽ' if busy else ('Di chuyển' if moving else 'Hành động')
+            if self.mode != mode:
                 self.history.clear()
             self._gesture = current
             self._hand = bool(samples)
             self.history.append(self._gesture)
-            self._progress = self.trigger.progress
-            if busy or moving:
+            self._progress = nav['progress'] if left_hold_cmd else self.trigger.progress
+            if nav['action']:
+                self._events.append(GestureEvent(nav['action'], 'navigation'))
+            if busy:
+                self._camera_trigger.reset()
                 self._fist_at = None
                 self.motion.reset()
                 self.trigger.reset()
-                self.mode = 'Vẽ' if busy else 'Di chuyển'
-                self.hint = self.pen.message if busy else 'Thả tay trái để dùng phép'
-                if busy:
-                    confirm = next((k for k,v in self._poses.items() if v == 'thumb'), 'thumb')
-                    if confirm != 'thumb':
-                        self.hint = self.pen.message.replace('giơ cái trái', 'cái trái').replace('ngón cái trái', 'cái trái')
-                        self.hint = self.hint.replace('cái trái', POSES.get(confirm, confirm).lower()+' trái')
-                        self._drawing_info['message'] = self.hint
-                if stroke: self._events.append(GestureEvent(STROKES[stroke],'drawing',self._aim,'draw.'+stroke))
-                if nav['action']: self._events.append(GestureEvent(nav['action'],'navigation'))
+                self.mode = 'Vẽ'
+                self.hint = self.pen.message
+                if stroke:
+                    self._events.append(GestureEvent(strokes[stroke], 'drawing', self._aim, 'draw.'+stroke))
                 return
-            self.mode = 'Hành động'
-            action = next((e.name for e in events if e.kind=='motion'), None)
-            self.hint = self.motion.hint
-            if action == 'burst' and not burst_ready:
-                self.hint = 'Nắm ngắn, giữ yên rồi xòe'
+            if left_hold_cmd:
+                self._fist_at = None
+                self.motion.reset()
+                self.trigger.reset()
+                self.mode = 'Lệnh'
+                self.hint = 'Giữ tay trái để xác nhận'
                 return
-            if action: self._events.append(GestureEvent(action,'motion',self._aim,'motion.'+action))
+            self.mode = 'Di chuyển' if moving else 'Hành động'
+            if self._training and not moving and not self.reserve_index:
+                action = next((e.name for e in events if e.kind=='motion'), None)
+                self.hint = self.motion.hint
+                if action == 'burst' and not burst_ready:
+                    self.hint = 'Nắm ngắn, giữ yên rồi xòe'
+                    return
+                if action:
+                    self._events.append(GestureEvent(action,'motion',self._aim,'motion.'+action))
+            else:
+                self.hint = 'Kéo cần trái · Tay phải vẫn ra chiêu' if moving else 'Đưa tay vào khung hình'
+            if self.right_draw_only:
+                self.hint = 'Trỏ phải để vẽ'
+                binding = self._camera_trigger.update(pose, now)
+                if binding:
+                    self._events.append(GestureEvent(binding.action, pose, self._aim, 'camera.' + pose))
+                if pose in self._camera_trigger.bindings:
+                    last = self._camera_trigger.last_fire
+                    self.hint = (f'Nạp lại {max(0., self.CAMERA_RELOAD - (now-last)):.1f}s'.replace('.', ',')
+                                 if last is not None else 'Giữ ' + CAMERA_SHORTCUT_LABELS[pose].split(' (', 1)[0])
+            elif self.reserve_index and r and r[1].fingers[0]:
+                self.hint = ('Trỏ phải để vẽ' if pose == 'one'
+                             else 'Gập trỏ để ra chiêu')
             for event in events:
-                if event.kind == 'hold':
-                    binding = BINDINGS[event.name]
+                if event.kind == 'hold' and event.name in self._bindings:
+                    binding = self._bindings[event.name]
+                    self._last_hold = event.name
+                    self._hold_release = None
                     self._events.append(GestureEvent(binding.action,event.name,self._aim,'hold.'+event.name))
 
     # --- API cho game --------------------------------------------------------
@@ -442,6 +686,8 @@ class GestureController:
             self._context_version += 1
             self._events.clear()
             self.reset_input()
+            if self._menu:
+                self._clear_menu()
 
     def reset_menu(self) -> None:
         """Cancel a pending confirmation when a different input device takes over."""
@@ -451,14 +697,30 @@ class GestureController:
                 self._events.clear()
                 self._context_version += 1
 
-    def set_context(self, active: bool, shop: bool = False, *, menu=None) -> None:
+    def set_play_state(self, *, training=None, has_target=None) -> None:
+        with self._lock:
+            if training is not None:
+                self._training = bool(training)
+            if has_target is not None:
+                self._has_target = bool(has_target)
+
+    def set_context(self, active: bool, shop: bool = False, *, menu=None, training=None, has_target=None) -> None:
         if shop:
             menu = menu or 'market'
         if menu:
             active = False
         with self._lock:
+            if training is not None:
+                self._training = bool(training)
+            if has_target is not None:
+                self._has_target = bool(has_target)
             if (active, shop, menu) != (self._active, self._shop_mode, self._menu):
                 held = self._clear_menu()
+                if menu == 'pause' and self._active:
+                    self._pause_right_pose = self._right_pose
+                    self._pause_right_release = None
+                elif menu is not None and menu != 'pause':
+                    self._pause_right_pose = self._pause_right_release = None
                 if self._menu and not menu:
                     self._carry_pose = held
                     self._carry_release = None
@@ -482,7 +744,8 @@ class GestureController:
         with self._lock:
             if not self._menu or (version is not None and version != self._context_version):
                 return
-            info = self._menu_hand.update(hands, now, story=self._menu == 'story')
+            info = self._menu_hand.update(hands, now, story=self._menu == 'story',
+                                          vertical=self._menu != 'story')
             self._menu_info = info
             self._hand = info['hand']
             self._gesture = info['gesture']
@@ -495,6 +758,9 @@ class GestureController:
             live = time.monotonic() - self._updated_at < .25 and self.enabled
             return {
                 "tracking_live": live,
+                "digits": {side: list(self._digits.get(side, (False,) * 5)) for side in ('left', 'right')},
+                "visible_sides": tuple(self._digits),
+                "digit_total": sum(map(sum, self._digits.values())) if self._digits else None,
                 "mode":self.mode, "hint":self.hint, "confidence":self.history.count(self._gesture)/self.history.maxlen if self._gesture else 0.,
                 "state": self.state, "status": self.status, "hand": self._hand,
                 "gesture": self._gesture, "progress": self._progress,
@@ -503,25 +769,17 @@ class GestureController:
                 "navigation": self._nav_info,
                 "menu": self._menu_info,
                 "drawing": self._drawing_info,
+                "stroke_status": self._stroke_status if self.right_draw_only and not self.pen.drawing
+                and self.pen.armed_at is None
+                and time.monotonic() < self._stroke_status_until else '',
             }
 
     # --- luồng nền -----------------------------------------------------------
     def _ensure_model(self) -> bool:
         if self.model_path.exists() and self.model_path.stat().st_size > 1_000_000:
             return True
-        self.status = "Đang tải mô hình bàn tay (~8 MB, chỉ lần đầu)..."
-        self.model_path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = self.model_path.with_suffix(".part")
-        try:
-            with urllib.request.urlopen(MODEL_URL, timeout=30) as resp, open(tmp, "wb") as out:
-                shutil.copyfileobj(resp, out)
-            tmp.replace(self.model_path)
-            return True
-        except Exception as exc:  # noqa: BLE001
-            tmp.unlink(missing_ok=True)
-            self._fail("Không tải được mô hình. Tải thủ công file "
-                       f"{MODEL_NAME} (xem README) vào thư mục assets. ({type(exc).__name__})")
-            return False
+        self._fail(f"Thiếu assets/{MODEL_NAME} · Dùng bàn phím")
+        return False
 
     def _fail(self, message: str) -> None:
         self.state = "error"
@@ -532,17 +790,26 @@ class GestureController:
             if not self._ensure_model():
                 return
             frame_times = deque(maxlen=20)
-            camera = Camera(self.camera_index)
+            camera = Camera(self.camera_index, num_hands=1 if self.right_draw_only else 2,
+                            face_tracking=not self.reserve_index, mirror_preview_only=self.right_draw_only)
             for version,rgb,hands,now in camera.frames(self.model_path,self._stop,lambda: self._context_version, lambda: self.pen.drawing):
                 if rgb is None:
-                    self.cancel_input()
+                    if self.right_draw_only:
+                        self.feed_frame([], now, 1, 1, version, handedness=())
+                    else:
+                        self.cancel_input()
                     continue
                 self.state = 'running'
-                self.status = 'Mắt chưa sẵn sàng · Dùng cái trái' if camera.eye_error else 'Webcam đang hoạt động'
+                self.status = 'Chốt bằng 1 ngón trái' if camera.eye_error else 'Webcam đang hoạt động'
                 height,width = rgb.shape[:2]
-                self.feed_frame([[(p.x,p.y) for p in h] for h in hands],now,width,height,version,eyes_closed=camera.eyes_closed)
+                roles = camera.handedness
+                self.feed_frame([[(p.x,p.y) for p in h] for h in hands], now, width, height,
+                                version, eyes_closed=camera.eyes_closed, handedness=roles)
                 frame_times.append(now)
-                preview = self._make_preview(rgb, self.pen.points, hands)
+                if self.right_draw_only:
+                    hands = [h for h, label in zip(hands, roles) if str(label).lower() == 'right']
+                    roles = ('right',) * len(hands)
+                preview = self._make_preview(rgb, self.pen.points, hands, handedness=roles)
                 with self._lock:
                     if version == self._context_version and not self._stop.is_set():
                         self._preview = preview
@@ -551,6 +818,8 @@ class GestureController:
         except Exception as exc:  # noqa: BLE001
             self._fail(f"Lỗi cử chỉ: {type(exc).__name__}: {exc}")
         finally:
+            self.cancel_input()
+            self._preview = None
             if self.state == "running":
                 self.state = "off"
                 self.status = "Điều khiển cử chỉ đang tắt"
@@ -584,7 +853,7 @@ class GestureController:
                          (round(origin[0]+end*dx), round(origin[1]+end*dy)), color, 1, cv2.LINE_AA)
         cv2.addWeighted(layer, opacity, patch, 1-opacity, 0, dst=patch)
 
-    def _make_preview(self, rgb, points, hands=()) -> tuple[bytes, int, int]:
+    def _make_preview(self, rgb, points, hands=(), *, handedness=None) -> tuple[bytes, int, int]:
         src_h, src_w = rgb.shape[:2]
         scale = min(self.PREVIEW_W / src_w, self.PREVIEW_H / src_h)
         w, h = max(1, round(src_w * scale)), max(1, round(src_h * scale))
@@ -596,12 +865,24 @@ class GestureController:
         now = 0. if reduced else time.monotonic()
         angle = (now * 36) % 360
         pen_active = False
-        for hand in hands if level else ():
+        for i, hand in enumerate(hands if level else ()):
             if len(hand) != 21 or not all(math.isfinite(p.x) and math.isfinite(p.y) for p in hand):
                 continue
             palm = [hand[i] for i in (0, 5, 9, 13, 17)]
-            # The camera is already mirrored. Use the same side as feed_frame.
-            left = hand[0].x < .5
+            role = (str(handedness[i]).lower() if i < len(handedness) else None) if handedness is not None else None
+            if handedness is not None and role not in ('left', 'right'):
+                continue
+            left = hand[0].x < .5 if handedness is None else role == 'left'
+            if self.right_draw_only:
+                pose = classify_hand([(p.x*src_w, p.y*src_h) for p in hand])
+                if not left and pose and pose.gesture in ('one', 'gun'):
+                    tip = hand[8]
+                    nib = (round(tip.x*(w-1)), round(tip.y*(h-1)))
+                    if trail:
+                        pen_active = nib
+                    else:
+                        cv2.circle(small, nib, 3, (255, 230, 125), -1, cv2.LINE_AA)
+                continue
             if trail and not left:
                 pen_active = True
                 continue
@@ -631,5 +912,6 @@ class GestureController:
                 for a, b in zip(trail, trail[1:]):
                     cv2.line(small, a, b, color, width, cv2.LINE_AA)
             if pen_active:
-                self._hand_light(small, trail[-1], 7, (255, 184, 74), 0, opacity, pen=True)
+                self._hand_light(small, pen_active if self.right_draw_only else trail[-1],
+                                 7, (255, 184, 74), 0, opacity, pen=True)
         return small.tobytes(), w, h

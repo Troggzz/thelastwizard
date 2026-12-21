@@ -77,6 +77,7 @@ class AudioSettingsTests(unittest.TestCase):
         self.assertGreater(g.presentation.sounds['score-home'].get_length(), 10)
         self.assertTrue(pygame.mixer.Channel(4).get_busy())
         g.state, g.character_intro = 'play', 0
+        g.enemies.clear()  # A loaded room can already contain enemies in range.
         g.world_audio.update(g)
         self.assertEqual(g.world_audio.track, 'journey')
         self.assertFalse(g.training)
@@ -90,7 +91,7 @@ class AudioSettingsTests(unittest.TestCase):
         g.state, g.character_intro = 'play', 0
         g.boss = SimpleNamespace(dead=False)
         g.world_audio.update(g)
-        self.assertEqual(g.world_audio.track, 'battle')
+        self.assertEqual(g.world_audio.track, 'boss')
         g.presentation.ui_sound('confirm')
         self.assertTrue(pygame.mixer.Channel(5).get_busy())
         g.presentation.muted = True
@@ -100,4 +101,3 @@ class AudioSettingsTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
-

@@ -2,20 +2,53 @@
 import pygame as pg
 import journey_spells as spells
 import training
-from hand_actions import ACTIONS, CONFIG, HINTS, POSES
+from hand_actions import (ACTIONS, CAMERA_SHORTCUT_LABELS, CAMERA_SPELL_KEYS, CONFIG, HINTS,
+                          POSES, PRESETS, PRESET_LABELS, camera_shortcuts, compile_bindings)
 
 
 LEFT = {'fist':'fist', 'one':'one', 'two':'two', 'open':'open', 'thumb':'thumb',
-        'cmd_pause':'three', 'cmd_quick':'rock'}
-MENU = {'one':'one', 'open':'open', 'fist':'fist', 'cmd_settings':'two',
+        'pinky':'pinky', 'cmd_pause':'three', 'cmd_quick':'rock'}
+MENU = {'one':'one', 'open':'open', 'fist':'fist', 'back':'pinky', 'cmd_settings':'two',
         'cmd_try':'three', 'cmd_save':'four', 'cmd_alt':'thumb', 'cmd_quit':'rock'}
+STROKE_DELAY_OPTIONS = [(0.0, '0,0 giây'), (0.4, '0,4 giây'), (0.8, '0,8 giây'),
+                        (1.5, '1,5 giây'), (3.0, '3,0 giây')]
+AUTO_ATTACK_OPTIONS = [(True, 'Bật'), (False, 'Tắt')]
+CAMERA_ARM_OPTIONS = [(0.5, '0,5 giây'), (1.0, '1 giây')]
+DRAW_GUIDES = {
+    'draw.V': 'Trên trái → đáy → trên phải. Nắm tay để chốt.',
+    'draw.Z': 'Ngang sang phải → chéo xuống trái → ngang sang phải.',
+    'draw.CARET': 'Dưới trái → đỉnh → dưới phải. Không vẽ thành V.',
+    'draw.DOUBLE_V': 'Trên trái → đáy → đỉnh giữa → đáy → trên phải.',
+    'draw.L': 'Kéo thẳng xuống, rồi rẽ ngang sang phải.',
+    'draw.C': 'Từ góc trên phải, vòng sang trái rồi về góc dưới phải. Để hở.',
+    'draw.star': 'Vẽ sao 5 cánh một nét, kết thúc tại điểm bắt đầu.',
+    'draw.infinity': 'Vẽ số 8 nằm ngang, hai vòng gặp nhau tại tâm.',
+}
+
+
+def _spell_inputs_for(preset):
+    out = {}
+    if not CONFIG.get('slots'):
+        return out
+    holds, strokes, _, _ = compile_bindings(CONFIG, preset)
+    action_to_token = {}
+    for name, binding in holds.items():
+        action_to_token[binding.action] = 'hold.' + name
+    for name, action in strokes.items():
+        action_to_token[action] = 'draw.' + name
+    # Giữ đúng thứ tự 10 ô chiêu trước, rồi đến bình và phép phụ.
+    for slot in CONFIG['slots']:
+        act = slot['action']
+        if act in action_to_token:
+            out[act] = action_to_token[act]
+    for act, token in action_to_token.items():
+        out.setdefault(act, token)
+    out.update({name: 'motion.' + name for name in ACTIONS})
+    return out
+
+
 # Separate slots even for secondary strokes so that moving one never changes another.
-SPELL_INPUTS = {}
-for slot in CONFIG.get('slots', ()):
-    for i, token in enumerate(slot['inputs']):
-        SPELL_INPUTS[slot['action'] + (f'.{i}' if i else '')] = token
-SPELL_INPUTS.update({v:k for k,v in CONFIG.get('auxiliary', {}).items()})
-SPELL_INPUTS.update({name:'motion.'+name for name in ACTIONS})
+SPELL_INPUTS = _spell_inputs_for(CONFIG.get('default_preset', 'easy'))
 HAND = {'left':LEFT, 'menu':MENU, 'spell':SPELL_INPUTS}
 
 LAB = [(pg.K_LEFTBRACKET,'Phòng trước'),(pg.K_RIGHTBRACKET,'Phòng sau'),
@@ -66,6 +99,19 @@ class Controls:
         self.reset()
         if isinstance(saved, dict):
             try:
+                preset = saved.get('gesture_preset', CONFIG.get('default_preset', 'easy'))
+                if preset in PRESETS:
+                    self.preset = preset
+                    self.hands['spell'] = _spell_inputs_for(self.preset)
+                delay = saved.get('stroke_delay', CONFIG.get('stroke_delay', 0.4))
+                if isinstance(delay, (int, float)) and 0.0 <= float(delay) <= 3.0:
+                    self.stroke_delay = float(delay)
+                arm_delay = saved.get('camera_arm_delay')
+                if type(arm_delay) in (int, float) and arm_delay in dict(CAMERA_ARM_OPTIONS):
+                    self.camera_arm_delay = float(arm_delay)
+                self.camera_shortcuts = camera_shortcuts(saved.get('camera_shortcuts'))
+                if isinstance(saved.get('auto_attack'), bool):
+                    self.auto_attack = saved['auto_attack']
                 for scope, layout in self.keys.items():
                     settings = saved['keys'][scope]
                     for key in layout:
@@ -80,9 +126,10 @@ class Controls:
                     if len(set(codes)) != len(codes):
                         raise ValueError
                 for group, defaults in HAND.items():
+                    expected = _spell_inputs_for(self.preset) if group == 'spell' else defaults
                     assignments = saved['hands'][group]
-                    if not isinstance(assignments,dict) or set(assignments) != set(defaults) or sorted(
-                            assignments.values()) != sorted(defaults.values()):
+                    if not isinstance(assignments,dict) or set(assignments) != set(expected) or sorted(
+                            assignments.values()) != sorted(expected.values()):
                         raise ValueError
                     self.hands[group] = dict(assignments)
             except (ValueError, TypeError, KeyError, AttributeError):
@@ -90,13 +137,25 @@ class Controls:
         self.refresh()
 
     def reset(self):
+        self.preset = CONFIG.get('default_preset', 'easy')
+        self.stroke_delay = float(CONFIG.get('stroke_delay', 0.4))
+        self.camera_arm_delay = CAMERA_ARM_OPTIONS[0][0]
+        self.camera_shortcuts = camera_shortcuts()
+        self.auto_attack = True
         self.keys = {scope:{k:k for k in codes} for scope,codes in DEFAULTS.items()}
-        self.hands = {group:dict(values) for group,values in HAND.items()}
+        self.hands = {group:dict(_spell_inputs_for(self.preset) if group == 'spell' else values)
+                      for group,values in HAND.items()}
         self.refresh()
 
     def export(self):
         return {'keys':{scope:{str(k):v for k,v in layout.items() if v != k}
-                        for scope,layout in self.keys.items()}, 'hands':self.hands}
+                        for scope,layout in self.keys.items()},
+                'hands':self.hands,
+                'gesture_preset': self.preset,
+                'stroke_delay': self.stroke_delay,
+                'camera_arm_delay': self.camera_arm_delay,
+                'camera_shortcuts': dict(self.camera_shortcuts),
+                'auto_attack': self.auto_attack}
 
     def refresh(self):
         self.events = inverse(self.hands['spell'])
@@ -126,6 +185,23 @@ class Controls:
         # A swap never leaves a required command unbound. Escape remains a recovery path.
         if column == 'hand':
             category,role = row['id'].split('/',1)
+            if category == 'camera':
+                if role not in CAMERA_SHORTCUT_LABELS or value not in ('', *CAMERA_SPELL_KEYS):
+                    raise ValueError('Chọn một ô phép hoặc Tắt.')
+                self.camera_shortcuts[role] = value
+                return None
+            if category == 'setting':
+                if role == 'preset' and value in PRESETS:
+                    self.preset = value
+                    self.hands['spell'] = _spell_inputs_for(self.preset)
+                elif role == 'stroke_delay':
+                    self.stroke_delay = max(0.0, min(3.0, float(value)))
+                elif role == 'camera_arm_delay' and type(value) in (int, float) and value in dict(CAMERA_ARM_OPTIONS):
+                    self.camera_arm_delay = float(value)
+                elif role == 'auto_attack':
+                    self.auto_attack = bool(value)
+                self.refresh()
+                return None
             layout = self.hands[category]
             other = inverse(layout)[value]
             layout[other],layout[role] = layout[role],value
@@ -154,28 +230,84 @@ class Controls:
         self.refresh()
         return other if other != role else None
 
-    def token_label(self, token):
+    def token_label(self, token, *, reserve_index=False):
         if token in POSES:
             return POSES[token]
         kind,name = token.split('.')
+        right = POSES.get(name, name)
+        if reserve_index:
+            right = {'one': '1 ngón khác trỏ', 'two': '2 ngón khác trỏ',
+                     'three': '3 ngón khác trỏ', 'four': '4 ngón khác trỏ',
+                     'rock': 'OK'}.get(name, right)
         if kind == 'hold':
-            return 'Phải · ' + POSES[name]
+            return 'Phải · ' + right
         if kind == 'pair':
-            return 'Trái ' + POSES[self.hands['left']['two']].lower() + ' + phải ' + POSES[name].lower()
+            return 'Trái ' + POSES[self.hands['left']['two']].lower() + ' + phải ' + right.lower()
         if kind == 'motion':
             return 'Phải · ' + ACTIONS[name].guide
         return HINTS[token]
 
     def rows(self, g):
         result = []
-        options = {category:[(t,self.token_label(t)) for t in defaults.values()]
+        reserve_index = getattr(getattr(g, 'gesture', None), 'reserve_index', False)
+        right_draw_only = getattr(getattr(g, 'gesture', None), 'right_draw_only', False)
+        names = {}
+        def inactive_spell(token):
+            return (token.startswith(('pair.', 'motion.')) or token in ('hold.thumb', 'hold.ok', 'hold.rock')
+                    or right_draw_only and token.startswith('hold.'))
+
+        options = {category:[(t,self.token_label(t, reserve_index=reserve_index)) for t in (self.hands['spell'].values() if category=='spell' else defaults.values())]
                    for category,defaults in HAND.items()}
+        if reserve_index:
+            options['spell'] = [(token, label) for token, label in options['spell'] if not inactive_spell(token)]
         def row(group, name, key=None, hand='', hint='', scope='play'):
+            if right_draw_only and (hand.startswith('left/') or
+                                    group == 'Di chuyển' and key is not None):
+                if key is None:
+                    return
+                hand, hint = 'Bàn phím', 'Dùng phím; webcam chỉ nhận nét vẽ.'
+            if reserve_index and (group in ('Menu', 'Phép phụ', 'Phòng tập')
+                                  or hand in ('left/pinky', 'left/thumb', 'spell/potion_hp',
+                                              'spell/potion_mp', 'left/cmd_quick', 'menu/cmd_settings')
+                                  or hand.startswith('Lệnh nhanh →')):
+                if key is None:
+                    return
+                hand, hint = 'Bàn phím', 'Dùng phím hoặc chuột; không gán cử chỉ.'
+            if reserve_index and group == 'Chiêu' and hand.startswith('spell/'):
+                token = self.hands['spell'].get(hand.partition('/')[2], '')
+                if inactive_spell(token):
+                    hand = 'Bàn phím' if key is not None else ''
+                    if key is None:
+                        return
             group_id,_,role = hand.partition('/')
-            if group_id in HAND and role in self.hands[group_id]:
+            if group_id == 'camera':
+                selected = self.camera_shortcuts[role]
+                choices = [('', 'Tắt')] + [
+                    (action, f'{letter} · {names.get(action, action)}') for action, letter in CAMERA_SPELL_KEYS.items()
+                ]
+                display, ident = (CAMERA_SPELL_KEYS[selected] if selected else 'Tắt'), hand
+            elif group_id == 'setting':
+                if role == 'preset':
+                    selected = self.preset
+                    choices = [(p, PRESET_LABELS[p]) for p in PRESETS]
+                    display = PRESET_LABELS[self.preset]
+                elif role == 'stroke_delay':
+                    selected = self.stroke_delay
+                    choices = STROKE_DELAY_OPTIONS
+                    display = f'{self.stroke_delay:.1f}'.replace('.', ',') + ' giây'
+                elif role == 'camera_arm_delay':
+                    selected = self.camera_arm_delay
+                    choices = CAMERA_ARM_OPTIONS
+                    display = dict(choices)[selected]
+                else:
+                    selected = self.auto_attack
+                    choices = AUTO_ATTACK_OPTIONS
+                    display = 'Bật' if self.auto_attack else 'Tắt'
+                ident = hand
+            elif group_id in HAND and role in self.hands[group_id]:
                 selected = self.hands[group_id][role]
                 choices = options[group_id]
-                display = self.token_label(selected)
+                display = self.token_label(selected, reserve_index=reserve_index and group_id == 'spell')
                 ident = hand
             else:
                 selected,choices,display = '',[],hand if group_id not in HAND else 'Chưa khả dụng'
@@ -191,9 +323,26 @@ class Controls:
         elif g.school in spells.SCHOOLS and g.state != 'elements':
             index = spells.SCHOOLS.index(g.school)
         school = training.ROOMS[index+1]
-        names = {}
-        for action,(letter,name,level) in zip(spells.ACTIONS,spells.rows(g,index)):
-            names[action] = name
+        spell_rows = list(zip(spells.ACTIONS, spells.rows(g,index)))
+        names.update((action, name) for action, (_, name, _) in spell_rows)
+        if right_draw_only:
+            order = ('draw.V', 'draw.Z', 'draw.CARET', 'draw.DOUBLE_V',
+                     'draw.L', 'draw.C', 'draw.star', 'draw.infinity')
+            draw_rows = [item for item in spell_rows if self.hands['spell'].get(item[0]) in order]
+            draw_rows.sort(key=lambda item: order.index(self.hands['spell'][item[0]]))
+            for i, (action, (letter, name, _)) in enumerate(draw_rows):
+                if i == 3:
+                    row('Nét vẽ', 'Nét O', None, 'camera/O', 'Vẽ một vòng kín. Chọn ô phép hoặc Tắt.')
+                token = self.hands['spell'][action]
+                row('Nét vẽ', name, ord(letter.lower()), 'spell/'+action,
+                    DRAW_GUIDES[token])
+            if len(draw_rows) <= 3:
+                row('Nét vẽ', 'Nét O', None, 'camera/O', 'Vẽ một vòng kín. Chọn ô phép hoặc Tắt.')
+            spell_rows = [item for item in spell_rows if item not in draw_rows]
+            for pose in ('thumb', 'open', 'two', 'three', 'pinky', 'four', 'rock', 'ok'):
+                row('Thế tay', CAMERA_SHORTCUT_LABELS[pose], None, 'camera/'+pose,
+                    'Giữ thế tay phải để gọi chiêu; nếu giữ tiếp, tự nạp lại sau 0,5 giây. Có thể chọn Tắt.')
+        for action,(letter,name,level) in spell_rows:
             source = 'Chung' if action in ('SOUL','SWORDS') else school
             row('Chiêu', name, ord(letter.lower()), 'spell/'+action,
                 f'{source}  ·  Cấp {level}  ·  Gán theo ô cho cả 8 hệ. Chọn cử chỉ đã dùng để đổi chỗ.')
@@ -211,24 +360,34 @@ class Controls:
         row('Di chuyển','Nhảy',pg.K_SPACE,'Nâng cần lên','Hạ về tâm trước khi nhảy tiếp.')
         row('Di chuyển','Lướt / dịch chuyển',pg.K_LSHIFT,'Giữ hết cần ngang 0,18 giây',
             'Phím lướt theo hướng đi. Tay dịch chuyển tức thì. Trả cần về tâm để dùng lại.')
-        row('Di chuyển','Ghép hai tay',None,'left/two','Giữ tay trái, chọn tư thế tay phải. Hạ tay phải để dùng lại.')
-        row('Di chuyển','Bắt đầu vẽ',None,'left/open','Giữ tư thế tay trái và dùng ngón trỏ phải để vẽ.')
-        row('Di chuyển','Chốt nét',None,'left/thumb','Đổi tư thế tay trái khi vẽ xong.')
-        row('Tương tác','NPC / rời phòng tập',pg.K_f,'left/one','Giữ tay trái 0,7 giây. Trong phòng tập, phím này đổi chế độ bia.')
-        row('Tương tác','Đánh thường',pg.K_j,'spell/attack')
+        if reserve_index:
+            row('Di chuyển','Bắt đầu vẽ',None,'Trỏ phải',
+                'Giữ riêng trỏ phải, đợi báo Đang vẽ rồi mới vẽ.' if right_draw_only
+                else 'Giữ riêng trỏ phải một nhịp, rồi vẽ.')
+            row('Di chuyển','Chốt nét',None,'Nắm tay phải','Nắm tay phải một nhịp để chốt. Esc hủy nét.')
+        else:
+            row('Di chuyển','Ghép hai tay',None,'left/two','Giữ tay trái, chọn tư thế tay phải. Hạ tay phải để dùng lại.')
+            row('Di chuyển','Bắt đầu vẽ',None,'left/open','Giữ tư thế tay trái và dùng ngón trỏ phải để vẽ.')
+            row('Di chuyển','Chốt nét',None,'1 ngón trái bất kỳ / nhắm mắt','Giữ riêng một ngón tay trái 0,15 giây hoặc nhắm hai mắt 0,4 giây khi vẽ xong.')
+        row('Tương tác','NPC / nhặt đồ',pg.K_f,'left/one','Giữ trỏ trái 0,7 giây gần mục tiêu. Trong phòng tập, phím này đổi chế độ bia.')
+        row('Tương tác','Nâng cấp',pg.K_u,'left/pinky','Giữ riêng ngón út trái 0,7 giây (thu ngón cái).')
+        row('Tương tác','Đánh thường',pg.K_j,'Tự đánh trong tầm','Bật/tắt tự đánh ở tab Hệ thống. Tự dừng khi vẽ hoặc mở menu.')
         row('Tương tác','Bình máu',pg.K_1,'spell/potion_hp')
         row('Tương tác','Bình năng lượng',pg.K_2,'spell/potion_mp')
-        row('Tương tác','Tạm dừng',pg.K_ESCAPE,'left/cmd_pause','Giữ tay trái. Trong phòng tập, dừng hoặc chạy tiếp.')
+        row('Tương tác','Tạm dừng',pg.K_ESCAPE,'left/thumb','Giữ ngón cái trái 0,7 giây tại tâm, ngoài chế độ vẽ.')
         row('Tương tác','Lệnh nhanh',pg.K_F4,'left/cmd_quick','Giữ tay trái để mở danh sách lệnh, lướt và xác nhận như menu.')
         for key,label in AUX:
+            if key == pg.K_u:
+                continue
             row('Tương tác',label,key,'Lệnh nhanh → '+label,'Mở Lệnh nhanh bằng tay trái, rồi chọn lệnh.')
         def menu(name,key,hand,hint=''):
             row('Menu',name,key,hand,hint,'menu')
-        menu('Chọn / mua / mặc',pg.K_RETURN,'menu/one','Giữ, về tư thế nghỉ rồi lặp lại trong 3 giây. Trong truyện chỉ cần một lần.')
-        menu('Hủy / quay lại',pg.K_ESCAPE,'menu/open','Giữ 1 giây để quay lại. Trong truyện chỉ giữ Esc mới bỏ qua.')
+        menu('Chọn / mua / mặc',pg.K_RETURN,'menu/one','Giữ, nắm nghỉ rồi lặp lại trong 3 giây. Trong truyện chỉ cần một lần.')
+        menu('Hủy / quay lại',pg.K_ESCAPE,'menu/back','Giữ riêng ngón út trái 0,7 giây để đóng quầy hoặc quay lại.')
         menu('Nghỉ / nhả lựa chọn',None,'menu/fist','Giữ 0,12 giây giữa hai lần chọn.')
-        menu('Mục trước',pg.K_LEFT,'Lướt trái','Lướt rồi đưa tay về giữa để chuẩn bị lần tiếp.')
-        menu('Mục sau',pg.K_RIGHT,'Lướt phải','Dùng để chọn hệ, món hàng, nâng cấp hoặc màn chơi.')
+        menu('Mục trước',pg.K_LEFT,'Lướt trái','Xòe tay trái, lướt trái. Trả tay về không đổi ngược lại.')
+        menu('Mục sau',pg.K_RIGHT,'Lướt phải','Xòe tay trái, lướt phải để chọn hệ, món hàng hoặc màn chơi.')
+        menu('Nhóm hàng trước / sau',None,'Lướt lên / xuống','Trong shop, xòe tay trái lướt lên hoặc xuống để đổi nhóm hàng.')
         menu('Thử chiêu / tập',pg.K_p,'menu/cmd_try','Giữ 0,55 giây ở menu chính hoặc khi chọn hệ.')
         menu('Lưu khi tạm dừng',pg.K_s,'menu/cmd_save','Ở menu chính cùng phím mở trang phục.')
         menu('Lưu và về menu',pg.K_q,'menu/cmd_quit','Giữ khi tạm dừng. Trong màn thử, chọn quay lại.')
@@ -239,6 +398,14 @@ class Controls:
         menu('Tiếp tục hành trình',pg.K_c,'Chọn mục Tiếp tục','Dùng ở sảnh khi có tiến trình đã lưu.')
         for key,label in LAB:
             row('Phòng tập',label,key,'Lệnh nhanh → '+label,'Mở Lệnh nhanh khi đang tập. Các phím số vẫn chọn trực tiếp chiêu.')
+        row('Hệ thống','Bộ cử chỉ',None,'setting/preset',
+            'Chọn nét L/C hoặc sao/vô cực.' if reserve_index else
+            'Chọn Bản dễ dùng (OK, L, C) hoặc Bản gốc (Rock, sao 5 cánh, vô cực).','global')
+        row('Hệ thống','Nghỉ giữa hai nét',None,'setting/stroke_delay','Thời gian nghỉ giữa hai nét vẽ (0 đến 3 giây, mặc định 0,4 giây).','global')
+        if right_draw_only:
+            row('Hệ thống','Giữ trỏ trước khi vẽ',None,'setting/camera_arm_delay',
+                'Chọn 0,5 hoặc 1 giây trước khi camera bắt đầu ghi nét.','global')
+        row('Hệ thống','Tự đánh trong tầm',None,'setting/auto_attack','Tự đánh thường khi quái trong tầm. Tự dừng khi vẽ, mở menu hoặc xem truyện.','global')
         row('Hệ thống','Bảng điều khiển',pg.K_F6,'menu/cmd_settings','Giữ trong menu. Trong trận, chọn qua Lệnh nhanh.','global')
         for key,label in SYSTEM:
             row('Hệ thống',label,key,'Lệnh nhanh → '+label,

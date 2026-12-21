@@ -7,13 +7,13 @@ def stroke(vertices):
 
 class DrawingTests(unittest.TestCase):
     def test_symbols_and_negative_polygons(self):
-        cases=[('Q',[(0,0),(1,0),(0,1),(1,1)]),('GRAVITY',[(0,0),(.5,1),(1,0)]),
+        cases=[('SLOT9',[(0,0),(1,0),(0,1),(1,1)]),('GRAVITY',[(0,0),(.5,1),(1,0)]),
                ('METEOR',[(0,1),(.5,0),(1,1)]),('SWORDS',[(0,0),(.25,1),(.5,0),(.75,1),(1,0)])]
         for action,vertices in cases:
             self.assertEqual(recognize(stroke(vertices)),action)
             self.assertEqual(recognize(stroke(vertices)[::-1]),action)
         circle=[(math.cos(i*math.tau/50),math.sin(i*math.tau/50)) for i in range(51)]
-        self.assertEqual(recognize(circle),'E')
+        self.assertIsNone(recognize(circle))
         self.assertIsNone(recognize(stroke([(0,0),(1,0),(1,1),(0,1),(0,0)])))
         self.assertIsNone(recognize(stroke([(.5,0),(1,1),(0,1),(.5,0)])))
         self.assertIsNone(recognize([(0,0)]*20))
@@ -31,7 +31,7 @@ class DrawingTests(unittest.TestCase):
         for i,p in enumerate(points):d.update(p,True,'open',1.4+i*.02)
         d.update(points[-1],True,'open',3.)
         self.assertTrue(d.drawing)
-        self.assertEqual(d.update(points[-1],True,'fist',3.1),'Q')
+        self.assertEqual(d.update(points[-1],True,'fist',3.1),'SLOT9')
         self.assertFalse(d.drawing)
         d.update((.6,.4),True,'open',4.)
         d.update((.6,.4),True,'open',4.3)

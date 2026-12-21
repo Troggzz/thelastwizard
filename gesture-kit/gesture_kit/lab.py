@@ -33,7 +33,8 @@ def rehearsal(card):
 
 
 class Pen(AirDrawing):
-    def finish(self):
+    def finish(self, now=None):
+        # Khớp chữ ký AirDrawing.finish(now=None) để StrokePen.update gọi được.
         path=self.points
         self.reset()
         self.wait_release=True

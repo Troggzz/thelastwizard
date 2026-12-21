@@ -7,17 +7,20 @@ class HandNavigation:
     DASH_EDGE = .16
     DASH_RELEASE_RATIO = .75
     DASH_HOLD = .18
+    DASH_COOLDOWN = .85
     PALM_RANGE = .22
     TRACK_GRACE = .16
     SMOOTH_TIME = .068
     EDGE_EPS = 1e-8
     HOLD_TIME = .7
     RELEASE_TIME = .08
+    CENTER_DRIFT = .05
     SHOP_ACTIONS = {'one': 'buy_1', 'two': 'buy_2', 'three': 'buy_3',
                     'four': 'buy_4', 'thumb': 'close_shop', 'rock': 'close_shop'}
 
     def __init__(self):
         self.shop = False
+        self.last_dash_at = -math.inf
         self.reset()
 
     def reset(self):
@@ -26,6 +29,7 @@ class HandNavigation:
         self.raw = None
         self.since = 0.0
         self.fired = False
+        self.hold_origin = None
         self._release_stick()
 
     def _release_stick(self):
@@ -70,7 +74,8 @@ class HandNavigation:
         if self.dash_last is None or not 0 <= now - self.dash_last <= .25:
             self.dash_since = None
         self.dash_last = now
-        if (self.dash_locked or abs(dx) < edge*(1-self.EDGE_EPS)
+        if (self.dash_locked or now - self.last_dash_at < self.DASH_COOLDOWN - 1e-9
+                or abs(dx) < edge*(1-self.EDGE_EPS)
                 or abs(dy) > abs(dx)*.5 + 1e-12 or result['action']):
             self.dash_since = None
             return
@@ -80,10 +85,11 @@ class HandNavigation:
         result['dash_progress'] = min(1., (now - self.dash_since) / self.DASH_HOLD)
         if now - self.dash_since >= self.DASH_HOLD - 1e-9:
             self.dash_locked = True
+            self.last_dash_at = now
             result['dash_progress'] = 1.
             result['action'] = 'dash_right' if side > 0 else 'dash_left'
 
-    def update(self, wrist, gesture, now, *, aspect=1.0, smooth=False):
+    def update(self, wrist, gesture, now, *, aspect=1.0, smooth=False, has_target=True, allow_upgrade=True):
         """Controller maps its driving fist to 'open'. Aspect is camera width / height."""
         result = {'move': 0.0, 'action': None, 'progress': 0.0, 'center': None,
                   'stick_y': 0.0,
@@ -98,6 +104,7 @@ class HandNavigation:
             self._release_stick()
         if gesture != self.raw:
             self.raw, self.since, self.fired = gesture, now, False
+            self.hold_origin = tuple(wrist)
         if self.shop:
             action = self.SHOP_ACTIONS.get(gesture)
             # Mỗi lần mua cần một lần xòe tay rõ ràng. Mất dấu hay đếm
@@ -112,7 +119,20 @@ class HandNavigation:
                 if self.needs_release and action != 'close_shop':
                     return result
         else:
-            action = 'interact' if gesture == 'one' else None
+            if gesture == 'one' and has_target:
+                action = 'interact'
+            elif gesture == 'pinky' and allow_upgrade:
+                action = 'upgrade'
+            elif gesture == 'pause_thumb':
+                # Ngón cái trái tạm dừng chỉ nhận khi tay đứng yên tại chỗ.
+                if self.hold_origin is not None and math.dist(wrist, self.hold_origin) > self.CENTER_DRIFT:
+                    self.since = now
+                    self.hold_origin = tuple(wrist)
+                    action = None
+                else:
+                    action = 'cmd_pause'
+            else:
+                action = None
         if action:
             if not self.fired:
                 result['pending'] = action

@@ -23,7 +23,8 @@ class StickNavigation(unittest.TestCase):
             self.assertIsNone(held['action'])
         self.assertFalse(self.frame(.3699, 1.)['dash_locked'])
         self.frame(.09, 1.1)
-        self.assertEqual(self.frame(.09, 1.28)['action'], 'dash_left')
+        self.assertIsNone(self.frame(.09, 1.28)['action'])
+        self.assertEqual(self.frame(.09, 1.5)['action'], 'dash_left')
 
     def test_just_short_of_edge_and_steep_diagonals_cancel_pending_dash(self):
         for x, t, y in ((.40999, .15, .5), (.40999, .34, .5), (.41, .39, .5),

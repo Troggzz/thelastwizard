@@ -74,7 +74,7 @@ class IntegrationTests(unittest.TestCase):
         g.save_progress()
         reloaded=game.Game()
         self.assertEqual(reloaded.souls.save(),g.souls.save())
-        g.apply_gesture(GestureEvent('SOUL','two'))
+        g.handle_key(game.pygame.K_x)
         ally=g.souls.ally
         self.assertEqual((ally.kind,ally.hp,ally.damage),(foe.kind,(foe.max_hp+1)//2,(foe.damage+1)//2))
         self.assertEqual(g.souls.charge,0)
@@ -94,7 +94,7 @@ class IntegrationTests(unittest.TestCase):
         g.souls.hurt(g,999)
         self.assertIsNone(g.souls.ally)
 
-    def test_intro_shop_gesture_save_and_portal(self):
+    def test_intro_shop_keyboard_save_and_portal(self):
         g = self.g
         g.start_new_game()
         self.assertEqual(g.state,'play')
@@ -108,15 +108,15 @@ class IntegrationTests(unittest.TestCase):
         g.open_rest_area()
         self.assertEqual(g.state,'play')
         g.player.x = g.campaign.npc_x
-        g.apply_gesture(GestureEvent('interact','navigation'))
+        g.handle_key(game.pygame.K_f)
         self.assertTrue(g.campaign.shop_open)
         mana = g.player.mp
-        g.apply_gesture(GestureEvent('Q','one'))
+        g.apply_gesture(GestureEvent('slot:1','solo'))
         self.assertEqual(g.player.mp,mana)
         armor = BY_ID['armor']
         gold = g.coins = armor['price'] + 3
         g.market_index = ITEMS.index(armor)
-        g.apply_gesture(GestureEvent('menu_confirm','menu'))
+        g.handle_key(game.pygame.K_RETURN)
         self.assertEqual(g.coins,gold-armor['price'])
         self.assertEqual(g.player.defense,armor['stats']['defense'])
         g.save_progress()
@@ -125,7 +125,7 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(reloaded.player.defense,armor['stats']['defense'])
         self.assertEqual(reloaded.player.power,g.player.power)
         self.assertEqual(reloaded.player.hp,g.player.hp)
-        g.apply_gesture(GestureEvent('menu_back','menu'))
+        g.handle_key(game.pygame.K_ESCAPE)
         self.assertFalse(g.campaign.shop_open)
         g.player.x = g.portal_x
         g.update(.016)
@@ -272,7 +272,7 @@ class IntegrationTests(unittest.TestCase):
         g.update_spell_sequences(1.)
         self.assertEqual(target.hp,hp)
 
-    def test_removed_spells_stay_unavailable_and_stick_blinks_instantly(self):
+    def test_removed_keyboard_spells_and_rune_blinks_instantly(self):
         g,target=self.prepare_spell_target(100)
         g.player.hp=10
         mp=g.player.mp
@@ -284,12 +284,14 @@ class IntegrationTests(unittest.TestCase):
         x=g.player.x
         g.handle_key(game.pygame.K_v)
         self.assertEqual(g.player.dash_time,0)
-        g.apply_gesture(GestureEvent('dash_right','navigation'))
+        g.player.facing = 1
+        g.apply_gesture(GestureEvent('rune:blink','solo'))
         self.assertEqual(g.player.mp,mp)
         self.assertEqual(g.player.x,x+110)
         self.assertEqual(g.player.dash_time, 0)
         self.assertGreater(g.player.dash_cd, 0)
-        g.apply_gesture(GestureEvent('dash_left','navigation'))
+        g.player.facing = -1
+        g.apply_gesture(GestureEvent('rune:blink','solo'))
         g.update_dash(.24)
         self.assertEqual(g.player.x,x+110)
         self.assertGreater(g.player.invuln,0)

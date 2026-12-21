@@ -57,7 +57,8 @@ class MenuRemapTests(unittest.TestCase):
         self.assertEqual(self.events[-1], 'cmd_try')
 
     def test_swapped_gestures_and_story_never_execute_commands(self):
-        self.menu.set_poses(dict(MAPPING, two='one', one='fist', fist='open', open='cmd_settings'))
+        self.menu.set_poses(dict(MAPPING, two='one', one='fist', fist='open',
+                                 open='cmd_settings', pinky='back'))
         self.assertIn('2 ngón', self.feed('gun', 5, story=True)['prompt'])
         self.feed('open', 25, story=True)
         self.feed('fist', 25, story=True)
@@ -71,7 +72,7 @@ class MenuRemapTests(unittest.TestCase):
         self.feed('gun', 8)
         self.feed('two', 8)
         self.feed('gun', 8)
-        self.feed('fist', 30)
+        self.feed('pinky', 20)
         self.assertEqual(self.events, ['story_next', 'menu_select', 'menu_confirm', 'menu_back'])
 
     def test_changing_layout_cancels_confirmation_and_preserves_physical_hold(self):

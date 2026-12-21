@@ -4,8 +4,9 @@ from dataclasses import dataclass
 from typing import Optional, Sequence
 
 POSES = {'open':'Xòe', 'fist':'Nắm', 'gun':'Tay súng', 'thumb':'Cái lên',
-         'one':'Trỏ', 'two':'Hai ngón', 'three':'Ba ngón', 'four':'Bốn ngón', 'rock':'Trỏ + út'}
-SIGNS = {'0000':('fist','thumb'), '1000':('one','gun'), '1100':('two','two'),
+         'one':'Trỏ', 'two':'Hai ngón', 'three':'Ba ngón', 'four':'Bốn ngón',
+         'rock':'Trỏ + út', 'ok':'OK', 'pinky':'Ngón út'}
+SIGNS = {'0000':('fist','thumb'), '0001':('pinky',None), '1000':('one','gun'), '1100':('two','two'),
            '1110':('three','three'), '1111':('four','open'), '1001':('rock','rock')}
 
 # Chỉ số điểm mốc của MediaPipe Hands.
@@ -71,16 +72,43 @@ def classify_hand(pts: Sequence[Point], signs=SIGNS) -> Optional[HandPose]:
     tdy = pts[THUMB_TIP][1] - pts[THUMB_MCP][1]
     thumb_up = thumb_out and tdy < 0 and abs(tdx) < abs(tdy) * 1.2
 
-    signature = ''.join(str(int(f)) for f in fingers)
-    gesture = signs.get(signature, (None,None))[thumb_up if signature=='0000' else thumb_out]
-
     # Hướng nghiêng của bàn tay (cổ tay -> gốc ngón giữa), dùng để ngắm trái/phải.
     dx = pts[MIDDLE_MCP][0] - wrist[0]
     dy = pts[MIDDLE_MCP][1] - wrist[1]
     aim = 0
     if abs(dx) > abs(dy) * 1.19:  # lệch quá ~50 độ so với phương thẳng đứng
         aim = 1 if dx > 0 else -1
+
+    # Tư thế OK: đầu ngón cái chạm đầu ngón trỏ và ít nhất 2 trong 3 ngón còn lại mở.
+    gap = _dist(pts[THUMB_TIP], pts[8]) / palm
+    if gap < 0.30 and max(_dist(pts[THUMB_TIP], wrist), _dist(pts[8], wrist)) > palm * 1.03:
+        if sum(fingers[1:]) >= 2:
+            return HandPose('ok', fingers, thumb_out, aim)
+        return HandPose('pinch', fingers, thumb_out, aim)
+
+    signature = ''.join(str(int(f)) for f in fingers)
+    gesture = signs.get(signature, (None,None))[thumb_up if signature=='0000' else thumb_out]
     return HandPose(gesture, fingers, thumb_out, aim)
+
+
+def raised_fingers(pose: Optional[HandPose]) -> tuple[bool, bool, bool, bool, bool]:
+    """Trả về trạng thái 5 ngón (cái, trỏ, giữa, áp út, út) từ HandPose."""
+    if pose is None:
+        return (False, False, False, False, False)
+    thumb = pose.gesture == 'thumb' or (pose.thumb_out and pose.gesture != 'fist')
+    return (thumb, *pose.fingers)
+
+
+def confirmation_finger(pose: Optional[HandPose]) -> int:
+    """Trả về chỉ số 0..4 nếu đúng 1 ngón đang duỗi để chốt nét, ngược lại -1."""
+    if pose is None:
+        return -1
+    if pose.gesture == 'thumb':
+        return 0
+    if pose.gesture in ('ok', 'pinch'):
+        return -1
+    up = raised_fingers(pose)
+    return up.index(True) if sum(up) == 1 else -1
 
 
 # -----------------------------------------------------------------------------
@@ -169,12 +197,13 @@ class Tracker:
         self.signs, self.alpha = signs, alpha
         self.previous = {}
 
-    def update(self, hands, width, height):
+    def update(self, hands, width, height, *, handedness=None, smooth=True):
         samples, current = [], {}
-        for h in hands:
+        for i, h in enumerate(hands):
             if len(h) != 21 or not all(math.isfinite(v) for p in h for v in p):
                 continue
-            side = h[0][0] < .5
+            # Tách bộ lọc theo tay thật khi camera có nhãn (kể cả khi hai tay giao nhau).
+            side = handedness[i] if handedness is not None else h[0][0] < .5
             # Phân loại trên hình tay thật, chỉ làm mượt quỹ đạo và kích thước.
             raw = [(x*width,y*height) for x,y in h]
             x,y = raw[0]
@@ -182,12 +211,13 @@ class Tracker:
             if scale < 1e-6:
                 continue
             pose = classify_hand([((a-x)/scale,(b-y)/scale) for a,b in raw], self.signs)
-            old = self.previous.get(side)
-            if old and math.dist(h[0], old[0]) < .22:
+            old = self.previous.get(side) if side is not None else None
+            if smooth and old and math.dist(h[0], old[0]) < .22:
                 h = [tuple(b+self.alpha*(a-b) for a,b in zip(p,q)) for p,q in zip(h,old)]
             pts = [(x*width,y*height) for x,y in h]
             if pose:
-                current[side] = h
+                if side is not None:
+                    current[side] = h
                 samples.append((h,pose,pts))
         self.previous = current
         return samples
@@ -246,7 +276,7 @@ class HoldTrigger:
                 return binding
         elif binding.repeat:
             self.progress = min(1.0, (now - self.last_fire) / binding.repeat)
-            if now - self.last_fire >= binding.repeat:
+            if now - self.last_fire >= binding.repeat - 1e-9:
                 self.last_fire = now
                 return binding
         else:
@@ -322,12 +352,21 @@ class Engine:
         right = [s for s in samples if s[0][0][0]>.52]
         return self.process(left[0] if len(left)==1 else None, right[0] if len(right)==1 else None, now, eyes_closed=eyes_closed)
 
-    def process(self, left, right, now, block=False, eyes_closed=None):
+    def process(self, left, right, now, block=False, eyes_closed=None, *,
+                allow_motions=True, allow_holds=True, hold_pose=None, right_only=False, camera_aspect=None):
         l = left[1].gesture if left else None
         r = right[1].gesture if right else None
+        confirm = -1 if l in ('open', 'four') else (confirmation_finger(left[1]) if left else -1)
         self.poses = (l,r)
         busy = self.pen.busy
-        stroke = self.use_pen and self.pen.update(right[0][8] if right else None,r in ('one','gun'),l,now,eyes_closed)
+        pen_pose = r
+        if camera_aspect is not None and r == 'pinch' and not any(right[1].fingers) and not right[1].thumb_out:
+            pen_pose = 'fist'  # Đầu cái sát trỏ trong nắm tay không phải là nhả nét.
+        stroke = self.use_pen and self.pen.update(
+            right[0][8] if right else None, r in ('one','gun'),
+            pen_pose if right_only else l, now, eyes_closed, confirm_finger=confirm, right_only=right_only,
+            camera_aspect=camera_aspect,
+        )
         self.drawing = busy or self.pen.busy
         if self.drawing or block:
             self.motion.reset()
@@ -349,18 +388,23 @@ class Engine:
             elif history.count(label)>=4 and self.last.get(side)!=label:
                 self.last[side] = label
                 events.extend(self.emit(label,'pair' if side=='both' else 'pose',side,now,history.count(label)/6))
-        point = None
-        if right:
-            pts = right[2]
-            point = (*pts[0], math.dist(pts[0],pts[9]))
-        start = self.motion.pose
-        action = self.motion.update(r,point,now)
-        if action:
-            score = sum(p in (start,r) for p in self.history['right'])/6
-            events.extend(self.emit(action,'motion','right',now,score))
-        if self.motion.locked or r not in self.trigger.bindings:
+        if allow_motions:
+            point = None
+            if right:
+                pts = right[2]
+                point = (*pts[0], math.dist(pts[0],pts[9]))
+            start = self.motion.pose
+            action = self.motion.update(r,point,now)
+            if action:
+                score = sum(p in (start,r) for p in self.history['right'])/6
+                events.extend(self.emit(action,'motion','right',now,score))
+        else:
+            self.motion.reset()
+        hold = r if hold_pose is None else hold_pose
+        if not allow_holds or self.motion.locked or hold not in self.trigger.bindings:
             self.trigger.reset()
-        elif self.trigger.update(r, now) and self.trigger.current == r:
+        elif self.trigger.update(hold, now) and self.trigger.current == hold:
             stable = self.trigger.current
-            events.extend(self.emit(stable,'hold','right',now,self.history['right'].count(stable)/6))
+            score = self.history['right'].count(stable)/6 if hold == r else self.trigger.progress
+            events.extend(self.emit(stable,'hold','right',now,score))
         return events

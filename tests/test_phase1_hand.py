@@ -35,38 +35,30 @@ class PhaseOne(unittest.TestCase):
             self.c.feed_frame(hands, self.t, 640, 480)
 
     def test_actual_effects(self):
-        for practice in (False, True):
-            g = main.Game()
-            if practice:
-                g.handle_key(main.pygame.K_p)
-                g.handle_key(main.pygame.K_TAB)
-            else:
-                g.start_new_game()
-                g.character_intro = 0
-                g.school = 'ICE'
-            for first, second, expected in [('open',hand('fist'),'GRAVITY'),('fist',hand('open'),'E'),
-                    ('gun',hand('gun',y=.38),'STORM_SPEAR'),('open',hand('open',size=.20),'WIND_02'),
-                    ('open',hand('open',x=.68),'SWORDS'),('thumb',hand('thumb'),'RESTORE')]:
-                with self.subTest(practice=practice, spell=expected):
-                    g.player.hp, g.player.mp = 10, 100
-                    self.feed()
-                    self.feed(hand(first))
-                    if expected=='SWORDS': self.feed(hand('open',x=.87),count=3)
-                    self.feed(second,count=15)
-                    events = self.c.poll()
-                    self.assertEqual(len(events),1)
-                    g.apply_gesture(events[0])
-                    self.assertEqual(g.last_cast_key,expected)
-                    if expected=='RESTORE': self.assertGreater(g.player.hp,10)
-                    elif expected=='E': self.assertEqual(g.projectiles[-1].effect,'fire')
-                    elif expected=='STORM_SPEAR': self.assertTrue(g.lightning_arcs)
-                    else: self.assertEqual(g.spell_sequences[-1]['key'],expected)
-                    g.render()
-                    if not practice:
-                        mp = g.player.mp
-                        g.apply_gesture(events[0])
-                        self.assertEqual(g.player.mp,mp)
-                        self.assertIn('hồi',g.hand_result[2])
+        # Sáu phép phụ (fixed_motions) chỉ hoạt động trong Phòng tập.
+        self.c.set_context(True, training=True)
+        g = main.Game()
+        g.gesture = self.c  # Đo lại adapter cũ, không phải webcam mặc định.
+        g.handle_key(main.pygame.K_p)
+        g.handle_key(main.pygame.K_TAB)
+        for first, second, expected in [('open',hand('fist'),'GRAVITY'),('fist',hand('open'),'E'),
+                ('gun',hand('gun',y=.38),'STORM_SPEAR'),('open',hand('open',size=.20),'WIND_02'),
+                ('open',hand('open',x=.68),'SWORDS'),('thumb',hand('thumb'),'RESTORE')]:
+            with self.subTest(practice=True, spell=expected):
+                g.player.hp, g.player.mp = 10, 100
+                self.feed()
+                self.feed(hand(first))
+                if expected=='SWORDS': self.feed(hand('open',x=.87),count=3)
+                self.feed(second,count=15)
+                events = self.c.poll()
+                self.assertEqual(len(events),1)
+                g.apply_gesture(events[0])
+                self.assertEqual(g.last_cast_key,expected)
+                if expected=='RESTORE': self.assertGreater(g.player.hp,10)
+                elif expected=='E': self.assertEqual(g.projectiles[-1].effect,'fire')
+                elif expected=='STORM_SPEAR': self.assertTrue(g.lightning_arcs)
+                else: self.assertEqual(g.spell_sequences[-1]['key'],expected)
+                g.render()
 
     def test_priority(self):
         self.feed(hand('fist',x=.22),hand('open'))
