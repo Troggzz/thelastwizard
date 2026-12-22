@@ -4,8 +4,11 @@ START_GOLD = 0
 START_GEMS = 25
 BOSS_GEMS = 1
 
+# XP từ cấp hiện tại lên cấp kế; mốc 5 → 6 giữ nguyên để không đổi các cấp sau.
+EARLY_LEVEL_XP = (90, 135, 190, 260, 702)
+
 # Player() is also used in menus. The campaign fills hp to max_hp on entry.
-PLAYER = dict(hp=100, max_hp=180, mp=240, max_mp=240, level=1, xp=0, xp_next=180,
+PLAYER = dict(hp=100, max_hp=180, mp=240, max_mp=240, level=1, xp=0, xp_next=EARLY_LEVEL_XP[0],
               power=1, defense=0, speed=120, potions_hp=5, potions_mp=3, skill_points=0)
 DASH_DISTANCE = 110
 DASH_DURATION = .24
@@ -13,7 +16,7 @@ DASH_COOLDOWN = .85
 DASH_INVULNERABILITY = .30
 SAVED_SPEED_RANGE = (80, 180)
 SAVED_MP_FLOOR = 120
-MP_REGEN = 3.0
+MP_REGEN = 6.0
 AUTO_HP_THRESHOLD = .45
 AUTO_MP_THRESHOLD = .20
 XP_FACTOR = 1.32
@@ -50,6 +53,9 @@ PLAYER_SKINS = {
 # Combat scales. Slot and school multipliers apply after spell_damage().
 SPELL_BASE = 8
 SPELL_PER_POWER = 3
+SPELL_DAMAGE_MULTIPLIER = 1.40
+SOUL_HEALTH_MULTIPLIER = 1.75
+SOUL_DAMAGE_MULTIPLIER = 1.50
 STAFF_BASE = 6
 STAFF_PER_POWER = 1
 DEFENSE_REDUCTION = 2
@@ -60,22 +66,29 @@ NIGHT_DAMAGE_BONUS = .25
 POISON_DAMAGE = 4
 BURN_DAMAGE = 5
 BOSS_PHASE_THRESHOLD = .48
-BOSS_DAMAGE = (10, 13, 16, 19)
+# Sát thương gốc mỗi lần trúng đòn boss, từ map 1 đến map 4.
+BOSS_DAMAGE = (13, 17, 21, 25)
 
 
-def spell_damage(power):
-    return SPELL_BASE + power * SPELL_PER_POWER
+def spell_damage(power, *, campaign=True):
+    base = SPELL_BASE + power * SPELL_PER_POWER
+    return round(base * SPELL_DAMAGE_MULTIPLIER) if campaign else base
 
 
 def staff_damage(power):
     return STAFF_BASE + power * STAFF_PER_POWER
 
 
-def next_level_xp(previous):
+def next_level_xp(previous, *, level):
+    if 1 <= level <= len(EARLY_LEVEL_XP):
+        return EARLY_LEVEL_XP[level - 1]
     return int(previous * XP_FACTOR + XP_INCREMENT)
 
 
-ENEMY_COUNT = 36
+# Bỏ vị trí thứ ba mỗi cụm, giữ ID và tọa độ cũ cho bản lưu.
+ENEMY_SLOT_COUNT = 36
+ENEMY_SPAWN_IDS = tuple(i for i in range(ENEMY_SLOT_COUNT) if i % 3 != 2)
+ENEMY_COUNT = len(ENEMY_SPAWN_IDS)
 ENEMY_GOLD = (2, 2, 3, 3)
 BOSS_GOLD = (46, 60, 72, 88)
 CLEAR_GOLD = (34, 46, 52, 64)

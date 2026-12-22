@@ -173,6 +173,25 @@ class GestureController:
         with self._lock:
             self.pen.camera_arm_delay = float(seconds)
 
+    def finish_drawing(self, now=None) -> bool:
+        """Chốt nét đang ghi bằng phím, dùng cùng bộ nhận dạng với nắm tay."""
+        with self._lock:
+            if not (self.right_draw_only and self._active and self.pen.drawing):
+                return False
+            now = time.monotonic() if now is None else now
+            if not 0 <= now - self._updated_at <= .5:
+                self.pen.cancel(now)
+                self._drawing_info = dict(active=False, message=self.pen.message, hands=0)
+                return True
+            stroke = self.pen.finish(now, camera_aspect=self._camera_aspect)
+            self._stroke_status, self._stroke_status_until = self.pen.verdict, now + 2.
+            self._drawing_info = dict(active=False, message=self.pen.verdict, hands=int(self._hand))
+            self.hint, self.mode = self.pen.verdict, 'Hành động'
+            action = self._effective_strokes().get(stroke)
+            if action:
+                self._events.append(GestureEvent(action, 'drawing', self._aim, 'draw.' + stroke))
+            return True
+
     def cancel_drawing(self) -> bool:
         with self._lock:
             if self.pen.busy:
@@ -185,6 +204,7 @@ class GestureController:
 
     def reset_input(self):
         self._digits = {}
+        self._camera_aspect = None
         self._stroke_status, self._stroke_status_until = '', 0.
         self._right_pose = None
         self._pen_missing = None
@@ -419,6 +439,11 @@ class GestureController:
                 return
             hold_pose = self._right_quick_pose(r)
             pose = r[1].gesture if r else None
+            if self.right_draw_only and r:
+                self._camera_aspect = width / height
+                right = r[1]
+                if pose is None and not right.thumb_out and not right.fingers[0] and sum(right.fingers[1:]) == 1:
+                    pose = 'pinky'  # Cùng ô gán cũ cho ngón giữa, áp út và út.
             self._right_pose = hold_pose or pose
             if self._menu:
                 if self.reserve_index:

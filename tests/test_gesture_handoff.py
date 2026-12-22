@@ -127,9 +127,9 @@ class GestureHandoffTests(unittest.TestCase):
             for rev in (False, True):
                 with self.subTest(stroke=name, reverse=rev):
                     self.assertEqual(self.draw(name, reverse=rev), [expected])
-        # Right thumb -> potion_hp once, holding does not repeat
+        # Right thumb is no longer a health potion shortcut.
         self.feed(n=10)
-        self.assertEqual(self.feed(make_hand('thumb'), n=10), ['potion_hp'])
+        self.assertEqual(self.feed(make_hand('thumb'), n=10), [])
         self.assertEqual(self.feed(make_hand('thumb'), n=20), [])
         # Right OK -> potion_mp once, Rock does not trigger in easy preset
         self.feed(n=6)
@@ -150,15 +150,15 @@ class GestureHandoffTests(unittest.TestCase):
         self.assertEqual(self.feed(make_hand('rock'), n=10), ['potion_mp'])
 
     def test_move_while_casting_and_drinking(self):
-        # Drag left fist right while casting Q and drinking HP potion
+        # Drag left fist right while casting Q and drinking an MP potion.
         self.feed(make_hand('fist', .22), n=2)
         events = self.feed(make_hand('fist', .31), make_hand('one'), n=10)
         self.assertGreater(self.c.snapshot()['navigation']['move'], 0.0)
         self.assertEqual(events, ['Q'])
-        # Switch right hand to thumb while still moving
+        # Switch right hand to OK while still moving.
         self.feed(make_hand('fist', .31), n=2)
-        events = self.feed(make_hand('fist', .31), make_hand('thumb'), n=10)
-        self.assertEqual(events, ['potion_hp'])
+        events = self.feed(make_hand('fist', .31), make_hand('ok'), n=10)
+        self.assertEqual(events, ['potion_mp'])
 
     def test_any_single_left_finger_confirms_without_firing_other_command(self):
         for finger in ('thumb', 'one', 'middle', 'ring', 'pinky'):

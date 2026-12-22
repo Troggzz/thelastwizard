@@ -41,6 +41,49 @@ class Progression(unittest.TestCase):
         self.assertEqual(g.school, tuple(m.training.room_book.SCHOOLS)[index])
         self.assertEqual((g.player.level, g.player.xp, g.coins), progress)
 
+    def test_cover_menu_keeps_action_targets_to_the_right_of_the_art(self):
+        g = self.g
+        g.state = 'menu'
+        actions = (m.MAIN_START_RECT, m.TRAIN_RECT, m.STAGE_RECT, m.MAIN_SHOP_RECT)
+        for i, rect in enumerate(actions):
+            self.assertGreaterEqual(rect.left, m.BASE_W // 2)
+            self.assertFalse(any(rect.colliderect(other) for other in actions[i+1:]))
+        g.render()
+        g.handle_mouse_click(m.MAIN_START_RECT.center)
+        self.assertEqual(g.state, 'lobby')
+
+    def test_levels_two_through_five_are_cheaper_but_level_six_is_unchanged(self):
+        g = self.g
+        for level, cost in enumerate((90, 135, 190, 260, 702), start=1):
+            with self.subTest(target=level + 1):
+                g.add_xp(cost - 1)
+                self.assertEqual(g.player.level, level)
+                g.add_xp(1)
+                self.assertEqual((g.player.level, g.player.xp), (level + 1, 0))
+                self.assertEqual(g.player.skill_points, level)
+
+    def test_old_early_save_keeps_xp_and_uses_lower_threshold(self):
+        g = self.g
+        g.player.level, g.player.xp, g.player.xp_next = 3, 270, 370
+        g.player.skill_points = 2
+        g.save_progress()
+        resumed = m.Game()
+        self.assertEqual((resumed.player.level, resumed.player.xp, resumed.player.xp_next),
+                         (4, 80, 260))
+        self.assertEqual(resumed.player.skill_points, 3)
+
+    def test_mana_regenerates_six_per_second_without_overfilling(self):
+        g = self.g
+        g.enemies.clear()
+        g.player.mp = 10
+        g.update(.5)
+        self.assertAlmostEqual(g.player.mp, 13)
+        g.update(.5)
+        self.assertAlmostEqual(g.player.mp, 16)
+        g.player.mp = g.player.max_mp - 1
+        g.update(.5)
+        self.assertEqual(g.player.mp, g.player.max_mp)
+
     def test_preview(self):
         import journey_spells as spells
         g = self.g
@@ -129,6 +172,45 @@ class Progression(unittest.TestCase):
         resumed.start_new_game()
         self.assertFalse(resumed.finished)
         self.assertEqual(resumed.bosses_defeated, 0)
+
+    def clear_final_map(self):
+        g = self.g
+        g.area_index = g.bosses_defeated = 3
+        g.make_area()
+        g.campaign.begin(3)
+        g.character_intro = 0
+        g.spawn_boss()
+        self.defeat_boss()
+        g.update(g.boss.finish_duration + .1)
+        return g
+
+    def test_final_gate_interact_key_starts_ending_and_claims_relic(self):
+        g = self.clear_final_map()
+        g.player.x = g.portal_x - 25
+        g.handle_key(m.pygame.K_f)
+        self.assertEqual(g.state, 'ending')
+        self.assertTrue(g.finished)
+        self.assertIn(3, g.boss_relics_collected)
+
+    def test_final_gate_click_starts_ending_after_reloading_checkpoint(self):
+        self.clear_final_map()
+        g = m.Game()
+        g.lobby_selection = 1
+        g.start_lobby_choice()
+        gate_click = (round(g.portal_x - g.camera_x), 175)
+        g.handle_mouse_click(gate_click)
+        self.assertEqual(g.state, 'play')
+        g.player.x = g.portal_x - 25
+        g.handle_mouse_click(gate_click)
+        self.assertEqual(g.state, 'ending')
+
+    def test_final_npc_sends_player_to_gate_instead_of_opening_shop(self):
+        g = self.clear_final_map()
+        g.player.x = g.campaign.npc_x
+        g.handle_key(m.pygame.K_f)
+        self.assertFalse(g.campaign.shop_open)
+        self.assertEqual(g.campaign.current['anchor'], 'npc')
+        self.assertIn('thắng', g.campaign.current['text'])
 
     def test_shop_and_reload_after_boss(self):
         g = self.g

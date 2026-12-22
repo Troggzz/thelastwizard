@@ -34,7 +34,7 @@ reader.set_enabled(['wave'])
 
 Truyền hands và now như mục Nối camera. Tên đầu chọn nhóm hoặc chế độ. Với thẻ ghép, mỗi bộ nhận theo dõi đúng một chuỗi. Chẳng hạn Events('letters_LC') chỉ phát khi vẽ L rồi C. Điểm tin cậy lấy số khung tay liên tục chia 8 và chặn ở 1, hoặc 1 trừ khoảng cách nét. Chuỗi lấy điểm thấp nhất. Đây là chỉ báo kỹ thuật, chưa hiệu chuẩn bằng webcam. Danh sách rỗng tắt toàn bộ. Bước trung gian của một chuỗi bật vẫn được nhận nội bộ. Tạo lại bộ nhận khi chuyển chế độ. Truyền samples từ Store để thêm đường vẽ cá nhân.
 
-Xem [bảng tiến độ](TIEN_DO.md) và [nguồn dữ liệu](../NGUON_DU_LIEU.md).
+Xem [bảng tiến độ](TIEN_DO.md) và [nguồn dữ liệu](../docs/NGUON_DU_LIEU.md).
 
 Thư viện nhận 21 mốc mỗi tay, làm mượt quỹ đạo và chuẩn hóa theo lòng bàn tay. Bộ phân loại đọc tư thế trên mốc gốc để tránh tạo tư thế giả khi đổi ngón. Ứng dụng nhận sự kiện và tự quyết định tác dụng. Gói không nhập Pygame hoặc mã trò chơi.
 

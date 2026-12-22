@@ -16,6 +16,29 @@ from tools.play_pointer import Replay, hand, MENU
 
 
 class ControlIntegration(unittest.TestCase):
+    def test_interact_key_confirms_live_stroke_without_opening_the_npc_shop(self):
+        game = main.Game(two_hands=True)
+        game.state, game.character_intro = 'play', 0
+        ctl = game.gesture
+        game.campaign.after_boss(0, game.world_w)
+        game.player.x = game.campaign.npc_x
+        ctl.set_context(True)
+        from test_bundle_replay import DATA, hand as sample
+        tick = 0
+        for i, (x, y) in enumerate(DATA['paths']['O']):
+            mark = sample('one', dx=.165*(x-.5), dy=.22*(y-.5))
+            for _ in range(12 if i == 0 else 1):
+                tick += 1
+                ctl.feed_frame([mark], tick/20, 640, 480, handedness=('Right',))
+        self.assertTrue(ctl.pen.drawing)
+        with patch('gesture_control.time.monotonic', return_value=tick/20):
+            game.handle_key(pg.K_f)
+        self.assertEqual([(event.action, event.token) for event in ctl.poll()], [('Q', 'draw.O')])
+        self.assertFalse(ctl.pen.drawing)
+        self.assertFalse(game.campaign.shop_open)
+        game.handle_key(pg.K_f)
+        self.assertTrue(game.campaign.shop_open)
+
     def test_drawings_come_before_poses_and_camera_assignments_are_saved(self):
         game = main.Game(two_hands=True)
         game.open_controls()

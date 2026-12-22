@@ -117,6 +117,22 @@ class CampaignRangeTests(unittest.TestCase):
                         self.advance(2.7)
                         self.assertLess(g.player.hp, g.player.max_hp)
 
+    def test_first_boss_hit_uses_map_damage_for_either_attack(self):
+        for area, damage in enumerate((13, 17, 21, 25)):
+            for move in (0, 1):
+                with self.subTest(area=area, move=move):
+                    g = self.arena(area)
+                    g.player.defense = 0
+                    b = self.boss(95, move)
+                    b.attack_timer = 0
+                    g.boss_update(1/60)
+                    b.attack_timer = 60
+                    for _ in range(180):
+                        self.advance(1/60)
+                        if g.player.hp < g.player.max_hp:
+                            break
+                    self.assertEqual(g.player.max_hp - g.player.hp, damage)
+
     def test_fire_and_poison_must_touch_before_exploding(self):
         for area in (1,3):
             g = self.arena(area)

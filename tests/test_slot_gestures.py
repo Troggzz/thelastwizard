@@ -113,7 +113,7 @@ class SlotGestures(unittest.TestCase):
         self.assertTrue(data['runtime_loads_manifest'])
         self.assertFalse(data['webcam_verified'])
         self.assertTrue(data['generated_data_only'])
-        self.assertEqual(data['auxiliary'], {'hold.thumb':'potion_hp', 'hold.ok':'potion_mp'})
+        self.assertEqual(data['auxiliary'], {'hold.ok':'potion_mp'})
         self.assertEqual(data['menu'], {k:getattr(MenuHand,k) for k in data['menu']})
         self.assertEqual(data['hold_votes'], self.c.trigger.min_votes)
         self.assertEqual(data['window'], self.c.trigger.history.maxlen)

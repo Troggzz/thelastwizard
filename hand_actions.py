@@ -148,7 +148,7 @@ def load_config(path):
 CONFIG, (BINDINGS, STROKES, PAIRS, SLOT_HINTS), CONFIG_ERROR = load_config(
     Path(__file__).with_name('gesture-bindings.json'))
 CAMERA_SHORTCUT_LABELS = {'thumb': 'Like (ngón cái)', 'open': 'Hi (xòe tay)',
-                          'rock': 'Rock (trỏ + út)', 'pinky': '1 ngón (ngón út)',
+                          'rock': 'Rock (trỏ + út)', 'pinky': '1 ngón (giữa / áp út / út)',
                           'two': '2 ngón (trỏ + giữa)', 'three': '3 ngón (trỏ + giữa + áp út)',
                           'four': '4 ngón (khép ngón cái)', 'ok': 'Dấu OK', 'O': 'Nét O'}
 CAMERA_SPELL_KEYS = {slot['action']: slot['key'] for slot in CONFIG.get('slots', ())}

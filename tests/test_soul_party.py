@@ -33,6 +33,18 @@ class SoulParty(unittest.TestCase):
         self.assertEqual(g.souls.guardian, g.area['boss_style'])
         self.assertEqual(g.souls.charge, 3)
 
+    def test_summoned_ally_survives_more_damage_and_hits_harder(self):
+        g = self.game
+        g.souls.imprint = ('goblin', 80, 12, 40, 16, 18)
+        g.souls.charge = 3
+        g.handle_key(m.pygame.K_x)
+        ally = g.souls.ally
+        self.assertEqual((ally.max_hp, ally.damage), (70, 11))
+        g.souls.seal = 0
+        g.souls.hurt(g, 50)
+        self.assertIs(g.souls.ally, ally)
+        self.assertEqual(ally.hp, 20)
+
     def test_first_three_kills_summon_only_the_last_monster(self):
         g = self.game
         self.assertEqual(g.souls.guardian, '')
@@ -165,6 +177,38 @@ class SoulParty(unittest.TestCase):
         self.assertEqual(self.game.souls.guardians, ['roots', 'poison', 'ice'])
         self.assertEqual(self.game.souls.kills, 32)
 
+    def test_campaign_patrols_have_two_enemies_per_encounter_in_each_map(self):
+        g = self.game
+        for area in range(4):
+            with self.subTest(area=area):
+                g.area_index = area
+                g.make_area()
+                self.assertEqual(len(g.enemies), 24)
+                self.assertEqual({e.spawn_id for e in g.enemies},
+                                 {i for i in range(36) if i % 3 != 2})
+
+    def test_respawn_waits_for_both_distance_and_camera_clearance(self):
+        g = self.game
+        enemy = g.enemies[12]
+        g.damage_enemy(enemy, enemy.hp, enemy.x, enemy.y)
+        spawn = g.respawn_templates[enemy.spawn_id].x
+        g.player.x = spawn + 145
+        g.camera_x = spawn + 70
+        m.enemy_respawn.tick(g, 25.1, view_width=m.BASE_W)
+        self.assertFalse(any(e.spawn_id == enemy.spawn_id and not e.dead for e in g.enemies))
+        self.assertEqual(g.respawns[enemy.spawn_id], 0.)
+
+        g.player.x = spawn - 350
+        g.camera_x = spawn - 440
+        m.enemy_respawn.tick(g, .1, view_width=m.BASE_W)
+        self.assertIn(enemy.spawn_id, g.respawns)
+
+        g.camera_x = spawn - 550
+        m.enemy_respawn.tick(g, .1, view_width=m.BASE_W)
+        returned = [e for e in g.enemies if e.spawn_id == enemy.spawn_id and not e.dead]
+        self.assertEqual(len(returned), 1)
+        self.assertTrue(returned[0].respawned)
+
     def test_respawn_resumes_once_and_is_cancelled_by_boss(self):
         g = self.game
         g.campaign.intro_safe = False
@@ -177,8 +221,8 @@ class SoulParty(unittest.TestCase):
         resumed.lobby_selection = 1
         resumed.start_lobby_choice()
         resumed.campaign.intro_safe = False
-        self.assertAlmostEqual(resumed.respawns[enemy.spawn_id], 8.)
-        resumed.update(7.95)
+        self.assertAlmostEqual(resumed.respawns[enemy.spawn_id], 21.)
+        resumed.update(20.95)
         self.assertFalse(any(e.spawn_id == enemy.spawn_id for e in resumed.enemies))
         resumed.update(.1)
         returned = [e for e in resumed.enemies if e.spawn_id == enemy.spawn_id]
@@ -191,5 +235,5 @@ class SoulParty(unittest.TestCase):
         resumed.damage_boss(resumed.boss.hp)
         self.assertFalse(resumed.respawns)
         resumed.update(3.)
-        resumed.update(15.)
+        resumed.update(30.)
         self.assertEqual(resumed.enemies, [])

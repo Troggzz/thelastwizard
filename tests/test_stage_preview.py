@@ -15,6 +15,79 @@ import stage_preview
 
 
 class StagePreview(unittest.TestCase):
+    def test_preview_can_continue_through_all_four_gates_without_saving(self):
+        folder = self.enterContext(tempfile.TemporaryDirectory(dir=ROOT))
+        path = Path(folder) / 'save.json'
+        self.enterContext(patch.object(m, 'SAVE_PATH', path))
+        g = m.Game()
+        g.start_new_game()
+        g.save_progress()
+        saved = path.read_bytes()
+        original_player = g.player
+        g.state = 'stage_preview'
+        g.handle_key(m.pygame.K_n)
+        for index in range(4):
+            self.assertEqual(g.area_index, index)
+            if index:
+                g.character_intro = 0
+                g.choose_element('confirm')
+                g.spawn_boss()
+                for _ in range(30):
+                    g.time += 1.
+                    g.damage_boss(g.boss.max_hp)
+                    if g.boss.dead:
+                        break
+                self.assertTrue(g.boss.dead)
+                g.update(g.boss.finish_duration + .1)
+            if index == 1:
+                g.player.x = g.portal_x - 25
+                g.handle_key(m.pygame.K_f)
+            elif index == 2:
+                g.player.x = g.portal_x - 25
+                g.camera_x = g.world_w - m.BASE_W
+                g.handle_mouse_click((round(g.portal_x - g.camera_x), 175))
+            else:
+                g.player.x = g.portal_x
+                g.update(.1)
+            self.assertEqual(g.state, 'ending' if index == 3 else 'play')
+            self.assertTrue(stage_preview.active(g))
+            self.assertEqual(path.read_bytes(), saved)
+        g.update(m.ending.DURATION + .1)
+        self.assertEqual(g.state, 'stage_preview')
+        self.assertIs(g.player, original_player)
+        self.assertEqual(path.read_bytes(), saved)
+
+    def test_final_boss_preview_shows_ending_and_restores_the_campaign(self):
+        folder = self.enterContext(tempfile.TemporaryDirectory(dir=ROOT))
+        path = Path(folder) / 'save.json'
+        self.enterContext(patch.object(m, 'SAVE_PATH', path))
+        g = m.Game()
+        g.start_new_game()
+        g.save_progress()
+        saved = path.read_bytes()
+        original_player = g.player
+        g.state = 'stage_preview'
+        g.handle_key(m.pygame.K_4)
+        g.handle_key(m.pygame.K_b)
+        for _ in range(30):
+            g.time += 1
+            g.damage_boss(g.boss.max_hp)
+            if g.boss.dead:
+                break
+        self.assertTrue(g.boss.dead)
+        g.update(g.boss.finish_duration + .1)
+        g.player.x = g.portal_x
+        g.update(.1)
+        self.assertEqual(g.state, 'ending')
+        self.assertTrue(stage_preview.active(g))
+        g.render()
+        g.update(m.ending.DURATION + .1)
+        self.assertEqual(g.state, 'stage_preview')
+        self.assertFalse(stage_preview.active(g))
+        self.assertIs(g.player, original_player)
+        self.assertFalse(g.finished)
+        self.assertEqual(path.read_bytes(), saved)
+
     def test_replay_only_pays_when_crossing_a_cleared_gate_once(self):
         folder = self.enterContext(tempfile.TemporaryDirectory(dir=ROOT))
         path = Path(folder) / 'save.json'
@@ -134,17 +207,30 @@ class StagePreview(unittest.TestCase):
                         self.assertIsNotNone(g.portal_x)
                         self.assertTrue(g.campaign.current)
                         g.handle_key(m.pygame.K_f)
-                        self.assertTrue(g.campaign.shop_open)
-                        gold = g.coins
-                        g.handle_key(m.pygame.K_3)
-                        self.assertLess(g.coins, gold)
+                        if index == 3:
+                            self.assertFalse(g.campaign.shop_open)
+                            self.assertIn('thắng', g.campaign.current['text'])
+                            g.player.x = g.portal_x - 25
+                            g.handle_key(m.pygame.K_f)
+                            self.assertEqual(g.state, 'ending')
+                        else:
+                            self.assertTrue(g.campaign.shop_open)
+                            gold = g.coins
+                            g.handle_key(m.pygame.K_3)
+                            self.assertLess(g.coins, gold)
                     g.save_progress()
                     g.handle_key(m.pygame.K_ESCAPE)
-                    if mode == 'npc':
+                    if mode == 'npc' and index == 3:
+                        g.update(1.01)
+                        g.handle_key_up(m.pygame.K_ESCAPE)
+                    elif mode == 'npc':
                         self.assertFalse(g.campaign.shop_open)
                         self.assertTrue(stage_preview.active(g))
                         g.player.x = g.portal_x
                         g.update(1/60)
+                        self.assertEqual(g.area_index, index + 1)
+                        g.character_intro = 0
+                        g.handle_key(m.pygame.K_ESCAPE)
                     self.assertFalse(stage_preview.active(g))
                     self.assertEqual(g.state, 'stage_preview')
                     self.assertIs(g.player, player)

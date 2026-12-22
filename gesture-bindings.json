@@ -45,7 +45,6 @@
     "four": "R", "ok": "", "O": "Q"
   },
   "auxiliary": {
-    "hold.thumb": "potion_hp",
     "hold.ok": "potion_mp"
   },
   "training_pairs": {

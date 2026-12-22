@@ -6,7 +6,7 @@
 
 ## Mở đầu và cách kể
 
-Khi chọn **Chơi mới**, [ba ký ức và màn giới thiệu Elandor](review/campaign-opening.png) lần lượt hiện ra. Mỗi cảnh dài **2,5 giây**. Nhấn **Enter**, **Space** hoặc nhấp chuột trong bất kỳ cảnh nào để vào rừng ngay.
+Khi chọn **Chơi mới**, ba ký ức và màn giới thiệu Elandor lần lượt hiện ra. Mỗi cảnh dài **2,5 giây**. Nhấn **Enter**, **Space** hoặc nhấp chuột trong bất kỳ cảnh nào để vào rừng ngay.
 
 | Thời gian | Diễn biến |
 |---|---|
@@ -53,7 +53,7 @@ Một vòng ngày đêm dài **180 giây chơi**. Ngoài trời, ánh chiều ch
 
 ## Đoạn kết
 
-Qua cổng sau trận Varkhan để xem [ba cảnh kết](review/campaign-finale.png). Mỗi cảnh kéo dài 2,5 giây.
+Qua cổng sau trận Varkhan để xem ba cảnh kết. Mỗi cảnh kéo dài 2,5 giây.
 
 1. **Trái Tim Nguyên Sơ** (0–2,5 giây). Bốn mảnh hợp nhất. Ánh sáng lan khắp Aetheria.
 2. **Ngọn đèn của thầy** (2,5–5 giây). Elandor về lớp cũ, thắp đèn bên cửa và nói “Thầy ơi, con về rồi.” Ba tiếng gõ vang lên ở giây thứ 3,725, 4,090 và 4,455 tính từ đầu đoạn kết. Cánh cửa rung và từng chữ “Cốc.” hiện theo mỗi nhịp.

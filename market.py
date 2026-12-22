@@ -120,7 +120,7 @@ class Market:
             self.claims.add((area, 1, 'clear', 0))
             return cfg.REPLAY_GOLD[area]
         if kind == 'enemy':
-            if spawn_id not in range(cfg.ENEMY_COUNT):
+            if spawn_id not in cfg.ENEMY_SPAWN_IDS:
                 return 0
             value = cfg.ENEMY_GOLD[area]
         elif kind in ('boss', 'clear'):

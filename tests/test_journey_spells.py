@@ -142,6 +142,8 @@ class JourneySpellTests(unittest.TestCase):
                     hits = g.spell_sequences[0]['hits']
                     self.assertEqual(len(hits),len(spec.beats))
                     self.assertTrue(all(damage > 0 for damage in hits))
+                    if school == 'FIRE' and action == 'Q':
+                        self.assertEqual(sum(hits), 21)
                     self.assertEqual(sum(hits),round(cfg.spell_damage(p.power) * cfg.SLOT_POWER[slot]
                                                       * cfg.SCHOOL_POWER[journey.SCHOOLS.index(school)]))
                     self.assertEqual(p.mp, p.max_mp - cost)

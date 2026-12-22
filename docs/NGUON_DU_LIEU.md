@@ -1,5 +1,7 @@
 # Nguồn dữ liệu phòng thử · 14/12/2026
 
+[Mục lục tài liệu](README.md)
+
 | Nguồn | Nội dung và đơn vị đếm | Điều kiện sử dụng |
 |---|---|---|
 | gesture-kit/gesture_kit/lab_poses.py, lab_actions.py, lab_objects.py, lab_pairs.py | 53 đoạn minh họa tổng hợp, mỗi khung có 21 điểm mỗi tay. Theo nhóm lần lượt 18, 14, 9, 12 | Tự dựng trong dự án. Không có bộ dữ liệu bên ngoài hoặc giấy phép riêng cho mẫu |

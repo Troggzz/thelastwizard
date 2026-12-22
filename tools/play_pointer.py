@@ -19,7 +19,6 @@ import element_view
 import journey_spells as spells
 import market_view
 from gesture_control import GestureController
-from hand_actions import ACTIONS
 
 
 def fixture(name):
@@ -158,6 +157,9 @@ class Run:
     def walk(self, direction, spell='rest'):
         g = self.game
         if self.hand:
+            if spell == 'hp':
+                g.handle_key(m.pygame.K_1)
+                spell = 'rest'
             if spell in COMBAT['drawings']:
                 for samples in self.hand.draw(spell):
                     self.hand.feed_frame(samples, self.now, 640, 480)
@@ -237,9 +239,6 @@ class Run:
             spell = 'rest'
             if p.hp <= p.max_hp-55 and p.potions_hp:
                 spell = 'hp'
-            elif (self.hand and p.hp <= p.max_hp-40 and p.mp >= ACTIONS['heal'].mana
-                    and p.spell_cd.get('hand_RESTORE', 0) <= DT):
-                spell = 'heal'
             elif g.souls.charge == m.SOUL_COST and not g.souls.ally and not g.souls.cooldown:
                 spell = 'SOUL'
             elif p.mp < 52 and p.potions_mp:
@@ -303,7 +302,7 @@ class Run:
             before = g.coins
             duration, combat = self.fight()
             income = g.coins-before
-            item = self.trade()
+            item = self.trade() if area < 3 else None
             row = dict(stage=area+1, school=g.school, income=income, kills=g.quest_kills,
                        spawn_to_death=duration, first_hit_to_death=combat, purchase=item)
             self.rows.append(row)
@@ -319,9 +318,9 @@ class Run:
         assert g.state == 'menu'
         if self.hand:
             print('Recognized events', dict(self.hand.counts))
-            assert self.hand.counts['story_next'] and self.hand.counts['interact'] >= 4
+            assert self.hand.counts['story_next'] and self.hand.counts['interact'] >= 3
             assert self.hand.counts['menu_back'] >= 4 and self.hand.counts['Q']
-            assert self.hand.counts['attack'] and self.hand.counts['potion_hp']
+            assert self.hand.counts['attack']
         print(f'{self.mode} victory and return to menu at {self.now:.1f}s, level {g.player.level}, {g.coins} coins')
         return self.rows
 

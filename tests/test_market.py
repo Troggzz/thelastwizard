@@ -116,7 +116,7 @@ class MarketTests(unittest.TestCase):
     def test_repeated_kills_and_reloads_cannot_mint_more_coins(self):
         for area in range(4):
             def clear():
-                enemies = sum(self.market.reward(area, 'enemy', i) for i in range(cfg.ENEMY_COUNT))
+                enemies = sum(self.market.reward(area, 'enemy', i) for i in cfg.ENEMY_SPAWN_IDS)
                 return enemies + self.market.reward(area, 'boss') + self.market.reward(area, 'clear')
 
             full = clear()
@@ -128,7 +128,7 @@ class MarketTests(unittest.TestCase):
             self.reload()
             self.market.retry(area)
             self.assertEqual(clear(), 0)
-            self.assertEqual(self.market.reward(area, 'enemy', cfg.ENEMY_COUNT), 0)
+            self.assertEqual(self.market.reward(area, 'enemy', 2), 0)
 
     def test_mouse_hit_targets_cover_all_categories_and_wrap(self):
         import market_view as view

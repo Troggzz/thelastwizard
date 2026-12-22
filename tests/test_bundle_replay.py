@@ -32,7 +32,8 @@ class BundleReplay(unittest.TestCase):
             for pose, key in {**DATA['bindings']['right'], cfg['energy']:'2'}.items():
                 with self.subTest(preset=preset, pose=pose):
                     self.start(preset)
-                    self.assertEqual(self.feed(hand('fist', True),hand(pose),frames=40),[ACTIONS[key]])
+                    expected = [] if pose == 'thumb' else [ACTIONS[key]]
+                    self.assertEqual(self.feed(hand('fist', True),hand(pose),frames=40),expected)
 
     def test_gesturekit_drawing(self):
         for preset, cfg in DATA['bindings']['presets'].items():

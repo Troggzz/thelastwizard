@@ -115,7 +115,7 @@ def draw(g, surface):
         pygame.draw.rect(surface, edge, rect, 1, border_radius=4)
         text(surface, f'{key}  ·  {label}', *rect.center, color, m.FONT_SMALL, True)
     tip = ('Chơi lại từ đầu và qua cổng để nhận xu một lần. Các nút thử không ghi tiến trình.'
-           if ready else 'Ba chế độ thử không ghi tiến trình. Vượt màn chính để mở thưởng chơi lại.')
+           if ready else 'Thử màn: qua cổng để sang màn kế, không ghi tiến trình.')
     text(surface, getattr(g, 'replay_message', '') or tip, 240, 256, (198, 209, 235), m.FONT_SMALL, True)
 
 

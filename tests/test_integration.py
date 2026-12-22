@@ -76,7 +76,7 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(reloaded.souls.save(),g.souls.save())
         g.handle_key(game.pygame.K_x)
         ally=g.souls.ally
-        self.assertEqual((ally.kind,ally.hp,ally.damage),(foe.kind,(foe.max_hp+1)//2,(foe.damage+1)//2))
+        self.assertEqual((ally.kind,ally.hp,ally.damage),(foe.kind,(7 * foe.max_hp + 7)//8,11))
         self.assertEqual(g.souls.charge,0)
         victim=g.enemies[3]
         victim.x=ally.x+12

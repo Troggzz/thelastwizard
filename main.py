@@ -231,10 +231,10 @@ LEGACY_FINAL_STATS = cfg.LEGACY_FINAL_STATS
 BOSS_RELICS = cfg.BOSS_RELICS
 PLAYER_SKINS = cfg.PLAYER_SKINS
 SKIN_IDS = list(PLAYER_SKINS)
-TRAIN_RECT = pygame.Rect(102, 115, 134, 27)
-STAGE_RECT = pygame.Rect(244, 115, 134, 27)
-MAIN_START_RECT = pygame.Rect(135, 151, 210, 30)
-MAIN_SHOP_RECT = pygame.Rect(135, 188, 210, 28)
+TRAIN_RECT = pygame.Rect(261, 174, 96, 21)
+STAGE_RECT = pygame.Rect(363, 174, 96, 21)
+MAIN_START_RECT = pygame.Rect(261, 143, 198, 24)
+MAIN_SHOP_RECT = pygame.Rect(261, 201, 198, 20)
 SHOP_CARD_RECTS = [
     pygame.Rect(34, 57, 199, 63), pygame.Rect(247, 57, 199, 63),
     pygame.Rect(34, 130, 199, 63), pygame.Rect(247, 130, 199, 63),
@@ -930,6 +930,12 @@ class Game:
             except (pygame.error, FileNotFoundError):
                 frame = make_fallback_mage(i)
             self.mage_frames.append(frame)
+        cover = self.mage_frames[0]
+        self.menu_mage = pygame.transform.scale(cover, (round(236 * cover.get_width() / cover.get_height()), 236))
+        self.menu_shade = pygame.Surface((BASE_W, BASE_H), pygame.SRCALPHA)
+        for x in range(BASE_W):
+            alpha = round(22 + 210 * clamp((x - 178) / 113, 0, 1))
+            pygame.draw.line(self.menu_shade, (4, 11, 27, alpha), (x, 0), (x, BASE_H))
         self.enemy_sprites = {}
         for kind, index in (("goblin", 0), ("skeleton", 1), ("ice", 2), ("demon", 3)):
             try:
@@ -1095,6 +1101,9 @@ class Game:
                     f"+{MAP4_POWER_BONUS} SỨC MẠNH",
                     4.0,
                 )
+            if 1 <= self.player.level <= len(cfg.EARLY_LEVEL_XP):
+                self.player.xp_next = cfg.next_level_xp(self.player.xp_next, level=self.player.level)
+                self.add_xp(0)  # Giữ XP dư và cấp điểm nâng cấp nếu đã đủ mốc mới.
         except (TypeError, ValueError):
             pass
 
@@ -1241,7 +1250,7 @@ class Game:
         self.quest_completed = self.area_index in self.completed_quests
         random.seed(3100 + self.area_index)
         kinds = self.area["enemy"]
-        for i in range(cfg.ENEMY_COUNT):
+        for i in range(cfg.ENEMY_SLOT_COUNT):
             # Small encounters with a breathing space between them.
             x = 319 + (i // 3) * 195 + (0, 52, 100)[i % 3] + random.randint(-6, 6)
             # Pick the same combat slot as before. Artwork varies independently
@@ -1256,7 +1265,8 @@ class Game:
             enemy.patrol_origin = x
             enemy.patrol_phase = random.random() * math.tau
             enemy.attack_cooldown = random.uniform(.2, .65)
-            self.enemies.append(enemy)
+            if i in cfg.ENEMY_SPAWN_IDS:
+                self.enemies.append(enemy)
         enemy_respawn.reset(self)
 
     def say(self, text: str, duration: float = 2.8) -> None:
@@ -1312,7 +1322,7 @@ class Game:
         while p.xp >= p.xp_next:
             p.xp -= p.xp_next
             p.level += 1
-            p.xp_next = cfg.next_level_xp(p.xp_next)
+            p.xp_next = cfg.next_level_xp(p.xp_next, level=p.level)
             p.skill_points += cfg.POINTS_PER_LEVEL
             message = f'Cấp {p.level}  +{cfg.POINTS_PER_LEVEL} điểm'
             if self.school and p.level > 1 and p.level in cfg.SLOT_LEVELS:
@@ -1504,7 +1514,7 @@ class Game:
         p.attack_pending=False
         self.cast_pose = .55 if key in SPELL_COSTS else .25
         self.last_cast_key = key
-        damage = cfg.spell_damage(p.power)
+        damage = cfg.spell_damage(p.power, campaign=not self.training)
         origin = p.x + 6
         boss = self.boss
         boss_dx = (boss.x + 21 - origin) * p.facing if boss and not boss.dead else math.inf
@@ -1683,8 +1693,23 @@ class Game:
             self.gesture.set_camera_shortcuts(self.controls.camera_shortcuts)
 
     def has_interact_target(self) -> bool:
-        # Only the merchant is an F target. Loot is automatic and U handles upgrades.
-        return self.training or self.campaign.near_npc(self.player.x)
+        return self.training or self.near_gate() or self.campaign.near_npc(self.player.x)
+
+    def near_gate(self) -> bool:
+        return (self.state == 'play' and self.portal_x is not None
+                and abs(self.player.x - self.portal_x) <= 32
+                and not (stage_preview.active(self) and self.preview_mode == 'replay'))
+
+    def enter_final_gate(self) -> None:
+        self.apply_boss_relic(self.area_index)
+        self.finished = True
+        self.campaign.merchant_ready = False
+        self.campaign.farewell = False
+        self.portal_x = self.walk_target = None
+        self.ending_time = 0.
+        self.pages.reset()
+        self.state = 'ending'
+        self.save_progress()
 
     def _auto_attack_tick(self) -> None:
         if not self.controls.auto_attack or self.training or self.state != 'play' or self.campaign.shop_open:
@@ -1782,7 +1807,10 @@ class Game:
     def finish_pages(self):
         self.pages.reset()
         if self.state == 'ending':
-            self.state = 'victory'
+            if stage_preview.active(self):
+                stage_preview.leave(self)
+            else:
+                self.state = 'victory'
         elif self.needs_element:
             self.state = 'elements'
             self.walk_target = None
@@ -1837,8 +1865,8 @@ class Game:
                 end = clamp(x+p.facing*PLAYER_REACH,0,self.world_w)
                 self.spawn_lightning_arc((x,p.y+8),(end,188))
                 self.presentation.sound('storm')
-                self.area_damage((x+end)/2,188,abs(end-x)/2+1,cfg.spell_damage(p.power)*2,
-                                 'lightning',origin=x)
+                damage = cfg.spell_damage(p.power, campaign=not self.training)
+                self.area_damage((x+end)/2,188,abs(end-x)/2+1,damage*2,'lightning',origin=x)
         else:
             self.cast_spell(key,fixed=True)
             if key in training.SPELLS:
@@ -2538,7 +2566,7 @@ class Game:
         if self.campaign.intro_safe:
             return
         if not self.training:
-            enemy_respawn.tick(self, dt)
+            enemy_respawn.tick(self, dt, view_width=BASE_W)
         darkness = 0. if self.training else day_cycle.night_strength(self.day_time)
         for e in self.enemies:
             old_x = e.x
@@ -2749,55 +2777,44 @@ class Game:
 
         # Portal / next region.
         if self.state == 'play' and self.portal_x is not None and p.x >= self.portal_x - 7:
-            if stage_preview.active(self):
-                stage_preview.leave(self, crossed=True)
-                return
-            if self.area_index < self.bosses_defeated:
-                self.apply_boss_relic(self.area_index)
-            if self.area_index < 3:
-                self.area_index += 1
-                power_bonus = cfg.AREA_POWER[self.area_index]
-                p.power += power_bonus
-                map4_bonus = (
-                    MAP4_POWER_BONUS
-                    if self.area_index == 3 and not self.map4_balance_applied
-                    else 0
-                )
-                if self.area_index == 3:
-                    self.apply_map4_balance()
-                self.make_area()
-                p.hp = p.max_hp
-                p.mp = p.max_mp
-                self.campaign.begin(self.area_index)
-                self.character_intro = chapter_story.DURATION
-                self.pages.reset()
-                self.needs_element = True
-                self.save_progress()
-                if self.area_index == 3:
-                    self.say(
-                        f"MAP 4: +{power_bonus + map4_bonus} SỨC MẠNH, "
-                        f"+{MAP4_MAX_HP_BONUS} MÁU TỐI ĐA",
-                        3.0,
-                    )
-                else:
-                    self.say(
-                        f"KHU VỰC MỚI: {self.area['name']} "
-                        f"(+{power_bonus} SỨC MẠNH)",
-                        3.0,
-                    )
-                self.story_page = self.area_index
-                self.story_return = "play"
-                self.state = 'play'
-                self.world_audio.update(self)
-                self.world_audio.cue('cross')
-            else:
-                self.finished = True
-                self.campaign.merchant_ready = False
-                self.portal_x = None
-                self.ending_time = 0.
-                self.pages.reset()
-                self.state = 'ending'
-                self.save_progress()
+            self.cross_gate()
+
+    def cross_gate(self) -> None:
+        # Chơi lại nhận thưởng theo màn; Thử màn tiếp tục trong bản sao không lưu.
+        if self.campaign.farewell:
+            self.enter_final_gate()
+            return
+        if stage_preview.active(self) and self.preview_mode == 'replay':
+            stage_preview.leave(self, crossed=True)
+            return
+        if self.area_index >= 3:
+            return
+        if self.area_index < self.bosses_defeated:
+            self.apply_boss_relic(self.area_index)
+        self.area_index += 1
+        power_bonus = cfg.AREA_POWER[self.area_index]
+        self.player.power += power_bonus
+        map4_bonus = MAP4_POWER_BONUS if self.area_index == 3 and not self.map4_balance_applied else 0
+        if self.area_index == 3:
+            self.apply_map4_balance()
+        self.make_area()
+        self.player.hp = self.player.max_hp
+        self.player.mp = self.player.max_mp
+        self.campaign.begin(self.area_index)
+        self.character_intro = chapter_story.DURATION
+        self.pages.reset()
+        self.needs_element = True
+        self.save_progress()
+        if self.area_index == 3:
+            self.say(f"MAP 4: +{power_bonus + map4_bonus} SỨC MẠNH, "
+                     f"+{MAP4_MAX_HP_BONUS} MÁU TỐI ĐA", 3.0)
+        else:
+            self.say(f"KHU VỰC MỚI: {self.area['name']} (+{power_bonus} SỨC MẠNH)", 3.0)
+        self.story_page = self.area_index
+        self.story_return = 'play'
+        self.state = 'play'
+        self.world_audio.update(self)
+        self.world_audio.cue('cross')
 
     # ------------------------------------------------------------------
     # Input
@@ -2890,6 +2907,9 @@ class Game:
         # Bàn phím ưu tiên hơn cử chỉ vẽ: Esc chỉ hủy nét, phím chiêu hủy nét rồi gọi trực tiếp 1 lần.
         if (not hand and self.state == 'play' and not scene and self.gesture is not None
                 and self.gesture.pen.busy):
+            if (key == pygame.K_f
+                    and getattr(self.gesture, 'right_draw_only', False) and self.gesture.finish_drawing()):
+                return
             if key == pygame.K_ESCAPE and not getattr(self.gesture.pen, 'wait_release', False):
                 self.gesture.cancel_drawing()
                 if not getattr(self.gesture, 'one_hand', False):
@@ -3230,7 +3250,10 @@ class Game:
             return
         if self.state == 'play' and not self.training:
             x, y = position
-            if self.campaign.near_npc(self.player.x) and abs(x+self.camera_x-self.campaign.npc_x)<24 and 135<=y<=205:
+            if (self.near_gate() and abs(x + self.camera_x - self.portal_x) <= 22
+                    and 135 <= y <= 205):
+                self.cross_gate()
+            elif self.campaign.near_npc(self.player.x) and abs(x+self.camera_x-self.campaign.npc_x)<24 and 135<=y<=205:
                 self.interact_npc()
             elif hud_art.BAR_TOP <= y < 257 and (7 if self.school else 8) <= x < 476:
                 if self.school:
@@ -3345,7 +3368,10 @@ class Game:
         self.presentation.legacy_active.clear()
         self.presentation.clear_sequences()
         self.portal_x = self.world_w-105
-        self.campaign.after_boss(self.area_index, self.world_w, resumed=resumed)
+        # Thử màn 4 được xem kết; Chơi lại vẫn qua cổng để nhận thưởng như cũ.
+        replay = stage_preview.active(self) and self.preview_mode == 'replay'
+        self.campaign.after_boss(self.area_index, self.world_w, resumed=resumed,
+                                 farewell=self.area_index == 3 and not replay)
         if self.player.x >= self.campaign.npc_x:
             # A player attacking from behind the boss still gets a chance to shop.
             self.player.x = self.campaign.npc_x - 42
@@ -3363,7 +3389,12 @@ class Game:
             self.world_audio.cue('gate')
 
     def interact_npc(self) -> None:
-        if self.campaign.toggle_shop(self.player.x):
+        if self.near_gate():
+            self.cross_gate()
+        elif self.campaign.farewell:
+            if not self.campaign.talk(self.player.x):
+                self.say('Đến gần cổng cuối rồi bấm F để kết thúc.', 1.7)
+        elif self.campaign.toggle_shop(self.player.x):
             self.player.vx = 0
             self.player.dash_time = 0.
             self.presentation.sound('open')
@@ -4062,30 +4093,30 @@ class Game:
         return rect.inflate(round(6*focus), round(3*focus)).move(round(11*slide), -round(2*focus))
 
     def draw_menu(self, surface: pygame.Surface) -> None:
-        self.draw_background(surface)
-        # Decorative central mage.
-        pygame.draw.ellipse(surface, (11, 12, 34), (205, 208, 70, 12))
-        old_x, old_y = self.player.x, self.player.y
-        self.player.x, self.player.y = 229, 177
-        self.draw_player(surface)
-        self.player.x, self.player.y = old_x, old_y
-        panel(surface, pygame.Rect(65, 30, 350, 205), (8, 10, 31, 218), (132, 95, 207), 2)
-        draw_text(surface, "PHÁP SƯ", 240, 62, (205, 160, 255), FONT_TITLE, True)
-        draw_text(surface, "CUỐI CÙNG", 240, 89, GOLD, FONT_BIG, True)
-        draw_text(surface, "HÀNH TRÌNH KHÔI PHỤC AETHERIA", 240, 108, WHITE, FONT_SMALL, True)
+        world_art.draw_backdrop(surface, 0, 0, self.time, 135)
+        surface.blit(self.menu_shade, (0, 0))
+        pygame.draw.ellipse(surface, (8, 14, 31), (35, 223, 169, 15))
+        surface.blit(self.menu_mage, (126 - self.menu_mage.get_width() // 2, 11))
+        draw_text(surface, 'HÀNH TRÌNH KHÔI PHỤC AETHERIA', 360, 39, CYAN, FONT_TINY, True)
+        draw_text(surface, 'Pháp Sư', 360, 62, (255, 229, 168), FONT_TITLE, True)
+        draw_text(surface, 'Cuối Cùng', 360, 88, (255, 229, 168), FONT_TITLE, True)
+        draw_text(surface, 'Bốn phong ấn. Một pháp sư cuối cùng.', 360, 113, WHITE, FONT_SMALL, True)
+        pygame.draw.line(surface, (117, 101, 71), (304, 128), (416, 128))
         for i, (rect, label) in enumerate((
-                (MAIN_START_RECT, 'BẮT ĐẦU CHƠI'), (TRAIN_RECT, self.controls.label('p','menu')+'  ·  PHÒNG TẬP'),
+                (MAIN_START_RECT, 'BẮT ĐẦU HÀNH TRÌNH'), (TRAIN_RECT, self.controls.label('p','menu')+'  ·  PHÒNG TẬP'),
                 (STAGE_RECT, self.controls.label('t','menu')+'  ·  THỬ MÀN'), (MAIN_SHOP_RECT, f'TRANG PHỤC    ·    {self.coins} XU'))):
             rect = self.menu_card(rect, i, self.menu_index)
             selected = i == self.menu_index
-            ink = GOLD if selected else (137, 219, 222) if i == 1 else (204, 210, 238)
-            panel(surface, rect, (49, 34, 77, 250) if selected else (20, 29, 57, 245),
-                  ink if selected else (100, 115, 162), 2 if selected else 1)
-            draw_text(surface, label, *rect.center, ink, FONT_MED if selected else FONT, True)
+            primary = i == 0
+            ink = (34, 24, 20) if primary else (255, 226, 160) if selected else (220, 229, 247)
+            fill = (221, 177, 94, 255) if primary else (19, 34, 56, 249)
+            border = (255, 224, 156) if selected else (140, 115, 70)
+            panel(surface, rect, fill, border, 2 if selected else 1)
+            draw_text(surface, label, *rect.center, ink, FONT_MED if primary else FONT, True, not primary)
         gesture_on = self.gesture is not None and self.gesture.enabled
         draw_text(surface, self.controls.label("g")+"  ·  CAMERA  ·  " + ("ĐANG BẬT" if gesture_on else "ĐANG TẮT"),
-                  240, 226, GREEN if gesture_on else CYAN, FONT_SMALL, True)
-        draw_text(surface, self.controls.label(pygame.K_F11)+" - TOÀN MÀN HÌNH     ESC - THOÁT", 240, 240, (174, 170, 205), FONT_TINY, True)
+                  360, 231, GREEN if gesture_on else CYAN, FONT_SMALL, True)
+        draw_text(surface, self.controls.label(pygame.K_F11)+" - TOÀN MÀN HÌNH     ESC - THOÁT", 123, 238, (194, 196, 218), FONT_TINY, True)
         self.draw_volume(surface)
         panel(surface, HAND_FX_BUTTON, (11, 20, 36, 244), (67, 90, 111), 1)
         draw_text(surface, self.controls.label(pygame.K_F7)+'  Hiệu ứng tay · ' + HAND_FX_LABELS[self.hand_fx_level],

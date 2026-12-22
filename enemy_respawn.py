@@ -1,8 +1,10 @@
-"""Campaign enemies return to their original patrol after twelve active seconds."""
+"""Campaign enemies return to their original patrol after the respawn delay."""
 from copy import copy
 
 
-DELAY = 12.
+DELAY = 25.
+PLAYER_CLEARANCE = 320
+VIEW_MARGIN = 32
 
 
 def reset(g):
@@ -30,10 +32,12 @@ def schedule(g, enemy):
     g.respawns.setdefault(enemy.spawn_id, DELAY)
 
 
-def _occupied(g, slot):
+def _occupied(g, slot, view_width):
     x = slot.x + slot.w/2
     # A returning patrol should not draw the party back into a cleared camp.
-    if abs(g.player.x+6-x) < 108:
+    if abs(g.player.x+6-x) < PLAYER_CLEARANCE:
+        return True
+    if g.camera_x - VIEW_MARGIN <= x <= g.camera_x + view_width + VIEW_MARGIN:
         return True
     if g.boss and abs(g.boss.x+21-x) < 70:
         return True
@@ -42,7 +46,7 @@ def _occupied(g, slot):
     return any(not e.dead and abs(e.x+e.w/2-x) < 31 for e in g.enemies)
 
 
-def tick(g, dt):
+def tick(g, dt, *, view_width):
     if g.training or not g.respawns:
         return
     if _cleared(g):
@@ -59,7 +63,7 @@ def tick(g, dt):
             del g.respawns[slot]
             continue
         template = g.respawn_templates[slot]
-        if _occupied(g, template):
+        if _occupied(g, template, view_width):
             # Don't push a waiting spawn into the next group or the player.
             g.respawns[slot] = 0.
             continue

@@ -1,5 +1,7 @@
 # Thu giọng cho bốn người ở cổng
 
+[Mục lục tài liệu](README.md)
+
 Tạo thư mục assets/audio/voices/ trong thư mục game. Mỗi câu là một tệp riêng. Bạn có thể thu một câu trước để thử. Game đọc WAV PCM hoặc OGG Vorbis, ưu tiên WAV nếu có cả hai. Nếu tệp thiếu hoặc không đọc được, người chơi vẫn thấy lời thoại. Không có giọng máy thay thế.
 
 Thu giọng gần mic, bỏ khoảng lặng đầu và chừa khoảng 0,10 giây trước khi bong bóng biến mất. Cột cuối là thời gian hiển thị tính từ lúc câu hiện lên, làm tròn đến 0,01 giây. Game ngắt bản thu khi đổi câu. Nếu thu OGG, đổi đuôi .wav thành .ogg và giữ nguyên phần tên.

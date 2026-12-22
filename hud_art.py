@@ -146,6 +146,10 @@ def draw(g,s,draw_text,font,tiny,compact=None):
         s.fill((198,172,113),(318,38,round(149*min(1,p.x/g.world_w)),2))
         if g.campaign.shop_open:
             objective = 'Quầy hàng'
+        elif g.near_gate():
+            objective = 'F · Qua cổng cuối' if g.campaign.farewell else 'F · Sang màn tiếp'
+        elif g.campaign.farewell:
+            objective = 'Chiến thắng · Ra cổng cuối →'
         elif g.campaign.near_npc(p.x):
             objective = 'Gặp người bán   ·   Cổng →'
         elif g.portal_x is not None:

@@ -59,12 +59,6 @@ def _draw_digits(g, surface, text, font, info, y):
     # Mirror the two silhouettes so both thumbs point toward the counter.
     digits = info['digits']
     visible = info.get('visible_sides', tuple(digits)) if info.get('tracking_live', True) else ()
-    if getattr(g.gesture, 'right_draw_only', False):
-        hint, color = _feedback(g, info, visible)
-        surface.fill((7, 15, 30), (372, y, 102, 24))
-        text(surface, 'Tay phải' if 'right' in visible else 'Chờ tay phải', 423, y+6, _RIGHT, font, True)
-        text(surface, _caption(hint, font), 423, y+17, color, font, True)
-        return
     surface.fill((7, 15, 30), (372, y, 102, 24))
     total = 0
     for side, label, color, direction in (('left', 'T', _LEFT, -1), ('right', 'P', _RIGHT, 1)):
@@ -114,5 +108,5 @@ def draw(g, surface, text, font, panel, *, show_guide=True):
     pygame.draw.rect(surface, (9, 16, 27), rect.inflate(4, 4))
     pygame.draw.rect(surface, (97, 181, 180), rect.inflate(2, 2), 1)
     g._preview_rect = rect
-    if show_guide and 'digits' in info:
+    if show_guide and 'digits' in info and not getattr(g.gesture, 'right_draw_only', False):
         _draw_digits(g, surface, text, font, info, rect.bottom+2)

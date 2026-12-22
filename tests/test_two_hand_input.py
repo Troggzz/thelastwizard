@@ -40,11 +40,11 @@ class TwoHandInputTests(unittest.TestCase):
         self.assertEqual(self.controller.snapshot()['gesture'], 'pinch')
 
     def test_held_potion_with_one_frame_dropout(self):
-        self.assertEqual(self.frames(hand('thumb'), n=12), ['potion_hp'])
+        self.assertEqual(self.frames(hand('ok'), n=12), ['potion_mp'])
         self.frames()
-        self.assertEqual(self.frames(hand('thumb'), n=20), [])
+        self.assertEqual(self.frames(hand('ok'), n=20), [])
         self.frames(n=5)
-        self.assertEqual(self.frames(hand('thumb'), n=12), ['potion_hp'])
+        self.assertEqual(self.frames(hand('ok'), n=12), ['potion_mp'])
 
     def test_lost_either_hand_or_duplicate_wrist_cancels_drawing(self):
         for case, remaining in (

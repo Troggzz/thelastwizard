@@ -83,7 +83,7 @@ def exploits(stages):
     shop, player = Market(), game.Player(level=10)
     for a, stage in enumerate(stages):
         def collect():
-            return (sum(shop.reward(a, 'enemy', i) for i in range(cfg.ENEMY_COUNT)) +
+            return (sum(shop.reward(a, 'enemy', i) for i in cfg.ENEMY_SPAWN_IDS) +
                     shop.reward(a, 'boss') + shop.reward(a, 'clear'))
         assert collect() == stage['income'] and collect() == 0
         shop.retry(a)

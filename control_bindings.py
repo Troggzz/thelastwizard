@@ -15,7 +15,7 @@ STROKE_DELAY_OPTIONS = [(0.0, '0,0 giây'), (0.4, '0,4 giây'), (0.8, '0,8 giây
 AUTO_ATTACK_OPTIONS = [(True, 'Bật'), (False, 'Tắt')]
 CAMERA_ARM_OPTIONS = [(0.5, '0,5 giây'), (1.0, '1 giây')]
 DRAW_GUIDES = {
-    'draw.V': 'Trên trái → đáy → trên phải. Nắm tay để chốt.',
+    'draw.V': 'Trên trái → đáy → trên phải. F hoặc nắm tay để chốt.',
     'draw.Z': 'Ngang sang phải → chéo xuống trái → ngang sang phải.',
     'draw.CARET': 'Dưới trái → đỉnh → dưới phải. Không vẽ thành V.',
     'draw.DOUBLE_V': 'Trên trái → đáy → đỉnh giữa → đáy → trên phải.',
@@ -364,7 +364,8 @@ class Controls:
             row('Di chuyển','Bắt đầu vẽ',None,'Trỏ phải',
                 'Giữ riêng trỏ phải, đợi báo Đang vẽ rồi mới vẽ.' if right_draw_only
                 else 'Giữ riêng trỏ phải một nhịp, rồi vẽ.')
-            row('Di chuyển','Chốt nét',None,'Nắm tay phải','Nắm tay phải một nhịp để chốt. Esc hủy nét.')
+            row('Di chuyển','Chốt nét',None,f"{self.label('f')} / Nắm tay phải",
+                'Khi đang vẽ, phím tương tác chốt nét thay vì mở NPC/cổng. Esc hủy nét.')
         else:
             row('Di chuyển','Ghép hai tay',None,'left/two','Giữ tay trái, chọn tư thế tay phải. Hạ tay phải để dùng lại.')
             row('Di chuyển','Bắt đầu vẽ',None,'left/open','Giữ tư thế tay trái và dùng ngón trỏ phải để vẽ.')
@@ -372,7 +373,7 @@ class Controls:
         row('Tương tác','NPC / nhặt đồ',pg.K_f,'left/one','Giữ trỏ trái 0,7 giây gần mục tiêu. Trong phòng tập, phím này đổi chế độ bia.')
         row('Tương tác','Nâng cấp',pg.K_u,'left/pinky','Giữ riêng ngón út trái 0,7 giây (thu ngón cái).')
         row('Tương tác','Đánh thường',pg.K_j,'Tự đánh trong tầm','Bật/tắt tự đánh ở tab Hệ thống. Tự dừng khi vẽ hoặc mở menu.')
-        row('Tương tác','Bình máu',pg.K_1,'spell/potion_hp')
+        row('Tương tác','Bình máu',pg.K_1,'Bàn phím','Không dùng cử chỉ cho bình máu.')
         row('Tương tác','Bình năng lượng',pg.K_2,'spell/potion_mp')
         row('Tương tác','Tạm dừng',pg.K_ESCAPE,'left/thumb','Giữ ngón cái trái 0,7 giây tại tâm, ngoài chế độ vẽ.')
         row('Tương tác','Lệnh nhanh',pg.K_F4,'left/cmd_quick','Giữ tay trái để mở danh sách lệnh, lướt và xác nhận như menu.')

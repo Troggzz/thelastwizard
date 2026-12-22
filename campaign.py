@@ -47,6 +47,7 @@ GATE_LINES = (
     'Bé khăn đỏ hỏi bao giờ lớp mở lại.',
     'Đèn bên cửa lớp vẫn còn dầu đấy.',
 )
+FINAL_GATE_LINE = 'Cậu thắng rồi, Elandor! Lũ trẻ đang chờ. Hãy qua cổng về lớp học.'
 # The player may have missed the greeting while collecting the relic.
 # Each exchange also makes sense on its own when replayed at the counter.
 GATE_TALKS = (
@@ -81,6 +82,7 @@ class Campaign:
         self.current = None
         self.remaining = 0.0
         self.merchant_ready = False
+        self.farewell = False
         self.greeted = False
         self.shop_open = False
         self.npc_x = 0
@@ -121,6 +123,7 @@ class Campaign:
         self.queue.clear()
         self.current = None
         self.merchant_ready = self.shop_open = False
+        self.farewell = False
         self.greeted = False
         self.title = CHAPTERS[area][0]
         self.intro_time = 2.5
@@ -140,7 +143,7 @@ class Campaign:
     def on_progress(self, area, player_x, world_w, boss_active=False):
         """Trigger each encounter at most once, even if the player doubles back."""
         if self.merchant_ready:
-            if not self.greeted and not self.shop_open and self.near_npc(player_x):
+            if not self.farewell and not self.greeted and not self.shop_open and self.near_npc(player_x):
                 # Let the boss finish speaking before the merchant answers.
                 self.talk(player_x)
             return
@@ -160,12 +163,13 @@ class Campaign:
             self.clue_seen = True
             self.speak(CLUES[area])
 
-    def after_boss(self, area, world_w, resumed=False):
+    def after_boss(self, area, world_w, resumed=False, *, farewell=False):
         self.area = area
         self.story_step = 3
         self.intro_safe = False
         self.intro_time = 0.
         self.merchant_ready = True
+        self.farewell = farewell
         self.greeted = False
         self.shop_open = False
         self.npc_x = world_w-185
@@ -174,7 +178,8 @@ class Campaign:
             self.speak(line, speaker, 'boss', replace=True)
             if area == 3:
                 self.speak('Thầy giữ cửa cho họ. Giờ đến lượt ta.')
-        self.speak(GATE_LINES[area], NPCS[area], 'npc', replace=resumed)
+        line = FINAL_GATE_LINE if self.farewell else GATE_LINES[area]
+        self.speak(line, NPCS[area], 'npc', replace=resumed)
 
     def near_npc(self, player_x):
         return self.merchant_ready and abs(player_x-self.npc_x) < 90
@@ -184,6 +189,9 @@ class Campaign:
         if not self.near_npc(player_x):
             return False
         self.greeted = True
+        if self.farewell:
+            self.speak(FINAL_GATE_LINE, NPCS[self.area], 'npc', replace=True)
+            return True
         question, answer, reply = GATE_TALKS[self.area]
         self.speak(question, exchange=True)
         self.speak(answer, NPCS[self.area], 'npc', exchange=True)
@@ -197,7 +205,7 @@ class Campaign:
         self.queue.extend(pending)
 
     def toggle_shop(self, player_x):
-        if not self.near_npc(player_x):
+        if self.farewell or not self.near_npc(player_x):
             return False
         self.shop_open = not self.shop_open
         if self.shop_open:

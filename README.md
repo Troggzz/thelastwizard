@@ -1,16 +1,16 @@
 # PHÁP SƯ CUỐI CÙNG · Hành trình tám nguyên tố
 
-**Webcam trong game chỉ nhận tay phải.** Giữ riêng trỏ phải để vẽ, nắm tay phải để chốt. Các thế tay gọi chiêu có thể đổi hoặc tắt trong `F6 → Thế tay`; `F6 → Nét vẽ` liệt kê nét đơn giản trước. Di chuyển, nhảy và tương tác vẫn dùng bàn phím. `G` bật/tắt camera, `P` tại menu vào Phòng tập, `H` ẩn/hiện hướng dẫn (ô camera vẫn hiện). Xem [bảng điều khiển và lệnh chạy](BANGIAO.md). `--solo` mở chế độ thử nghiệm cũ, không phải chế độ mặc định.
+**Webcam trong game chỉ nhận tay phải.** Giữ riêng trỏ phải để vẽ, rồi bấm `F` hoặc nắm tay phải để chốt. Khi không vẽ, `F` vẫn tương tác với NPC/cổng. Giơ riêng ngón cái, giữa, áp út hoặc út để gọi chiêu; bình máu dùng phím `1`. Các thế tay gọi chiêu có thể đổi hoặc tắt trong `F6 → Thế tay`; `F6 → Nét vẽ` liệt kê nét đơn giản trước. Di chuyển, nhảy và tương tác vẫn dùng bàn phím. `G` bật/tắt camera, `P` tại menu vào Phòng tập, `H` ẩn/hiện hướng dẫn (ô camera vẫn hiện). Xem [bảng điều khiển và lệnh chạy](BANGIAO.md). `--solo` mở chế độ thử nghiệm cũ, không phải chế độ mặc định.
 
 [Chạy game](CHAY_GAME.bat) · [Thư viện 232 chiêu nguyên tố](THU_VIEN_NGUYEN_TO.md) · [Phiếu chọn cử chỉ cho lần gán sau](CHON_CU_CHI.md)
 
 **F2** mở Kho chiêu lưu trữ, gồm 16 chiêu riêng 28–29 để xem lại. Chọn hệ ở đầu mỗi màn; cấp, xu và đồ vẫn dùng chung. Bộ 10 ô gồm 3 chiêu hệ mở sẵn, **X · Gọi Hồn**, **Y · Vạn Kiếm**, rồi 5 chiêu hệ mở ở cấp 2, 3, 4, 5 và 7. **V** so sánh cùng chiêu hệ giữa tám nguyên tố.
 
-[Mở phòng thử 158 cử chỉ](PHONG_THU_CU_CHI.bat) · [Hướng dẫn 8 nhóm và chấm webcam](gesture-kit/README.md) · [Nguồn dữ liệu](NGUON_DU_LIEU.md)
+[Mở phòng thử 158 cử chỉ](PHONG_THU_CU_CHI.bat) · [Hướng dẫn 8 nhóm và chấm webcam](gesture-kit/README.md) · [Nguồn dữ liệu](docs/NGUON_DU_LIEU.md) · [Mục lục tài liệu](docs/README.md)
 
 [Gesture Kit độc lập · Cài đặt, demo webcam, giả lập và thêm cử chỉ](gesture-kit/README.md)
 
-[Tài liệu âm thanh các chiêu chung: mô tả, mốc thời gian và thời lượng](AM_THAN_CHIEU_THUC.md).
+[Tài liệu âm thanh các chiêu chung: mô tả, mốc thời gian và thời lượng](docs/AM_THAN_CHIEU_THUC.md).
 [Sổ tay VFX phòng Chung, pha hoạt ảnh, thời điểm trúng và từ khóa tiếng Anh](DANH_SACH_VFX_CHIEU.md).
 
 ### Tên tiếng Anh và từ khóa tìm âm thanh, VFX trong phòng Chung
@@ -79,7 +79,7 @@ Dùng **tay ở nửa trái ảnh webcam** để di chuyển/tương tác, **tay
 
 ### Chiến dịch và hình ảnh
 
-Khi chọn **Chơi mới**, bạn sẽ thấy [ba ký ức và phần giới thiệu Elandor](review/campaign-opening.png). Mỗi cảnh dài **2,5 giây**, tổng cộng 10 giây. Giữ **Esc** một giây để bỏ qua. Trong [bốn màn](COT_TRUYEN.md), suy nghĩ và lời thoại hiện trên đầu nhân vật lúc vào vùng, giữa đường, khi gặp trùm và sau trận. Thương nhân chờ trước cổng, có thể đi tiếp mà không mua đồ.
+Khi chọn **Chơi mới**, bạn sẽ thấy ba ký ức và phần giới thiệu Elandor. Mỗi cảnh dài **2,5 giây**, tổng cộng 10 giây. Giữ **Esc** một giây để bỏ qua. Trong [bốn màn](docs/COT_TRUYEN.md), suy nghĩ và lời thoại hiện trên đầu nhân vật lúc vào vùng, giữa đường, khi gặp trùm và sau trận. Thương nhân chờ trước cổng, có thể đi tiếp mà không mua đồ.
 
 Một [vòng ngày đêm](review/environment-depth.png) dài **180 giây chơi**, bắt đầu lúc 06:00. Từ 18:00, quái thường mạnh dần theo độ tối. Từ 20:24 đến 03:36, sát thương tăng 25% và tốc độ đuổi tăng 15%. Sau đó mức tăng giảm dần về 0 lúc 06:00. Cạnh đồng hồ có năm vạch báo mức tăng. Đồng hồ dừng trong phần mở đầu, khi mở quầy hoặc tạm dừng và được lưu cùng tiến trình. Phòng tập giữ ánh trăng cố định. Sau cổng thứ tư, [ba cảnh kết](review/campaign-finale.png) kéo dài 2,5 giây mỗi cảnh, tổng cộng 7,5 giây. Giữ **Esc** một giây để bỏ qua và **R** ở màn hình chiến thắng để xem lại.
 
@@ -154,6 +154,10 @@ python -m pip install -r requirements.txt
 - Khi qua ba cổng đầu, xem bốn cảnh truyện nối màn; mỗi cảnh 2,5 giây. Enter, Space và chuột chuyển từng cảnh. Chọn **T → 2/3/4 → Enter** từ menu để thử nhanh màn II–IV cùng phần truyện đến màn đó. Cảnh đang xem được lưu cùng checkpoint.
 - Ba mạch truyện nối tiếp nhau: tiếng gõ dưới rễ dẫn vào hầm, khăn đỏ và ngọn đèn dẫn qua đèo, chìa khóa lớp học hé lộ Varkhan là học trò của người thầy. Lựa chọn của Varkhan làm màn cuối xung đột với lời thề bảo vệ ngôi làng.
 - Mỗi map có một nhiệm vụ hạ quái: lần lượt 8, 10, 12 và 14 quái. Hoàn thành nhận kinh nghiệm, một bình máu và một bình mana. Thông báo hiển thị số bình nhận được. Tiến độ đã nhận thưởng được lưu. Quái thường vẫn có 12% cơ hội rơi bình máu hoặc mana.
+- XP cần từ cấp trước để lên cấp 2/3/4/5 lần lượt là **90/135/190/260**. Mốc cấp 6 trở đi và XP thưởng từ quái, boss, nhiệm vụ giữ nguyên.
+- Mỗi màn có **24 quái thường**, hai con mỗi cụm. Quái cần ít nhất **25 giây chơi** để hồi sinh, và chỉ trở lại khi điểm xuất hiện cách người chơi ít nhất **320 px** và nằm ngoài khung nhìn. Quái không hồi sinh sau khi hạ boss của màn.
+- Chiến dịch: sát thương phép tăng khoảng **40%**; đồng minh **Gọi Hồn (`X`)** tăng khoảng **75% máu** và **50% sát thương**. Không đổi mana tiêu hao, hồi chiêu hay tầm đánh.
+- Mana tự hồi **6 điểm/giây** khi đang chơi, không vượt quá mana tối đa.
 - Mỗi màn dài 2.800 đơn vị với 36 quái. Các chỉ số chiến dịch nằm trong [balance_config.py](balance_config.py).
 - Khi qua map mới, nhân vật được hồi đầy máu và mana. Vào map 2–3 nhận thêm 1 sức mạnh; vào map 4 nhận thêm 6 sức mạnh và 30 máu tối đa để cân bằng độ khó cuối game. Quái thường có 12% cơ hội rơi bình máu hoặc mana; bình được tự động dùng khi HP dưới 45% hoặc MP dưới 20%, nếu chưa cần hồi thì cất vào túi đồ (phím 1/2 để dùng sau).
 - Tên khu vực trên minimap đã đồng bộ với tên chương.
@@ -238,6 +242,6 @@ Nhấp tên linh thú để xem từng chiêu. Hai mốc thời gian tính từ 
 
 ### Xác nhận nét bằng mắt hoặc ngón cái
 
-Nhìn thẳng webcam, mở mắt khi bắt đầu vẽ. Khi kết thúc, giữ trỏ phải tại điểm cuối. Nhắm cả hai mắt liên tục khoảng 0,4 giây hoặc giơ ngón cái bên trái khoảng 0,15 giây. Sau đó hạ tay phải để tránh lặp phép. Nắm tay không chốt nét trong game. Ngón cái bên phải ngoài chế độ vẽ vẫn là Hồi máu.
+Hướng dẫn nhắm mắt hoặc chốt bằng tay trái thuộc chế độ cũ, không áp dụng cho `--gesture`. Trong bản mặc định, bấm `F` hoặc nắm tay phải để chốt; ngón cái không dùng bình máu.
 
 Game xử lý ảnh tại máy, chỉ kiểm tra mắt khi vẽ và không lưu hình. Nếu thiếu assets/face_landmarker.task hoặc không thấy mặt, dùng ngón cái trái. Các ngưỡng này mới được thử giả lập.

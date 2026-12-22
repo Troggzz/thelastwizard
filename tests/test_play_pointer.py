@@ -1,30 +1,31 @@
 import unittest
 
 from tools.play_pointer import DT, Replay, hand
+from test_gesture_handoff import make_hand
 
 
 class ReplayCombatTests(unittest.TestCase):
-    def test_thumb_hold_uses_energy_potion_once_and_requires_release(self):
+    def test_ok_hold_uses_energy_potion_once_and_requires_release(self):
         replay = Replay()
         replay.set_context(True)
 
         for frame in range(12):
-            replay.feed_frame([hand('thumb')], frame * DT, 640, 480)
+            replay.feed_frame([make_hand('ok')], frame * DT, 640, 480)
         events = replay.poll()
         self.assertEqual([(event.action, event.gesture) for event in events],
-                         [('potion_hp', 'thumb')])
+                         [('potion_mp', 'ok')])
 
         for frame in range(12, 20):
-            replay.feed_frame([hand('thumb')], frame * DT, 640, 480)
+            replay.feed_frame([make_hand('ok')], frame * DT, 640, 480)
         self.assertEqual(replay.poll(), [])
 
         for frame in range(20, 27):
             replay.combat('rest', 'rest', frame * DT)
         for frame in range(27, 39):
-            replay.combat('rest', 'heal', frame * DT)
+            replay.feed_frame([make_hand('ok')], frame * DT, 640, 480)
         events = replay.poll()
         self.assertEqual([(event.action, event.gesture) for event in events],
-                         [('potion_hp', 'thumb')])
+                         [('potion_mp', 'ok')])
 
     def test_drawings(self):
         for spell in ('SWORDS', 'GRAVITY', 'METEOR'):

@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 import soul_art
 import shared_fx
 import pygame
+import balance_config as cfg
 from spell_specs import PLAYER_REACH
 
 KINDS = ('goblin', 'skeleton', 'slime', 'bat', 'ice', 'demon')
@@ -119,7 +120,7 @@ class Souls:
             a.max_hp = new_hp
 
     def scale(self, value):
-        return max(1, math.ceil(value * self.percent / 100))
+        return max(1, math.ceil(value * self.percent * cfg.SOUL_HEALTH_MULTIPLIER / 100))
 
     def summon(self, g, enemy_type):
         if self.cooldown > 0 and not g.training:
@@ -169,8 +170,10 @@ class Souls:
 
     @staticmethod
     def strength(p):
-        # Half a basic spell, with a capped character-level bonus.
-        return math.ceil((8 + 3*p.power)/2) + min(3, 1+(p.level-1)//4)
+        # Tính từ sức mạnh gốc để không cộng dồn cả hệ số tăng sát thương phép.
+        base = math.ceil((cfg.SPELL_BASE + cfg.SPELL_PER_POWER * p.power) / 2)
+        bonus = min(3, 1 + (p.level-1)//4)
+        return math.ceil((base + bonus) * cfg.SOUL_DAMAGE_MULTIPLIER)
 
     def hurt(self, g, amount, a=None):
         a = a or self.ally

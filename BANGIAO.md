@@ -13,9 +13,9 @@ Set-Location -LiteralPath 'D:\download\phap_su_cuoi_cungv3\phap_su_cuoi_cung'
 |---|---|
 | `A` / `D`, `Space`, `F` | Đi trái / phải, nhảy, tương tác |
 | Giữ riêng trỏ phải **0,5 giây** đến khi báo `Đang vẽ`, rồi vẽ | Chỉ ghi nét sau khi đếm xong. Đổi sang **1 giây** tại **F6 → Hệ thống → Giữ trỏ trước khi vẽ**. |
-| Nắm tay phải một nhịp | Chốt nét; `Esc` hủy nét |
+| `F` hoặc nắm tay phải một nhịp | Chốt nét; `Esc` hủy nét. Khi không vẽ, `F` vẫn tương tác với NPC/cổng. |
 | `V` / `Z` / `∧` / `O` / `W` / `L` / `C` | `T` / `Z` / `C` / `Q` / `Y` / `B` / `N` (bộ mặc định) |
-| Like / Hi / Rock / 1 ngón út / 2 ngón / 3 ngón / 4 ngón | `Q` / `R` / `Y` / `Q` / `X` / `E` / `R`; giữ tiếp để webcam tự nạp sau 0,5 giây, nhưng game vẫn kiểm tra hồi chiêu và mana |
+| Ngón cái / xòe tay / Rock / một ngón giữa, áp út hoặc út / 2 ngón / 3 ngón / 4 ngón | `Q` / `R` / `Y` / `Q` / `X` / `E` / `R`; giữ tiếp để webcam tự nạp sau 0,5 giây, nhưng game vẫn kiểm tra hồi chiêu và mana |
 
 Có thể vừa bấm phím di chuyển vừa vẽ tay phải. Ngón trỏ đứng riêng chỉ dùng để vẽ; nắm tay chỉ dùng để chốt. Giơ thế tay chỉ gọi chiêu, không điều khiển menu, bình thuốc, pause hay nâng cấp. Đổi/tắt gán ở `F6 → Thế tay`; dấu OK có dữ liệu nhưng mặc định tắt. Nhóm `F6 → Nét vẽ` xếp nét cơ bản trước; đây là thứ tự gợi ý theo độ đơn giản, không phải bảng xếp hạng đo trên webcam. Bộ gốc thay nét `L/C` bằng sao/vô cực. GestureKit độc lập và `--solo` giữ cách dùng cũ.
 
@@ -28,6 +28,8 @@ Có thể vừa bấm phím di chuyển vừa vẽ tay phải. Ngón trỏ đứ
 - Đã tăng nhẹ gain tiếng va chạm/SFX khi trộn (`audio_config.py`: hit/heavy/fire-loop .22, cast .26, spell-cast .36, SFX khác .50; beast .72/.66) để không bị nhạc lấn. Đã phối lại `assets/audio/mix/hit.wav`, `heavy.wav`, `storm.wav` (nguồn `tools/build_combat_fx.py`). Không đổi lời thoại/tiếng báo đòn/thời lượng cue.
 
 ## Sàng lọc nét và dữ liệu nhận diện
+
+- Webcam có thêm biến thể hẹp/bè cho `V`, `∧`, `W`, `Z`, `L`. Nét người chơi vẫn được chuẩn hóa đồng đều hai trục theo tỷ lệ pixel của camera; không xoay nét, không tăng ngưỡng nhận. Mẫu giả lập giữ đúng nhãn ở 4:3 và 16:9, cỡ nhỏ/lớn, hai chiều; chưa đo độ chính xác trên webcam thật.
 
 - Chuẩn hóa nét camera (local, chưa webcam thật): lọc 1 điểm vọt MediaPipe (`_camera_despike`) để khỏi kéo méo nét; khi đang vẽ mà đầu ngón nhảy xa > ngưỡng tái nối (`_CAMERA_MAX_REJOIN`) thì không nối điểm mà giữ nét và báo “Đưa trỏ về cuối nét” (về gần cuối nét sẽ vẽ tiếp). Hủy nét xóa luôn trạng thái nét cũ. Test mới/đã qua: `test_right_pen_tracking`, `test_right_camera_pipeline`, `test_novel_stroke_templates`, `test_camera_shortcuts`, `test_bundle_replay`, `test_air_drawing`, `test_two_hand_hud` (**31/31 OK**, SDL dummy).
 - Bảng **F6 → Nét vẽ** mô tả đường đi của ký hiệu đang gán, kể cả sau khi đổi chỗ hai phép. Bắt đầu thử với `V`, `Z`, `∧`, `O` trong Phòng tập trước khi thử các nét nhiều đoạn.

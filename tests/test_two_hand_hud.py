@@ -44,6 +44,18 @@ class TwoHandHUD(unittest.TestCase):
         self.info['visible_sides'] = ()
         self.assertIn('bàn phím', self.draw()[-1])
 
+    def test_right_hand_mode_draws_only_the_live_camera_frame(self):
+        self.game.gesture.right_draw_only = True
+        self.info.update(mode='Vẽ', hint='Đang vẽ · F / nắm')
+        for visible in (('right',), ()):
+            with self.subTest(visible=visible):
+                self.info['visible_sides'] = visible
+                self.surface.fill((11, 22, 33))
+                self.assertEqual(self.draw(), [])
+                rect = self.game._preview_rect
+                self.assertTrue(rect)
+                self.assertEqual(self.surface.get_at((423, rect.bottom + 5))[:3], (11, 22, 33))
+
     def test_pen_feedback_and_camera_failure(self):
         self.info.update(mode='Vẽ', hint='Vẽ · 1 ngón trái')
         self.assertIn('Esc', self.draw()[-1])
@@ -62,7 +74,7 @@ class TwoHandHUD(unittest.TestCase):
             self.info.update(hint='Nét chưa rõ · Nhả chốt & hạ trỏ phải')
             self.assertIn('Hạ trỏ phải', self.draw(font)[-1])
 
-    def test_hides_guide_but_keeps_camera_frame_in_game(self):
+    def test_h_keeps_the_right_hand_camera_frame_without_a_guide(self):
         os.environ.setdefault('SDL_VIDEODRIVER', 'dummy')
         os.environ.setdefault('SDL_AUDIODRIVER', 'dummy')
         import main
@@ -75,11 +87,12 @@ class TwoHandHUD(unittest.TestCase):
             game.draw_gesture_hud(self.surface)
             original = game._preview_rect.copy()
             self.assertTrue(original)
-            guide.assert_called_once()
+            guide.assert_not_called()
             game.handle_key(pygame.K_h)
             game.draw_gesture_hud(self.surface)
             self.assertEqual(game._preview_rect, original)
-            guide.assert_called_once()
+            guide.assert_not_called()
             game.handle_key(pygame.K_h)
             game.draw_gesture_hud(self.surface)
-            self.assertEqual(guide.call_count, 2)
+            self.assertEqual(game._preview_rect, original)
+            guide.assert_not_called()

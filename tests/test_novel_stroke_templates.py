@@ -43,9 +43,23 @@ class NovelStrokeReplayTests(unittest.TestCase):
         self.check_replay("O", CIRCLE, "O")
         self.check_replay("V", V, "V")
 
+    def test_camera_accepts_bounded_width_variations_without_rotating_shapes(self):
+        for name, vertices in (
+            ('V', [(0, .02), (.38, 1), (.70, 0)]),
+            ('CARET', [(0, .96), (.34, 0), (.70, 1)]),
+            ('Z', [(0, .02), (1.43, 0), (.03, 1), (1.39, .97)]),
+            ('L', [(0, 0), (.03, 1), (1.43, .98)]),
+            ('DOUBLE_V', [(0, 0), (.16, .98), (.34, .05), (.51, 1), (.70, .02)]),
+        ):
+            for scale in (.16, .29):
+                self.check_replay(name, polyline(vertices), name, scale=scale)
+
     def test_closed_polygon_candidates_do_not_cast_by_default(self):
         self.check_replay("triangle", TRIANGLE, None)
         self.check_replay("box", BOX, None)
+        for ratio in (.70, 1.43):
+            for name, points in (("triangle", TRIANGLE), ("box", BOX)):
+                self.check_replay(name, [(x * ratio, y) for x, y in points], None)
 
     def test_horizontal_line_and_synthetic_noise_do_not_cast_in_gesturekit(self):
         self.check_replay("horizontal", polyline([(0, .5), (1, .5)]), None)

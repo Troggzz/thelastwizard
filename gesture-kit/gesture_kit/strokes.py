@@ -5,6 +5,8 @@ from pathlib import Path
 
 _CAMERA_DTW_WINDOW = 3
 _CAMERA_MAX_DISTANCE = .125
+_CAMERA_WIDTH_VARIANTS = (.70, 1.43)
+_CAMERA_VARIANT_PENALTY = .012
 _RIGHT_ARM_SECONDS = .20
 _RIGHT_LOST_GRACE = .50
 _CAMERA_MAX_REJOIN = .14  # Trong hệ pixel đã chia theo chiều cao ảnh.
@@ -54,15 +56,17 @@ def _c_points():
     return pts
 
 
+_ANGULAR_PATHS = {
+    'Z': [(0, 0), (1, 0), (0, 1), (1, 1)],
+    'V': [(0, 0), (.5, 1), (1, 0)],
+    'CARET': [(0, 1), (.5, 0), (1, 1)],
+    'DOUBLE_V': [(0, 0), (.25, 1), (.5, 0), (.75, 1), (1, 0)],
+    'L': [(0, 0), (0, 1), (1, 1)],
+}
+
+
 def templates():
-    shapes = {
-        'Z': [(0, 0), (1, 0), (0, 1), (1, 1)],
-        'V': [(0, 0), (.5, 1), (1, 0)],
-        'CARET': [(0, 1), (.5, 0), (1, 1)],
-        'DOUBLE_V': [(0, 0), (.25, 1), (.5, 0), (.75, 1), (1, 0)],
-        'L': [(0, 0), (0, 1), (1, 1)],
-        'C': _c_points(),
-    }
+    shapes = {**_ANGULAR_PATHS, 'C': _c_points()}
     out = []
     for name, pts in shapes.items():
         out.extend([(name, resample(pts)), (name, resample(pts[::-1]))])
@@ -107,6 +111,13 @@ def templates():
 
 
 TEMPLATES = templates()
+# Thêm mẫu hẹp/bè cho camera, không kéo giãn nét người chơi hay thay mẫu cũ.
+_CAMERA_TEMPLATES = tuple(
+    (name, resample([(x * width, y) for x, y in path]))
+    for name, vertices in _ANGULAR_PATHS.items()
+    for width in _CAMERA_WIDTH_VARIANTS
+    for path in (vertices, vertices[::-1])
+)
 BUILTINS = {'Z', 'V', 'O', 'CARET', 'DOUBLE_V', 'L', 'C', 'star', 'infinity'}
 
 
@@ -161,6 +172,10 @@ def recognize(points, templates=TEMPLATES, result=None, allowed=None, *, camera_
         else:
             if d < best_by_name.get(name, math.inf):
                 best_by_name[name] = d
+    if camera_fit and templates is TEMPLATES:
+        for name, t in _CAMERA_TEMPLATES:
+            distance = _dtw_mean(norm, t) + _CAMERA_VARIANT_PENALTY
+            best_by_name[name] = min(best_by_name[name], distance)
     ranked = sorted((d, name) for name, d in best_by_name.items())
     if not ranked:
         return reject('Thiếu mẫu nét')
@@ -277,7 +292,7 @@ class AirDrawing:
                         # Bản mặc định chỉ ghi tọa độ sau khi báo sẵn sàng.
                         if elapsed >= self.camera_arm_delay - 1e-9:
                             self.drawing, self.points = True, [tip]
-                            self.message = 'Đang vẽ · Nắm để chốt'
+                            self.message = 'Đang vẽ · F / nắm'
                         else:
                             left = math.ceil((self.camera_arm_delay - elapsed) * 10) / 10
                             self.message = f'Giữ trỏ · {left:.1f}s'.replace('.', ',')
@@ -291,7 +306,7 @@ class AirDrawing:
                 return None
             if pen:
                 self.confirm_at = None
-                self.message = 'Đang vẽ · Nắm để chốt' if camera_aspect is not None else 'Nắm tay phải để chốt'
+                self.message = 'Đang vẽ · F / nắm' if camera_aspect is not None else 'Nắm tay phải để chốt'
                 step = math.hypot((tip[0] - self.points[-1][0]) * (camera_aspect or 1.0),
                                   tip[1] - self.points[-1][1])
                 # Tay/camera nhảy xa giữa hai khung: giữ nét, chờ tay về gần.
